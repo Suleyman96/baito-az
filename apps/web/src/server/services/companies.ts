@@ -8,13 +8,13 @@ import { getRatingSummaries } from "@/lib/review-queries";
 import { presentLinks, socialSelect } from "@/lib/social-links";
 import { getVisibleAddress } from "./company-address";
 import { visible } from "./job-search";
-import { apiImage, companySelect, toCompany } from "./job-view";
+import { companySelect, toCompany } from "./job-view";
 import type { PageQuery } from "./pages";
 import { fail, ok, type Result } from "./result";
+import { getNewestReviewsAbout } from "./reviews";
 
 // The public company endpoints. A company is its owner's: blocked and deleted owners' companies are not shown
 
-const REVIEWS_SHOWN = 20;
 const NO_RATING = { average: null, count: 0 };
 
 const cardSelect = { ...companySelect, description: true, ownerId: true } as const satisfies Prisma.CompanySelect;
@@ -79,16 +79,7 @@ export async function getCompany(id: string, now = new Date()): Promise<Result<C
     db.job.count({ where: { companyId: id, ...visible(now) } }),
     getDistricts([id], now),
     getRatingSummaries([ownerId]),
-    db.review.findMany({
-      where: { subjectId: ownerId },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take: REVIEWS_SHOWN,
-      select: {
-        id: true, rating: true, comment: true, createdAt: true,
-        author: { select: { id: true, name: true, role: true, avatarId: true, deletedAt: true, company: { select: { id: true, name: true } } } },
-        job: { select: { title: true } },
-      },
-    }),
+    getNewestReviewsAbout(ownerId),
     getVisibleAddress(null, company),
   ]);
   const summary = toCompany(company);
@@ -103,12 +94,6 @@ export async function getCompany(id: string, now = new Date()): Promise<Result<C
     address,
     position: latitude !== null && longitude !== null ? { latitude, longitude, approximate: summary.isPrivatePerson } : null,
     socialLinks: presentLinks(owner),
-    reviews: reviews.map(({ author: { avatarId, deletedAt, company: authorCompany, ...author }, job, createdAt, ...review }) => ({
-      ...review,
-      createdAt: createdAt.toISOString(),
-      jobTitle: job.title,
-      // A private person's company has their own name, which goes when they delete their account
-      author: { ...author, avatar: avatarId ? apiImage(avatarId) : null, company: deletedAt ? null : authorCompany },
-    })),
+    reviews,
   });
 }
