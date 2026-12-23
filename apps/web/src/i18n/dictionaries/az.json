@@ -572,6 +572,9 @@
     "removeImage": "Şəkli sil",
     "undoRemove": "Geri qaytar",
     "reselectImages": "Yeni seçdiyiniz şəkillər yadda saxlanmadı, onları yenidən seçin.",
+    "uploadInvalid": "Bu fayl artıq əlçatan deyil. Onu yenidən seçin.",
+    "uploadFailed": "Faylı yükləmək alınmadı. İnternet bağlantısını yoxlayıb yenidən cəhd edin.",
+    "tooManyRequests": "Çox sayda sorğu göndərildi. Bir saat sonra yenidən yoxlayın.",
     "gallery": "Şəkillər"
   },
   "resume": {

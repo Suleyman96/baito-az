@@ -10,7 +10,7 @@ import { saveWorkerProfile, type WorkerProfileState } from "@/lib/worker-profile
 import { MAX_EXTRA_PROFESSIONS, MAX_SKILLS, NEGOTIABLE } from "@/lib/worker-profile";
 import { NAME_CHARS, PHONE_CHARS } from "@/lib/validation-rules";
 import { useLiveValidation } from "./forms/useLiveValidation";
-import { ImagesField } from "./ImagesField";
+import { ImagesField, type NewImage } from "./ImagesField";
 import { LocationSelect } from "./LocationSelect";
 import { OptionPicker } from "./OptionPicker";
 import { SocialLinksFields } from "./SocialLinksFields";
@@ -107,7 +107,7 @@ export function WorkerProfileForm({
 }) {
   const [state, action, pending] = useActionState<WorkerProfileState, FormData>(saveWorkerProfile, undefined);
   // Portfolio files live outside the <form> (which remounts after an error), as in the job form
-  const [files, setFiles] = useState<File[]>([]);
+  const [files, setFiles] = useState<NewImage[]>([]);
   const [removed, setRemoved] = useState<string[]>([]);
   // After a successful save the chosen files are uploaded: clear them so a second save does not send them again
   // (state adjusted during render, React's documented pattern for reacting to a changed value)
@@ -319,6 +319,7 @@ export function WorkerProfileForm({
 
       <Section title={p.portfolio}>
         <ImagesField
+          purpose="PORTFOLIO"
           existing={portfolio}
           files={files}
           setFiles={setFiles}

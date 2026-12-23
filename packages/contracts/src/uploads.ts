@@ -11,7 +11,7 @@ export const MAX_RESUME_BYTES = 5 * 1024 * 1024;
 /** The keys of a file that is too big: the server answers TOO_LARGE (413) for them, not VALIDATION */
 export const TOO_LARGE_KEYS = ["imageTooLarge", "resumeTooLarge"] as const satisfies readonly FieldErrorKey[];
 
-/** JOB_IMAGE is for employers */
+/** JOB_IMAGE is for employers, PORTFOLIO and RESUME for job seekers */
 export const uploadBodySchema = z
   .object({
     purpose: z.enum(UPLOAD_PURPOSES),

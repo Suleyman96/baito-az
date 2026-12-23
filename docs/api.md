@@ -103,14 +103,19 @@ Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `s
 | `setPushToken` | `PUT /me/push-token` | user | Send after login and whenever the token or language changes |
 | `getNotifications` | `GET /me/notifications` | user | The app writes the texts from `type` |
 | `readNotifications` | `POST /me/notifications/read` | user | `{ "ids": [...] }` or `{ "all": true }` |
-| `createUpload` | `POST /uploads` | user | See below |
-| `completeUpload` | `POST /uploads/{id}/complete` | user | Checks the real file: 422 `form: imageType` or `resumeType`, 413 if too large |
+| `createUpload` | `POST /uploads` | user | See below. 403 `employersOnly` (`JOB_IMAGE`) or `seekersOnly` (`PORTFOLIO`, `RESUME`), 413 if too large, 429 `tooManyRequests` |
+| `completeUpload` | `POST /uploads/{id}/complete` | user | Checks the real file: 422 `form: imageType` or `resumeType`, 413 if too large; then start again with a new upload. 422 `uploadInvalid` if the file has not arrived or it is too late. Can be repeated |
 | `getResumeFile` | `GET /resumes/{id}` | user | The file itself, not JSON. 404 for everyone it was not sent to. |
 | `createReport` | `POST /reports` | user | Repeating it changes nothing |
 
 Employer endpoints come in a later version. Admin stays on the website.
 
 **Sending a file:** call `createUpload`, send the file to the `url` it returns with that `method` and those `headers`, call `completeUpload`, then use the id as `uploadId` (`setAvatar`, `setResume`) or in `portfolioUploadIds` (`saveWorkerProfile`). An unusable id gives 422 `uploadInvalid`. Images: JPEG, PNG or WebP up to 3 MB. CVs: PDF, DOC or DOCX up to 5 MB.
+
+- The body is the file's bytes, not a form (`multipart/form-data`). Send only the given headers, never the user's token: the address is not ours.
+- Send the file within 15 minutes, call `completeUpload` within an hour and use the id within a day. An id works once.
+- If sending fails, ask for a new address. The answer of storage has its own format; look only at the status (2xx is good).
+- A picture can come back smaller or as another type: the server draws it anew, without place and time. Convert HEIC to JPEG first.
 
 ## On the server
 

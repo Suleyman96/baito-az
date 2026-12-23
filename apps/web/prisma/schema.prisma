@@ -364,7 +364,10 @@ model Resume {
   ownerId      String
   currentOf    User?         @relation("CurrentResume")
   applications Application[]
-  data         Bytes
+  /// Path of the file in private storage. Older CVs have their bytes in `data` until
+  /// scripts/move-files-to-storage.ts has copied them; at least one of the two is set
+  storageKey   String?       @unique
+  data         Bytes?
   /// application/pdf, application/msword or the .docx type (checked from the file's bytes)
   mimeType     String
   /// Original file name, cleaned of paths
@@ -443,11 +446,13 @@ model Notification {
   @@index([offerId])
 }
 
-/// An uploaded picture, stored in the database (see src/lib/storage.ts).
-/// Either a user's profile photo or one of a job's images.
+/// An uploaded picture (see src/server/services/files.ts): a user's profile photo, one of a job's images, or a
+/// work sample. Never changed in place: replacing a picture creates a new row.
 model Image {
   id        String   @id @default(cuid())
-  data      Bytes
+  /// Path of the file in private storage, as for Resume; older pictures have their bytes in `data`
+  storageKey String? @unique
+  data      Bytes?
   /// image/jpeg, image/png or image/webp (checked from the file's bytes, not the name)
   mimeType  String
   size      Int
@@ -613,6 +618,17 @@ model Upload {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+/// A file in storage that must be deleted. Storage is not part of a database transaction, so what has to go is
+/// written here first: by triggers when an Image or Resume row is deleted in any way (see the migration), and by
+/// src/server/services/files.ts. Rows go when the file is gone; the daily task retries what failed
+model FileDeletion {
+  storageKey  String   @id
+  /// In the future for a file that is being written, or that may still arrive at its upload address
+  deleteAfter DateTime
+
+  @@index([deleteAfter])
 }
 
 enum ReportTarget {

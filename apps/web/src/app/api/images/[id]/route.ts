@@ -1,4 +1,4 @@
-import { readImage } from "@/lib/storage";
+import { openImage } from "@/server/services/files";
 
 /**
  * Serves an uploaded image. Ids are random and an image is never changed in place
@@ -6,10 +6,10 @@ import { readImage } from "@/lib/storage";
  */
 export async function GET(_request: Request, { params }: RouteContext<"/api/images/[id]">) {
   const { id } = await params;
-  const image = await readImage(id);
+  const image = await openImage(id);
   if (!image) return new Response("Not found", { status: 404 });
 
-  return new Response(image.data, {
+  return new Response(image.body, {
     headers: {
       "Content-Type": image.mimeType,
       "Cache-Control": "public, max-age=31536000, immutable",
