@@ -2,44 +2,19 @@
   "name": "baito-az",
   "version": "0.1.0",
   "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint",
-    "postinstall": "prisma generate",
-    "db:migrate": "prisma migrate dev",
-    "db:seed": "prisma db seed",
-    "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run"
-  },
-  "dependencies": {
-    "@prisma/adapter-pg": "^7.10.1",
-    "@prisma/client": "^7.10.1",
-    "bcryptjs": "^3.0.3",
-    "lucide-react": "^1.55.0",
-    "next": "16.4.6",
-    "pg": "^8.23.1",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "server-only": "^0.0.1",
-    "zod": "^4.6.5"
-  },
-  "devDependencies": {
-    "@tailwindcss/turbopack": "^4",
-    "@types/google.maps": "^3.66.6",
-    "@types/node": "^22.20.5",
-    "@types/pg": "^8.23.1",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "dotenv": "^18.0.7",
-    "eslint": "^9",
-    "eslint-config-next": "16.4.6",
-    "prisma": "^7.10.1",
-    "tailwindcss": "^4",
-    "tsx": "^4.23.15",
-    "typescript": "^5",
-    "vitest": "^5.0.3"
+    "dev": "npm run dev -w @baito/web",
+    "build": "npm run build -w @baito/web",
+    "start": "npm run start -w @baito/web",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:migrate": "npm run db:migrate -w @baito/web",
+    "db:seed": "npm run db:seed -w @baito/web"
   },
   "overrides": {
     "@prisma/config": {
