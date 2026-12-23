@@ -20,10 +20,24 @@ needs any special permission from the API. Start the website (`npm run dev`) fir
 Settings for development go into `apps/mobile/.env.local`; `.env.example` lists them:
 
 - `API_PROXY_TARGET`: where Metro finds the website's server
-- `EXPO_PUBLIC_MOCK_JOBS`: sample jobs while the job endpoints are being built. It is for development only: a
-  released app has no such code, and the build stops if a file of `src/dev` gets into it
+- `GOOGLE_MAPS_ANDROID_KEY`: see "The map"
 
 Restart the app after changing them.
+
+CVs go straight to the file storage: the API gives an address for one upload, and that request never carries the
+login. The website's server in development stores them on the computer itself.
+
+## The map
+
+- iPhones use Apple Maps, which needs no key. Browsers have no map and show a list instead.
+- Android uses Google Maps. Create a key for "Maps SDK for Android" in the Google Cloud Console, limit it to the
+  package `az.baito.app` and the app's signing certificate, and set `GOOGLE_MAPS_ANDROID_KEY` when building the app.
+  The key becomes part of the app, so the limits protect it, not secrecy. A build without a key shows a list of the
+  nearest jobs instead of the map. Expo Go has its own key.
+- The app asks for the position only after the user taps something that needs it, and says why first. The position is
+  rounded, stays in memory (`src/location/position.ts`) and is sent only in the `X-Position` header. The area of a map
+  search is part of an address, which servers log, so `src/map/areas.ts` puts it on a coarse grid.
+- A private person's job has only a rounded point. It is drawn with a circle, and without directions.
 
 ## Structure
 
@@ -33,10 +47,16 @@ Restart the app after changing them.
   phone's secure storage (`expo-secure-store`), and in a browser only until the page is reloaded
 - `src/storage`: small values kept on the phone. Never put a token, password or position there
 - `src/jobs`: loading, filtering and formatting jobs
+- `src/applications`: applying and the user's applications. An application status this version does not know is shown
+  with a general text (`status.ts`), and `src/api/responses.ts` lets it through
+- `src/me`: the user's account and CV
+- `src/location`: the user's position and the questions around it
+- `src/map`: the area, groups and availability of the map; it is drawn by `src/components/job-map.tsx`
 - `src/components`: shared interface pieces
 - `src/i18n`: texts in az, en, ja and ru. `az.ts` is the source
 - `src/theme`: colours and fonts, from `@baito/tokens`
-- `src/dev`: sample data for development
+- `src/test`: sample jobs for tests. The build stops if a file of this folder gets into a released app
+- `locales`: the texts of the phone's own questions, by language
 - `assets/fonts`: Manrope with the letters Ə and ₼, which it lacks. `scripts/build-fonts.py` adds them from
   the website's small font file and says how to run it
 

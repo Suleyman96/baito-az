@@ -63,6 +63,16 @@ describe("requests", () => {
     expect(sentHeaders(1).Authorization).toBe("Bearer secret-token");
   });
 
+  it("sends the position rounded, in its header and nowhere else", async () => {
+    fetchMock.mockImplementation(async () => answer(200, examples.getJobs));
+    const position = { latitude: 41.634812, longitude: 46.643391 };
+    await createClient()("getJobs", { query: { sort: "distance" }, position });
+    await createClient()("getJobs", { position: null });
+    expect(sentHeaders(0)["X-Position"]).toBe("41.635,46.643");
+    expect(fetchMock.mock.calls[0]![0]).toBe("https://api.test/api/v1/jobs?sort=distance");
+    expect(sentHeaders(1)).not.toHaveProperty("X-Position");
+  });
+
   it("puts values into the path safely", async () => {
     fetchMock.mockResolvedValue(answer(204));
     expect(await createClient()("deleteSession", { params: { id: "a/b" } })).toBeNull();
@@ -74,6 +84,16 @@ describe("failures", () => {
   it("rejects an answer that does not follow the contract", async () => {
     fetchMock.mockResolvedValue(answer(200, { items: [{ id: 5 }], nextCursor: null }));
     expect((await catchError(createClient()("getJobs"))).code).toBe("BAD_RESPONSE");
+  });
+
+  it("accepts an application status that is newer than the app", async () => {
+    const [application] = examples.getMyApplications.items;
+    fetchMock.mockResolvedValueOnce(answer(200, { items: [{ ...application, status: "ON_HOLD" }], nextCursor: null }));
+    expect((await createClient()("getMyApplications")).items[0]?.status).toBe("ON_HOLD");
+
+    const myApplication = { id: "a-1", status: "ON_HOLD", createdAt: "2026-12-24T10:00:00.000Z" };
+    fetchMock.mockResolvedValueOnce(answer(200, { ...examples.getJob, myApplication }));
+    expect((await createClient()("getJob", { params: { id: "x" } })).myApplication?.status).toBe("ON_HOLD");
   });
 
   it("reads the API's own errors, with fields and the time to wait", async () => {

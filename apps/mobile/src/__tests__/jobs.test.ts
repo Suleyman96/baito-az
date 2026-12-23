@@ -5,7 +5,7 @@ import { examples } from "@baito/contracts/examples";
 import { foldForSearch } from "@/components/option-list";
 import { dictionaries } from "@/i18n";
 import { categoryLook } from "@/jobs/categories";
-import { formatDate, formatDistance, formatHours, formatPay, formatPlace, isWithinDays } from "@/jobs/format-job";
+import { formatDate, formatDistance, formatFileSize, formatHours, formatPay, formatPlace, formatWalk, isWithinDays } from "@/jobs/format-job";
 import { changeFilters, countFilters, noFilters, readSearchParams, toJobsQuery, type JobFilters } from "@/jobs/job-filters";
 import { forgetSearch, recentSearches, rememberSearch } from "@/jobs/recent-searches";
 
@@ -50,6 +50,29 @@ describe("job formatting", () => {
     expect(formatPlace(yardJob, district)).toBe("Car, Zaqatala");
     expect(formatPlace(salesJob, district)).toBe("Zaqatala şəhəri");
     expect(formatPlace({ place: { district: "zaqatala", locationId: null, name: null } }, district)).toBe("Zaqatala");
+  });
+
+  it("names a town in the app's language, and once", () => {
+    const names: Record<string, string> = { sheki: "Shaki", qax: "Gakh" };
+    const district = (slug: string) => names[slug] ?? slug;
+    const place = (slug: string, name: string) => ({ place: { district: slug, locationId: 1, name } });
+    expect(formatPlace(place("sheki", "Şəki şəhəri"), district)).toBe("Shaki");
+    expect(formatPlace(place("sheki", "Şəki"), district)).toBe("Shaki");
+    expect(formatPlace(place("sheki", "Kiş"), district)).toBe("Kiş, Shaki");
+  });
+
+  it("guesses the walk to a place close by", () => {
+    expect(formatWalk({ distanceMeters: 640 }, az)).toBe("≈ 10 dəq piyada");
+    expect(formatWalk({ distanceMeters: 0 }, az)).toBe("≈ 1 dəq piyada");
+    expect(formatWalk({ distanceMeters: 2600 }, az)).toBeNull();
+    expect(formatWalk({ distanceMeters: null }, az)).toBeNull();
+  });
+
+  it("shows the size of a file", () => {
+    expect(formatFileSize(300, az)).toBe("1 KB");
+    expect(formatFileSize(245_000, az)).toBe("239 KB");
+    expect(formatFileSize(1_300_000, az)).toBe("1,2 MB");
+    expect(formatFileSize(1_300_000, en)).toBe("1.2 MB");
   });
 
   it("knows what is this week", () => {

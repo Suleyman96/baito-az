@@ -26,3 +26,45 @@ jest.mock("expo-localization", () => {
   const getLocales = jest.fn(() => [{ languageCode: "az" }]);
   return { getLocales, useLocales: getLocales };
 });
+
+// The phone knows nothing about where it is until a test says so
+jest.mock("expo-location", () => ({
+  Accuracy: { Balanced: 3 },
+  getForegroundPermissionsAsync: jest.fn(async () => ({ granted: false, canAskAgain: true })),
+  requestForegroundPermissionsAsync: jest.fn(async () => ({ granted: false, canAskAgain: false })),
+  getLastKnownPositionAsync: jest.fn(async () => null),
+  getCurrentPositionAsync: jest.fn(async () => null),
+}));
+
+jest.mock("react-native-maps", () => {
+  const { createElement, useImperativeHandle } = require("react");
+  const { Pressable, View } = require("react-native");
+  const animateToRegion = jest.fn();
+  function MapView({ ref, children, onRegionChangeComplete }) {
+    useImperativeHandle(ref, () => ({ animateToRegion }));
+    return createElement(View, { testID: "map", onRegionChangeComplete }, children);
+  }
+  const Marker = ({ children, coordinate, onPress, accessibilityLabel }) =>
+    createElement(Pressable, { testID: "pin", accessibilityRole: "button", accessibilityLabel, coordinate, onPress }, children);
+  const Circle = ({ center, radius }) => createElement(View, { testID: "circle", center, radius });
+  return { __esModule: true, default: MapView, Marker, Circle, animateToRegion };
+});
+
+jest.mock("expo-document-picker", () => ({ getDocumentAsync: jest.fn(async () => ({ canceled: true, assets: null })) }));
+
+jest.mock("expo-file-system", () => {
+  const upload = jest.fn(async () => ({ status: 200, body: "", headers: {} }));
+  const deleteFile = jest.fn();
+  class File {
+    constructor(uri) {
+      this.uri = uri;
+    }
+    upload(...input) {
+      return upload(this.uri, ...input);
+    }
+    delete() {
+      deleteFile(this.uri);
+    }
+  }
+  return { File, UploadType: { BINARY_CONTENT: 0 }, upload, deleteFile };
+});
