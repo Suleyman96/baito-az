@@ -9,7 +9,7 @@ import { useStrings, type Strings } from "@/i18n";
 import { useTheme } from "@/theme/theme";
 
 const tabs: { route: string; label: keyof Strings["tabs"]; icon: IconName }[] = [
-  { route: "index", label: "discover", icon: "home" },
+  { route: "(home)", label: "discover", icon: "home" },
   { route: "map", label: "map", icon: "map" },
   { route: "saved", label: "saved", icon: "heart" },
   { route: "applications", label: "applications", icon: "send" },

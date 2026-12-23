@@ -1,3 +1,4 @@
+import type { JobDetail } from "@baito/contracts";
 import { radius, spacing } from "@baito/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import type { ReactNode } from "react";
@@ -10,23 +11,28 @@ import { Icon } from "@/components/icon";
 import { IconButton } from "@/components/icon-button";
 import { Pay } from "@/components/pay";
 import { SaveButton } from "@/components/save-button";
-import { Screen } from "@/components/screen";
+import { LoadProblem } from "@/components/problem";
+import { Screen, useGoBack } from "@/components/screen";
 import { Text } from "@/components/text";
+import { ApiError } from "@/api/errors";
+import { useIsOnline } from "@/api/query-client";
 import { fill, useStrings, type Strings } from "@/i18n";
-import { formatDate, formatDistance } from "@/jobs/format-job";
-import { sampleJobs } from "@/jobs/sample-jobs";
-import type { Job } from "@/jobs/types";
+import { categoryLook } from "@/jobs/categories";
+import { formatDate, formatDistance, formatHours, formatPlace, type DistrictName } from "@/jobs/format-job";
+import { useDistrictName, useJob } from "@/jobs/queries";
 import { useTheme } from "@/theme/theme";
 
 export default function JobScreen() {
   const { id } = useLocalSearchParams<"/job/[id]">();
   const strings = useStrings();
   const router = useRouter();
-  const job = sampleJobs.find((candidate) => candidate.id === id);
+  const online = useIsOnline();
+  const { data: job, error, isLoading, refetch } = useJob(id);
 
-  if (!job) {
+  if (job) return <JobDetails job={job} />;
+  if (error instanceof ApiError && error.code === "NOT_FOUND") {
     return (
-      <Screen>
+      <Screen back>
         <EmptyState
           icon="search"
           title={strings.job.notFound}
@@ -36,30 +42,37 @@ export default function JobScreen() {
       </Screen>
     );
   }
-  return <JobDetails job={job} />;
+  return (
+    <Screen back>
+      <LoadProblem error={error} loading={online && isLoading} onRetry={refetch} />
+    </Screen>
+  );
 }
 
-function JobDetails({ job }: { job: Job }) {
+function JobDetails({ job }: { job: JobDetail }) {
   const strings = useStrings();
   const insets = useSafeAreaInsets();
   const { colors, category } = useTheme();
-  const tint = category(job.category);
+  const tint = category(categoryLook(job.category));
   const distance = formatDistance(job, strings);
+  const districtName = useDistrictName();
+  const facts = listFacts(job, strings, districtName);
+  const requirements = job.requirements?.split("\n").filter((line) => line.trim()) ?? [];
 
   return (
     <View style={[styles.page, { backgroundColor: colors.background }]}>
       <Cover job={job} />
       <ScrollView contentContainerStyle={styles.content}>
         <Text variant="label" style={{ color: tint.foreground }}>
-          {`${strings.employmentType[job.employmentType]} · ${strings.category[job.category]}`}
+          {`${strings.employmentType[job.employmentType]} · ${strings.category[categoryLook(job.category)]}`}
         </Text>
         <Text variant="heading" accessibilityRole="header" style={styles.title}>
           {job.title}
         </Text>
         <Pay job={job} variant="display" />
         <View style={[styles.facts, { backgroundColor: colors.surfaceSubtle }]}>
-          {listFacts(job, strings).map((fact) => (
-            <View key={fact.label} style={styles.fact} accessible>
+          {facts.map((fact) => (
+            <View key={fact.label} style={facts.length > 1 ? styles.fact : styles.onlyFact} accessible>
               <Text variant="small" color="textSecondary">
                 {fact.label}
               </Text>
@@ -78,16 +91,18 @@ function JobDetails({ job }: { job: Job }) {
         <Section title={strings.job.about}>
           <Text>{job.description}</Text>
         </Section>
-        <Section title={strings.job.requirements}>
-          {job.requirements.map((requirement) => (
-            <View key={requirement} style={styles.line}>
-              <Icon name="check" size={20} color={colors.textLink} strokeWidth={2.25} />
-              <Text style={styles.lineText}>{requirement}</Text>
-            </View>
-          ))}
-        </Section>
+        {requirements.length > 0 && (
+          <Section title={strings.job.requirements}>
+            {requirements.map((requirement, index) => (
+              <View key={index} style={styles.line}>
+                <Icon name="check" size={20} color={colors.textLink} strokeWidth={2.25} />
+                <Text style={styles.lineText}>{requirement}</Text>
+              </View>
+            ))}
+          </Section>
+        )}
         <Section title={strings.job.employer}>
-          <Text weight="600">{job.company}</Text>
+          <Text weight="600">{job.company.name}</Text>
         </Section>
       </ScrollView>
       <View
@@ -96,7 +111,7 @@ function JobDetails({ job }: { job: Job }) {
           { borderTopColor: colors.borderSubtle, paddingBottom: Math.max(insets.bottom, spacing.md) },
         ]}
       >
-        <Text variant="small" color="textSecondary" style={styles.footerNote}>
+        <Text variant="small" color="textSecondary" maxFontSizeMultiplier={1.4} style={styles.footerNote}>
           {strings.job.applySoon}
         </Text>
         <Button label={strings.job.apply} disabled />
@@ -105,22 +120,20 @@ function JobDetails({ job }: { job: Job }) {
   );
 }
 
-function Cover({ job }: { job: Job }) {
+function Cover({ job }: { job: JobDetail }) {
   const strings = useStrings();
-  const router = useRouter();
+  const goBack = useGoBack();
   const insets = useSafeAreaInsets();
-  const tint = useTheme().category(job.category);
-  // A link can open this screen first, with nothing to go back to
-  const goBack = () => (router.canGoBack() ? router.back() : router.replace("/"));
+  const tint = useTheme().category(categoryLook(job.category));
 
   return (
     <View style={[styles.cover, { height: 124 + insets.top, backgroundColor: tint.background }]}>
       <View style={[styles.art, { top: insets.top + spacing.xs }]}>
-        <Icon category={job.category} size={150} color={tint.foreground} strokeWidth={1.1} />
+        <Icon category={categoryLook(job.category)} size={150} color={tint.foreground} strokeWidth={1.1} />
       </View>
       <View style={[styles.coverButtons, { top: insets.top + spacing.xs }]}>
         <IconButton icon="back" label={strings.back} raised onPress={goBack} />
-        <SaveButton jobId={job.id} raised />
+        <SaveButton job={job} raised />
       </View>
     </View>
   );
@@ -137,17 +150,15 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function listFacts(job: Job, strings: Strings): { label: string; value: string }[] {
+function listFacts(job: JobDetail, strings: Strings, districtName: DistrictName): { label: string; value: string }[] {
   const facts = [];
-  if (job.date) facts.push({ label: strings.job.date, value: formatDate(job.date, strings).long });
-  if (job.schedule) facts.push({ label: strings.job.schedule, value: job.schedule });
-  if (job.startTime && job.endTime) {
-    facts.push({ label: strings.job.hours, value: `${job.startTime}–${job.endTime}` });
-  }
+  const hours = formatHours(job);
+  if (job.workStart) facts.push({ label: strings.job.date, value: formatDate(job.workStart, strings).long });
+  if (hours) facts.push({ label: strings.job.hours, value: hours });
   if (job.workersNeeded) {
     facts.push({ label: strings.job.workersNeeded, value: fill(strings.job.people, { count: job.workersNeeded }) });
   }
-  facts.push({ label: strings.job.address, value: job.place });
+  facts.push({ label: strings.job.address, value: job.address ?? formatPlace(job, districtName) });
   return facts;
 }
 
@@ -181,6 +192,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.tile,
   },
   fact: { width: "50%", paddingRight: spacing.sm, gap: 2 },
+  onlyFact: { width: "100%", gap: 2 },
   line: { flexDirection: "row", alignItems: "center", gap: spacing.xs, paddingVertical: spacing.xxs },
   lineText: { flex: 1 },
   section: { marginTop: spacing.xl, gap: spacing.xs },

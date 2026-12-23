@@ -1,64 +1,112 @@
+import type { JobCard } from "@baito/contracts";
+
 import { fill, type Strings } from "@/i18n";
 
-import type { Job } from "./types";
+import { categoryLook } from "./categories";
 
-const minutesPerDay = 24 * 60;
+type Pay = JobCard["pay"];
 
-function toMinutes(time: string): number {
-  const [hours = 0, minutes = 0] = time.split(":").map(Number);
-  return hours * 60 + minutes;
-}
+/** Azerbaijan is four hours ahead of UTC all year, and jobs are always shown in its time, wherever the phone is */
+const azerbaijanOffset = 4 * 60 * 60 * 1000;
+const toAzerbaijan = (moment: string | number) => new Date(new Date(moment).getTime() + azerbaijanOffset);
+const twoDigits = (value: number) => String(value).padStart(2, "0");
 
+/** "45", or "3,50" when it is not whole */
 function formatNumber(value: number, strings: Strings): string {
-  return String(value).replace(".", strings.format.decimalSeparator);
+  const text = Number.isInteger(value) ? String(value) : value.toFixed(2);
+  return text.replace(".", strings.format.decimalSeparator);
 }
 
-/** "45" or "450–550" */
-export function formatAmount(job: Job): string {
-  return job.payMax === undefined ? String(job.payMin) : `${job.payMin}–${job.payMax}`;
+/** "45 ₼" */
+export const formatMoney = (amount: number, strings: Strings) => `${formatNumber(amount, strings)}\u00A0₼`;
+
+/** "45 ₼", "450–600 ₼", "450 ₼-dan" or "Razılaşma ilə". A one-day job has one exact amount */
+export function formatPay({ pay, employmentType }: Pick<JobCard, "pay" | "employmentType">, strings: Strings): string {
+  const { min, max } = pay;
+  if (min !== null && max !== null) {
+    return min === max ? formatMoney(min, strings) : `${formatNumber(min, strings)}–${formatMoney(max, strings)}`;
+  }
+  if (min !== null) {
+    const amount = formatMoney(min, strings);
+    return employmentType === "ONE_DAY" ? amount : fill(strings.format.payFrom, { amount });
+  }
+  if (max !== null) return fill(strings.format.payUpTo, { amount: formatMoney(max, strings) });
+  return strings.format.payByAgreement;
 }
 
-/** "45 ₼" or "450–550 ₼" */
-export function formatPay(job: Job): string {
-  return `${formatAmount(job)}\u00A0₼`;
+export const isPayByAgreement = ({ min, max }: Pay) => min === null && max === null;
+
+/** "640 m", "3,4 km", with "≈" when the place is not exact; null without a distance */
+export function formatDistance({ distanceMeters, position }: JobCard, strings: Strings): string | null {
+  if (distanceMeters === null) return null;
+  const tenthsOfKm = Math.round(distanceMeters / 100);
+  const text =
+    distanceMeters < 950
+      ? fill(strings.format.metres, { count: Math.max(10, Math.round(distanceMeters / 10) * 10) })
+      : fill(strings.format.kilometres, {
+          count: String(tenthsOfKm >= 100 ? Math.round(tenthsOfKm / 10) : tenthsOfKm / 10).replace(
+            ".",
+            strings.format.decimalSeparator,
+          ),
+        });
+  return position?.approximate ? `≈ ${text}` : text;
 }
 
-export function formatDistance(job: Job, strings: Strings): string | null {
-  if (job.distanceKm === undefined) return null;
-  return fill(strings.format.kilometres, { count: formatNumber(job.distanceKm, strings) });
+/** How long a one-day job takes: "5 saat" */
+export const formatDuration = ({ durationHours }: JobCard, strings: Strings): string | null =>
+  durationHours === null ? null : fill(strings.format.hours, { count: durationHours });
+
+/** "09:00–14:00" */
+export function formatHours({ workStart, durationHours }: JobCard): string | null {
+  if (!workStart) return null;
+  const start = toAzerbaijan(workStart);
+  const time = (date: Date) => `${twoDigits(date.getUTCHours())}:${twoDigits(date.getUTCMinutes())}`;
+  if (durationHours === null) return time(start);
+  return `${time(start)}–${time(new Date(start.getTime() + durationHours * 60 * 60 * 1000))}`;
 }
 
-/** How long the work takes, e.g. "5 saat"; null when the times are not set */
-export function formatDuration(job: Job, strings: Strings): string | null {
-  if (!job.startTime || !job.endTime) return null;
-  let minutes = toMinutes(job.endTime) - toMinutes(job.startTime);
-  if (minutes <= 0) minutes += minutesPerDay;
-  const count = formatNumber(Math.round((minutes / 60) * 10) / 10, strings);
-  return fill(job.employmentType === "ONE_DAY" ? strings.format.hours : strings.format.hoursPerDay, { count });
-}
-
-export function formatDate(isoDate: string, strings: Strings) {
-  const [year = 0, month = 1, day = 1] = isoDate.split("-").map(Number);
+/** The calendar day in Azerbaijan */
+export function formatDate(moment: string, strings: Strings) {
+  const date = toAzerbaijan(moment);
   const { format } = strings;
-  // Built from its parts, so the phone's time zone cannot move it to another day
-  const weekday = format.weekdays[new Date(year, month - 1, day).getDay()] ?? "";
-  const monthShort = format.monthsShort[month - 1] ?? "";
+  const day = date.getUTCDate();
+  const month = date.getUTCMonth();
+  const monthShort = format.monthsShort[month] ?? "";
   return {
     day: String(day),
     monthShort,
     short: fill(format.dateShort, { day, month: monthShort }),
-    long: fill(format.dateLong, { day, month: format.months[month - 1] ?? "", weekday }),
+    long: fill(format.dateLong, {
+      day,
+      month: format.months[month] ?? "",
+      weekday: format.weekdays[date.getUTCDay()] ?? "",
+    }),
   };
 }
 
+export const isWithinDays = (moment: string, days: number, now = Date.now()) =>
+  new Date(moment).getTime() - now < days * 24 * 60 * 60 * 1000;
+
+export type DistrictName = (slug: string) => string;
+
+/** "Car, Zaqatala"; a district's own town is shown on its own: "Zaqatala şəhəri" */
+export function formatPlace({ place }: Pick<JobCard, "place">, districtName: DistrictName): string {
+  const district = districtName(place.district);
+  if (!place.name) return district;
+  return place.name.startsWith(district) ? place.name : `${place.name}, ${district}`;
+}
+
 /** Everything a job card says, as one sentence for screen readers */
-export function describeJob(job: Job, strings: Strings): string {
+export function describeJob(job: JobCard, strings: Strings, districtName: DistrictName): string {
+  const pay = formatPay(job, strings);
   return [
     job.title,
-    job.company,
-    job.date && formatDate(job.date, strings).long,
-    `${formatPay(job)} / ${strings.payPeriod[job.payPeriod]}`,
-    formatDistance(job, strings) ?? job.place,
+    strings.category[categoryLook(job.category)],
+    job.company.name,
+    job.workStart && formatDate(job.workStart, strings).long,
+    isPayByAgreement(job.pay) ? pay : `${pay} / ${strings.payPeriod[job.pay.period]}`,
+    formatPlace(job, districtName),
+    formatDistance(job, strings),
   ]
     .filter(Boolean)
     .join(", ");
