@@ -1,0 +1,45 @@
+# Testing
+
+| Kind | Where | Command (from the root) | Needs |
+|---|---|---|---|
+| Unit | `apps/web/src/lib/__tests__` | `npm test` | Nothing |
+| Integration: permissions, on a real database | `apps/web/tests/integration` | `npm run test:integration` | Test database |
+| End-to-end: the built site in a browser | `apps/web/tests/e2e` | `npm run test:e2e` | Test database, Google Chrome |
+
+## Test database
+
+Create one once, and point `DATABASE_URL` in `apps/web/.env` to it while you test:
+
+```bash
+createdb baito_e2e
+# apps/web/.env
+DATABASE_URL="postgresql://USER@localhost:5432/baito_e2e?schema=public"
+```
+
+**The end-to-end tests delete everything in it** and load the demo data again. So both kinds refuse to start unless the database is on this computer and its name ends in `_e2e` or `_test`. They create the tables themselves.
+
+No email is sent: the tests always run with an empty `RESEND_API_KEY`.
+
+## End-to-end tests
+
+`npm run test:e2e` builds the site, starts it on port 3984 and runs the tests at a desktop size and a phone size (390 px). Files named `*.desktop.spec.ts` or `*.phone.spec.ts` run at one size only.
+
+In `apps/web`, after a build:
+
+```bash
+npx playwright test                      # again, without building
+npx playwright test apply --headed       # one file, watching the browser
+npx playwright show-report               # the last report, with a recording of each failure
+```
+
+App changes only show after a new build.
+
+## Writing tests
+
+- Find elements by role and label, with texts from `src/i18n/dictionaries`, never by CSS class. How to open the account menu is only in `openAccountMenu` (`tests/e2e/helpers.ts`).
+- Tests run at the same time. Make your own user or job with a random name, and do not count things other tests add to.
+- A test that shows a real bug stays in, marked `test.fail()` with the reason, until the bug is fixed.
+
+## CI
+
+`.github/workflows/ci.yml` runs three jobs side by side: the checks without a database, the integration tests and the end-to-end tests. When an end-to-end test fails, the report is attached to the run as `playwright-report`.
