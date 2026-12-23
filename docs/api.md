@@ -111,6 +111,42 @@ Employer endpoints come in a later version. Admin stays on the website.
 
 **Sending a file:** call `createUpload`, send the file to the `url` it returns with that `method` and those `headers`, call `completeUpload`, then use the id as `uploadId` (`setAvatar`, `setResume`) or in `portfolioUploadIds` (`saveWorkerProfile`). An unusable id gives 422 `uploadInvalid`. Images: JPEG, PNG or WebP up to 3 MB. CVs: PDF, DOC or DOCX up to 5 MB.
 
+## On the server
+
+```
+src/app/api/v1/**/route.ts   one line per endpoint: names it and calls a service
+src/server/api/              shared by all endpoints: login, checks, errors, headers
+src/server/services/         the rules, also used by the website's server actions
+```
+
+To add an endpoint that is in the contract:
+
+1. Write a service in `src/server/services`. It takes a `Viewer` and checked input, and returns `ok(data)` or `fail(code, fields)`. Permission checks belong here. No cookies, forms, redirects or refresh.
+2. Add its route file. `endpoint()` reads the login rule, query, body, status and response from the contract; `route()` answers 404 in JSON for the other methods.
+
+   ```ts
+   export const { GET, POST, PUT, PATCH, DELETE } = route({
+     GET: endpoint("getSessions", ({ viewer }) => listSessions(viewer)),
+   });
+   ```
+
+3. If a website form does the same thing, let its server action call the service too.
+4. Add tests to `apps/web/tests/integration` (`npm run test:integration`; `DATABASE_URL` must be a local database for testing).
+
+Answers are `no-store` unless the endpoint sets `publicCache`. An unexpected error gives 500 and a log line with the same `requestId`, never with what was sent.
+
+**Limits** (`src/server/services/rate-limit.ts`), counted in PostgreSQL and shared by the website and the API:
+
+| | Per account | Per IP address |
+|---|---|---|
+| Failed logins | 10 in 15 minutes | 100 in 15 minutes |
+| Sign-ups | 10 per hour | 30 per hour |
+| Password resets | 5 per hour (and 3 emails) | 30 per hour |
+
+"Account" is the email or phone sent, registered or not. Only hashes are stored, and they are removed after the window.
+
+**The IP address** comes from `x-vercel-forwarded-for`, which Vercel writes itself, and only when `VERCEL` is set. So on Vercel, keep "Automatically expose System Environment Variables" on and put no other proxy in front. On another host no header is trusted until `CLIENT_IP_HEADER` names the one its proxy always sets; without it only the limits per account work, and the log says so once.
+
 ## Changing the contract
 
 Old app versions stay on phones for months, so within `v1`:

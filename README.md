@@ -66,6 +66,7 @@ On Vercel, set the project's root directory to `apps/web`.
 - **i18n without a library.** All routes live under `app/[lang]`. `apps/web/src/proxy.ts` redirects `/` to the best locale. Translations are plain JSON in `apps/web/src/i18n/dictionaries`, and each dictionary is typed against the Azerbaijani one, so a missing key is a compile error.
 - **Partial prerendering.** The page shell (header, titles, filters' labels) is prerendered at build time per language. Database-driven parts stream in at request time inside `<Suspense>`.
 - **Sessions without a library.** Login creates a random token stored in an `httpOnly` cookie; the database keeps only its SHA-256 hash, so a leaked database cannot be used to log in. Logging out deletes the row. Passwords are hashed with bcrypt, and a wrong login returns the same message whether the account exists or not.
+- **One service layer.** The rules for login, sign-up and passwords are in `apps/web/src/server/services`; the website's server actions and the mobile API (`/api/v1`, see `docs/api.md`) both call them. The app's token works only as a Bearer header and the website's only as a cookie.
 - **Phone numbers are normalized** (`050 123 45 67`, `+994 50 123-45-67` → `+994501234567`) before saving and before login, so any common way of writing the number works.
 - **Images live in PostgreSQL** (`Image` table, served by `/api/images/[id]` with year-long caching). No extra storage service is needed; all access goes through `apps/web/src/lib/storage.ts`, so moving to S3/R2 is a one-file change.
 - **Private CVs.** CVs are served only by `/api/resumes/[id]`, which checks the session on every request: the owner, admins, and employers the CV was sent to with an application. Everyone else gets 404. A replaced CV is a new record, so employers keep the version they received.
@@ -118,5 +119,6 @@ All demo accounts use the password `demo1234`. The job seeker can also log in wi
 | `npm run dev` | Start the dev server |
 | `npm run build` | Production build |
 | `npm test` | Unit tests |
+| `npm run test:integration` | API tests against PostgreSQL; `DATABASE_URL` must be a local database named `*_api`, `*_e2e` or `*_test` |
 | `npm run lint` / `npm run typecheck` | Static checks |
 | `npm run db:migrate` / `npm run db:seed` | Database migrations / demo data |
