@@ -863,7 +863,7 @@
     }
   },
   "offers": {
-    "button": "Contact",
+    "button": "Send an offer",
     "dialogTitle": "Contact {name}",
     "close": "Close",
     "siteTitle": "Job offer through the site",
