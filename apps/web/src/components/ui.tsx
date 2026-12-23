@@ -4,13 +4,14 @@ import type { ReactNode } from "react";
 
 /** Text inputs, selects and textareas */
 export const inputClass =
-  "w-full rounded-xl border border-line-strong bg-surface px-3.5 py-2.5 text-base outline-none transition placeholder:text-muted/70 focus:border-accent focus:ring-4 focus:ring-accent/15 aria-invalid:border-error aria-invalid:focus:ring-error/15";
+  "min-h-13 w-full rounded-control border border-line-strong bg-surface px-3.5 py-2.5 text-base outline-none transition placeholder:text-token-text-placeholder focus:border-accent focus:ring-4 focus:ring-accent/20 aria-invalid:border-error aria-invalid:focus:ring-error/20";
+
+const button =
+  "inline-flex min-h-12.5 items-center justify-center gap-2 rounded-control border border-transparent py-2 font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-token-text-placeholder";
 
 export const buttonClass = {
-  primary:
-    "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand px-5 py-2.5 font-semibold text-on-brand transition hover:bg-brand-strong focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/30 disabled:opacity-60",
-  secondary:
-    "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface px-4 py-2 font-medium transition hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/20",
+  primary: `${button} bg-brand px-5 text-on-brand hover:bg-brand-strong`,
+  secondary: `${button} bg-token-action-quiet px-4 text-token-on-action-quiet hover:border-accent hover:text-accent`,
 };
 
 /**
@@ -20,7 +21,7 @@ export const buttonClass = {
 export function Field({ label, hint, error, required, children }: { label: string; hint?: string; error?: string; required?: boolean; children: ReactNode }) {
   return (
     <label className="block space-y-1.5">
-      <span className="text-sm font-semibold">
+      <span className="text-label">
         {label}
         {required && (
           <span className="text-error" aria-hidden>
@@ -31,7 +32,7 @@ export function Field({ label, hint, error, required, children }: { label: strin
       </span>
       {children}
       {error ? (
-        <span className="block text-sm text-error">{error}</span>
+        <span className="block text-sm font-semibold text-error">{error}</span>
       ) : (
         hint && <span className="block text-xs text-muted">{hint}</span>
       )}
@@ -39,5 +40,5 @@ export function Field({ label, hint, error, required, children }: { label: strin
   );
 }
 
-/** White rounded panel used for forms and lists */
-export const cardClass = "rounded-2xl border border-line bg-surface shadow-[0_4px_14px_rgba(23,32,51,0.06)]";
+/** Rounded panel with a thin border, used for forms and lists */
+export const cardClass = "rounded-card border border-line bg-surface";

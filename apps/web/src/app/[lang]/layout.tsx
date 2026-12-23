@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Montserrat, Noto_Sans } from "next/font/google";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -13,13 +12,10 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { THEME_SCRIPT, ThemeToggle } from "@/components/ThemeToggle";
 import { UserMenu } from "@/components/UserMenu";
 import { site } from "@/config/site";
+import { fontVariables } from "@/fonts";
 import { hasLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import "./globals.css";
-
-// latin-ext covers Azerbaijani letters (ə, ğ, ş); Japanese uses the system's Japanese font
-const display = Montserrat({ subsets: ["latin", "latin-ext", "cyrillic"], weight: ["600", "700", "800"], variable: "--font-display" });
-const body = Noto_Sans({ subsets: ["latin", "latin-ext", "cyrillic"], variable: "--font-body" });
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -55,7 +51,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
 
   return (
     // The inline script sets data-theme on <html> before React hydrates, hence suppressHydrationWarning
-    <html lang={lang} className={`h-full antialiased ${display.variable} ${body.variable}`} suppressHydrationWarning>
+    <html lang={lang} className={`h-full antialiased ${fontVariables}`} suppressHydrationWarning>
       <head>
         {/* Applies the saved theme before the first paint, so the page does not flash */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
