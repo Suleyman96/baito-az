@@ -20,6 +20,7 @@ export const companyDetailSchema = companyCardSchema.extend({
   /** User id of the owner, for reports */
   ownerId: idSchema,
   phone: z.string().nullable(),
+  /** null for a private person, except for themselves and admins on the website */
   address: z.string().nullable(),
   position: positionSchema.nullable(),
   socialLinks: z.array(socialLinkSchema),

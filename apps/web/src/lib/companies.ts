@@ -4,7 +4,8 @@ import { DISTRICT_SLUGS } from "@/config/site";
 import { db } from "@/lib/db";
 import { cardInclude, visible } from "@/lib/jobs";
 import { socialSelect } from "@/lib/social-links";
-
+import { getVisibleAddress } from "@/server/services/company-address";
+import type { Viewer } from "@/server/services/result";
 
 /** Companies with at least one listed job, most active first. Blocked users' companies are left out. */
 export async function getCompaniesWithJobs() {
@@ -31,11 +32,14 @@ export async function getCompaniesWithJobs() {
     .sort((a, b) => b.jobCount - a.jobCount || a.name.localeCompare(b.name));
 }
 
-/** One company and its listed jobs, or null (missing, or its owner is blocked). */
-export async function getCompany(id: string) {
+/**
+ * One company and its listed jobs, or null (missing, or its owner is blocked). `viewer` decides whether a private
+ * person's address is in it; without one it is not.
+ */
+export async function getCompany(id: string, viewer: Pick<Viewer, "id" | "role"> | null = null) {
   await connection();
   const now = new Date();
-  return db.company.findFirst({
+  const company = await db.company.findFirst({
     where: { id, owner: { blockedAt: null, deletedAt: null } },
     select: {
       id: true,
@@ -50,6 +54,7 @@ export async function getCompany(id: string) {
       jobs: { where: visible(now), orderBy: { createdAt: "desc" }, include: cardInclude },
     },
   });
+  return company && { ...company, address: await getVisibleAddress(viewer, { ...company, ownerId: company.owner.id }) };
 }
 
 /** Number of listed jobs per category slug. */

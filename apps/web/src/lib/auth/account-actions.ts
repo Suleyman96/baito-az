@@ -1,6 +1,5 @@
 "use server";
 
-import bcrypt from "bcryptjs";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { Prisma } from "@/generated/prisma/client";
@@ -11,6 +10,7 @@ import { approximatePoint, storedPoint } from "@/lib/geo";
 import type { ImageErrorKey } from "@/lib/images";
 import { parseSocialLinks, SOCIAL_KINDS } from "@/lib/social-links";
 import { readUploadedImages } from "@/lib/storage";
+import * as me from "@/server/services/me";
 import * as passwords from "@/server/services/passwords";
 import { softDeleteUser } from "./delete-account";
 import { deleteSession, getViewer } from "./session";
@@ -37,19 +37,10 @@ export async function updateAccount(_prev: AccountFormState, formData: FormData)
   const parsed = accountSchema.safeParse(values);
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values };
 
-  try {
-    await db.user.update({
-      where: { id: user.id },
-      // null clears a contact the user removed
-      data: { name: parsed.data.name, email: parsed.data.email ?? null, phone: parsed.data.phone ?? null },
-    });
-  } catch (e) {
-    // Unique constraint: another account already uses this email or phone
-    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
-      return { errors: JSON.stringify(e.meta ?? {}).includes("phone") ? { phone: "phoneTaken" } : { email: "emailTaken" }, values };
-    }
-    throw e;
-  }
+  // null clears a contact the user removed
+  const { name, email = null, phone = null } = parsed.data;
+  const result = await me.updateAccount(user, { name, email, phone });
+  if (!result.ok) return { errors: result.fields ?? {}, values };
   refresh();
   return { errors: {}, values, saved: true };
 }
@@ -116,7 +107,11 @@ export async function changePassword(_prev: AccountFormState, formData: FormData
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values: {} };
 
   const result = await passwords.changePassword(viewer, parsed.data);
-  if (!result.ok) return { errors: result.fields ?? {}, values: {} };
+  if (!result.ok) {
+    const { form, ...errors } = result.fields ?? {};
+    // This form has no place for a general error, so "too many attempts" is shown at the current password
+    return { errors: form ? { currentPassword: form } : errors, values: {} };
+  }
   return { errors: {}, values: {}, saved: true };
 }
 
@@ -160,10 +155,9 @@ export async function deleteAccount(_prev: AccountFormState, formData: FormData)
   if (formData.get("confirm") !== "on") return { errors: { confirm: "confirmRequired" }, values: {} };
 
   const password = String(formData.get("password") ?? "");
-  const { passwordHash } = await db.user.findUniqueOrThrow({ where: { id: user.id }, select: { passwordHash: true } });
-  if (!password || !(await bcrypt.compare(password, passwordHash))) {
-    return { errors: { password: "currentPasswordWrong" }, values: {} };
-  }
+  if (!password) return { errors: { password: "currentPasswordWrong" }, values: {} };
+  const checked = await passwords.checkCurrentPassword(user, password, "password");
+  if (!checked.ok) return { errors: checked.fields ?? {}, values: {} };
 
   await softDeleteUser(user.id);
   await deleteSession();

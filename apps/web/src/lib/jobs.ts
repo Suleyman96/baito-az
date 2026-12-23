@@ -4,6 +4,8 @@ import { db } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { DISTRICT_SLUGS } from "@/config/site";
 import type { JobFilters } from "@/lib/filters";
+import { getVisibleAddress } from "@/server/services/company-address";
+import type { Viewer } from "@/server/services/result";
 
 export const PAGE_SIZE = 10;
 
@@ -77,10 +79,11 @@ export async function searchJobs(filters: JobFilters, { excludeOneDay = false, d
   return { jobs, total, pageCount: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
 }
 
-export async function getActiveJob(id: string) {
+/** A listed job for its page. `viewer` decides whether a private person's address is in it; without one it is not. */
+export async function getActiveJob(id: string, viewer: Pick<Viewer, "id" | "role"> | null = null) {
   // Whether a job is still listed depends on the current time, so this runs per request
   await connection();
-  return db.job.findFirst({
+  const job = await db.job.findFirst({
     where: { id, ...visible(new Date()) },
     include: {
       company: { include: { owner: { select: { avatarId: true } } } },
@@ -89,6 +92,7 @@ export async function getActiveJob(id: string) {
       images: { select: { id: true }, orderBy: { position: "asc" } },
     },
   });
+  return job && { ...job, company: { ...job.company, address: await getVisibleAddress(viewer, job.company, id) } };
 }
 
 export function getFilterOptions() {

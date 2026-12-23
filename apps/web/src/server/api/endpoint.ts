@@ -28,6 +28,12 @@ export type Context<Key extends EndpointKey> = {
 
 type RouteHandler = (request: Request, context: { params: Promise<unknown> }) => Promise<Response>;
 
+/** What a route gives back. `existing`: the request made nothing new, so 201 becomes 200 */
+type Answer<Data> = Result<Data> | { ok: true; data: Data; existing: true };
+
+/** For a repeated request: the answer is what an earlier one made */
+export const okExisting = <Data>(data: Data) => ({ ok: true as const, data, existing: true as const });
+
 type Options = {
   /** Cache-Control of a successful answer that is the same for everyone. Everything else is "no-store" */
   publicCache?: string;
@@ -47,7 +53,7 @@ async function authenticate(headers: Headers, auth: Endpoints[EndpointKey]["auth
 }
 
 /** The handler of one endpoint: `export const { GET, ... } = route({ GET: endpoint("getMe", ...) })`. */
-export function endpoint<Key extends EndpointKey>(key: Key, handle: (context: Context<Key>) => Promise<Result<ResponseOf<Key>>>, { publicCache }: Options = {}): RouteHandler {
+export function endpoint<Key extends EndpointKey>(key: Key, handle: (context: Context<Key>) => Promise<Answer<ResponseOf<Key>>>, { publicCache }: Options = {}): RouteHandler {
   const definition: { auth: Endpoints[EndpointKey]["auth"]; status: number; query?: z.ZodType; body?: z.ZodType; response: z.ZodType | null } = endpoints[key];
 
   return async (request, context) => {
@@ -81,7 +87,8 @@ export function endpoint<Key extends EndpointKey>(key: Key, handle: (context: Co
       const result = await handle(input as Context<Key>);
       if (!result.ok) return errorResponse(result, requestId);
       // Checked on the way out too: fields that are not in the contract are dropped, and a wrong answer is our error
-      return dataResponse(definition.response?.parse(result.data), definition.status, publicCache);
+      const status = "existing" in result ? 200 : definition.status;
+      return dataResponse(definition.response?.parse(result.data), status, publicCache);
     } catch (error) {
       // Never the request itself: it can hold a password, a token or the user's position
       console.error(`API error ${requestId} ${key}:`, describeError(error));

@@ -66,6 +66,7 @@ export const privacyPolicy: LegalDocument = {
         {
           list: [
             "Hər kəs (hesabı olmayanlar da daxil olmaqla): moderasiyadan keçmiş elanları və onlardakı əlaqə telefonunu (elanda ayrıca telefon yoxdursa, şirkətin telefonunu); şirkət səhifəsini – adı, loqosu, təsviri, telefonu, ünvanı, xəritədəki yeri və sosial linkləri; profillərdəki rəyləri.",
+            "Fərdi işəgötürənin (şirkət adı göstərməyən şəxsin) yazdığı ünvan hər kəsə açıq deyil: onu yalnız özü, saytın administratorları və işə qəbul etdiyi namizəd görür – namizəd iş tamamlanana qədər. Digərləri yalnız kəndi və ya şəhəri və xəritədəki təxmini yeri görür.",
             "İşçi profili: yalnız «Profilimi «İş axtaranlar» səhifəsində göstər» seçimini aktiv etdikdə iş axtaranlar kataloqunda və açıq profil səhifəsində hər kəsə görünür. Açıq profildə adınız, şəkliniz, işçi profilinin sahələri, portfolio şəkilləri və əlavə etdiyiniz sosial linklər göstərilir. E-poçt ünvanınız və telefon nömrəniz açıq profildə göstərilmir. Gizli profili yalnız siz görürsünüz.",
             "Müraciət etdiyiniz işəgötürən: adınızı, şəklinizi, telefon nömrənizi və e-poçtunuzu, müraciət mesajınızı və müraciətlə göndərilmiş CV-ni görür.",
             "CV: yalnız sizə, müraciət göndərdiyiniz işəgötürənlərə və saytın administratorlarına açıqdır. Digər hər kəs üçün bağlıdır və axtarış sistemlərində göstərilmir.",

@@ -1,12 +1,16 @@
 import { expect, test } from "@playwright/test";
-import { demo, en, jobLink, logIn, otherPerson, searchFor } from "./helpers";
+import { demo, en, jobLink, logIn, newPerson, otherPerson, register, searchFor } from "./helpers";
 
+const JOB = "Bağda ağac budama";
+const ADDRESS = "Gizli küçə 7, Zaqatala";
 const exact = { latitude: "41.627431", longitude: "46.636829" };
 
-test("a private employer's public page shows no exact map point", async ({ page, browser }) => {
+test("a private employer's exact map point and address are not public; the accepted job seeker gets the address", async ({ page, browser }) => {
   await logIn(page, demo.privatePerson);
   await page.goto("/en/account");
   const company = page.getByRole("main").locator("form").filter({ has: page.getByRole("textbox", { name: en.account.companyPhone }) });
+  await expect(company.getByText(en.account.addressHint)).toBeVisible();
+  await company.getByRole("textbox", { name: en.account.address }).fill(ADDRESS);
   // Tests have no Google Maps key, so the point goes straight into the fields that the map fills in
   for (const [name, value] of Object.entries(exact)) {
     await company.locator(`input[name="${name}"]`).evaluate((input: HTMLInputElement, v) => (input.value = v), value);
@@ -15,13 +19,13 @@ test("a private employer's public page shows no exact map point", async ({ page,
   await expect(company.getByText(en.account.saved)).toBeVisible();
 
   const visitor = await otherPerson(browser, page);
-  await searchFor(visitor, "Bağda ağac budama");
-  await jobLink(visitor, "Bağda ağac budama").click();
+  await searchFor(visitor, JOB);
+  await jobLink(visitor, JOB).click();
   // Rows of the list name the employer too, so be sure that this is the job's own page
-  await expect(visitor.getByRole("heading", { level: 1, name: "Bağda ağac budama" })).toBeVisible();
-  const address = visitor.getByRole("link", { name: "Kamran Əliyev", exact: true });
-  await expect(address).toBeVisible();
-  const pages = [visitor.url(), (await address.getAttribute("href"))!];
+  await expect(visitor.getByRole("heading", { level: 1, name: JOB })).toBeVisible();
+  const profile = visitor.getByRole("link", { name: "Kamran Əliyev", exact: true });
+  await expect(profile).toBeVisible();
+  const pages = [visitor.url(), (await profile.getAttribute("href"))!];
   for (const url of pages) {
     await visitor.goto(url);
     await expect(visitor.getByText(en.companies.approximateLocation)).toBeVisible();
@@ -30,7 +34,31 @@ test("a private employer's public page shows no exact map point", async ({ page,
     const source = await (await visitor.request.get(url)).text();
     expect(source).toContain("Kamran");
     expect(source).not.toMatch(/41\.627|46\.636/);
+    expect(source).not.toContain("Gizli");
   }
+
+  // An applicant sees the address only after they are accepted
+  const seeker = await otherPerson(browser, page);
+  const person = newPerson();
+  await register(seeker, person);
+  await seeker.goto(pages[0]);
+  await seeker.getByRole("button", { name: en.apply.submit, exact: true }).click();
+  await expect(seeker.getByText(en.apply.already)).toBeVisible();
+  const readAsSeeker = async (url: string) => (await seeker.request.get(url)).text();
+  for (const url of [...pages, "/en/my/applications"]) expect(await readAsSeeker(url)).not.toContain("Gizli");
+
+  await page.goto("/en/my/applications");
+  await page.getByRole("link", { name: person.name }).click();
+  await page.getByRole("combobox", { name: en.applications.changeStatus }).selectOption({ label: en.applications.status.ACCEPTED });
+  await page.getByRole("button", { name: en.applications.save, exact: true }).click();
+  await expect(page.getByText(en.applications.status.ACCEPTED, { exact: true }).filter({ visible: true }).first()).toBeVisible();
+
+  await seeker.goto("/en/my/applications");
+  await expect(seeker.getByRole("listitem").filter({ hasText: JOB })).toContainText(ADDRESS);
+  await seeker.goto(pages[0]);
+  await expect(seeker.getByText(ADDRESS)).toBeVisible();
+  for (const url of pages) expect(await (await visitor.request.get(url)).text()).not.toContain("Gizli");
+  await seeker.context().close();
 
   // A company does show its exact place, so the checks above look for the right things
   await searchFor(visitor, "Kassir");

@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { addressForApplicant, addressRuleSelect } from "@/server/services/company-address";
 
 // Every employer query filters by the job's owner, so an employer only ever reads applications to their own jobs
 
@@ -10,9 +11,9 @@ export function getMyApplication(jobId: string, userId: string) {
   return db.application.findUnique({ where: { jobId_userId: { jobId, userId } }, select: { status: true, createdAt: true } });
 }
 
-/** A job seeker's own applications, newest first. */
-export function getSeekerApplications(userId: string) {
-  return db.application.findMany({
+/** A job seeker's own applications, newest first. `address`: where to go, once a private person accepted them. */
+export async function getSeekerApplications(userId: string) {
+  const applications = await db.application.findMany({
     where: { userId },
     orderBy: { createdAt: "desc" },
     select: {
@@ -21,8 +22,12 @@ export function getSeekerApplications(userId: string) {
       createdAt: true,
       updatedAt: true,
       resume: { select: { fileName: true } },
-      job: { select: { id: true, title: true, status: true, company: { select: { name: true } } } },
+      job: { select: { id: true, title: true, status: true, company: { select: { name: true, ...addressRuleSelect.job.select.company.select } } } },
     },
+  });
+  return applications.map((application) => {
+    const { id, title, status, company } = application.job;
+    return { ...application, address: addressForApplicant(application), job: { id, title, status, company: { name: company.name } } };
   });
 }
 
