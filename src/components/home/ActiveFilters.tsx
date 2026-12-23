@@ -3,12 +3,13 @@ import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { filtersHref, type JobFilters } from "@/lib/filters";
-import { districtName, t } from "@/lib/format";
+import { districtName, formatAmount, t } from "@/lib/format";
 
 /** Applied filters as chips; × removes one, "Clear" removes all. */
 export function ActiveFilters({ lang, dict, filters, villageName }: { lang: Locale; dict: Dictionary; filters: JobFilters; villageName?: string }) {
   const payLabel = { MONTH: dict.postJob.payMonth, DAY: dict.postJob.payDay, HOUR: dict.postJob.payHour, JOB: dict.postJob.payJob };
-  const { payMin: min, payMax: max } = filters;
+  const min = filters.payMin && formatAmount(filters.payMin, lang);
+  const max = filters.payMax && formatAmount(filters.payMax, lang);
   // "200–500 AZN", "200+ AZN" or "≤ 500 AZN"
   const range = min && max ? `${min}–${max} AZN` : min ? `${min}+ AZN` : max ? `≤ ${max} AZN` : "";
 
