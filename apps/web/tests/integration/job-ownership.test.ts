@@ -40,6 +40,19 @@ describe("who can post and edit a job", () => {
     expect(await getActiveJob(job.id)).toBeNull();
   });
 
+  it("saves the requirements, removes emptied ones, and keeps the text when it is too long", async () => {
+    const job = await createJob(employer);
+    await actAs(employer);
+    edited.set("requirements", " Driving licence\r\nOwn tools ");
+    await redirectOf(updateJob(job.id, undefined, edited));
+    expect((await jobNow(job)).requirements).toBe("Driving licence\nOwn tools");
+    edited.set("requirements", "x".repeat(2001));
+    expect(await updateJob(job.id, undefined, edited)).toMatchObject({ errors: { requirements: "requirementsLong" }, values: { requirements: "x".repeat(2001) } });
+    edited.set("requirements", "");
+    await redirectOf(updateJob(job.id, undefined, edited));
+    expect((await jobNow(job)).requirements).toBeNull();
+  });
+
   it("refuses everyone else", async () => {
     const job = await createJob(employer);
     const cases: [{ id: string } | null, string][] = [

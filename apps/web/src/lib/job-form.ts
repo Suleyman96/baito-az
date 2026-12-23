@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { normalizePhone } from "@/lib/auth/validation";
 import { checkEndDate, oneDayExpiry, type EndDateError } from "@/lib/job-expiry";
-import { cleanText, isJobTitle, parseAmount, squeezeSpaces } from "@/lib/validation-rules";
+import { cleanText, isJobTitle, MAX_JOB_REQUIREMENTS, parseAmount, squeezeSpaces } from "@/lib/validation-rules";
 
 // Error messages are dictionary keys (postJob.errors.*), translated in the form
 export type JobFormErrorKey =
@@ -17,6 +17,7 @@ export type JobFormErrorKey =
   | "dateTooFar"
   | "durationInvalid"
   | "workersInvalid"
+  | "requirementsLong"
   | EndDateError;
 
 // Azerbaijan has no daylight saving time, so local time is always UTC+4
@@ -42,6 +43,8 @@ const schema = z
     employmentType: z.enum(["FULL_TIME", "PART_TIME", "ONE_DAY"]).catch("FULL_TIME"),
     title: z.string().transform((v) => squeezeSpaces(cleanText(v))).refine(isJobTitle, "titleRequired"),
     description: z.string().transform(cleanText).pipe(z.string().min(10, "descriptionRequired").max(3000, "descriptionRequired")),
+    /** Optional, one per line */
+    requirements: z.string().default("").transform(cleanText).pipe(z.string().max(MAX_JOB_REQUIREMENTS, "requirementsLong")).transform((v) => v || null),
     categoryId: z.coerce.number({ message: "categoryRequired" }).int().positive("categoryRequired"),
     locationId: z.coerce.number({ message: "locationRequired" }).int().positive("locationRequired"),
     contactPhone: z.string().transform((v, ctx) => {
@@ -70,6 +73,7 @@ export type JobFormData = {
   employmentType: "FULL_TIME" | "PART_TIME" | "ONE_DAY";
   title: string;
   description: string;
+  requirements: string | null;
   categoryId: number;
   locationId: number;
   contactPhone: string;
@@ -140,6 +144,7 @@ export function parseJobForm(input: Record<string, unknown>, now = new Date()): 
       employmentType: type,
       title: d.title,
       description: d.description,
+      requirements: d.requirements,
       categoryId: d.categoryId,
       locationId: d.locationId,
       contactPhone: d.contactPhone,
@@ -174,6 +179,7 @@ export function jobToFormValues(job: StoredJob, { copy = false } = {}): Record<s
     employmentType: job.employmentType,
     title: job.title,
     description: job.description,
+    requirements: job.requirements ?? "",
     categoryId: String(job.categoryId),
     district: job.location.district.slug,
     locationId: String(job.locationId),
