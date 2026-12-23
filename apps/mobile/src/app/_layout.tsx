@@ -18,7 +18,7 @@ import { useTheme } from "@/theme/theme";
 
 SplashScreen.preventAutoHideAsync();
 
-// A link straight to a job or to the login still has the tabs behind it
+// The app starts with the tabs, not with the first group of the alphabet, and a link to a job has them behind it
 export const unstable_settings = { anchor: "(tabs)" };
 
 /** What the phone has kept, read before the first screen so that nothing jumps when it arrives */
@@ -73,9 +73,7 @@ function Navigation() {
   return (
     <ThemeProvider value={navigationTheme}>
       <StatusBar style="auto" />
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(auth)" options={{ presentation: "modal" }} />
-      </Stack>
+      <Stack screenOptions={{ headerShown: false }} />
       {updateRequired && (
         // Over the navigation rather than instead of it, which expo-router needs to stay mounted
         <View style={StyleSheet.absoluteFill}>
