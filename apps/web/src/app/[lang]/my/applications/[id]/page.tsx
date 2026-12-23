@@ -1,11 +1,13 @@
-import { ArrowLeft, Download, Eye, FileText, Mail, Phone } from "lucide-react";
+import { Download, Eye, FileText, Mail, Phone } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ApplicationStatusBadge } from "@/components/ApplicationStatusBadge";
 import { Avatar } from "@/components/Avatar";
-import { JobGridSkeleton } from "@/components/Skeletons";
-import { buttonClass, inputClass } from "@/components/ui";
+import { BackLink } from "@/components/BackLink";
+import { PanelsSkeleton } from "@/components/Skeletons";
+import { buttonClass, cardClass, cardPadding, Field, inputClass, linkClass, noticeClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { updateApplicationStatus } from "@/lib/application-actions";
@@ -17,17 +19,18 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { formatFileSize, t } from "@/lib/format";
 import { resumeUrl } from "@/lib/resumes";
 
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: getDictionary(await getLocale()).applications.titleEmployer };
+}
+
 export default async function ApplicationPage({ params }: PageProps<"/[lang]/my/applications/[id]">) {
   const lang = await getLocale();
   const dict = getDictionary(lang);
 
   return (
-    <div className="space-y-6">
-      <Link href={`/${lang}/my/applications`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline">
-        <ArrowLeft className="size-4" aria-hidden />
-        {dict.applications.back}
-      </Link>
-      <Suspense fallback={<JobGridSkeleton label={dict.home.loading} />}>
+    <div className="space-y-4 lg:pb-10">
+      <BackLink href={`/${lang}/my/applications`} label={dict.applications.back} />
+      <Suspense fallback={<PanelsSkeleton label={dict.home.loading} />}>
         <Application lang={lang} dict={dict} params={params} />
       </Suspense>
     </div>
@@ -49,18 +52,18 @@ async function Application({ lang, dict, params }: { lang: Locale; dict: Diction
   const isPdf = app.resume?.mimeType === "application/pdf";
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
-      <div className="space-y-4">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-12">
+      <div className="min-w-0 space-y-8">
         {/* Applicant profile */}
-        <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-surface p-5">
+        <section className="flex flex-wrap items-start gap-4 sm:gap-6">
           <Avatar name={app.user.name} imageId={app.user.avatarId} size="lg" />
-          <div className="min-w-0 flex-1">
-            <p className="text-sm text-muted">{a.applicant}</p>
-            <h1 className="text-2xl font-extrabold tracking-tight">{app.user.name}</h1>
-            <p className="text-sm text-muted">{t(a.memberSince, { date: new Intl.DateTimeFormat(lang, { dateStyle: "medium" }).format(app.user.createdAt) })}</p>
-            <div className="mt-1 flex flex-wrap items-center gap-3">
+          <div className="min-w-0 flex-1 basis-48">
+            <p className="text-small text-muted">{a.applicant}</p>
+            <h1 className="break-words text-heading lg:text-display">{app.user.name}</h1>
+            <p className="text-small text-muted">{t(a.memberSince, { date: new Intl.DateTimeFormat(lang, { dateStyle: "medium" }).format(app.user.createdAt) })}</p>
+            <div className="mt-1 flex flex-wrap items-center gap-x-4">
               <RatingSummary summary={summary} dict={dict} />
-              <Link href={`/${lang}/workers/${app.user.id}`} className="text-sm font-semibold text-accent hover:underline">
+              <Link href={`/${lang}/workers/${app.user.id}`} className={linkClass}>
                 {a.viewProfile}
               </Link>
             </div>
@@ -68,20 +71,20 @@ async function Application({ lang, dict, params }: { lang: Locale; dict: Diction
           <ApplicationStatusBadge status={app.status} label={a.status[app.status]} />
         </section>
 
-        <section className="space-y-2 rounded-2xl border border-line bg-surface p-5">
-          <h2 className="font-heading text-lg font-bold">{a.message}</h2>
-          <p className="whitespace-pre-line leading-relaxed">{app.message ?? <span className="text-muted">{a.noMessage}</span>}</p>
+        <section className="space-y-2">
+          <h2 className="text-title">{a.message}</h2>
+          <p className="max-w-prose whitespace-pre-line break-words leading-relaxed">{app.message ?? <span className="text-muted">{a.noMessage}</span>}</p>
         </section>
 
         {/* CV: shown only here, behind the same check as the file itself */}
-        <section className="space-y-3 rounded-2xl border border-line bg-surface p-5">
-          <h2 className="font-heading text-lg font-bold">{a.resume}</h2>
+        <section className="space-y-3">
+          <h2 className="text-title">{a.resume}</h2>
           {app.resume ? (
             <>
-              <div className="flex flex-wrap items-center gap-3 rounded-xl bg-surface-2 p-3">
+              <div className="flex flex-wrap items-center gap-3 rounded-control bg-token-surface-subtle p-3.5">
                 <FileText className="size-5 text-brand" aria-hidden />
-                <span className="min-w-0 flex-1 truncate font-semibold">
-                  {app.resume.fileName} <span className="font-normal text-muted">· {formatFileSize(app.resume.size)}</span>
+                <span className="min-w-0 flex-1 basis-40 truncate font-bold">
+                  {app.resume.fileName} <span className="font-medium text-muted">· {formatFileSize(app.resume.size)}</span>
                 </span>
                 {isPdf && (
                   <a href={resumeUrl(app.resume.id)} target="_blank" rel="noreferrer" className={buttonClass.secondary}>
@@ -95,49 +98,48 @@ async function Application({ lang, dict, params }: { lang: Locale; dict: Diction
                 </a>
               </div>
               {isPdf ? (
-                <iframe src={resumeUrl(app.resume.id)} title={app.resume.fileName} className="h-[70vh] w-full rounded-xl border border-line bg-surface-2" />
+                <iframe src={resumeUrl(app.resume.id)} title={app.resume.fileName} className="h-[70vh] w-full rounded-control border border-line bg-surface-2" />
               ) : (
-                <p className="text-sm text-muted">{a.wordNote}</p>
+                <p className="text-small text-muted">{a.wordNote}</p>
               )}
             </>
           ) : (
-            <p className="rounded-xl border border-dashed border-line-strong p-4 text-sm text-muted">{a.noResume}</p>
+            <p className={noticeClass.info}>{a.noResume}</p>
           )}
         </section>
       </div>
 
-      <aside className="h-fit space-y-4 rounded-2xl border border-line bg-surface p-5">
+      <aside className={`${cardClass} ${cardPadding} h-fit space-y-4 lg:sticky lg:top-24`}>
         <div>
-          <p className="text-sm text-muted">{a.appliedFor}</p>
-          <Link href={`/${lang}/jobs/${app.job.id}`} className="font-semibold hover:text-accent">
+          <p className="text-small text-muted">{a.appliedFor}</p>
+          <Link href={`/${lang}/jobs/${app.job.id}`} className="break-words text-body-strong hover:text-brand hover:underline">
             {app.job.title}
           </Link>
-          <p className="text-sm text-muted">{t(a.appliedOn, { date: date(lang, app.createdAt) })}</p>
+          <p className="text-small text-muted">{t(a.appliedOn, { date: date(lang, app.createdAt) })}</p>
         </div>
         {/* Contact details are shown to the employer this person applied to */}
-        <div className="space-y-2">
-          <p className="text-sm text-muted">{a.contacts}</p>
+        <div>
+          <p className="text-small text-muted">{a.contacts}</p>
           {app.user.phone && (
-            <a href={`tel:${app.user.phone}`} className="flex items-center gap-2 font-semibold hover:text-accent">
-              <Phone className="size-4 text-brand" aria-hidden />
+            <a href={`tel:${app.user.phone}`} className={`${linkClass} flex!`}>
+              <Phone className="size-4.5 shrink-0" aria-hidden />
               {app.user.phone}
             </a>
           )}
           {app.user.email && (
-            <a href={`mailto:${app.user.email}`} className="flex items-center gap-2 break-all font-semibold hover:text-accent">
-              <Mail className="size-4 shrink-0 text-brand" aria-hidden />
+            <a href={`mailto:${app.user.email}`} className={`${linkClass} flex! break-all`}>
+              <Mail className="size-4.5 shrink-0" aria-hidden />
               {app.user.email}
             </a>
           )}
         </div>
         {app.status === "ACCEPTED" && app.job.status === "COMPLETED" ? (
-          <p className="border-t border-line pt-4 text-sm text-muted">{a.statusLocked}</p>
+          <p className="border-t border-line pt-4 text-small text-muted">{a.statusLocked}</p>
         ) : (
-          <form action={updateApplicationStatus} className="space-y-2 border-t border-line pt-4">
+          <form action={updateApplicationStatus} className="space-y-3 border-t border-line pt-4">
             <input type="hidden" name="lang" value={lang} />
             <input type="hidden" name="id" value={app.id} />
-            <label className="block space-y-1.5">
-              <span className="text-sm font-semibold">{a.changeStatus}</span>
+            <Field label={a.changeStatus}>
               <select name="status" defaultValue={app.status} className={inputClass}>
                 {APPLICATION_STATUSES.map((s) => (
                   <option key={s} value={s}>
@@ -145,7 +147,7 @@ async function Application({ lang, dict, params }: { lang: Locale; dict: Diction
                   </option>
                 ))}
               </select>
-            </label>
+            </Field>
             <button type="submit" className={`${buttonClass.primary} w-full`}>
               {a.save}
             </button>

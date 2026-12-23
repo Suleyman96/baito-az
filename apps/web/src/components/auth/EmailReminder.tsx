@@ -2,6 +2,7 @@ import { MailPlus } from "lucide-react";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { linkClass } from "../ui";
 import { getCurrentUser } from "@/lib/auth/session";
 
 /**
@@ -12,10 +13,10 @@ export async function EmailReminder({ lang, t }: { lang: Locale; t: Dictionary["
   const user = await getCurrentUser();
   if (!user || user.hasEmail) return null;
   return (
-    <p role="note" className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-line bg-brand-soft px-3 py-2 text-sm">
+    <p role="note" className="mb-6 flex flex-wrap items-center gap-x-3 rounded-control bg-brand-soft px-4 py-1.5 text-small">
       <MailPlus className="size-4 shrink-0" aria-hidden />
-      <span className="flex-1">{t.emailReminder}</span>
-      <Link href={`/${lang}/account#account-details`} className="font-medium text-accent hover:underline">
+      <span className="min-w-48 flex-1 py-1.5">{t.emailReminder}</span>
+      <Link href={`/${lang}/account#account-details`} className={linkClass}>
         {t.emailReminderAction}
       </Link>
     </p>

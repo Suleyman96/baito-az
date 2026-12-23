@@ -1,11 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Avatar } from "@/components/Avatar";
 import { OfferReplyForm } from "@/components/offers/OfferReplyForm";
 import { PageHeader } from "@/components/PageHeader";
-import { JobGridSkeleton } from "@/components/Skeletons";
-import { buttonClass } from "@/components/ui";
+import { PanelsSkeleton } from "@/components/Skeletons";
+import { Badge, buttonClass, EmptyState, pageClass, type BadgeTone } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -13,12 +14,16 @@ import { t } from "@/lib/format";
 import { getReceivedOffers, getSentOffers, markOffersSeen } from "@/lib/job-offer-queries";
 import type { OfferStatusValue } from "@/lib/job-offers";
 
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: getDictionary(await getLocale()).offers.titleSeeker };
+}
+
 export default async function OffersPage() {
   const lang = await getLocale();
   const dict = getDictionary(lang);
 
   return (
-    <Suspense fallback={<JobGridSkeleton label={dict.home.loading} />}>
+    <Suspense fallback={<PanelsSkeleton label={dict.home.loading} />}>
       <Offers lang={lang} dict={dict} />
     </Suspense>
   );
@@ -33,19 +38,14 @@ async function Offers({ lang, dict }: { lang: Locale; dict: Dictionary }) {
 }
 
 const date = (lang: Locale, d: Date) => new Intl.DateTimeFormat(lang, { timeZone: "Asia/Baku", dateStyle: "medium" }).format(d);
-const empty = "rounded-2xl border border-dashed border-line-strong p-10 text-center";
-const STATUS_STYLE: Record<OfferStatusValue, string> = {
-  PENDING: "bg-info-soft text-info",
-  ACCEPTED: "bg-success-soft text-success",
-  DECLINED: "bg-surface-2 text-muted",
-};
+const STATUS_TONE: Record<OfferStatusValue, BadgeTone> = { PENDING: "info", ACCEPTED: "success", DECLINED: "neutral" };
 
 function StatusBadge({ status, dict }: { status: OfferStatusValue; dict: Dictionary }) {
-  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLE[status]}`}>{dict.offers.status[status]}</span>;
+  return <Badge tone={STATUS_TONE[status]}>{dict.offers.status[status]}</Badge>;
 }
 
 function NewBadge({ dict }: { dict: Dictionary }) {
-  return <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-on-brand">{dict.offers.new}</span>;
+  return <span className="rounded-small bg-brand px-2.5 py-1 text-[13px] font-bold leading-4 text-on-brand">{dict.offers.new}</span>;
 }
 
 /** The job named in an offer: linked while it is open */
@@ -53,7 +53,7 @@ function JobLine({ lang, dict, job }: { lang: Locale; dict: Dictionary; job: { i
   if (!job) return <span>{dict.offers.generalOffer}</span>;
   const label = t(dict.offers.about, { title: job.title });
   return job.status === "ACTIVE" ? (
-    <Link href={`/${lang}/jobs/${job.id}`} className="font-semibold text-accent hover:underline">
+    <Link href={`/${lang}/jobs/${job.id}`} className="font-bold text-token-text-link hover:underline">
       {label}
     </Link>
   ) : (
@@ -68,33 +68,32 @@ async function ReceivedOffers({ lang, dict, userId }: { lang: Locale; dict: Dict
   await markOffersSeen(userId, "SEEKER");
 
   return (
-    <div className="space-y-6">
+    <div className={pageClass}>
       <PageHeader title={o.titleSeeker} subtitle={o.subtitleSeeker} />
       {offers.length === 0 ? (
-        <div className={empty}>
-          <p className="text-muted">{o.emptySeeker}</p>
-          <Link href={`/${lang}/my/profile`} className={`${buttonClass.primary} mt-4`}>
+        <EmptyState text={o.emptySeeker}>
+          <Link href={`/${lang}/my/profile`} className={buttonClass.primary}>
             {o.fillProfile}
           </Link>
-        </div>
+        </EmptyState>
       ) : (
         <ul className="space-y-3">
           {offers.map((offer) => {
             const company = offer.employer.company;
             return (
-              <li key={offer.id} className={`space-y-3 rounded-2xl border bg-surface p-4 sm:p-5 ${offer.seenAt ? "border-line" : "border-accent"}`}>
+              <li key={offer.id} className={`space-y-4 rounded-card border bg-surface p-4 sm:p-6 ${offer.seenAt ? "border-line" : "border-accent"}`}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <Avatar name={company?.name ?? offer.employer.name} imageId={offer.employer.avatarId} size="md" />
                     <div className="min-w-0">
                       {company ? (
-                        <Link href={`/${lang}/companies/${company.id}`} className="font-heading text-lg font-bold hover:text-accent">
+                        <Link href={`/${lang}/companies/${company.id}`} className="break-words text-body-strong hover:text-brand hover:underline">
                           {company.name}
                         </Link>
                       ) : (
-                        <p className="font-heading text-lg font-bold">{offer.employer.name}</p>
+                        <p className="break-words text-body-strong">{offer.employer.name}</p>
                       )}
-                      <p className="text-sm text-muted">
+                      <p className="text-small text-muted">
                         <JobLine lang={lang} dict={dict} job={offer.job} /> · {date(lang, offer.createdAt)}
                       </p>
                     </div>
@@ -104,12 +103,12 @@ async function ReceivedOffers({ lang, dict, userId }: { lang: Locale; dict: Dict
                     <StatusBadge status={offer.status} dict={dict} />
                   </div>
                 </div>
-                <p className="whitespace-pre-line leading-relaxed">{offer.message}</p>
+                <p className="max-w-prose whitespace-pre-line break-words leading-relaxed">{offer.message}</p>
                 {offer.status === "PENDING" ? (
                   <OfferReplyForm lang={lang} dict={dict} offerId={offer.id} />
                 ) : (
                   offer.reply && (
-                    <p className="rounded-xl bg-surface-2 p-3 text-sm">
+                    <p className="rounded-control bg-token-surface-subtle px-4 py-3 text-small">
                       <span className="font-semibold">{o.yourReply}:</span> <span className="whitespace-pre-line">{offer.reply}</span>
                     </p>
                   )
@@ -129,29 +128,28 @@ async function SentOffers({ lang, dict, userId }: { lang: Locale; dict: Dictiona
   await markOffersSeen(userId, "EMPLOYER");
 
   return (
-    <div className="space-y-6">
+    <div className={pageClass}>
       <PageHeader title={o.titleEmployer} subtitle={o.subtitleEmployer} />
       {offers.length === 0 ? (
-        <div className={empty}>
-          <p className="text-muted">{o.emptyEmployer}</p>
-          <Link href={`/${lang}/workers`} className={`${buttonClass.primary} mt-4`}>
+        <EmptyState text={o.emptyEmployer}>
+          <Link href={`/${lang}/workers`} className={buttonClass.primary}>
             {o.browseWorkers}
           </Link>
-        </div>
+        </EmptyState>
       ) : (
         <ul className="space-y-3">
           {offers.map((offer) => {
             const newReply = offer.respondedAt && !offer.replySeenAt;
             return (
-              <li key={offer.id} className={`space-y-3 rounded-2xl border bg-surface p-4 sm:p-5 ${newReply ? "border-accent" : "border-line"}`}>
+              <li key={offer.id} className={`space-y-4 rounded-card border bg-surface p-4 sm:p-6 ${newReply ? "border-accent" : "border-line"}`}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <Avatar name={offer.worker.name} imageId={offer.worker.avatarId} size="md" />
                     <div className="min-w-0">
-                      <Link href={`/${lang}/workers/${offer.worker.id}`} className="font-heading text-lg font-bold hover:text-accent">
+                      <Link href={`/${lang}/workers/${offer.worker.id}`} className="break-words text-body-strong hover:text-brand hover:underline">
                         {offer.worker.name}
                       </Link>
-                      <p className="text-sm text-muted">
+                      <p className="text-small text-muted">
                         <JobLine lang={lang} dict={dict} job={offer.job} /> · {date(lang, offer.createdAt)}
                       </p>
                     </div>
@@ -161,9 +159,9 @@ async function SentOffers({ lang, dict, userId }: { lang: Locale; dict: Dictiona
                     <StatusBadge status={offer.status} dict={dict} />
                   </div>
                 </div>
-                <p className="whitespace-pre-line text-sm leading-relaxed text-muted">{offer.message}</p>
+                <p className="max-w-prose whitespace-pre-line break-words leading-relaxed text-muted">{offer.message}</p>
                 {offer.reply && (
-                  <p className="rounded-xl bg-surface-2 p-3 text-sm">
+                  <p className="rounded-control bg-token-surface-subtle px-4 py-3 text-small">
                     <span className="font-semibold">{o.theirReply}:</span> <span className="whitespace-pre-line">{offer.reply}</span>
                   </p>
                 )}

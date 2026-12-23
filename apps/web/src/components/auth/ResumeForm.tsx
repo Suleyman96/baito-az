@@ -7,7 +7,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { formatFileSize, t } from "@/lib/format";
 import { removeResume, uploadResume } from "@/lib/resume-actions";
 import { MAX_RESUME_BYTES, RESUME_ACCEPT, resumeUrl } from "@/lib/resumes";
-import { buttonClass } from "../ui";
+import { buttonClass, cardClass, cardPadding, dangerHover, noticeClass } from "../ui";
 
 type Resume = { id: string; fileName: string; size: number; uploadedOn: string } | null;
 
@@ -35,13 +35,13 @@ export function ResumeForm({ lang, dict, resume }: { lang: Locale; dict: Diction
   const error = clientError ?? (state?.error ? r.errors[state.error] : null);
 
   return (
-    <section className="rounded-2xl border border-line bg-surface p-5">
-      <h2 className="text-lg font-semibold">{r.title}</h2>
-      <p className="text-sm text-muted">{r.hint}</p>
+    <section className={`${cardClass} ${cardPadding}`}>
+      <h2 className="text-title">{r.title}</h2>
+      <p className="mt-1 text-small text-muted">{r.hint}</p>
 
       {resume ? (
-        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-surface-2 p-3">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-control bg-token-surface-subtle p-3.5">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-small bg-brand-soft text-brand">
             <FileText className="size-5" aria-hidden />
           </span>
           <span className="min-w-0 flex-1">
@@ -60,13 +60,13 @@ export function ResumeForm({ lang, dict, resume }: { lang: Locale; dict: Diction
           </a>
         </div>
       ) : (
-        <p className="mt-4 rounded-xl border border-dashed border-line-strong p-4 text-sm text-muted">{r.none}</p>
+        <p className={`${noticeClass.info} mt-4`}>{r.none}</p>
       )}
 
       <div className="mt-3 flex flex-wrap gap-2">
         <form action={action}>
           <input type="hidden" name="lang" value={lang} />
-          <label className={`${buttonClass.primary} cursor-pointer focus-within:ring-4 focus-within:ring-accent/30 ${pending ? "pointer-events-none opacity-60" : ""}`}>
+          <label className={`${buttonClass.primary} cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${pending ? "pointer-events-none opacity-60" : ""}`}>
             <Upload className="size-4" aria-hidden />
             {pending ? r.uploading : resume ? r.replace : r.upload}
             <input type="file" name="resume" accept={RESUME_ACCEPT} onChange={choose} disabled={pending} className="sr-only" />
@@ -75,7 +75,7 @@ export function ResumeForm({ lang, dict, resume }: { lang: Locale; dict: Diction
         {resume && (
           <form action={removeResume}>
             <input type="hidden" name="lang" value={lang} />
-            <button type="submit" className={`${buttonClass.secondary} hover:border-error hover:text-error`}>
+            <button type="submit" className={`${buttonClass.secondary} ${dangerHover}`}>
               <Trash2 className="size-4" aria-hidden />
               {r.remove}
             </button>
@@ -83,7 +83,7 @@ export function ResumeForm({ lang, dict, resume }: { lang: Locale; dict: Diction
         )}
       </div>
       {error && (
-        <p role="alert" className="mt-3 text-sm text-error">
+        <p role="alert" className="mt-3 text-small font-semibold text-error">
           {error}
         </p>
       )}
