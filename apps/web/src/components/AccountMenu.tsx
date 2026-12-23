@@ -36,7 +36,7 @@ export function AccountMenu({ label, trigger, children }: { label: string; trigg
       <summary
         aria-label={label}
         title={label}
-        className="flex cursor-pointer list-none items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-surface-2 [&::-webkit-details-marker]:hidden"
+        className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-control px-2 py-1.5 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden"
       >
         {trigger}
         <ChevronDown className="size-4 text-muted transition group-open:rotate-180" aria-hidden />

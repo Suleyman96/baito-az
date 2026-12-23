@@ -39,7 +39,8 @@ export function payOverlaps(min?: number, max?: number): Prisma.JobWhereInput[] 
   return where;
 }
 
-export async function searchJobs(filters: JobFilters, { excludeOneDay = false } = {}) {
+/** `districts`: slugs the search text names in the page's language (matchingDistricts), found besides titles and companies */
+export async function searchJobs(filters: JobFilters, { excludeOneDay = false, districts = [] }: { excludeOneDay?: boolean; districts?: string[] } = {}) {
   await connection();
   const where: Prisma.JobWhereInput = {
     AND: [
@@ -56,6 +57,8 @@ export async function searchJobs(filters: JobFilters, { excludeOneDay = false } 
           { title: { contains: filters.q, mode: "insensitive" } },
           { description: { contains: filters.q, mode: "insensitive" } },
           { company: { name: { contains: filters.q, mode: "insensitive" } } },
+          { location: { name: { contains: filters.q, mode: "insensitive" } } },
+          { location: { district: { slug: { in: districts } } } },
         ]
       : undefined,
   };
@@ -150,15 +153,4 @@ export async function getUpcomingOneDayJobs(limit = 4) {
     take: limit,
     include: cardInclude,
   });
-}
-
-/** Numbers for the hero line: listed jobs, and one-day jobs in the coming week. */
-export async function getHomeStats() {
-  await connection();
-  const now = new Date();
-  const [active, oneDayThisWeek] = await Promise.all([
-    db.job.count({ where: visible(now) }),
-    db.job.count({ where: { ...visible(now), employmentType: "ONE_DAY", workStart: { gt: now, lt: new Date(now.getTime() + WEEK) } } }),
-  ]);
-  return { active, oneDayThisWeek };
 }

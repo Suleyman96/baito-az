@@ -16,15 +16,15 @@ export function MobileMenu({ label, children }: { label: string; children: React
   };
 
   return (
-    <details ref={ref} className="group xl:hidden">
+    <details ref={ref} className="group lg:hidden">
       <summary
         aria-label={label}
-        className="flex size-11 cursor-pointer list-none items-center justify-center rounded-xl border border-line bg-surface [&::-webkit-details-marker]:hidden"
+        className="flex size-11 cursor-pointer list-none items-center justify-center rounded-control hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden"
       >
-        <Menu className="size-5 group-open:hidden" aria-hidden />
-        <X className="hidden size-5 group-open:block" aria-hidden />
+        <Menu className="size-6 group-open:hidden" aria-hidden />
+        <X className="hidden size-6 group-open:block" aria-hidden />
       </summary>
-      <div onClick={closeOnNavigate} className="absolute inset-x-0 top-full border-b border-line bg-background px-4 pb-5 pt-3 shadow-lg">
+      <div onClick={closeOnNavigate} className="absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b border-line bg-background px-5 pb-5 pt-2 shadow-lg sm:px-8">
         {children}
       </div>
     </details>

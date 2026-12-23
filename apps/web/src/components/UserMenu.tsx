@@ -1,4 +1,3 @@
-import { Plus } from "lucide-react";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -10,6 +9,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { AccountMenu } from "./AccountMenu";
 import { Avatar } from "./Avatar";
 import { LogoutButton } from "./LogoutButton";
+import { buttonClass } from "./ui";
 
 const badge = (count: number) =>
   count > 0 && <span className="ml-1.5 rounded-full bg-accent px-1.5 py-0.5 text-xs font-bold text-on-brand">{count}</span>;
@@ -22,23 +22,27 @@ const badge = (count: number) =>
 export async function UserMenu({ lang, dict, layout }: { lang: Locale; dict: Dictionary; layout: "row" | "column" }) {
   const user = await getCurrentUser();
   const column = layout === "column";
-  const link = `flex items-center rounded-xl px-3 py-2.5 font-medium text-muted hover:bg-surface-2 hover:text-foreground ${column ? "text-base" : "text-sm"}`;
-  const primary = `inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-brand px-4 py-2.5 font-semibold text-on-brand hover:bg-brand-strong ${column ? "text-base" : "text-sm"}`;
+  const link = `flex items-center min-h-11 rounded-small px-3 py-2 font-semibold text-foreground hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent ${column ? "text-base" : "text-label"}`;
+  // Employers' and visitors' main action, the dark button of the design
+  const postJob = (
+    <Link href={`/${lang}/jobs/new`} className={`${buttonClass.strong} whitespace-nowrap ${column ? "" : "min-h-11.5! text-label"}`}>
+      {dict.nav.postJob}
+    </Link>
+  );
 
   if (!user) {
     return (
-      <nav className={column ? "flex flex-col items-stretch gap-1" : "flex items-center gap-1"}>
-        {/* On narrower desktops the header keeps room for the section links; this link is in the page instead */}
-        <Link href={`/${lang}/jobs/new`} className={column ? link : `${link} hidden 2xl:flex`}>
-          {dict.nav.postJob}
-        </Link>
-        <Link href={`/${lang}/login`} className={`${link} text-foreground`}>
+      <div className={column ? "flex flex-col items-stretch gap-1" : "flex items-center gap-1"}>
+        {column && postJob}
+        <Link href={`/${lang}/login`} className={`${link} ${column ? "mt-1" : ""}`}>
           {dict.nav.login}
         </Link>
-        <Link href={`/${lang}/register`} className={primary}>
+        {/* On narrower desktops the header has no room for it; the login page links there too */}
+        <Link href={`/${lang}/register`} className={`${link} ${column ? "" : "hidden xl:flex"}`}>
           {dict.nav.register}
         </Link>
-      </nav>
+        {!column && <span className="ml-3">{postJob}</span>}
+      </div>
     );
   }
 
@@ -50,7 +54,7 @@ export async function UserMenu({ lang, dict, layout }: { lang: Locale; dict: Dic
   const accountLinks = (
     <form action={logout} className="flex flex-col items-stretch gap-1">
       <input type="hidden" name="lang" value={lang} />
-      <Link href={`/${lang}/account`} className={`${link} gap-2 text-foreground`}>
+      <Link href={`/${lang}/account`} className={`${link} gap-2`}>
         <Avatar name={user.name} imageId={user.avatarId} size="sm" />
         <span className="min-w-0">
           <span className="block truncate font-semibold">{user.name}</span>
@@ -106,18 +110,10 @@ export async function UserMenu({ lang, dict, layout }: { lang: Locale; dict: Dic
     </form>
   );
 
-  const postJob = user.role === "EMPLOYER" && (
-    <Link href={`/${lang}/jobs/new`} aria-label={dict.nav.postJob} title={dict.nav.postJob} className={primary}>
-      <Plus className="size-4" aria-hidden />
-      {/* Text on wide screens; on narrower desktops the + button keeps the header on one line */}
-      <span className={column ? "" : "hidden 2xl:inline"}>{dict.nav.postJob}</span>
-    </Link>
-  );
-
   if (column) {
     return (
       <div className="flex flex-col items-stretch gap-2">
-        {postJob}
+        {user.role === "EMPLOYER" && postJob}
         {accountLinks}
       </div>
     );
@@ -125,13 +121,13 @@ export async function UserMenu({ lang, dict, layout }: { lang: Locale; dict: Dic
 
   return (
     <div className="flex items-center gap-2">
-      {postJob}
+      {user.role === "EMPLOYER" && postJob}
       <AccountMenu
         label={user.name}
         trigger={
           <span className="relative flex items-center gap-2">
             <Avatar name={user.name} imageId={user.avatarId} size="sm" />
-            <span className="hidden max-w-36 truncate text-sm font-medium 2xl:inline">{user.name}</span>
+            <span className="hidden max-w-36 truncate text-label xl:inline">{user.name}</span>
             {/* Waiting items stay visible while the menu is closed */}
             {pending + unseen + offers > 0 && (
               <span className="absolute -left-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-accent text-[11px] font-bold text-on-brand">

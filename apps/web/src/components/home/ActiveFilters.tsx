@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import Link from "next/link";
+import { site } from "@/config/site";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { filtersHref, type JobFilters } from "@/lib/filters";
@@ -10,8 +11,8 @@ export function ActiveFilters({ lang, dict, filters, villageName }: { lang: Loca
   const payLabel = { MONTH: dict.postJob.payMonth, DAY: dict.postJob.payDay, HOUR: dict.postJob.payHour, JOB: dict.postJob.payJob };
   const min = filters.payMin && formatAmount(filters.payMin, lang);
   const max = filters.payMax && formatAmount(filters.payMax, lang);
-  // "200–500 AZN", "200+ AZN" or "≤ 500 AZN"
-  const range = min && max ? `${min}–${max} AZN` : min ? `${min}+ AZN` : max ? `≤ ${max} AZN` : "";
+  // "200–500 ₼", "200+ ₼" or "≤ 500 ₼"
+  const range = min && max ? `${min}–${max} ${site.currency}` : min ? `${min}+ ${site.currency}` : max ? `≤ ${max} ${site.currency}` : "";
 
   const chips: { key: string; label: string; remove: Partial<Record<keyof JobFilters, undefined>> }[] = [];
   if (filters.q) chips.push({ key: "q", label: `“${filters.q}”`, remove: { q: undefined } });
@@ -34,13 +35,13 @@ export function ActiveFilters({ lang, dict, filters, villageName }: { lang: Loca
           key={c.key}
           href={filtersHref(lang, filters, c.remove)}
           aria-label={t(dict.home.removeFilter, { name: c.label })}
-          className="inline-flex items-center gap-1.5 rounded-full border border-brand/40 bg-brand-soft py-1.5 pl-3 pr-2 text-sm font-medium text-brand-strong hover:border-accent"
+          className="inline-flex items-center gap-1.5 min-h-11 rounded-full border border-transparent bg-brand-soft py-1.5 pl-4 pr-3 text-small font-bold text-brand-strong hover:border-accent"
         >
           {c.label}
           <X className="size-3.5" aria-hidden />
         </Link>
       ))}
-      <Link href={`/${lang}/jobs`} className="px-2 py-1.5 text-sm font-medium text-muted underline-offset-4 hover:text-accent hover:underline">
+      <Link href={`/${lang}/jobs`} className="inline-flex min-h-11 items-center px-2 text-small font-bold text-brand underline-offset-4 hover:underline">
         {dict.home.clear}
       </Link>
     </div>

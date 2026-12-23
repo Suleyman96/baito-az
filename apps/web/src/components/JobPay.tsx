@@ -1,19 +1,19 @@
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { site } from "@/config/site";
-import { formatAmount, formatSalary, formatWorkStart, t } from "@/lib/format";
+import { formatMoney, formatSalary, formatWorkStart, t } from "@/lib/format";
 
 type PayFields = { salaryMin: number | null; salaryMax: number | null; payPeriod: "MONTH" | "DAY" | "HOUR" | "JOB" };
 
-/** "400–600 AZN / ay", "40 AZN · bütün iş üçün", "3,50 AZN / saat" or "Razılaşma yolu ilə". */
+/** "400–600 ₼ / ay", "40 ₼ / iş", "3,50 ₼ / saat" or "Razılaşma yolu ilə". */
 export function JobPay({ job, lang, dict, unitClassName = "text-muted" }: { job: PayFields; lang: Locale; dict: Dictionary; unitClassName?: string }) {
   // A single non-monthly amount (one-day pay, or an hourly rate without a range) is exact, not a "from" lower bound
   const single = job.payPeriod !== "MONTH" && job.salaryMin && !job.salaryMax;
-  const amount = single ? `${formatAmount(job.salaryMin!, lang)} ${site.currency}` : formatSalary(job.salaryMin, job.salaryMax, dict.job, lang);
+  const amount = single ? formatMoney(job.salaryMin!, lang) : formatSalary(job.salaryMin, job.salaryMax, dict.job, lang);
+  if (!job.salaryMin && !job.salaryMax) return amount;
   return (
     <>
-      {amount}
-      {(job.salaryMin || job.salaryMax) && <span className={unitClassName}> {dict.job.per[job.payPeriod]}</span>}
+      <span className="whitespace-nowrap">{amount}</span>
+      <span className={unitClassName}> {dict.job.per[job.payPeriod]}</span>
     </>
   );
 }

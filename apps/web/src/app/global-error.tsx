@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { ErrorState } from "@/components/errors/ErrorState";
 import { THEME_SCRIPT } from "@/components/ThemeToggle";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, containerClass } from "@/components/ui";
 import { fontVariables } from "@/fonts";
 import { globalErrorTexts, localeFromPath } from "@/i18n/global-error-texts";
 import "./[lang]/globals.css";
@@ -29,7 +29,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
+        <main className={`${containerClass} flex-1 py-6`}>
           <ErrorState badge={<TriangleAlert className="size-16 sm:size-20" />} title={t.errorTitle} text={t.errorText}>
             <button type="button" onClick={() => retry()} className={buttonClass.primary}>
               <RotateCw className="size-4" aria-hidden />

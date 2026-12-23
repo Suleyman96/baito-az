@@ -4,7 +4,7 @@
     "description": "単発・アルバイト・正社員の求人。求職者と雇用主のために。"
   },
   "nav": {
-    "jobs": "求人一覧",
+    "jobs": "求人",
     "login": "ログイン",
     "register": "新規登録",
     "postJob": "求人を掲載",
@@ -23,36 +23,45 @@
     "workers": "求職者",
     "myProfile": "職業プロフィール",
     "offersReceived": "仕事のオファー",
-    "offersSent": "送信したオファー"
+    "offersSent": "送信したオファー",
+    "tabs": "下部メニュー",
+    "tabDiscover": "さがす",
+    "tabApplications": "応募",
+    "tabProfile": "マイページ"
   },
   "home": {
-    "title": "近くで単発の仕事・人材を探そう",
-    "subtitle": "単発の仕事に加え、アルバイト・正社員の求人も。人手が必要なら求人を掲載。",
-    "searchPlaceholder": "職種・キーワード",
+    "title": "どんな仕事を探していますか？",
+    "searchPlaceholder": "職種・会社名・地区",
+    "searchExample": "例：ホールスタッフ",
     "search": "検索",
     "allCategories": "すべてのカテゴリ",
     "allDistricts": "すべての地区",
     "allVillages": "すべての村",
     "allTypes": "すべての雇用形態",
     "allPayTypes": "すべての給与形態",
-    "payMin": "下限 AZN",
-    "payMax": "上限 AZN",
+    "payMin": "下限 ₼",
+    "payMax": "上限 ₼",
     "results": "{count}件の求人",
-    "noResults": "条件に合う求人が見つかりませんでした。",
+    "noResults": "条件に合う求人がありません",
     "clear": "条件をクリア",
     "loading": "読み込み中…",
     "prev": "前へ",
     "next": "次へ",
     "moreFilters": "詳細な条件",
-    "oneDayTitle": "今週の単発の仕事",
+    "oneDayTitle": "今週の1日バイト",
     "seeAll": "すべて見る",
     "latest": "新着の求人",
-    "stats": "掲載中 {jobs}件",
     "removeFilter": "条件を外す：{name}",
-    "allJobs": "すべての求人",
-    "statsOneDay": "今週の単発 {count}件",
     "oneDayEmpty": "今週の単発の仕事はありません。",
-    "oneDayPost": "単発の求人を掲載"
+    "oneDayPost": "単発の求人を掲載",
+    "showAll": "すべて表示",
+    "filters": "絞り込み",
+    "filtersActive": "絞り込み（{count}件選択中）",
+    "showResults": "求人を表示",
+    "typeLabel": "雇用形態",
+    "anyType": "すべて",
+    "pages": "ページ",
+    "latestEmpty": "まだ求人はありません。"
   },
   "jobType": {
     "FULL_TIME": "正社員",
@@ -71,6 +80,18 @@
     "office": "事務",
     "other": "その他"
   },
+  "categoriesShort": {
+    "sales": "販売",
+    "service": "接客・飲食",
+    "agriculture": "農業",
+    "construction": "建設",
+    "education": "教育",
+    "healthcare": "医療",
+    "transport": "運輸",
+    "it": "IT",
+    "office": "事務",
+    "other": "その他"
+  },
   "districts": {
     "zaqatala": "ザカタラ",
     "balaken": "バラケン",
@@ -85,7 +106,7 @@
       "MONTH": "／月",
       "DAY": "／日",
       "HOUR": "／時間",
-      "JOB": "（作業全体）"
+      "JOB": "／件"
     },
     "description": "仕事内容",
     "employer": "雇用主",
@@ -399,8 +420,7 @@
     }
   },
   "jobsPage": {
-    "title": "すべての求人",
-    "subtitle": "すべての市・地区の掲載中の求人です。"
+    "title": "すべての求人"
   },
   "companies": {
     "title": "企業",
@@ -765,7 +785,7 @@
     "availNow": "すぐ働ける",
     "availWeekdays": "平日",
     "availWeekends": "週末",
-    "payMax": "給与上限 AZN",
+    "payMax": "給与上限 ₼",
     "sortRelevance": "関連度",
     "sortRating": "評価",
     "sortLabel": "並び替え",
@@ -796,8 +816,7 @@
     "negotiable": "応相談"
   },
   "footer": {
-    "text": "求職者にはチャンスを、雇用主にはぴったりの人材を。",
-    "tagline": "アゼルバイジャン各地の単発の仕事と求人。",
+    "tagline": "アゼルバイジャン各地のアルバイトと単発の仕事。",
     "seekersTitle": "求職者の方",
     "jobs": "求人",
     "workers": "求職者",

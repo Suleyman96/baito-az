@@ -3,16 +3,16 @@ import Link from "next/link";
 import { professionName } from "@/config/professions";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { districtName, formatAmount, t } from "@/lib/format";
+import { districtName, formatMoney, t } from "@/lib/format";
 import type { searchWorkers } from "@/lib/worker-directory";
 import { Avatar } from "../Avatar";
 import { RatingSummary } from "../reviews/RatingSummary";
 
 type Worker = Awaited<ReturnType<typeof searchWorkers>>["workers"][number];
 
-/** "300 AZN / ay", or "Negotiable" when no amount is given. */
+/** "300 ₼ / ay", or "Negotiable" when no amount is given. */
 export function expectedPayText(w: { expectedPay: number | null; expectedPayPeriod: "MONTH" | "DAY" | "HOUR" | "JOB" }, dict: Dictionary, lang: Locale) {
-  return w.expectedPay ? `${formatAmount(w.expectedPay, lang)} AZN ${dict.job.per[w.expectedPayPeriod]}` : dict.workers.negotiable;
+  return w.expectedPay ? `${formatMoney(w.expectedPay, lang)} ${dict.job.per[w.expectedPayPeriod]}` : dict.workers.negotiable;
 }
 
 /** "Available now" or "From 1 Nov", plus weekdays / weekends. */

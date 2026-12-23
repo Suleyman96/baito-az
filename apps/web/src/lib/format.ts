@@ -16,6 +16,9 @@ export function formatAmount(amount: number, locale: Locale) {
   return new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: 2, useGrouping: false }).format(amount);
 }
 
+/** An amount with the currency sign: "450 ₼" */
+export const formatMoney = (amount: number, locale: Locale) => `${formatAmount(amount, locale)} ${site.currency}`;
+
 export function formatSalary(
   min: number | null,
   max: number | null,
@@ -50,9 +53,12 @@ export function districtName(dict: Pick<Dictionary, "districts">, slug: string) 
   return dict.districts[slug as keyof Dictionary["districts"]] ?? regions.find((r) => r.slug === slug)?.name ?? slug;
 }
 
-// "Car, Zaqatala"; the district's own town is shown on its own
+// "Car, Zaqatala"; the district's own town is shown on its own: "Zaqatala şəhəri", or "Закатала" in a language with
+// its own name for the district (place names are stored in Azerbaijani)
 export function formatPlace(location: { name: string; district: { slug: string } }, dict: Pick<Dictionary, "districts">) {
   const district = districtName(dict, location.district.slug);
+  const inAzerbaijani = regions.find((r) => r.slug === location.district.slug)?.name;
+  if (district !== inAzerbaijani && [inAzerbaijani, `${inAzerbaijani} şəhəri`].includes(location.name)) return district;
   return location.name.startsWith(district) ? location.name : `${location.name}, ${district}`;
 }
 

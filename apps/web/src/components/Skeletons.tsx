@@ -39,3 +39,53 @@ export function SearchSkeleton({ label }: { label: string }) {
     </div>
   );
 }
+
+/** Matches a strip of JobCards; `className` is the strip's own layout. */
+export function JobCardsSkeleton({ label, className }: { label: string; className: string }) {
+  return (
+    <div role="status" aria-label={label}>
+      <ul aria-hidden className={className}>
+        {Array.from({ length: 4 }, (_, i) => (
+          <li key={i} className="w-65.5 shrink-0 overflow-hidden rounded-card border border-line lg:w-auto">
+            <span className="block h-24 animate-pulse bg-surface-2" />
+            <span className="flex flex-col gap-2 px-3.5 pb-4 pt-3.5">
+              <span className={`${block} h-5 w-3/4`} />
+              <span className={`${block} h-4 w-1/2`} />
+              <span className={`${block} mt-2 h-6 w-2/3`} />
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Matches JobList. */
+export function JobRowsSkeleton({ label }: { label: string }) {
+  return (
+    <div role="status" aria-label={label}>
+      <ul aria-hidden className="grid lg:grid-cols-2 lg:gap-x-7">
+        {Array.from({ length: 8 }, (_, i) => (
+          <li key={i} className="flex items-center gap-3.5 border-b border-line py-4 sm:gap-4 sm:px-3">
+            <span className={`${block} h-13.5 w-12 shrink-0 sm:h-16 sm:w-15`} />
+            <span className="flex flex-1 flex-col gap-2">
+              <span className={`${block} h-5 w-3/5`} />
+              <span className={`${block} h-4 w-4/5`} />
+              <span className={`${block} h-4 w-2/5`} />
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Matches the jobs page's search field and filter button. */
+export function JobSearchSkeleton({ label }: { label: string }) {
+  return (
+    <div role="status" aria-label={label} className="flex gap-2 lg:gap-3">
+      <span className={`${block} h-14.5 flex-1 lg:h-16`} />
+      <span className={`${block} size-14.5 lg:h-16 lg:w-38`} />
+    </div>
+  );
+}

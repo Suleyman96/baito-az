@@ -15,14 +15,14 @@ export function LogoMark({ className }: { className?: string }) {
 }
 
 /**
- * Mark + wordmark ("baito" and an accent ".az"), for the header; `onDark` for the dark footer.
+ * Mark + wordmark ("baito" and an accent ".az"), for the header and footer.
  * The name comes from site config, shown in lower case, so a rename stays in one place.
  */
-export function Logo({ size = "md", onDark = false }: { size?: "md" | "lg"; onDark?: boolean }) {
+export function Logo({ size = "md" }: { size?: "md" | "lg" }) {
   const dot = site.name.lastIndexOf(".");
   const [word, domain] = dot > 0 ? [site.name.slice(0, dot), site.name.slice(dot)] : [site.name, ""];
   return (
-    <span className={`flex items-center gap-2 ${onDark ? "logo-on-dark" : ""}`}>
+    <span className="flex items-center gap-2">
       <LogoMark className={size === "lg" ? "size-9" : "size-7"} />
       <span className="text-2xl font-extrabold lowercase leading-none tracking-[-0.04em]">
         {word}

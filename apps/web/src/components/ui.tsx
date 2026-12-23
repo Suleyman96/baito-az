@@ -2,6 +2,9 @@ import type { ReactNode } from "react";
 
 // Shared look for form controls and buttons, so every form on the site matches
 
+/** The page's width and side margins: the same in the header, content, full-width bands and footer */
+export const containerClass = "mx-auto w-full max-w-7xl px-5 sm:px-8";
+
 /** Text inputs, selects and textareas */
 export const inputClass =
   "min-h-13 w-full rounded-control border border-line-strong bg-surface px-3.5 py-2.5 text-base outline-none transition placeholder:text-token-text-placeholder focus:border-accent focus:ring-4 focus:ring-accent/20 aria-invalid:border-error aria-invalid:focus:ring-error/20";
@@ -12,6 +15,8 @@ const button =
 export const buttonClass = {
   primary: `${button} bg-brand px-5 text-on-brand hover:bg-brand-strong`,
   secondary: `${button} bg-token-action-quiet px-4 text-token-on-action-quiet hover:border-accent hover:text-accent`,
+  /** The header's main action, "post a job" */
+  strong: `${button} bg-token-action-strong px-5 text-token-on-action-strong hover:bg-token-action-strong/85`,
 };
 
 /**

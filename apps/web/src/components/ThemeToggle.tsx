@@ -55,8 +55,10 @@ export function ThemeToggle({ label }: { label: string }) {
       onClick={toggle}
       aria-label={label}
       title={label}
-      className="relative inline-flex h-7 w-12 shrink-0 items-center rounded-full bg-gray-400 p-0.5 transition-colors hover:bg-gray-500 dark:bg-gray-600 dark:hover:bg-gray-500"
+      className="group inline-flex h-11 shrink-0 items-center rounded-full focus-visible:outline-2 focus-visible:outline-accent"
     >
+      {/* The button is taller than the switch it shows, for an easy touch */}
+      <span className="flex h-7 w-12 items-center rounded-full bg-gray-400 p-0.5 transition-colors group-hover:bg-gray-500 dark:bg-gray-600 dark:group-hover:bg-gray-500">
       <span className="flex size-6 items-center justify-center rounded-full bg-white shadow transition-transform dark:translate-x-5 dark:bg-gray-900">
         {/* Sun */}
         <svg viewBox="0 0 24 24" className="size-4 text-amber-500 dark:hidden" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
@@ -67,6 +69,7 @@ export function ThemeToggle({ label }: { label: string }) {
         <svg viewBox="0 0 24 24" className="hidden size-4 text-sky-200 dark:block" fill="currentColor" aria-hidden>
           <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
         </svg>
+      </span>
       </span>
     </button>
   );
