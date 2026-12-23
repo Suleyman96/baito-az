@@ -20,7 +20,7 @@ export default async function JobPage({ params }: PageProps<"/[lang]/jobs/[id]">
 
   return (
     <div className="space-y-4">
-      <Link href={`/${lang}`} className="text-sm text-accent hover:underline">
+      <Link href={`/${lang}`} className="inline-flex min-h-11 items-center text-sm text-accent hover:underline">
         ← {dict.job.back}
       </Link>
       <Suspense fallback={<p className="text-muted">{dict.home.loading}</p>}>
@@ -82,7 +82,7 @@ async function JobDetail({
         {phone && (
           <div>
             <p className="text-sm text-muted">{dict.job.phone}</p>
-            <a href={`tel:${phone.replace(/\s/g, "")}`} className="font-medium text-accent hover:underline">
+            <a href={`tel:${phone.replace(/\s/g, "")}`} className="flex min-h-11 items-center font-medium text-accent hover:underline">
               {phone}
             </a>
           </div>
