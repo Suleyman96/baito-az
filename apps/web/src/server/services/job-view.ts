@@ -1,7 +1,7 @@
 import "server-only";
 import type { JobCard, JobSummary } from "@baito/contracts";
 import type { Prisma } from "@/generated/prisma/client";
-import { DELETED_USER_NAME } from "@/lib/auth/delete-account";
+import { DELETED_USER_NAME } from "@/lib/auth/deleted-user";
 import { db } from "@/lib/db";
 import { lastListedDay } from "@/lib/job-expiry";
 import { visible } from "@/lib/jobs";

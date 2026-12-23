@@ -12,12 +12,12 @@ import { storedPoint } from "@/lib/geo";
 import type { ImageErrorKey } from "@/lib/images";
 import { parseSocialLinks, SOCIAL_KINDS } from "@/lib/social-links";
 import type { UploadErrorKey } from "@/lib/uploads";
+import { deleteOwnAccount } from "@/server/services/account-deletion";
 import { deleteQueuedFiles } from "@/server/services/files";
 import { updateJobPositions } from "@/server/services/job-positions";
 import * as me from "@/server/services/me";
 import { setAvatar } from "@/server/services/own-files";
 import * as passwords from "@/server/services/passwords";
-import { softDeleteUser } from "./delete-account";
 import { deleteSession, getViewer } from "./session";
 import { accountSchema, companySchema, fieldErrors, passwordChangeSchema, type AuthErrorKey } from "./validation";
 
@@ -138,22 +138,14 @@ export async function removeAvatar(formData: FormData) {
 }
 
 /**
- * Deletes the logged-in user's own profile after they confirm and give their current password,
- * checked here against the stored hash. Then logs them out (see softDeleteUser for what is kept).
+ * Deletes the logged-in user's own profile after they confirm and give their current password, and logs them out
+ * (see softDeleteUser for what is kept).
  */
 export async function deleteAccount(_prev: AccountFormState, formData: FormData): Promise<AccountFormState> {
   const lang = String(formData.get("lang") ?? "");
   const user = await requireUser(formData);
-  // Admin accounts run the site; they are not removed from a profile page
-  if (user.role === "ADMIN") return { errors: { form: "deleteNotAllowed" }, values: {} };
-  if (formData.get("confirm") !== "on") return { errors: { confirm: "confirmRequired" }, values: {} };
-
-  const password = String(formData.get("password") ?? "");
-  if (!password) return { errors: { password: "currentPasswordWrong" }, values: {} };
-  const checked = await passwords.checkCurrentPassword(user, password, "password");
-  if (!checked.ok) return { errors: checked.fields ?? {}, values: {} };
-
-  await softDeleteUser(user.id);
+  const result = await deleteOwnAccount(user, { confirm: formData.get("confirm") === "on", password: String(formData.get("password") ?? "") });
+  if (!result.ok) return { errors: result.fields ?? {}, values: {} };
   after(deleteQueuedFiles);
   await deleteSession();
   redirect(`/${hasLocale(lang) ? lang : defaultLocale}/goodbye`);

@@ -1,12 +1,30 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import bcrypt from "bcryptjs";
+import { DELETED_USER_NAME } from "@/lib/auth/deleted-user";
 import { db } from "@/lib/db";
 import { NO_POSITION } from "@/lib/geo";
-import { discardUploadsOf } from "@/server/services/uploads";
+import { checkCurrentPassword } from "./passwords";
+import { fail, failForm, ok, type Result, type Viewer } from "./result";
+import { discardUploadsOf } from "./uploads";
 
-/** Shown wherever a deleted user's name used to appear (reviews, applications, offers) */
-export const DELETED_USER_NAME = "Silinmiş istifadəçi";
+/**
+ * Deletes the viewer's own profile after they confirm and give their current password. Every login ends with it.
+ * The caller runs deleteQueuedFiles() after its answer.
+ */
+export async function deleteOwnAccount(
+  viewer: Viewer,
+  { confirm, password }: { confirm: boolean; password: string },
+): Promise<Result<null, "deleteNotAllowed" | "confirmRequired" | "currentPasswordWrong" | "tooManyAttempts">> {
+  // Admin accounts run the site; they are not removed from a profile page
+  if (viewer.role === "ADMIN") return failForm("FORBIDDEN", "deleteNotAllowed");
+  if (!confirm) return fail("VALIDATION", { confirm: "confirmRequired" });
+  if (!password) return fail("VALIDATION", { password: "currentPasswordWrong" });
+  const checked = await checkCurrentPassword(viewer, password, "password");
+  if (!checked.ok) return checked;
+  await softDeleteUser(viewer.id);
+  return ok(null);
+}
 
 /**
  * Deletes a profile without breaking other people's records. The User row stays (soft delete), so
@@ -15,16 +33,19 @@ export const DELETED_USER_NAME = "Silinmiş istifadəçi";
  * - contacts, photo, social links, CVs, saved jobs, the worker profile and its portfolio are deleted;
  * - email and phone are freed, so the person can register again with them;
  * - the employer's open jobs are closed and lose their map point, the company page is hidden and its name freed;
- * - open offers to or from the user are withdrawn; every session and password reset link ends.
+ * - open offers to or from the user are withdrawn; every session and password reset link ends;
+ * - reports by and about them stay for the admins, without their name.
  * One transaction: either all of it happens or none. The stored files of what is deleted are queued in it; the
  * caller runs deleteQueuedFiles() after its answer.
  */
 export async function softDeleteUser(userId: string) {
-  const { avatarId } = await db.user.findUniqueOrThrow({ where: { id: userId }, select: { avatarId: true } });
   // No one can log in with this: the password is unknown and email/phone are gone
   const passwordHash = await bcrypt.hash(randomUUID(), 10);
 
   await db.$transaction([
+    // First: a profile being saved in this moment is finished before, or refused after
+    db.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${userId} FOR UPDATE`,
+    db.image.deleteMany({ where: { avatarOf: { id: userId } } }),
     db.job.updateMany({ where: { company: { ownerId: userId }, status: { in: ["PENDING", "ACTIVE"] } }, data: { status: "CLOSED" } }),
     db.job.updateMany({ where: { company: { ownerId: userId } }, data: { contactPhone: null, ...NO_POSITION } }),
     db.company.updateMany({
@@ -42,7 +63,6 @@ export async function softDeleteUser(userId: string) {
         email: null,
         phone: null,
         passwordHash,
-        avatarId: null,
         resumeId: null,
         instagram: null,
         facebook: null,
@@ -53,7 +73,6 @@ export async function softDeleteUser(userId: string) {
     }),
     // Applications keep their row; their CV link becomes empty (onDelete: SetNull)
     db.resume.deleteMany({ where: { ownerId: userId } }),
-    ...(avatarId ? [db.image.deleteMany({ where: { id: avatarId } })] : []),
     db.session.deleteMany({ where: { userId } }),
     db.passwordResetToken.deleteMany({ where: { userId } }),
     discardUploadsOf(userId),

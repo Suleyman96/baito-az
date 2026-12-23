@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import * as savedRoute from "@/app/api/v1/me/saved-jobs/route";
 import * as savedJobRoute from "@/app/api/v1/me/saved-jobs/[jobId]/route";
-import { softDeleteUser } from "@/lib/auth/delete-account";
+import { softDeleteUser } from "@/server/services/account-deletion";
 import { db } from "@/lib/db";
 import { saveJob, unsaveJob } from "@/lib/saved-job-actions";
 import { getSavedJobs } from "@/lib/saved-job-queries";
