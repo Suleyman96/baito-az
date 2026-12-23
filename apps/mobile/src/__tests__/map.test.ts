@@ -1,6 +1,6 @@
 import type { JobPin } from "@baito/contracts";
 
-import { azerbaijan, contains, groupPins, isOnePlace, nearbyRegion, needsSearch, regionOf, toBounds, toSearchBounds } from "@/map/areas";
+import { azerbaijan, contains, fitRegion, groupPins, isOnePlace, nearbyRegion, needsSearch, regionOf, toBounds, toSearchBounds } from "@/map/areas";
 
 const screen = { width: 390, height: 780 };
 const pin = (id: string, latitude: number, longitude: number): JobPin => ({
@@ -29,6 +29,14 @@ describe("the searched area", () => {
       searched.add(JSON.stringify(bounds));
     }
     expect(searched.size).toBeLessThanOrEqual(4);
+  });
+
+  it("is as tall as the screen", () => {
+    const asked = nearbyRegion({ latitude: 41.63, longitude: 46.64 });
+    const shown = fitRegion(asked, screen);
+    expect(shown.longitudeDelta).toBe(asked.longitudeDelta);
+    expect(shown.latitudeDelta / asked.latitudeDelta).toBeCloseTo(1.49, 1);
+    expect(contains(toSearchBounds(shown), toBounds(shown))).toBe(true);
   });
 
   it("is searched again after moving away, or closer when there was too much", () => {

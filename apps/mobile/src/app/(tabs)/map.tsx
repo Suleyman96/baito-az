@@ -2,7 +2,7 @@ import { EMPLOYMENT_TYPES, type EmploymentType, type JobPin } from "@baito/contr
 import { radius, size, spacing } from "@baito/tokens";
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import type MapView from "react-native-maps";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -24,7 +24,9 @@ import { getUserPosition, useUserPosition } from "@/location/position";
 import { useFindMe } from "@/location/use-find-me";
 import {
   azerbaijan,
+  contains,
   districtRegion,
+  fitRegion,
   isOnePlace,
   nearbyRegion,
   needsSearch,
@@ -60,7 +62,10 @@ function MapSearch({ districtCenter }: { districtCenter: Point | null }) {
   const position = useUserPosition();
   const { findMe, finding, locationSheet } = useFindMe();
 
-  const [initialRegion] = useState(() => startRegion(districtCenter));
+  const screenSize = useWindowDimensions();
+  const [initialRegion] = useState(() => fitRegion(startRegion(districtCenter), screenSize));
+  // After a move that the app made, what the map really shows is searched without asking
+  const movedByApp = useRef(true);
   const [region, setRegion] = useState(initialRegion);
   const [searched, setSearched] = useState(() => toSearchBounds(initialRegion));
   const [types, setTypes] = useState<EmploymentType[]>([]);
@@ -72,8 +77,15 @@ function MapSearch({ districtCenter }: { districtCenter: Point | null }) {
   const shown = selected && !items.some(({ id }) => id === selected.id) ? [...items, selected] : items;
 
   function goTo(next: Region) {
+    movedByApp.current = true;
     map.current?.animateToRegion(next, 350);
     setRegion(next);
+  }
+
+  function changeRegion(next: Region) {
+    setRegion(next);
+    if (movedByApp.current && !contains(searched, toBounds(next))) setSearched(toSearchBounds(next));
+    movedByApp.current = false;
   }
 
   function pressGroup({ pins: [first, ...others] }: PinGroup) {
@@ -97,7 +109,7 @@ function MapSearch({ districtCenter }: { districtCenter: Point | null }) {
 
   const showNearby = () =>
     findMe((found) => {
-      const next = nearbyRegion(found);
+      const next = fitRegion(nearbyRegion(found), screenSize);
       setSelected(null);
       setSearched(toSearchBounds(next));
       goTo(next);
@@ -112,7 +124,7 @@ function MapSearch({ districtCenter }: { districtCenter: Point | null }) {
         selectedId={selected?.id}
         onPressGroup={pressGroup}
         onPressMap={() => setSelected(null)}
-        onRegionChange={setRegion}
+        onRegionChange={changeRegion}
         showsUser={position !== null}
         padding={{ top: insets.top + 120, bottom: spacing.xxs }}
       />

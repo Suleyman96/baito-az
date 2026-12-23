@@ -20,6 +20,17 @@ export const toBounds = ({ latitude, longitude, latitudeDelta, longitudeDelta }:
   west: longitude - longitudeDelta / 2,
 });
 
+/** What a screen of this size shows when it is asked for a region: all of it, and more on its longer side */
+export function fitRegion(region: Region, { width, height }: { width: number; height: number }): Region {
+  // A degree of longitude is shorter than one of latitude, the more so farther north
+  const squareness = Math.cos((region.latitude * Math.PI) / 180) * (height / width);
+  return {
+    ...region,
+    latitudeDelta: Math.max(region.latitudeDelta, region.longitudeDelta * squareness),
+    longitudeDelta: Math.max(region.longitudeDelta, region.latitudeDelta / squareness),
+  };
+}
+
 /** About 1 km */
 const smallestStep = 0.01;
 const limit = (value: number, most: number) => Math.min(most, Math.max(-most, Number(value.toFixed(2))));

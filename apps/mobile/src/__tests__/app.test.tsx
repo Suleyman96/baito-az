@@ -437,7 +437,9 @@ describe("the map", () => {
     await screen.findAllByTestId("pin", {}, options);
     const searches = () => requests.filter((request) => request.startsWith("GET /jobs/map"));
     expect(searches()).toHaveLength(1);
-    await moveMap(43.5, 0.2);
+    // The map reports what it shows after opening; only what the user moves is searched on request
+    await moveMap(40.3, 0.2);
+    await moveMap(52, 0.2);
     expect(searches()).toHaveLength(1);
     server["GET /jobs/map"] = () => ok({ items: [], truncated: false });
     await press("Bu ərazidə axtar");
