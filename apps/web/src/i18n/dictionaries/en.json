@@ -221,7 +221,7 @@
     "saved": "Saved.",
     "passwordChanged": "Password changed.",
     "address": "Address (optional)",
-    "addressHint": "Shown on the company page and your jobs.",
+    "addressHint": "A company’s address is shown to everyone on its page and jobs. If you are a private person (no company name), only you, the site’s admins and the candidate you accept can see your address, and the candidate only until the job is completed. Everyone else sees just the village or town and an approximate place on the map.",
     "addressPlaceholder": "For example: 12 Heydar Aliyev St, Zaqatala",
     "mapLabel": "Location on the map (optional)",
     "mapHint": "Click the map or drag the pin.",
@@ -633,6 +633,7 @@
       "ACCEPTED": "Accepted",
       "REJECTED": "Rejected"
     },
+    "workAddress": "Address: {address}",
     "seekerStatus": {
       "NEW": "Sent",
       "REVIEWED": "Reviewed",

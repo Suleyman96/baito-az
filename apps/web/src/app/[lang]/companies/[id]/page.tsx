@@ -10,6 +10,7 @@ import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { RatingSummary } from "@/components/reviews/RatingSummary";
 import { SocialLinksList } from "@/components/SocialLinksList";
 import { ReviewList } from "@/components/reviews/ReviewList";
+import { getCurrentUser } from "@/lib/auth/session";
 import { getCompany } from "@/lib/companies";
 import { getRatingSummary, getReviewsAbout } from "@/lib/review-queries";
 import { t } from "@/lib/format";
@@ -33,7 +34,7 @@ export default async function CompanyPage({ params }: PageProps<"/[lang]/compani
 
 async function Company({ lang, dict, params }: { lang: Locale; dict: Dictionary; params: PageProps<"/[lang]/companies/[id]">["params"] }) {
   const { id } = await params;
-  const company = await getCompany(id);
+  const company = await getCompany(id, await getCurrentUser());
   if (!company) {
     return <p className="rounded-2xl border border-dashed border-line-strong p-10 text-center text-muted">{dict.companies.notFound}</p>;
   }

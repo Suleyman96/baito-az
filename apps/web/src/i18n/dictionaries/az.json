@@ -221,7 +221,7 @@
     "saved": "Yadda saxlandı.",
     "passwordChanged": "Şifrə dəyişdirildi.",
     "address": "Ünvan (istəyə bağlı)",
-    "addressHint": "Şirkət səhifəsində və elanlarınızda göstərilir.",
+    "addressHint": "Şirkətin ünvanı onun səhifəsində və elanlarında hər kəsə görünür. Fərdi şəxssinizsə (şirkət adı boşdursa), ünvanınızı yalnız siz, saytın adminləri və işə qəbul etdiyiniz namizəd görür – o da iş tamamlanana qədər. Digərləri yalnız kəndi və ya şəhəri və xəritədə təxmini yeri görür.",
     "addressPlaceholder": "Məsələn: Zaqatala şəh., Heydər Əliyev küç. 12",
     "mapLabel": "Xəritədə yer (istəyə bağlı)",
     "mapHint": "Xəritəyə basın və ya nişanı sürüşdürün.",
@@ -633,6 +633,7 @@
       "ACCEPTED": "Qəbul edildi",
       "REJECTED": "Rədd edildi"
     },
+    "workAddress": "Ünvan: {address}",
     "seekerStatus": {
       "NEW": "Göndərildi",
       "REVIEWED": "Baxılıb",

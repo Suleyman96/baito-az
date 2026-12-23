@@ -1,4 +1,4 @@
-import { FileText, Mail } from "lucide-react";
+import { FileText, Mail, MapPin } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -77,6 +77,12 @@ async function SeekerApplications({ lang, dict, userId }: { lang: Locale; dict: 
                     </span>
                   )}
                 </p>
+                {app.address && (
+                  <p className="mt-1 flex items-start gap-1.5 text-sm">
+                    <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                    {t(a.workAddress, { address: app.address })}
+                  </p>
+                )}
               </div>
               <div className="flex items-center gap-3">
                 {app.job.status === "COMPLETED" && app.status === "ACCEPTED" && (

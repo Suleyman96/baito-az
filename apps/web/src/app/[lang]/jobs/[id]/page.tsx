@@ -40,7 +40,8 @@ async function JobDetail({
   params: PageProps<"/[lang]/jobs/[id]">["params"];
 }) {
   const { id } = await params;
-  const [job, user] = await Promise.all([getActiveJob(id), getCurrentUser()]);
+  const user = await getCurrentUser();
+  const job = await getActiveJob(id, user);
   if (!job) {
     return <p className="rounded-xl border border-dashed border-line p-8 text-center text-muted">{dict.job.notFound}</p>;
   }
