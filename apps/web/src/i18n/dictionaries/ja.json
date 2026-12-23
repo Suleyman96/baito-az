@@ -61,11 +61,7 @@
     "typeLabel": "雇用形態",
     "anyType": "すべて",
     "pages": "ページ",
-    "latestEmpty": "まだ求人はありません。",
-    "subtitle": "単発の仕事に加え、アルバイト・正社員の求人も。人手が必要なら求人を掲載。",
-    "stats": "掲載中 {jobs}件",
-    "allJobs": "すべての求人",
-    "statsOneDay": "今週の単発 {count}件"
+    "latestEmpty": "まだ求人はありません。"
   },
   "jobType": {
     "FULL_TIME": "正社員",
@@ -423,8 +419,7 @@
     }
   },
   "jobsPage": {
-    "title": "すべての求人",
-    "subtitle": "すべての市・地区の掲載中の求人です。"
+    "title": "すべての求人"
   },
   "companies": {
     "title": "企業",
@@ -834,8 +829,7 @@
     "terms": "利用規約",
     "districts": "地区から探す",
     "allDistricts": "すべての市と地区",
-    "copyright": "© {year} Baito.az. All rights reserved.",
-    "text": "求職者にはチャンスを、雇用主にはぴったりの人材を。"
+    "copyright": "© {year} Baito.az. All rights reserved."
   },
   "social": {
     "title": "SNS",

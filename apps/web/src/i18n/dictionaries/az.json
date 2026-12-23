@@ -61,11 +61,7 @@
     "typeLabel": "İş növü",
     "anyType": "Hamısı",
     "pages": "Səhifələr",
-    "latestEmpty": "Hələ elan yoxdur.",
-    "subtitle": "Bir günlük işlər, həmçinin part-time və full-time vakansiyalar. İşçi lazımdırsa, elan yerləşdir.",
-    "stats": "{jobs} aktiv vakansiya",
-    "allJobs": "Bütün vakansiyalar",
-    "statsOneDay": "bu həftə {count} günlük iş"
+    "latestEmpty": "Hələ elan yoxdur."
   },
   "jobType": {
     "FULL_TIME": "Tam ştat",
@@ -423,8 +419,7 @@
     }
   },
   "jobsPage": {
-    "title": "Bütün elanlar",
-    "subtitle": "Bütün şəhər və rayonlar üzrə aktiv elanlar."
+    "title": "Bütün elanlar"
   },
   "companies": {
     "title": "Şirkətlər",
@@ -834,8 +829,7 @@
     "terms": "İstifadə qaydaları",
     "districts": "Rayonlar üzrə",
     "allDistricts": "Bütün şəhər və rayonlar",
-    "copyright": "© {year} Baito.az. Bütün hüquqlar qorunur.",
-    "text": "İş axtaranlara fürsət, işəgötürənlərə doğru namizəd."
+    "copyright": "© {year} Baito.az. Bütün hüquqlar qorunur."
   },
   "social": {
     "title": "Sosial şəbəkələr",

@@ -61,11 +61,7 @@
     "typeLabel": "Job type",
     "anyType": "All",
     "pages": "Pages",
-    "latestEmpty": "No jobs yet.",
-    "subtitle": "One-day jobs, plus part-time and full-time vacancies. Need a worker? Post a job.",
-    "stats": "{jobs} active jobs",
-    "allJobs": "All jobs",
-    "statsOneDay": "{count} one-day jobs this week"
+    "latestEmpty": "No jobs yet."
   },
   "jobType": {
     "FULL_TIME": "Full-time",
@@ -423,8 +419,7 @@
     }
   },
   "jobsPage": {
-    "title": "All jobs",
-    "subtitle": "Active jobs in every city and district."
+    "title": "All jobs"
   },
   "companies": {
     "title": "Companies",
@@ -834,8 +829,7 @@
     "terms": "Terms of Use",
     "districts": "By district",
     "allDistricts": "All cities and districts",
-    "copyright": "© {year} Baito.az. All rights reserved.",
-    "text": "Opportunities for job seekers, the right candidates for employers."
+    "copyright": "© {year} Baito.az. All rights reserved."
   },
   "social": {
     "title": "Social media",

@@ -11,7 +11,7 @@ const filtersSchema = z.object({
   location: z.coerce.number().int().positive().optional().catch(undefined),
   // Pay: amounts only make sense within one pay period (500 a month vs 8 an hour)
   pay: z.enum(["MONTH", "DAY", "HOUR", "JOB"]).optional().catch(undefined),
-  // Amounts may have decimals, like the pay itself (3.50 or 3,50 AZN an hour)
+  // Amounts may have decimals, like the pay itself (3.50 or 3,50 ₼ an hour)
   payMin: z.string().transform((v) => parseAmount(v) ?? undefined).optional().catch(undefined),
   payMax: z.string().transform((v) => parseAmount(v) ?? undefined).optional().catch(undefined),
   page: z.coerce.number().int().min(1).max(1000).catch(1).default(1),
@@ -47,6 +47,11 @@ export function filtersHref(lang: string, filters: Partial<JobFilters>, change: 
   }
   const qs = query.toString();
   return `/${lang}/jobs${qs ? `?${qs}` : ""}`;
+}
+
+/** How many filters are set in the filter panel: the search text has its own field; a pay type and its amounts count as one. */
+export function countPanelFilters({ type, category, district, location, pay }: JobFilters) {
+  return [type, category, district, location, pay].filter((value) => value !== undefined).length;
 }
 
 /** True when any filter besides the page number is set. */

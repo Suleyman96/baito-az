@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Avatar } from "@/components/Avatar";
 import { CompanyLocation } from "@/components/maps/CompanyLocation";
-import { JobCard } from "@/components/JobCard";
+import { JobList } from "@/components/JobCard";
 import { JobGridSkeleton } from "@/components/Skeletons";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
@@ -73,11 +73,7 @@ async function Company({ lang, dict, params }: { lang: Locale; dict: Dictionary;
         {company.jobs.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-line-strong p-10 text-center text-muted">{dict.companies.noJobs}</p>
         ) : (
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {company.jobs.map((job) => (
-              <JobCard key={job.id} job={job} lang={lang} dict={dict} now={now} />
-            ))}
-          </ul>
+          <JobList jobs={company.jobs} lang={lang} dict={dict} now={now} />
         )}
       </section>
 
