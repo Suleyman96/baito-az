@@ -3,11 +3,9 @@ import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, type EmploymentType } from "../src/generated/prisma/client";
 import { site, type DistrictSlug } from "../src/config/site";
-import { regions } from "../src/config/regions";
 import { companyNameKey } from "../src/lib/company-name";
 import { pickJobPosition, type Point } from "../src/lib/geo";
 import { monthlyExpiry, oneDayExpiry } from "../src/lib/job-expiry";
-import { districtPoints } from "./data/town-points";
 
 const db = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
@@ -63,15 +61,7 @@ async function main() {
   for (const slug of site.categories) {
     await db.category.upsert({ where: { slug }, update: {}, create: { slug } });
   }
-  // Districts and places are loaded by the all_regions migration (official classification), not here.
-  // Only approximate points for each district and its main town are added; villages stay without one
-  for (const { slug, name } of regions) {
-    const [latitude, longitude] = districtPoints[slug];
-    await db.district.update({
-      where: { slug },
-      data: { latitude, longitude, locations: { updateMany: { where: { name: `${name} şəhəri` }, data: { latitude, longitude } } } },
-    });
-  }
+  // Districts, places and their points are loaded by the all_regions and place_points migrations, not here
 
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
 
