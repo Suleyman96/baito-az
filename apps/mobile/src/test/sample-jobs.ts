@@ -1,11 +1,8 @@
 import type { JobCard, JobDetail, JobsPage, QueryOf } from "@baito/contracts";
 import { examples } from "@baito/contracts/examples";
 
-import type { MockAnswer } from "@/api/client";
-import { ApiError } from "@/api/errors";
-
-// DEVELOPMENT ONLY, see src/api/mock.ts. The contract's four example jobs, repeated until there are enough
-// for several pages.
+// FOR TESTS ONLY: metro.config.js keeps this folder out of releases. The contract's four example jobs, repeated
+// until there are enough for several pages.
 
 type JobsQuery = NonNullable<QueryOf<"getJobs">>;
 
@@ -50,36 +47,23 @@ function findJobs(query: JobsQuery): JobCard[] {
       (!query.pay || job.pay.period === query.pay) &&
       (!query.payMin || (job.pay.max ?? job.pay.min ?? 0) >= query.payMin),
   );
+  if (query.sort === "distance") return found.sort((a, b) => (a.distanceMeters ?? Infinity) - (b.distanceMeters ?? Infinity));
   if (query.sort !== "workStart") return found;
   return found.filter((job) => job.workStart).sort((a, b) => (a.workStart ?? "").localeCompare(b.workStart ?? ""));
 }
 
-function getPage(query: JobsQuery): JobsPage {
+export function getSamplePage(query: JobsQuery): JobsPage {
   const start = Number(query.cursor ?? 0);
   const end = start + (query.limit ?? 20);
   const jobs = findJobs(query);
   return { items: jobs.slice(start, end), nextCursor: end < jobs.length ? String(end) : null };
 }
 
-function getDetail(id: string): JobDetail {
+/** null: there is no such job */
+export function getSampleJob(id: string): JobDetail | null {
   const job = allJobs().find((candidate) => candidate.id === id);
-  if (!job) throw new ApiError("NOT_FOUND");
+  if (!job) return null;
   // Like the server, which keeps a private person's street to itself
   const address = job.company.isPrivatePerson ? null : examples.getJob.address;
   return { ...examples.getJob, ...job, address, myApplication: null };
 }
-
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/** mode: "on", "empty", "slow" or "error" */
-export const createMock =
-  (mode: string): MockAnswer =>
-  (key, params, query) => {
-    if (key !== "getJobs" && key !== "getJob") return null;
-    return (async () => {
-      await wait(mode === "slow" ? 60_000 : 350);
-      if (mode === "error") throw new ApiError("INTERNAL", { requestId: "sample-request" });
-      if (key === "getJob") return getDetail(params.id ?? "");
-      return mode === "empty" ? { items: [], nextCursor: null } : getPage(query);
-    })();
-  };

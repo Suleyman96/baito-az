@@ -2,7 +2,7 @@ import { radius, size, spacing } from "@baito/tokens";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Image, Pressable, StyleSheet, View } from "react-native";
 
 import { logOut } from "@/auth/actions";
 import { useSession, type Account } from "@/auth/session";
@@ -10,9 +10,12 @@ import { ConfirmSheet } from "@/components/confirm-sheet";
 import { Icon } from "@/components/icon";
 import type { IconName } from "@/components/icon-paths";
 import { LoginPrompt } from "@/components/login-prompt";
+import { LoadProblem } from "@/components/problem";
 import { Screen } from "@/components/screen";
 import { Text } from "@/components/text";
 import { useStrings } from "@/i18n";
+import { useMe } from "@/me/queries";
+import { ResumeField } from "@/me/resume-field";
 import { useTheme } from "@/theme/theme";
 
 export default function ProfileScreen() {
@@ -43,30 +46,46 @@ const initials = (name: string) =>
     .toUpperCase();
 
 function AccountDetails({ account }: { account: Account }) {
-  const { profile } = useStrings();
+  const { profile, resume } = useStrings();
   const router = useRouter();
   const { colors } = useTheme();
   const [confirming, setConfirming] = useState(false);
   const leaving = useMutation({ mutationFn: logOut });
-  const contacts = [account.email, account.phone].filter(Boolean).join(" · ");
+  const me = useMe();
+  // Until the server answers: what the phone kept from the login
+  const { name, email, phone } = me.data ?? account;
+  const avatar = me.data?.avatar;
+  const contacts = [email, phone].filter(Boolean).join(" · ");
 
   return (
     <>
       <View style={styles.person}>
         <View style={[styles.initials, { backgroundColor: colors.statusNewBackground }]}>
-          <Text variant="title" color="statusNewText" maxFontSizeMultiplier={1.2} aria-hidden>
-            {initials(account.name)}
-          </Text>
+          {avatar ? (
+            <Image source={{ uri: avatar.url }} style={styles.avatar} />
+          ) : (
+            <Text variant="title" color="statusNewText" maxFontSizeMultiplier={1.2} aria-hidden>
+              {initials(name)}
+            </Text>
+          )}
         </View>
         <View style={styles.names}>
           <Text variant="title" accessibilityRole="header">
-            {account.name}
+            {name}
           </Text>
           <Text variant="small" color="textSecondary">
             {contacts}
           </Text>
         </View>
       </View>
+      <Text variant="title" accessibilityRole="header" style={styles.section}>
+        {resume.title}
+      </Text>
+      {me.data ? (
+        <ResumeField resume={me.data.resume} hint={resume.hint} />
+      ) : (
+        <LoadProblem error={me.error} loading={me.isLoading} onRetry={me.refetch} />
+      )}
       <Text color="textSecondary" style={styles.soon}>
         {profile.comingSoon}
       </Text>
@@ -110,9 +129,10 @@ const styles = StyleSheet.create({
   employers: { textAlign: "center", marginTop: spacing.md },
   person: { flexDirection: "row", alignItems: "center", gap: spacing.md, marginTop: spacing.lg },
   initials: { width: 68, height: 68, borderRadius: radius.full, alignItems: "center", justifyContent: "center" },
+  avatar: { width: 68, height: 68, borderRadius: radius.full },
   names: { flex: 1, gap: 2 },
   soon: { marginTop: spacing.lg },
-  section: { marginTop: spacing.xxl, marginBottom: spacing.xxs },
+  section: { marginTop: spacing.xxl, marginBottom: spacing.xs },
   row: {
     minHeight: size.touchTarget + 12,
     flexDirection: "row",

@@ -52,7 +52,7 @@ export function Input({ label, icon, clearLabel, invalid = false, trailing, valu
           onFocus?.(event);
         }}
         onBlur={() => setFocused(false)}
-        style={[styles.input, textStyle, { color: colors.textPrimary }]}
+        style={[styles.input, textStyle, { color: colors.textPrimary }, props.multiline && styles.multiline]}
         {...props}
       />
       {clearLabel && value !== "" && (
@@ -82,4 +82,5 @@ const styles = StyleSheet.create({
     outlineStyle: "solid",
     outlineWidth: 0,
   },
+  multiline: { minHeight: 120, maxHeight: 240, paddingVertical: spacing.sm, textAlignVertical: "top" },
 });

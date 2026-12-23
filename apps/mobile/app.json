@@ -8,6 +8,12 @@
     "scheme": "baito",
     "userInterfaceStyle": "automatic",
     "platforms": ["ios", "android", "web"],
+    "locales": {
+      "az": "./locales/az.json",
+      "en": "./locales/en.json",
+      "ja": "./locales/ja.json",
+      "ru": "./locales/ru.json"
+    },
     "ios": {
       "bundleIdentifier": "az.baito.app",
       "config": { "usesNonExemptEncryption": false }
@@ -45,7 +51,17 @@
         }
       ],
       ["expo-localization", { "supportedLocales": ["az", "en", "ja", "ru"] }],
-      ["expo-secure-store", { "faceIDPermission": false }]
+      ["expo-secure-store", { "faceIDPermission": false }],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Baito.az yaxınlıqdakı işləri və onlara qədər məsafəni göstərmək üçün mövqeyindən istifadə edir. Mövqeyin saxlanılmır.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "locationFullAccuracyPermission": false,
+          "motionUsagePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

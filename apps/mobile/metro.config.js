@@ -5,9 +5,9 @@ const path = require("node:path");
 
 const config = getDefaultConfig(__dirname);
 
-/** Files a released app must never contain: sample jobs and the contract's example answers */
+/** Files a released app must never contain: the tests' sample jobs and the contract's example answers */
 const developmentOnly = [
-  path.join(__dirname, "src/dev") + path.sep,
+  path.join(__dirname, "src/test") + path.sep,
   path.join(__dirname, "../../packages/contracts/src/examples") + path.sep,
 ];
 

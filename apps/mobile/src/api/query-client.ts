@@ -60,8 +60,13 @@ export function useQueryLifecycle() {
   useEffect(
     () =>
       onSessionChange(() => {
+        const { status } = getSession();
+        // Jobs come with what this person did with them: saved, applied, and an address given only to them
+        if (status === "user") queryClient.invalidateQueries({ queryKey: ["jobs"] });
+        if (status !== "guest") return;
         // The next person to use this phone must not see the last one's data
-        if (getSession().status === "guest") queryClient.removeQueries({ queryKey: ["me"] });
+        queryClient.removeQueries({ queryKey: ["me"] });
+        queryClient.resetQueries({ queryKey: ["jobs"] });
       }),
     [queryClient],
   );

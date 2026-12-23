@@ -2,18 +2,22 @@ import { examples } from "@baito/contracts/examples";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { onlineManager } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, screen } from "@testing-library/react-native";
+import { getDocumentAsync } from "expo-document-picker";
+import * as FileSystem from "expo-file-system";
 import * as Localization from "expo-localization";
+import * as Location from "expo-location";
 import * as Network from "expo-network";
 import { renderRouter } from "expo-router/testing-library";
-import { Linking } from "react-native";
+import { Alert, Linking } from "react-native";
+import * as Maps from "react-native-maps";
 
-import { ApiError } from "@/api/errors";
 import { resetUpdateRequired } from "@/api/update-required";
 import { clearSession, restartSession, startSession } from "@/auth/session";
-import { createMock } from "@/dev/mock-jobs";
 import { savedArea } from "@/jobs/area";
 import { savedConfig } from "@/jobs/queries";
 import { recentSearches } from "@/jobs/recent-searches";
+import { forgetPosition } from "@/location/position";
+import { getSampleJob, getSamplePage } from "@/test/sample-jobs";
 
 type Answer = { status: number; body?: unknown };
 type Server = Record<string, (request: { body: unknown; headers: Record<string, string> }) => Answer>;
@@ -28,40 +32,58 @@ const listFields = ["types", "categories", "districts"];
 /** What a test changes about the server's answers, by "METHOD /path" */
 let server: Server;
 const requests: string[] = [];
-const sampleJobs = createMock("on")!;
+/** The X-Position header of every request that had one, by "METHOD /path" */
+const positions: Record<string, string> = {};
+let offline = false;
 
-async function answerJobs(url: URL): Promise<Answer> {
+function answerJobs(url: URL): Answer {
   const id = /^\/api\/v1\/jobs\/([^/]+)$/.exec(url.pathname)?.[1];
+  if (id) {
+    const job = getSampleJob(id);
+    return job ? ok(job) : failure(404, "NOT_FOUND");
+  }
   const query = Object.fromEntries(
     [...url.searchParams].map(([name, value]) => [name, listFields.includes(name) ? value.split(",") : /^\d+$/.test(value) ? Number(value) : value]),
   );
-  try {
-    return ok(await sampleJobs(id ? "getJob" : "getJobs", id ? { id } : {}, query));
-  } catch (error) {
-    if (error instanceof ApiError) return failure(404, error.code);
-    throw error;
-  }
+  return ok(getSamplePage(query));
 }
 
 async function answer(address: string, init: RequestInit): Promise<Answer> {
   const url = new URL(address, "http://localhost");
   const request = `${init.method} ${url.pathname.replace("/api/v1", "")}`;
   requests.push(request + url.search);
+  const headers = init.headers as Record<string, string>;
+  if (headers["X-Position"]) positions[request] = headers["X-Position"];
   const prepared = server[request];
   if (prepared) {
-    return prepared({ body: init.body ? JSON.parse(init.body as string) : null, headers: init.headers as Record<string, string> });
+    return prepared({ body: init.body ? JSON.parse(init.body as string) : null, headers });
   }
   if (request === "GET /config") return ok(examples.getConfig);
-  if (request === "GET /jobs" || request.startsWith("GET /jobs/")) return answerJobs(url);
+  if (request === "GET /jobs/map") return ok(examples.getJobsMap);
+  if (request === "GET /me") return ok(examples.getMe);
+  if (request === "GET /me/saved-jobs") return ok(examples.getSavedJobs);
+  if (request === "GET /me/applications") return ok(examples.getMyApplications);
   if (request === "GET /me/sessions") return ok(examples.getSessions);
   if (request === "POST /auth/logout") return { status: 204 };
+  if (request === "GET /jobs" || request.startsWith("GET /jobs/")) return answerJobs(url);
   throw new Error(`Unexpected request: ${request}`);
 }
 
 const setPhoneLanguage = (languageCode: string) =>
   jest.mocked(Localization.getLocales).mockReturnValue([{ languageCode } as Localization.Locale]);
-const setNetwork = (type: "NONE" | "WIFI") =>
+function setNetwork(type: "NONE" | "WIFI") {
+  offline = type === "NONE";
   jest.mocked(Network.getNetworkStateAsync).mockResolvedValue({ type } as Network.NetworkState);
+}
+
+/** What the phone says about its position, and what the user answers when it asks */
+function setLocation(state: "ask" | "refused" | "granted", answer: "refused" | "granted" = "refused") {
+  const permission = (value: string) => ({ granted: value === "granted", canAskAgain: value === "ask" }) as Location.LocationPermissionResponse;
+  const place = { coords: { latitude: 41.634812, longitude: 46.643391 } } as Location.LocationObject;
+  jest.mocked(Location.getForegroundPermissionsAsync).mockResolvedValue(permission(state));
+  jest.mocked(Location.requestForegroundPermissionsAsync).mockReset().mockResolvedValue(permission(answer));
+  jest.mocked(Location.getLastKnownPositionAsync).mockResolvedValue(place);
+}
 
 async function openApp(initialUrl = "/") {
   await renderRouter("./src/app", { initialUrl });
@@ -75,6 +97,8 @@ const findButton = (name: string | RegExp) => screen.findByRole("button", { name
 const heading = (name: string) => screen.getByRole("header", { name });
 const findHeading = (name: string) => screen.findByRole("header", { name }, options);
 const press = async (name: string | RegExp) => fireEvent.press(await findButton(name));
+/** Lets answers that are on their way arrive. The time is not real: expo-router's test helper sees to that */
+const settle = () => act(async () => void (await jest.advanceTimersByTimeAsync(50)));
 const type = (label: string, text: string) => fireEvent.changeText(screen.getByLabelText(label), text);
 
 async function logIn() {
@@ -88,7 +112,11 @@ jest.setTimeout(20_000);
 beforeEach(async () => {
   server = {};
   requests.length = 0;
+  for (const request of Object.keys(positions)) delete positions[request];
+  setLocation("ask");
+  forgetPosition();
   globalThis.fetch = (async (url: string, init: RequestInit) => {
+    if (offline) throw new TypeError("Network request failed");
     const { status, body } = await answer(url, init);
     return new Response(body === undefined ? null : JSON.stringify(body), { status });
   }) as typeof fetch;
@@ -109,7 +137,6 @@ afterEach(cleanup);
 
 describe("without an account", () => {
   it.each([
-    ["Xəritə", "/map", "Xəritə növbəti yeniləmədə"],
     ["Seçilmiş", "/saved", "Əvvəlcə daxil ol"],
     ["Müraciət", "/applications", "Əvvəlcə daxil ol"],
     ["Profil", "/profile", "Hesabına daxil ol"],
@@ -125,7 +152,6 @@ describe("without an account", () => {
     await press(/^Satış məsləhətçisi, Satış, Bərəkət Market/);
     expect(screen).toHavePathname("/job/cmjob000000satis00001");
     expect(await findHeading("Satış məsləhətçisi")).toBeOnTheScreen();
-    expect(button("Müraciət et")).toBeDisabled();
     await press("Geri");
     expect(screen).toHavePathname("/");
   });
@@ -210,6 +236,12 @@ describe("search", () => {
 describe("login", () => {
   it("is asked for when a job is saved, then saves it and returns to the job", async () => {
     server["POST /auth/login"] = () => ok(examples.login);
+    let saved = false;
+    server["PUT /me/saved-jobs/cmjob00000ofisiant003"] = () => {
+      saved = true;
+      return { status: 204 };
+    };
+    server["GET /jobs/cmjob00000ofisiant003"] = () => ok({ ...getSampleJob("cmjob00000ofisiant003"), saved });
     await openApp("/job/cmjob00000ofisiant003");
     await press("Seçilmişlərə əlavə et");
     expect(screen).toHavePathname("/login");
@@ -285,8 +317,288 @@ describe("login", () => {
   });
 });
 
+describe("near the user", () => {
+  it("says why before the phone asks, then shows the nearest jobs", async () => {
+    setLocation("ask", "granted");
+    await openApp();
+    await press("Yaxındakı işləri göstər");
+    expect(await findHeading("Yaxındakı işləri tapaq")).toBeOnTheScreen();
+    expect(Location.requestForegroundPermissionsAsync).not.toHaveBeenCalled();
+    await press("Davam et");
+    expect((await screen.findAllByText(/^· 640 m/, {}, options)).length).toBeGreaterThan(0);
+    expect(requests).toContain("GET /jobs?sort=distance&radiusKm=50&limit=3");
+    expect(positions["GET /jobs"]).toBe("41.635,46.643");
+  });
+
+  it("asks nothing on its own, and uses a permission given before", async () => {
+    await openApp();
+    expect(Location.requestForegroundPermissionsAsync).not.toHaveBeenCalled();
+    expect(positions).toEqual({});
+    await cleanup();
+    setLocation("granted");
+    await openApp();
+    expect((await screen.findAllByText(/^· 640 m/, {}, options)).length).toBeGreaterThan(0);
+    expect(Location.requestForegroundPermissionsAsync).not.toHaveBeenCalled();
+  });
+
+  it("never writes the position to the phone or into an address", async () => {
+    setLocation("granted");
+    await openApp();
+    await screen.findAllByText(/^· 640 m/, {}, options);
+    await press("Xəritə");
+    const keys = await AsyncStorage.getAllKeys();
+    const stored = JSON.stringify(await AsyncStorage.multiGet(keys));
+    expect(stored).not.toMatch(/41\.63[45]|46\.643/);
+    expect(requests.join()).not.toMatch(/41\.63\d|46\.64\d/);
+    expect(positions).not.toHaveProperty("GET /jobs/map");
+  });
+
+  it("goes on without the position when the user refuses", async () => {
+    await openApp("/search");
+    await press("Ən yaxın");
+    await press("Davam et");
+    expect(await findHeading("Yerini bilmədən də olar")).toBeOnTheScreen();
+    expect(button("Ayarları aç")).toBeOnTheScreen();
+    await press("Onsuz davam et");
+    expect(screen.getByText("20+ elan")).toBeOnTheScreen();
+    expect(requests.join()).not.toContain("sort=distance");
+    expect(positions).toEqual({});
+  });
+
+  it("sorts the search by distance, and starts again when the server lost its place", async () => {
+    setLocation("granted");
+    await openApp("/search");
+    await screen.findByText("20+ elan", {}, options);
+    await press("Ən yaxın");
+    await settle();
+    expect(requests.at(-1)).toBe("GET /jobs?sort=distance");
+
+    server["GET /jobs"] = () => failure(422, "VALIDATION", { cursor: "invalid" });
+    await fireEvent(screen.getByTestId("results"), "endReached");
+    server = {};
+    await press("Yenidən yoxla");
+    await settle();
+    expect(screen.getByText("20+ elan")).toBeOnTheScreen();
+    expect(requests.at(-1)).toBe("GET /jobs?sort=distance");
+  });
+});
+
+describe("the map", () => {
+  const pin = (id: string, title: string, latitude: number, approximate = false) => ({
+    ...examples.getJobsMap.items[0]!,
+    id,
+    title,
+    position: { latitude, longitude: 47.17, approximate },
+  });
+  const moveMap = (latitude: number, delta: number) =>
+    fireEvent(screen.getByTestId("map"), "regionChangeComplete", {
+      latitude,
+      longitude: 47.17,
+      latitudeDelta: delta,
+      longitudeDelta: delta,
+    });
+
+  it("shows a job when its pay is pressed, and opens it", async () => {
+    server["GET /jobs/map"] = () => ok({ items: [pin("cmjob000000satis00001", "Satış məsləhətçisi", 41.2)], truncated: false });
+    await openApp("/map");
+    await press("Satış məsləhətçisi, 450–600\u00A0₼");
+    expect(await screen.findByText("Bərəkət Market", {}, options)).toBeOnTheScreen();
+    await press(/Bərəkət Market/);
+    expect(screen).toHavePathname("/job/cmjob000000satis00001");
+  });
+
+  it("zooms into jobs that are close together, and lists those in one place", async () => {
+    server["GET /jobs/map"] = () => ok({ items: [pin("a", "Kassir", 41.2), pin("b", "Satıcı", 41.21)], truncated: false });
+    const { animateToRegion } = Maps as unknown as { animateToRegion: jest.Mock };
+    animateToRegion.mockClear();
+    await openApp("/map");
+    await press("2 iş");
+    expect(animateToRegion).toHaveBeenCalledTimes(1);
+    await cleanup();
+
+    server["GET /jobs/map"] = () => ok({ items: [pin("a", "Kassir", 41.2), pin("b", "Satıcı", 41.2)], truncated: false });
+    await openApp("/map");
+    await press("2 iş");
+    expect(await findHeading("Bu yerdə 2 iş")).toBeOnTheScreen();
+    expect(button(/^Kassir/)).toBeOnTheScreen();
+  });
+
+  it("draws a circle where the place is not exact", async () => {
+    server["GET /jobs/map"] = () => ok({ items: [pin("a", "Kassir", 41.2, true), pin("b", "Satıcı", 41.3)], truncated: false });
+    await openApp("/map");
+    await findButton(/^2 iş|^Kassir/);
+    await moveMap(41.25, 0.2);
+    expect(screen.getAllByTestId("circle")).toHaveLength(1);
+    expect(screen.getByTestId("circle")).toHaveProp("radius", 1000);
+  });
+
+  it("searches another area when asked to", async () => {
+    await openApp("/map");
+    await screen.findAllByTestId("pin", {}, options);
+    const searches = () => requests.filter((request) => request.startsWith("GET /jobs/map"));
+    expect(searches()).toHaveLength(1);
+    // The map reports what it shows after opening; only what the user moves is searched on request
+    await moveMap(40.3, 0.2);
+    await moveMap(52, 0.2);
+    expect(searches()).toHaveLength(1);
+    server["GET /jobs/map"] = () => ok({ items: [], truncated: false });
+    await press("Bu ərazidə axtar");
+    expect(await screen.findByText(/^Bu ərazidə iş yoxdur/, {}, options)).toBeOnTheScreen();
+    expect(searches()).toHaveLength(2);
+  });
+
+  it("works after the position was refused", async () => {
+    setLocation("refused");
+    await openApp("/map");
+    await press("Yaxındakı işləri göstər");
+    expect(await findHeading("Yerini bilmədən də olar")).toBeOnTheScreen();
+    expect(Location.requestForegroundPermissionsAsync).not.toHaveBeenCalled();
+    await press("Onsuz davam et");
+    expect(await screen.findAllByTestId("pin", {}, options)).not.toHaveLength(0);
+  });
+});
+
+describe("applying", () => {
+  const salesJob = "cmjob000000satis00001";
+  const picked = (name: string, size = 1000) =>
+    jest.mocked(getDocumentAsync).mockResolvedValue({
+      canceled: false,
+      assets: [{ name, size, uri: "file:///cache/cv", lastModified: 0 }],
+    });
+  const { upload, deleteFile } = FileSystem as unknown as { upload: jest.Mock; deleteFile: jest.Mock };
+
+  beforeEach(async () => {
+    upload.mockClear();
+    deleteFile.mockClear();
+    await startSession(examples.login);
+  });
+
+  it("needs a CV for a full-time job, uploads it, and sends the message", async () => {
+    let resume: typeof examples.getMe.resume = null;
+    let sent: unknown;
+    server["GET /me"] = () => ok({ ...examples.getMe, resume });
+    server["POST /uploads"] = ({ body }) => {
+      expect(body).toEqual({ purpose: "RESUME", fileName: "CV.PDF", mimeType: "application/pdf", size: 1000 });
+      return { status: 201, body: examples.createUpload };
+    };
+    server[`POST /uploads/${examples.createUpload.id}/complete`] = () => ok(examples.completeUpload);
+    server["PUT /me/resume"] = () => {
+      resume = examples.getMe.resume;
+      return ok({ resume });
+    };
+    server[`POST /jobs/${salesJob}/applications`] = ({ body }) => {
+      sent = body;
+      return { status: 201, body: examples.apply };
+    };
+    await openApp(`/job/${salesJob}`);
+    await press("Müraciət et");
+    expect(screen).toHavePathname(`/job/${salesJob}/apply`);
+    await findButton("CV yüklə");
+    await press("Müraciəti göndər");
+    expect(await screen.findByText("Bu işə müraciət üçün CV lazımdır.", {}, options)).toBeOnTheScreen();
+    expect(sent).toBeUndefined();
+
+    picked("CV.PDF");
+    await press("CV yüklə");
+    expect(await screen.findByText("Əli_Məmmədov_CV.pdf", {}, options)).toBeOnTheScreen();
+    expect(screen.queryByText("Bu işə müraciət üçün CV lazımdır.")).toBeNull();
+    const [uri, url, { headers }] = upload.mock.calls[0];
+    expect([uri, url]).toEqual(["file:///cache/cv", examples.createUpload.url]);
+    // The storage must not learn the login
+    expect(headers).toEqual(examples.createUpload.headers);
+    expect(deleteFile).toHaveBeenCalledWith("file:///cache/cv");
+
+    await type("İşəgötürənə mesaj (istəyə bağlı)", "Salam!");
+    await press("Müraciəti göndər");
+    expect(await findHeading("Müraciətin göndərildi")).toBeOnTheScreen();
+    expect(sent).toEqual({ message: "Salam!" });
+    await press("Elana qayıt");
+    expect(await screen.findByText("Göndərilib", {}, options)).toBeOnTheScreen();
+  });
+
+  it("explains a file that does not fit, and a failed upload", async () => {
+    server["GET /me"] = () => ok({ ...examples.getMe, resume: null });
+    await openApp(`/job/${salesJob}/apply`);
+    picked("foto.jpg");
+    await press("CV yüklə");
+    expect(await screen.findByText("Fayl PDF, DOC və ya DOCX olmalıdır.", {}, options)).toBeOnTheScreen();
+    picked("cv.docx", 6_000_000);
+    await press("CV yüklə");
+    expect(await screen.findByText("Fayl çox böyükdür (ən çox 5 MB).", {}, options)).toBeOnTheScreen();
+    expect(requests.join()).not.toContain("/uploads");
+
+    picked("cv.docx");
+    server["POST /uploads"] = () => ({ status: 201, body: examples.createUpload });
+    upload.mockResolvedValueOnce({ status: 500, body: "", headers: {} });
+    await press("CV yüklə");
+    expect((await screen.findAllByRole("alert", {}, options)).length).toBeGreaterThan(0);
+    expect(deleteFile).toHaveBeenCalledTimes(1);
+  });
+
+  it("explains a job that was closed meanwhile", async () => {
+    server[`POST /jobs/${salesJob}/applications`] = () => failure(404, "NOT_FOUND", { form: "jobUnavailable" });
+    await openApp(`/job/${salesJob}/apply`);
+    await findButton("Başqa CV seç");
+    await press("Müraciəti göndər");
+    expect(await screen.findByText("Bu elan artıq bağlanıb.", {}, options)).toBeOnTheScreen();
+  });
+
+  it("is open again after the application was withdrawn", async () => {
+    const job = { ...getSampleJob(salesJob), myApplication: { id: "a", status: "WITHDRAWN", createdAt: "2026-12-24T10:00:00.000Z" } };
+    server[`GET /jobs/${salesJob}`] = () => ok(job);
+    await openApp(`/job/${salesJob}`);
+    expect(await findButton("Müraciət et")).toBeOnTheScreen();
+    expect(screen.getByText("Geri götürülüb")).toBeOnTheScreen();
+  });
+
+  it("shows a private person's address only where the API gives it", async () => {
+    const yardJob = getSampleJob("cmjob000000heyet00002")!;
+    await openApp(`/job/${yardJob.id}`);
+    expect(await screen.findByText(/^Yer təxminidir/, {}, options)).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Yolu göstər" })).toBeNull();
+    await cleanup();
+    const myApplication = { id: "a", status: "ACCEPTED", createdAt: "2026-12-24T10:00:00.000Z" };
+    server[`GET /jobs/${yardJob.id}`] = () => ok({ ...yardJob, myApplication, address: "Nizami küçəsi 5, Car" });
+    await openApp(`/job/${yardJob.id}`);
+    expect(await screen.findByText("Nizami küçəsi 5, Car", {}, options)).toBeOnTheScreen();
+    expect(screen.getByText(/^Bu ünvan yalnız sənə göstərilir/)).toBeOnTheScreen();
+  });
+});
+
 describe("with an account", () => {
   beforeEach(() => startSession(examples.login));
+
+  it("lists the applications, also with a status it does not know", async () => {
+    const [first] = examples.getMyApplications.items;
+    const withStatus = (id: string, status: string) => ({ ...first, id, status });
+    server["GET /me/applications"] = () => ok({ items: [first, withStatus("b", "WITHDRAWN"), withStatus("c", "ON_HOLD")], nextCursor: null });
+    await openApp("/applications");
+    expect(await screen.findByText("Baxılıb", {}, options)).toBeOnTheScreen();
+    expect(screen.getByText("Geri götürülüb")).toBeOnTheScreen();
+    expect(screen.getByText("Statusu saytda yoxla")).toBeOnTheScreen();
+  });
+
+  it("lists the saved jobs, and does not open a closed one", async () => {
+    await openApp("/saved");
+    expect(await findButton(/^Satış məsləhətçisi/)).toBeEnabled();
+    expect(button(/^Elan bağlanıb\. Qabyuyan/)).toBeDisabled();
+  });
+
+  it("puts the heart back when saving fails", async () => {
+    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
+    server["PUT /me/saved-jobs/cmjob00000ofisiant003"] = () => failure(400, "VALIDATION");
+    await openApp("/job/cmjob00000ofisiant003");
+    await press("Seçilmişlərə əlavə et");
+    expect(await findButton("Seçilmişlərə əlavə et")).toBeOnTheScreen();
+    expect(alert).toHaveBeenCalledWith("Elanı saxlamaq olmadı", expect.any(String));
+  });
+
+  it("shows the profile as the server has it now", async () => {
+    server["GET /me"] = () => ok({ ...examples.getMe, name: "Əli M. Məmmədov" });
+    await openApp("/profile");
+    expect(await findHeading("Əli M. Məmmədov")).toBeOnTheScreen();
+    expect(screen.getByText("Əli_Məmmədov_CV.pdf")).toBeOnTheScreen();
+  });
 
   it("lists the devices and logs one out", async () => {
     const other = examples.getSessions.items.find((session) => !session.current)!;
