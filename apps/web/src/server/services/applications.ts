@@ -4,6 +4,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { applyProblem, canWithdraw, type ApplicationStatusValue, type ApplyErrorKey, type EmployerStatus } from "@/lib/applications";
 import { db } from "@/lib/db";
 import { visible } from "@/lib/jobs";
+import { notificationKey } from "@/lib/notification-key";
 import { addressForApplicant } from "./company-address";
 import { getListedIds, jobSummarySelect, toJobSummary } from "./job-view";
 import { readCursor, toPage, type PageQuery } from "./pages";
@@ -142,6 +143,8 @@ export async function withdrawApplication(viewer: Person, applicationId: string)
     if (row.resumeId) await tx.resume.deleteMany({ where: { id: row.resumeId, currentOf: null, applications: { none: {} } } });
     // The message about the withdrawal takes its place
     await tx.notification.updateMany({ where: { applicationId, type: "NEW_APPLICATION", readAt: null }, data: { readAt: new Date() } });
+    // The answer to it does not count any more
+    await tx.notification.deleteMany({ where: { applicationId, type: "APPLICATION_STATUS" } });
     return "withdrawn";
   });
 
@@ -150,13 +153,32 @@ export async function withdrawApplication(viewer: Person, applicationId: string)
   return application ? ok({ application, changed: outcome === "withdrawn" }) : fail("NOT_FOUND");
 }
 
-/** The employer of the job sets an application's status. Someone else's application looks like one that does not exist. */
+/**
+ * The employer of the job sets an application's status. Someone else's application looks like one that does not exist.
+ * The job seeker gets a notification about a changed answer; after its answer the caller runs
+ * sendPush({ sendKey: notificationKey.applicationStatus(applicationId, status) }).
+ */
 export async function setApplicationStatus(viewer: Person, applicationId: string, status: EmployerStatus): Promise<Result<null>> {
   if (viewer.role !== "EMPLOYER") return fail("FORBIDDEN");
-  // A withdrawn application has no answer any more. Once the job is completed, a hired worker stays hired: un-hiring them would take away their review of the employer
-  const { count } = await db.application.updateMany({
-    where: { id: applicationId, status: { not: "WITHDRAWN" }, job: { company: { ownerId: viewer.id } }, NOT: { status: "ACCEPTED", job: { status: "COMPLETED" } } },
-    data: { status },
+  const own = { id: applicationId, job: { company: { ownerId: viewer.id } } };
+  return db.$transaction(async (tx) => {
+    // A withdrawn application has no answer any more. Once the job is completed, a hired worker stays hired: un-hiring
+    // them would take away their review of the employer
+    const { count } = await tx.application.updateMany({
+      where: { ...own, status: { notIn: ["WITHDRAWN", status] }, NOT: { status: "ACCEPTED", job: { status: "COMPLETED" } } },
+      data: { status },
+    });
+    if (count === 0) {
+      const unchanged = await tx.application.findFirst({ where: { ...own, status }, select: { id: true } });
+      return unchanged ? ok(null) : fail("NOT_FOUND");
+    }
+
+    // Only the newest answer counts, and "new" is none
+    await tx.notification.deleteMany({ where: { applicationId, type: "APPLICATION_STATUS" } });
+    const { userId, user } = await tx.application.findUniqueOrThrow({ where: { id: applicationId }, select: { userId: true, user: { select: { deletedAt: true } } } });
+    if (status !== "NEW" && !user.deletedAt) {
+      await tx.notification.create({ data: { type: "APPLICATION_STATUS", sendKey: notificationKey.applicationStatus(applicationId, status), applicationId, userId } });
+    }
+    return ok(null);
   });
-  return count > 0 ? ok(null) : fail("NOT_FOUND");
 }

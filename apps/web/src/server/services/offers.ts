@@ -2,8 +2,10 @@ import "server-only";
 import type { Offer, OffersPage } from "@baito/contracts";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { notificationKey } from "@/lib/notification-key";
 import { OFFERS_PER_DAY, type OfferErrorKey } from "@/lib/job-offers";
 import { getListedIds, jobSummarySelect, toJobSummary } from "./job-view";
+import { markRead } from "./notifications";
 import { readCursor, toPage, type PageQuery } from "./pages";
 import { personSelect, toPerson } from "./person-view";
 import { fail, failForm, ok, type Failure, type Result, type Viewer } from "./result";
@@ -22,6 +24,7 @@ export function senderProblem(viewer: Person, workerId: string): Failure<OfferEr
 /**
  * An employer's offer to the job seeker `workerId` (the text is already checked): never to themselves, only to a
  * job seeker whose profile is public, and, if a job is named, only one of the employer's own open jobs.
+ * After its answer the caller runs sendPush({ sendKey: notificationKey.newOffer(id) }).
  */
 export async function sendOffer(viewer: Person, workerId: string, { message, jobId }: { message: string; jobId: string | null }): Promise<Result<{ id: string }, OfferErrorKey>> {
   const notAllowed = senderProblem(viewer, workerId);
@@ -45,17 +48,28 @@ export async function sendOffer(viewer: Person, workerId: string, { message, job
     if (open) return failForm("CONFLICT", "alreadySent");
     const recent = await tx.jobOffer.count({ where: { employerId: viewer.id, createdAt: { gte: new Date(Date.now() - DAY) } } });
     if (recent >= OFFERS_PER_DAY) return failForm("RATE_LIMITED", "tooMany");
-    return ok(await tx.jobOffer.create({ data: { employerId: viewer.id, workerId, jobId, message }, select: { id: true } }));
+    const { id } = await tx.jobOffer.create({ data: { employerId: viewer.id, workerId, jobId, message }, select: { id: true } });
+    await tx.notification.create({ data: { type: "NEW_OFFER", sendKey: notificationKey.newOffer(id), offerId: id, userId: workerId } });
+    return ok({ id });
   });
 }
 
-/** The job seeker accepts or declines an offer they received. Only once, and only the recipient. */
+/**
+ * The job seeker accepts or declines an offer they received. Only once, and only the recipient. After its answer the
+ * caller runs sendPush({ sendKey: notificationKey.offerReply(offerId) }).
+ */
 export async function replyToOffer(viewer: Pick<Viewer, "id">, offerId: string, { status, reply }: { status: "ACCEPTED" | "DECLINED"; reply: string | null }): Promise<Result<null, OfferErrorKey>> {
-  const { count } = await db.jobOffer.updateMany({
-    where: { id: offerId, workerId: viewer.id, status: "PENDING" },
-    data: { status, reply, respondedAt: new Date() },
+  const replied = await db.$transaction(async (tx) => {
+    const { count } = await tx.jobOffer.updateMany({
+      where: { id: offerId, workerId: viewer.id, status: "PENDING" },
+      data: { status, reply, respondedAt: new Date() },
+    });
+    if (count === 0) return false;
+    const { employerId } = await tx.jobOffer.findUniqueOrThrow({ where: { id: offerId }, select: { employerId: true } });
+    await tx.notification.create({ data: { type: "OFFER_REPLY", sendKey: notificationKey.offerReply(offerId), offerId, userId: employerId } });
+    return true;
   });
-  if (count > 0) return ok(null);
+  if (replied) return ok(null);
   const answered = await db.jobOffer.findFirst({ where: { id: offerId, workerId: viewer.id }, select: { id: true } });
   return failForm(answered ? "CONFLICT" : "NOT_FOUND", "offerClosed");
 }
@@ -78,9 +92,11 @@ function toOffer({ seenAt, employer, job, ...offer }: Prisma.JobOfferGetPayload<
   };
 }
 
-/** Marks these offers as seen by the job seeker */
-const markSeen = (viewer: Pick<Viewer, "id">, ids: string[]) =>
-  db.jobOffer.updateMany({ where: { id: { in: ids }, workerId: viewer.id, seenAt: null }, data: { seenAt: new Date() } });
+/** Marks these offers as seen by the job seeker, and the notifications about them as read */
+async function markSeen(viewer: Pick<Viewer, "id">, ids: string[]) {
+  await db.jobOffer.updateMany({ where: { id: { in: ids }, workerId: viewer.id, seenAt: null }, data: { seenAt: new Date() } });
+  await markRead(viewer, { type: "NEW_OFFER", offerId: { in: ids } });
+}
 
 /** Offers the job seeker received, newest first. What is returned counts as seen from then on. */
 export async function listReceivedOffers(viewer: Person, query: PageQuery): Promise<Result<OffersPage>> {

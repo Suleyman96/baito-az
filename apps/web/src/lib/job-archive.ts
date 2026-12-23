@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import { getDictionary } from "@/i18n/dictionaries";
 import { mailer } from "@/lib/mailer";
+import { notificationKey } from "@/lib/notification-key";
 import { appUrl, buildArchiveEmail, deliver } from "@/lib/notification-email";
 
 // The scheduled archive run (src/app/api/cron/archive-jobs/route.ts). Safe to run often, twice at once,
@@ -17,21 +18,23 @@ const BATCH = 200;
 
 /**
  * Archives published jobs whose listing period has ended. Each job is archived once: the status change
- * only applies while it is still ACTIVE, and its email record is created in the same transaction.
+ * only applies while it is still ACTIVE, and its email record and the employer's notification are created in the
+ * same transaction. Afterwards the caller runs sendPush({ type: "JOB_ARCHIVED" }).
  */
 export async function archiveExpiredJobs(now = new Date()) {
   const due = await db.job.findMany({
     where: { status: "ACTIVE", expiresAt: { lte: now } },
     orderBy: { expiresAt: "asc" },
     take: BATCH,
-    select: { id: true },
+    select: { id: true, company: { select: { ownerId: true } } },
   });
   let archived = 0;
-  for (const { id } of due) {
+  for (const { id, company } of due) {
     const done = await db.$transaction(async (tx) => {
       const { count } = await tx.job.updateMany({ where: { id, status: "ACTIVE", expiresAt: { lte: now } }, data: { status: "ARCHIVED", archivedAt: now } });
       if (count === 0) return false; // another run, the employer or an admin got there first
-      await tx.jobArchiveNotice.create({ data: { jobId: id, archivedAt: now } });
+      const notice = await tx.jobArchiveNotice.create({ data: { jobId: id, archivedAt: now }, select: { id: true } });
+      await tx.notification.create({ data: { type: "JOB_ARCHIVED", sendKey: notificationKey.jobArchived(notice.id), jobId: id, userId: company.ownerId } });
       return true;
     });
     if (done) archived++;

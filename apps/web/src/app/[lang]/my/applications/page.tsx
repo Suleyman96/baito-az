@@ -11,7 +11,7 @@ import { buttonClass, EmptyState, Field, inputClass, linkClass, noticeClass, pag
 import { WithdrawApplication } from "@/components/WithdrawApplication";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
-import { getEmployerApplications, getSeekerApplications } from "@/lib/application-queries";
+import { getEmployerApplications, getSeekerApplications, markAnswersSeen } from "@/lib/application-queries";
 import { canWithdraw } from "@/lib/applications";
 import { getCurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
@@ -48,6 +48,7 @@ const date = (lang: Locale, d: Date) => new Intl.DateTimeFormat(lang, { timeZone
 async function SeekerApplications({ lang, dict, userId }: { lang: Locale; dict: Dictionary; userId: string }) {
   const a = dict.applications;
   const applications = await getSeekerApplications(userId);
+  await markAnswersSeen(userId);
 
   return (
     <div className={pageClass}>

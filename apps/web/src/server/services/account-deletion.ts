@@ -30,7 +30,7 @@ export async function deleteOwnAccount(
  * Deletes a profile without breaking other people's records. The User row stays (soft delete), so
  * the employer's received applications, the seeker's employers' jobs, reviews and offers that the
  * other side answered keep their history; everything personal is removed or cleared:
- * - contacts, photo, social links, CVs, saved jobs, the worker profile and its portfolio are deleted;
+ * - contacts, photo, social links, CVs, saved jobs, notifications, the worker profile and its portfolio are deleted;
  * - email and phone are freed, so the person can register again with them;
  * - the employer's open jobs are closed and lose their map point, the company page is hidden and its name freed;
  * - open offers to or from the user are withdrawn; every session and password reset link ends;
@@ -54,6 +54,7 @@ export async function softDeleteUser(userId: string) {
     }),
     db.workerProfile.deleteMany({ where: { userId } }),
     db.savedJob.deleteMany({ where: { userId } }),
+    db.notification.deleteMany({ where: { userId } }),
     db.jobOffer.deleteMany({ where: { status: "PENDING", OR: [{ employerId: userId }, { workerId: userId }] } }),
     db.user.update({
       where: { id: userId },
