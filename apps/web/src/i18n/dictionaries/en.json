@@ -571,6 +571,9 @@
     "removeImage": "Remove image",
     "undoRemove": "Undo",
     "reselectImages": "Newly chosen images were not saved; please choose them again.",
+    "uploadInvalid": "This file is no longer available. Please choose it again.",
+    "uploadFailed": "Could not upload the file. Check your connection and try again.",
+    "tooManyRequests": "Too many requests. Please try again in an hour.",
     "gallery": "Images"
   },
   "resume": {

@@ -2,13 +2,16 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { defaultLocale, hasLocale } from "@/i18n/config";
 import { getCurrentUser } from "@/lib/auth/session";
-import { db } from "@/lib/db";
+import { readFile } from "@/lib/form-files";
 import type { ResumeErrorKey } from "@/lib/resumes";
-import { deleteResumeIfUnused, readUploadedResume } from "@/lib/storage";
+import type { UploadErrorKey } from "@/lib/uploads";
+import { deleteQueuedFiles } from "@/server/services/files";
+import { setResume } from "@/server/services/own-files";
 
-export type ResumeFormState = { error?: ResumeErrorKey | "noFile"; saved?: boolean } | undefined;
+export type ResumeFormState = { error?: ResumeErrorKey | "noFile" | UploadErrorKey; saved?: boolean } | undefined;
 
 /** The logged-in job seeker; CVs belong to job seekers only. */
 async function requireSeeker(formData: FormData) {
@@ -19,16 +22,17 @@ async function requireSeeker(formData: FormData) {
   return user;
 }
 
-/** Uploads or replaces the logged-in seeker's own CV. */
+/** Uploads or replaces the logged-in seeker's own CV: an `uploadId`, or the file itself as `resume`. */
 export async function uploadResume(_prev: ResumeFormState, formData: FormData): Promise<ResumeFormState> {
   const user = await requireSeeker(formData);
-  const upload = await readUploadedResume(formData.get("resume"));
-  if ("error" in upload) return { error: upload.error };
+  const file = await readFile(user, "RESUME", formData, "resume");
+  // A CV is never refused with an image's error
+  if ("error" in file) return { error: file.error as ResumeErrorKey | UploadErrorKey };
+  if (file.ids.length === 0) return { error: "noFile" };
 
-  const { resumeId: oldId } = await db.user.findUniqueOrThrow({ where: { id: user.id }, select: { resumeId: true } });
-  // A new row each time: employers who already received the old CV keep seeing what was sent
-  await db.user.update({ where: { id: user.id }, data: { resume: { create: { ...upload, ownerId: user.id } } } });
-  if (oldId) await deleteResumeIfUnused(oldId);
+  const result = await setResume(user, file.ids[0]);
+  if (!result.ok) return { error: "uploadInvalid" };
+  after(deleteQueuedFiles);
   refresh();
   return { saved: true };
 }
@@ -36,10 +40,7 @@ export async function uploadResume(_prev: ResumeFormState, formData: FormData): 
 /** Removes the seeker's current CV. Copies already sent with applications stay with those applications. */
 export async function removeResume(formData: FormData) {
   const user = await requireSeeker(formData);
-  const { resumeId } = await db.user.findUniqueOrThrow({ where: { id: user.id }, select: { resumeId: true } });
-  if (resumeId) {
-    await db.user.update({ where: { id: user.id }, data: { resumeId: null } });
-    await deleteResumeIfUnused(resumeId);
-  }
+  await setResume(user, null);
+  after(deleteQueuedFiles);
   refresh();
 }

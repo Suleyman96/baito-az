@@ -9,7 +9,7 @@ import { MAX_JOB_IMAGES } from "@/lib/images";
 import { t as fill } from "@/lib/format";
 import { PHONE_CHARS } from "@/lib/validation-rules";
 import { useLiveValidation } from "./forms/useLiveValidation";
-import { ImagesField } from "./ImagesField";
+import { ImagesField, type NewImage } from "./ImagesField";
 import { LocationSelect } from "./LocationSelect";
 
 type District = { slug: string; label: string };
@@ -66,7 +66,7 @@ export function JobForm({
   // Pay fields: amounts with up to 2 decimals ("3,50"), with the decimal keyboard on phones
   const amount = { type: "text", inputMode: "decimal", "data-check": "amount", "data-error": t.errors.salaryInvalid, maxLength: 9 } as const;
   // Chosen images live here, outside the <form> below (which remounts after a server error), so they survive it
-  const [files, setFiles] = useState<File[]>([]);
+  const [files, setFiles] = useState<NewImage[]>([]);
   const [removed, setRemoved] = useState<string[]>([]);
   // The end date cannot be before the work date, so the date picker starts there (checked on the server too)
   const [workDate, setWorkDate] = useState<string>();
@@ -257,6 +257,7 @@ export function JobForm({
       </Field>
 
       <ImagesField
+        purpose="JOB_IMAGE"
         existing={existingImages}
         files={files}
         setFiles={setFiles}
