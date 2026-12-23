@@ -56,15 +56,17 @@ OUTLINES = {
 AGDERE_FROM = ["terter", "kelbecer", "agdam", "xocali"]
 
 IN_AZ = "?item wdt:P17 wd:Q227 ."
+# As written: Wikidata's own order starts from every settlement in the world and runs out of time
+IN_ORDER = 'hint:Query hint:optimizer "None" .'
 LABELS = 'OPTIONAL { ?item rdfs:label ?name FILTER(lang(?name) = "az") }'
 QUERIES = {
     "districts": f"SELECT ?item ?name WHERE {{ VALUES ?kind {{ wd:Q13417250 wd:Q56557664 }} ?item wdt:P31 ?kind . {IN_AZ} {LABELS} }}",
-    "places": f"SELECT DISTINCT ?item ?name ?point ?in ?in2 WHERE {{ {IN_AZ} ?item wdt:P625 ?point ; wdt:P31 ?kind . ?kind wdt:P279* wd:Q486972 . "
+    "places": f"SELECT DISTINCT ?item ?name ?point ?in ?in2 WHERE {{ {IN_ORDER} {IN_AZ} ?item wdt:P625 ?point ; wdt:P31 ?kind . ?kind wdt:P279* wd:Q486972 . "
     f"OPTIONAL {{ ?item wdt:P131 ?in . OPTIONAL {{ ?in wdt:P131 ?in2 }} }} {LABELS} FILTER NOT EXISTS {{ ?item wdt:P576 [] }} }}",
     "anything": f"SELECT DISTINCT ?item ?name ?point WHERE {{ {IN_AZ} ?item wdt:P625 ?point . {LABELS} FILTER NOT EXISTS {{ ?item wdt:P576 [] }} }}",
     "aliases": f'SELECT DISTINCT ?item ?name WHERE {{ {IN_AZ} ?item wdt:P625 [] ; skos:altLabel ?name FILTER(lang(?name) = "az") }}',
 }
-PAUSE_SECONDS = 90
+PAUSE_SECONDS = 180
 AGENT = {"User-Agent": "place-points-import/1.0"}
 
 
