@@ -55,6 +55,7 @@ One repository with npm workspaces. Run every command from the root.
 | Folder | What it is |
 |---|---|
 | `apps/web` | The website (Next.js), its database schema and migrations |
+| `packages/tokens` | Colours, sizes and category icons shared by the website and the app |
 | `docs` | Plans and sprint notes |
 
 On Vercel, set the project's root directory to `apps/web`.
