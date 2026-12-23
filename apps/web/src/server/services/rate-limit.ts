@@ -23,6 +23,9 @@ export const LIMITS = {
   currentPassword: { max: 10, seconds: 15 * MINUTE },
   /** Applying again after withdrawing, by application id: each time the employer gets a message */
   applyAgain: { max: 5, seconds: 24 * HOUR },
+  /** Reports by one user, by user id: enough for a bad day, too few to flood the admins */
+  reportHour: { max: 10, seconds: HOUR },
+  reportDay: { max: 30, seconds: 24 * HOUR },
   /** Files a user sends, by user id, used or not */
   uploadHour: { max: 60, seconds: HOUR },
   uploadDay: { max: 150, seconds: 24 * HOUR },

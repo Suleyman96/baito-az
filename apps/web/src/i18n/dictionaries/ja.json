@@ -374,7 +374,8 @@
     "nav": {
       "overview": "概要",
       "jobs": "求人",
-      "users": "ユーザー"
+      "users": "ユーザー",
+      "reports": "通報"
     },
     "overview": {
       "pending": "審査待ち",
@@ -385,7 +386,9 @@
       "newEmployers": "雇用主 {count}名",
       "totalUsers": "ユーザー総数",
       "blockedUsers": "停止中 {count}名",
-      "review": "審査へ"
+      "review": "審査へ",
+      "openReports": "未対応の通報",
+      "toReports": "通報を確認"
     },
     "tabs": {
       "PENDING": "審査待ち",
@@ -424,6 +427,40 @@
       "copied": "コピーしました",
       "hint": "本人確認をしたアカウント所有者にのみリンクを渡してください（例：アカウントの電話番号に電話する）。リンクの有効期限は{hours}時間で、一度だけ使用でき、再表示されません。新しいリンクを作成すると、以前の管理者リンクは無効になります。",
       "notAllowed": "このアカウントのリンクは作成できません。"
+    },
+    "reports": {
+      "tabs": {
+        "OPEN": "未対応",
+        "HANDLED": "対応済み"
+      },
+      "hint": "通報されたことや通報者の名前は、相手には通知されません。求人の掲載停止やユーザーの停止は「求人」「ユーザー」ページで行ってください。",
+      "empty": "未対応の通報はありません。",
+      "emptyHandled": "対応済みの通報はまだありません。",
+      "targets": {
+        "JOB": "求人",
+        "USER": "ユーザー",
+        "REVIEW": "レビュー",
+        "OFFER": "仕事のオファー"
+      },
+      "reasons": {
+        "SPAM": "スパム",
+        "SCAM": "詐欺",
+        "MISLEADING": "誤解を招く情報",
+        "OFFENSIVE": "不快な内容",
+        "OTHER": "その他の理由"
+      },
+      "about": "通報された人",
+      "reportedBy": "通報者",
+      "details": "通報の詳細",
+      "removed": "通報された内容はすでに削除されています。",
+      "resolve": "対処しました",
+      "dismiss": "違反なし",
+      "status": {
+        "RESOLVED": "対処済み",
+        "DISMISSED": "違反なし"
+      },
+      "handledAt": "対応日時：{date}",
+      "limitNote": "最大100件まで表示しています。"
     }
   },
   "jobsPage": {

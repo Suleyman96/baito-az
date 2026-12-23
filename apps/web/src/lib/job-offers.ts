@@ -1,7 +1,7 @@
 /**
  * Job offers: an employer writes to a job seeker from the seeker's public profile, the seeker accepts
  * or declines with an optional answer. These are the pure input checks; the rules that need the
- * database (who may send, to whom, about which job) are in job-offer-actions.ts.
+ * database (who may send, to whom, about which job) are in server/services/offers.ts.
  */
 import { cleanText } from "./validation-rules";
 

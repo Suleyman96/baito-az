@@ -1,0 +1,130 @@
+import "server-only";
+import type { ReportReason, ReportTarget } from "@baito/contracts";
+import { Prisma } from "@/generated/prisma/client";
+import { db } from "@/lib/db";
+import { visible } from "./job-search";
+import { checkLimits } from "./rate-limit";
+import { fail, ok, type Result, type Viewer } from "./result";
+
+// Complaints about a job, a person, a review or an offer. Only admins read them: nothing that the reported person
+// sees changes or says that there is one, and no answer names who reported.
+
+type Person = Pick<Viewer, "id" | "role">;
+export type NewReport = { targetType: ReportTarget; targetId: string; reason: ReportReason; details: string | null };
+
+/** Whose content is reported; null when the viewer cannot see it, so it may not even exist for them */
+async function findResponsible(viewer: Person, type: ReportTarget, id: string): Promise<{ id: string } | null> {
+  switch (type) {
+    case "JOB": {
+      // Also one that is not listed any more, for people who had to do with it
+      const known: Prisma.JobWhereInput[] = [
+        visible(new Date()),
+        { applications: { some: { userId: viewer.id } } },
+        { savedBy: { some: { userId: viewer.id } } },
+        { offers: { some: { workerId: viewer.id } } },
+        { company: { ownerId: viewer.id } },
+      ];
+      const job = await db.job.findFirst({ where: { id, OR: known }, select: { company: { select: { ownerId: true } } } });
+      return job && { id: job.company.ownerId };
+    }
+    case "USER":
+      return db.user.findFirst({ where: { id, role: { not: "ADMIN" }, blockedAt: null, deletedAt: null }, select: { id: true } });
+    case "REVIEW": {
+      // On a public page, or about the viewer
+      const known = { OR: [{ subject: { blockedAt: null, deletedAt: null } }, { subjectId: viewer.id }] };
+      const review = await db.review.findFirst({ where: { id, ...known }, select: { authorId: true } });
+      return review && { id: review.authorId };
+    }
+    case "OFFER": {
+      // The two people it is between: the offer is the employer's text, the answer the job seeker's
+      const offer = await db.jobOffer.findFirst({
+        where: { id, OR: [{ workerId: viewer.id }, { employerId: viewer.id }] },
+        select: { employerId: true, workerId: true, reply: true },
+      });
+      if (!offer) return null;
+      return { id: viewer.id === offer.employerId && offer.reply ? offer.workerId : offer.employerId };
+    }
+  }
+}
+
+const TARGET_FIELD = { JOB: "jobId", USER: "reportedUserId", REVIEW: "reviewId", OFFER: "offerId" } as const satisfies Record<ReportTarget, string>;
+
+/**
+ * Saves a report. Reporting the same thing again changes nothing and is not counted. NOT_FOUND: the viewer cannot
+ * see it. targetId "invalid": it is their own.
+ */
+export async function createReport(viewer: Person, { targetType, targetId, reason, details }: NewReport): Promise<Result<null, "invalid" | "tooManyRequests">> {
+  const target = { [TARGET_FIELD[targetType]]: targetId };
+  if (await db.report.findFirst({ where: { reporterId: viewer.id, ...target }, select: { id: true } })) return ok(null);
+
+  const responsible = await findResponsible(viewer, targetType, targetId);
+  if (!responsible) return fail("NOT_FOUND");
+  if (responsible.id === viewer.id) return fail("VALIDATION", { targetId: "invalid" });
+  const limited = await checkLimits([["reportHour", viewer.id], ["reportDay", viewer.id]], "tooManyRequests");
+  if (limited) return limited;
+
+  try {
+    await db.report.create({ data: { reporterId: viewer.id, targetType, ...target, reason, details } });
+  } catch (e) {
+    if (!(e instanceof Prisma.PrismaClientKnownRequestError)) throw e;
+    // P2002: sent twice at once. P2003: it was deleted in this moment
+    if (e.code === "P2003") return fail("NOT_FOUND");
+    if (e.code !== "P2002") throw e;
+  }
+  return ok(null);
+}
+
+// ---- For admins
+
+export const REPORT_LIST_LIMIT = 100;
+const personSelect = { id: true, name: true, blockedAt: true, deletedAt: true } as const satisfies Prisma.UserSelect;
+
+/** Open reports, the oldest first, or handled ones, the latest first. */
+export async function listReports(viewer: Person, handled: boolean) {
+  if (viewer.role !== "ADMIN") return fail("FORBIDDEN");
+  const where = (done: boolean) => ({ status: done ? { not: "OPEN" } : "OPEN" }) as const satisfies Prisma.ReportWhereInput;
+  const [reports, openCount, handledCount] = await Promise.all([
+    db.report.findMany({
+      where: where(handled),
+      orderBy: handled ? [{ handledAt: "desc" }, { id: "desc" }] : [{ createdAt: "asc" }, { id: "asc" }],
+      take: REPORT_LIST_LIMIT,
+      select: {
+        id: true, targetType: true, reason: true, details: true, status: true, handledAt: true, createdAt: true,
+        reporterId: true,
+        reporter: { select: personSelect },
+        job: { select: { id: true, title: true, status: true, expiresAt: true, company: { select: { owner: { select: personSelect } } } } },
+        reportedUser: { select: personSelect },
+        review: { select: { rating: true, comment: true, author: { select: personSelect } } },
+        offer: { select: { message: true, reply: true, employer: { select: personSelect }, worker: { select: personSelect } } },
+      },
+    }),
+    getOpenReportCount(),
+    db.report.count({ where: where(true) }),
+  ]);
+  return ok({
+    openCount,
+    handledCount,
+    reports: reports.map(({ reporterId, job, reportedUser, review, offer, ...report }) => {
+      // An employer reports the answer to their offer, a job seeker the offer itself
+      const answer = offer && offer.employer.id === reporterId;
+      return {
+        ...report,
+        job,
+        /** What the reported person wrote */
+        text: review?.comment ?? (answer ? offer.reply : offer?.message) ?? null,
+        rating: review?.rating ?? null,
+        /** null when it was deleted since */
+        responsible: job?.company.owner ?? reportedUser ?? review?.author ?? (answer ? offer.worker : offer?.employer) ?? null,
+      };
+    }),
+  });
+}
+
+export const getOpenReportCount = () => db.report.count({ where: { status: "OPEN" } });
+
+/** An admin has dealt with an open report: acted on it (RESOLVED) or found nothing wrong (DISMISSED). */
+export async function handleReport(viewer: Person, id: string, status: "RESOLVED" | "DISMISSED"): Promise<Result<null>> {
+  if (viewer.role !== "ADMIN") return fail("FORBIDDEN");
+  const { count } = await db.report.updateMany({ where: { id, status: "OPEN" }, data: { status, handledAt: new Date() } });
+  return count > 0 ? ok(null) : fail("NOT_FOUND");
+}

@@ -374,7 +374,8 @@
     "nav": {
       "overview": "Ümumi baxış",
       "jobs": "Elanlar",
-      "users": "İstifadəçilər"
+      "users": "İstifadəçilər",
+      "reports": "Şikayətlər"
     },
     "overview": {
       "pending": "Yoxlama gözləyir",
@@ -385,7 +386,9 @@
       "newEmployers": "{count} işəgötürən",
       "totalUsers": "Cəmi istifadəçi",
       "blockedUsers": "{count} bloklanıb",
-      "review": "Yoxlamaya keç"
+      "review": "Yoxlamaya keç",
+      "openReports": "Baxılmamış şikayətlər",
+      "toReports": "Şikayətlərə keç"
     },
     "tabs": {
       "PENDING": "Gözləyir",
@@ -424,6 +427,40 @@
       "copied": "Kopyalandı",
       "hint": "Linki yalnız şəxsiyyətini yoxladığınız hesab sahibinə verin (məsələn, hesaba bağlı nömrəyə zəng edərək). Link {hours} saat etibarlıdır, bir dəfə işləyir və bir daha göstərilməyəcək. Yeni link əvvəlki admin linkini ləğv edir.",
       "notAllowed": "Bu hesab üçün link yaratmaq olmur."
+    },
+    "reports": {
+      "tabs": {
+        "OPEN": "Baxılmayıb",
+        "HANDLED": "Baxılıb"
+      },
+      "hint": "Şikayət edilən şəxsə şikayət və onu göndərən barədə məlumat verilmir. Elanı saytdan götürmək və ya istifadəçini bloklamaq üçün «Elanlar» və «İstifadəçilər» səhifələrindən istifadə edin.",
+      "empty": "Baxılmamış şikayət yoxdur.",
+      "emptyHandled": "Hələ heç bir şikayətə baxılmayıb.",
+      "targets": {
+        "JOB": "Elan",
+        "USER": "İstifadəçi",
+        "REVIEW": "Rəy",
+        "OFFER": "İş təklifi"
+      },
+      "reasons": {
+        "SPAM": "Spam",
+        "SCAM": "Dələduzluq",
+        "MISLEADING": "Yanlış məlumat",
+        "OFFENSIVE": "Təhqiramiz məzmun",
+        "OTHER": "Başqa səbəb"
+      },
+      "about": "Kimdən şikayət edilib",
+      "reportedBy": "Şikayət edən",
+      "details": "Şikayətin təfərrüatı",
+      "removed": "Şikayət edilən məzmun artıq silinib.",
+      "resolve": "Tədbir görüldü",
+      "dismiss": "Pozuntu yoxdur",
+      "status": {
+        "RESOLVED": "Tədbir görülüb",
+        "DISMISSED": "Pozuntu tapılmayıb"
+      },
+      "handledAt": "Baxılıb: {date}",
+      "limitNote": "Ən çox 100 şikayət göstərilir."
     }
   },
   "jobsPage": {

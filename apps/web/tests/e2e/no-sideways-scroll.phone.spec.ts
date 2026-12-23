@@ -59,5 +59,5 @@ test("an employer's pages fit a phone", async ({ page }) => {
 
 test("the admin pages fit a phone", async ({ page }) => {
   await logIn(page, demo.admin);
-  await expectToFit(page, ["/en/admin", "/en/admin/jobs", "/en/admin/users"]);
+  await expectToFit(page, ["/en/admin", "/en/admin/jobs", "/en/admin/users", "/en/admin/reports"]);
 });

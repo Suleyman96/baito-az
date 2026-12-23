@@ -2,7 +2,7 @@
 
 The API for the mobile app, under `/api/v1`. The exact fields are in `packages/contracts`; this page explains the rules around them. Background: `architecture-plan.md`, sections 3 to 6.
 
-The server is built in phase 1, endpoint by endpoint. What is not built yet answers 404; until then the app uses the example answers.
+The server is built except for `setPushToken`, `getNotifications` and `readNotifications`. These answer 404; until then the app uses their example answers.
 
 ## Using the contract
 
@@ -80,8 +80,8 @@ Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `s
 | `getJob` | `GET /jobs/{id}` | optional | 404 when the job is no longer listed. `address` is null for a private person, except for the job seeker they accepted. |
 | `getCompanies` | `GET /companies` | none | Companies that hire now, most jobs first |
 | `getCompany` | `GET /companies/{id}` | none | Its jobs: `GET /jobs?companyId=`. `address` is null for a private person. |
-| `getWorkers` | `GET /workers` | none | Job seekers who show their profile |
-| `getWorker` | `GET /workers/{id}` | optional | `profile` is `null` when hidden, except for its owner |
+| `getWorkers` | `GET /workers` | none | Job seekers who show their profile. Same filters and order as on the website |
+| `getWorker` | `GET /workers/{id}` | optional | `profile` is `null` when hidden, except for its owner; name, rating and the newest 20 reviews stay public. 404 for anyone who is not a job seeker |
 | `getSavedJobs` | `GET /me/saved-jobs` | user | Closed jobs stay, with `open: false`. Jobs waiting for approval after a change and jobs of blocked employers are left out until they are back. No distance |
 | `saveJob` | `PUT /me/saved-jobs/{jobId}` | user | Repeating it changes nothing. 404 `jobUnavailable` for a job that is not listed |
 | `unsaveJob` | `DELETE /me/saved-jobs/{jobId}` | user | Repeating it changes nothing |
@@ -91,12 +91,12 @@ Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `s
 | `getMe` | `GET /me` | user | Account, CV, work profile, unread counts |
 | `updateMe` | `PATCH /me` | user | Changes only the fields sent. 409 `emailTaken` or `phoneTaken`. A link that cannot be read gives `socialInvalid` under its own name, for example `instagram` |
 | `deleteMe` | `DELETE /me` | user | JSON body with `confirm` and `password`. 403 `deleteNotAllowed` for admins. |
-| `saveWorkerProfile` | `PUT /me/worker-profile` | seeker | Replaces the whole profile, and saves name and phone |
+| `saveWorkerProfile` | `PUT /me/worker-profile` | seeker | Replaces the whole profile, and saves name, phone and links. Photos not in `portfolioImageIds` are deleted. 409 `phoneTaken`, 422 `locationInvalid` when the place is not in `district` |
 | `setAvatar` | `PUT /me/avatar` | user | `uploadId: null` removes it |
 | `setResume` | `PUT /me/resume` | seeker | `uploadId: null` removes it |
 | `changePassword` | `PUT /me/password` | user | Logs out every other device. 429 `tooManyAttempts` |
 | `getOffers` | `GET /me/offers` | seeker | Marks the returned offers as seen, so do not load it in advance |
-| `replyToOffer` | `POST /me/offers/{id}/reply` | seeker | 409 `offerClosed` when already answered |
+| `replyToOffer` | `POST /me/offers/{id}/reply` | seeker | 404 `offerClosed` when it is not theirs or was withdrawn, 409 `offerClosed` when already answered |
 | `getMyReviews` | `GET /me/reviews` | user | Received, written, and still to write |
 | `createReview` | `POST /reviews` | user | 403 `notParticipant` or `selfReview`, 409 `notCompleted` or `alreadyReviewed` |
 | `getSessions` | `GET /me/sessions` | user | Devices where the user is logged in |
@@ -107,7 +107,7 @@ Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `s
 | `createUpload` | `POST /uploads` | user | See below. 403 `employersOnly` (`JOB_IMAGE`) or `seekersOnly` (`PORTFOLIO`, `RESUME`), 413 if too large, 429 `tooManyRequests` |
 | `completeUpload` | `POST /uploads/{id}/complete` | user | Checks the real file: 422 `form: imageType` or `resumeType`, 413 if too large; then start again with a new upload. 422 `uploadInvalid` if the file has not arrived or it is too late. Can be repeated |
 | `getResumeFile` | `GET /resumes/{id}` | user | The file itself, not JSON. 404 for everyone it was not sent to. |
-| `createReport` | `POST /reports` | user | Repeating it changes nothing |
+| `createReport` | `POST /reports` | user | Repeating it changes nothing. 404 for what the user cannot see, 422 `targetId: invalid` for their own things, 429 `tooManyRequests`. Only admins see reports; the reported person is not told |
 
 Employer endpoints come in a later version. Admin stays on the website.
 
@@ -151,6 +151,7 @@ Answers are `no-store` unless the endpoint sets `publicCache`. An unexpected err
 | Sign-ups | 10 per hour | 30 per hour |
 | Password resets | 5 per hour (and 3 emails) | 30 per hour |
 | Wrong current passwords (changing it, deleting the account) | 10 in 15 minutes | – |
+| Reports | 10 per hour, 30 per day | – |
 
 "Account" is the email or phone sent, registered or not; for the current password it is the logged-in user. Only hashes are stored, and they are removed after the window.
 
