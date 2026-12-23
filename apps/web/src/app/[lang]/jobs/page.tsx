@@ -8,7 +8,6 @@ import { buttonClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { db } from "@/lib/db";
-import { matchingDistricts } from "@/lib/district-search";
 import { filtersHref, hasActiveFilters, parseJobFilters, type JobFilters as Filters } from "@/lib/filters";
 import { t } from "@/lib/format";
 import { getDistrictPlaces, getFilterOptions, searchJobs } from "@/lib/jobs";
@@ -45,7 +44,7 @@ async function JobSearchForm({ lang, dict, searchParams }: { lang: Locale; dict:
 async function JobSearch({ lang, dict, searchParams }: { lang: Locale; dict: Dictionary; searchParams: SearchParams }) {
   const filters = parseJobFilters(await searchParams);
   const [{ jobs, total, pageCount }, village] = await Promise.all([
-    searchJobs(filters, { districts: matchingDistricts(filters.q, dict) }),
+    searchJobs(filters),
     filters.location ? db.location.findUnique({ where: { id: filters.location }, select: { name: true } }) : null,
   ]);
   const now = new Date();
