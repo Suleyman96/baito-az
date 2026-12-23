@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { endpoints, FORM_FIELD, toFieldErrors, type EndpointKey, type ParamsOf, type ParsedBodyOf, type ResponseOf } from "@baito/contracts";
+import { endpoints, FORM_FIELD, HEADERS, positionHeaderSchema, toFieldErrors, type EndpointKey, type ParamsOf, type ParsedBodyOf, type ResponseOf, type UserPosition } from "@baito/contracts";
 import type { z } from "zod";
 import { clientIp } from "@/server/client-ip";
 import { describeError } from "@/server/log";
@@ -24,7 +24,12 @@ export type Context<Key extends EndpointKey> = {
   query: QueryOf<Key>;
   body: ParsedBodyOf<Key>;
   client: Client;
+  /** Where the user is, for the endpoints that read X-Position; null when it was not sent */
+  position: UserPosition | null;
 };
+
+/** For all others the header is ignored. Their answers can be cached, so they must not depend on it */
+const POSITION_ENDPOINTS: EndpointKey[] = ["getJobs", "getJob"];
 
 type RouteHandler = (request: Request, context: { params: Promise<unknown> }) => Promise<Response>;
 
@@ -74,6 +79,10 @@ export function endpoint<Key extends EndpointKey>(key: Key, handle: (context: Co
       const query = definition.query?.safeParse(Object.fromEntries(new URL(request.url).searchParams));
       if (query && !query.success) return errorResponse(fail("VALIDATION", toFieldErrors(query.error)), requestId);
 
+      const positionHeader = POSITION_ENDPOINTS.includes(key) ? headers.get(HEADERS.position) : null;
+      const position = positionHeader === null ? null : positionHeaderSchema.safeParse(positionHeader);
+      if (position && !position.success) return errorResponse(fail("VALIDATION", { position: "locationInvalid" }), requestId);
+
       let body: unknown;
       if (definition.body) {
         const json = await readJson(request);
@@ -83,7 +92,7 @@ export function endpoint<Key extends EndpointKey>(key: Key, handle: (context: Co
         body = parsed.data;
       }
 
-      const input = { viewer: viewer.data, params, query: query?.data, body, client: { ip: clientIp(headers) } };
+      const input = { viewer: viewer.data, params, query: query?.data, body, client: { ip: clientIp(headers) }, position: position?.data ?? null };
       const result = await handle(input as Context<Key>);
       if (!result.ok) return errorResponse(result, requestId);
       // Checked on the way out too: fields that are not in the contract are dropped, and a wrong answer is our error

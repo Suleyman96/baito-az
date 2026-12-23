@@ -39,7 +39,7 @@ The position is a header because web addresses are written to server logs, and t
 
 ## Pages
 
-`?limit=20&cursor=...` returns `{ items, nextCursor }`. The limit is at most 50. Send `nextCursor` back unchanged, with the same filters; `null` means the last page. Do not read or build cursors.
+`?limit=20&cursor=...` returns `{ items, nextCursor }`. The limit is at most 50. Send `nextCursor` back unchanged, with the same filters; `null` means the last page. Do not read or build cursors. Cursors of lists by distance are encrypted; one that is refused (422 `cursor: invalid`) means: load the list from the start.
 
 `getSessions`, `getMyReviews` and `getLocations` return everything at once. `getJobsMap` returns at most 300 pins, with `truncated: true` when there are more.
 
@@ -75,11 +75,11 @@ Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `s
 | `login` | `POST /auth/login` | none | 401 `invalidCredentials`, 403 `blocked`, 429 `tooManyAttempts` |
 | `logout` | `POST /auth/logout` | user | Also stops push messages to this phone |
 | `requestPasswordReset` | `POST /auth/password-reset` | none | Same answer whether or not the account exists. The link opens the website. 429 `tooManyRequests` |
-| `getJobs` | `GET /jobs` | optional | Filters in `jobsQuerySchema`. `sort=distance` and `radiusKm` need `X-Position` (422 `position: positionRequired`). |
-| `getJobsMap` | `GET /jobs/map` | none | `north`, `south`, `east`, `west` and the same filters. Jobs without a position are left out. |
-| `getJob` | `GET /jobs/{id}` | optional | 404 when the job is no longer listed |
-| `getCompanies` | `GET /companies` | none | Companies that hire now |
-| `getCompany` | `GET /companies/{id}` | none | Its jobs: `GET /jobs?companyId=` |
+| `getJobs` | `GET /jobs` | optional | Filters in `jobsQuerySchema`. `sort=distance` and `radiusKm` need `X-Position` (422 `position: positionRequired`; 422 `position: locationInvalid` when the header cannot be read). Jobs without a position come last by distance and are in no radius. `sort=workStart` lists only one-day jobs that have not started. `q` also finds districts by the start of their name, in any language of the site. |
+| `getJobsMap` | `GET /jobs/map` | none | `north`, `south`, `east`, `west` and the same filters. Jobs without a position are left out. At most 300 pins, the newest; `truncated` says that there are more. |
+| `getJob` | `GET /jobs/{id}` | optional | 404 when the job is no longer listed. `address` is null for a private person, except for the job seeker they accepted. |
+| `getCompanies` | `GET /companies` | none | Companies that hire now, most jobs first |
+| `getCompany` | `GET /companies/{id}` | none | Its jobs: `GET /jobs?companyId=`. `address` is null for a private person. |
 | `getWorkers` | `GET /workers` | none | Job seekers who show their profile |
 | `getWorker` | `GET /workers/{id}` | optional | `profile` is `null` when hidden, except for its owner |
 | `getSavedJobs` | `GET /me/saved-jobs` | user | Closed jobs stay, with `open: false`. Jobs waiting for approval after a change and jobs of blocked employers are left out until they are back. No distance |

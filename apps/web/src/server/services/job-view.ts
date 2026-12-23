@@ -11,10 +11,10 @@ import { appUrl } from "@/lib/notification-email";
 
 export const apiImage = (id: string) => ({ id, url: `${appUrl()}/api/images/${id}` });
 
-const companySelect = { id: true, name: true, nameKey: true, owner: { select: { avatarId: true, deletedAt: true } } } as const satisfies Prisma.CompanySelect;
+export const companySelect = { id: true, name: true, nameKey: true, owner: { select: { avatarId: true, deletedAt: true } } } as const satisfies Prisma.CompanySelect;
 type CompanyRow = Prisma.CompanyGetPayload<{ select: typeof companySelect }>;
 
-const toCompany = ({ id, name, nameKey, owner }: CompanyRow) => ({
+export const toCompany = ({ id, name, nameKey, owner }: CompanyRow) => ({
   id,
   // A private person's company has their own name, which goes when they delete their account
   name: owner.deletedAt ? DELETED_USER_NAME : name,
