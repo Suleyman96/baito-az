@@ -186,14 +186,15 @@ model PasswordResetToken {
   @@index([userId, createdAt])
 }
 
-/// A failed login, kept for a short while to slow down password guessing (src/lib/auth/login-throttle.ts).
-/// `key` is the normalized email or phone that was tried; the rows of a key are cleared after a successful login
-model LoginAttempt {
-  id        String   @id @default(cuid())
-  key       String
-  createdAt DateTime @default(now())
+/// Requests counted for a limit, e.g. failed logins of one account (src/server/services/rate-limit.ts).
+/// In the database, so the limits hold across server instances. Rows past resetAt are removed as new ones come
+model RateLimit {
+  /// The limit's name and a hash of what is counted, so no email, phone or IP address is stored here
+  key     String   @id
+  count   Int
+  resetAt DateTime
 
-  @@index([key, createdAt])
+  @@index([resetAt])
 }
 
 model Company {

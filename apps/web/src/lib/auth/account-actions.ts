@@ -11,8 +11,9 @@ import { approximatePoint, storedPoint } from "@/lib/geo";
 import type { ImageErrorKey } from "@/lib/images";
 import { parseSocialLinks, SOCIAL_KINDS } from "@/lib/social-links";
 import { readUploadedImages } from "@/lib/storage";
+import * as passwords from "@/server/services/passwords";
 import { softDeleteUser } from "./delete-account";
-import { deleteOtherSessions, deleteSession, getCurrentUser } from "./session";
+import { deleteSession, getViewer } from "./session";
 import { accountSchema, companySchema, fieldErrors, passwordChangeSchema, type AuthErrorKey } from "./validation";
 
 export type AccountFormState = {
@@ -23,7 +24,7 @@ export type AccountFormState = {
 
 async function requireUser(formData: FormData) {
   const lang = String(formData.get("lang") ?? "");
-  const user = await getCurrentUser();
+  const user = await getViewer();
   if (!user) redirect(`/${hasLocale(lang) ? lang : defaultLocale}/login`);
   return user;
 }
@@ -109,19 +110,13 @@ export async function updateCompany(_prev: AccountFormState, formData: FormData)
 }
 
 export async function changePassword(_prev: AccountFormState, formData: FormData): Promise<AccountFormState> {
-  const user = await requireUser(formData);
+  const viewer = await requireUser(formData);
   const parsed = passwordChangeSchema.safeParse(text(formData, ["currentPassword", "newPassword"]));
   // Passwords are never echoed back into the form
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values: {} };
 
-  const { passwordHash } = await db.user.findUniqueOrThrow({ where: { id: user.id }, select: { passwordHash: true } });
-  if (!(await bcrypt.compare(parsed.data.currentPassword, passwordHash))) {
-    return { errors: { currentPassword: "currentPasswordWrong" }, values: {} };
-  }
-  await db.user.update({ where: { id: user.id }, data: { passwordHash: await bcrypt.hash(parsed.data.newPassword, 10) } });
-  // Someone who knew the old password is logged out everywhere else, and reset links sent before stop working
-  await deleteOtherSessions(user.id);
-  await db.passwordResetToken.deleteMany({ where: { userId: user.id } });
+  const result = await passwords.changePassword(viewer, parsed.data);
+  if (!result.ok) return { errors: result.fields ?? {}, values: {} };
   return { errors: {}, values: {}, saved: true };
 }
 
