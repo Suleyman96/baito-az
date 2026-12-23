@@ -59,11 +59,13 @@ IN_AZ = "?item wdt:P17 wd:Q227 ."
 # As written: Wikidata's own order starts from every settlement in the world and runs out of time
 IN_ORDER = 'hint:Query hint:optimizer "None" .'
 LABELS = 'OPTIONAL { ?item rdfs:label ?name FILTER(lang(?name) = "az") }'
+# Kept even when they no longer exist, as the mosque: the point is still in the town
+CHOSEN_ITEMS = ", ".join(f"wd:{item}" for item, _ in CHOSEN.values())
 QUERIES = {
     "districts": f"SELECT ?item ?name WHERE {{ VALUES ?kind {{ wd:Q13417250 wd:Q56557664 }} ?item wdt:P31 ?kind . {IN_AZ} {LABELS} }}",
     "places": f"SELECT DISTINCT ?item ?name ?point ?in ?in2 WHERE {{ {IN_ORDER} {IN_AZ} ?item wdt:P625 ?point ; wdt:P31 ?kind . ?kind wdt:P279* wd:Q486972 . "
     f"OPTIONAL {{ ?item wdt:P131 ?in . OPTIONAL {{ ?in wdt:P131 ?in2 }} }} {LABELS} FILTER NOT EXISTS {{ ?item wdt:P576 [] }} }}",
-    "anything": f"SELECT DISTINCT ?item ?name ?point WHERE {{ {IN_AZ} ?item wdt:P625 ?point . {LABELS} FILTER NOT EXISTS {{ ?item wdt:P576 [] }} }}",
+    "anything": f"SELECT DISTINCT ?item ?name ?point WHERE {{ {IN_AZ} ?item wdt:P625 ?point . {LABELS} FILTER(?item IN ({CHOSEN_ITEMS}) || NOT EXISTS {{ ?item wdt:P576 [] }}) }}",
     "aliases": f'SELECT DISTINCT ?item ?name WHERE {{ {IN_AZ} ?item wdt:P625 [] ; skos:altLabel ?name FILTER(lang(?name) = "az") }}',
 }
 PAUSE_SECONDS = 180
@@ -171,6 +173,10 @@ def build(folder):
         if c[6] == "P" and c[7] not in ("PPLH", "PPLQ"):  # not places that no longer exist
             for name in [c[1], *c[3].split(",")]:
                 geonames[bare(name)].add((float(c[4]), float(c[5])))
+
+    missing = [name for name, (item, _) in CHOSEN.items() if item not in anything]
+    if missing:
+        sys.exit(f"Not in the download, though chosen by hand: {', '.join(missing)}")
 
     matched, unresolved = {}, []
     for district in districts:
