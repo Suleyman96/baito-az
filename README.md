@@ -31,10 +31,10 @@ In small districts, job openings are usually shared in Facebook groups and Whats
 - Sign up / log in with **email or mobile number** + password. Users pick a role at sign-up (job seeker or employer); browsing needs no account, only applying and posting do. After logging in, users return to the page they came from
 
 **Planned**
-- [ ] Employers: see applications
-- [ ] Job seekers: profile, apply online, track application status
-- [ ] Email notifications
-- [ ] Deployment (Vercel + managed PostgreSQL)
+- [ ] New design (Concept E)
+- [ ] API and mobile app (see `docs/architecture-plan.md`)
+- [ ] Saved jobs and jobs near me
+- [ ] Launch
 
 ## Tech stack
 
@@ -48,18 +48,30 @@ In small districts, job openings are usually shared in Facebook groups and Whats
 | Testing | Vitest |
 | CI | GitHub Actions (lint, typecheck, test, build) |
 
+## Repository
+
+One repository with npm workspaces. Run every command from the root.
+
+| Folder | What it is |
+|---|---|
+| `apps/web` | The website (Next.js), its database schema and migrations |
+| `packages/tokens` | Colours, sizes and category icons shared by the website and the app |
+| `docs` | Plans and sprint notes |
+
+On Vercel, set the project's root directory to `apps/web`.
+
 ## Architecture notes
 
-- **i18n without a library.** All routes live under `app/[lang]`. `src/proxy.ts` redirects `/` to the best locale. Translations are plain JSON in `src/i18n/dictionaries`, and each dictionary is typed against the Azerbaijani one, so a missing key is a compile error.
+- **i18n without a library.** All routes live under `app/[lang]`. `apps/web/src/proxy.ts` redirects `/` to the best locale. Translations are plain JSON in `apps/web/src/i18n/dictionaries`, and each dictionary is typed against the Azerbaijani one, so a missing key is a compile error.
 - **Partial prerendering.** The page shell (header, titles, filters' labels) is prerendered at build time per language. Database-driven parts stream in at request time inside `<Suspense>`.
 - **Sessions without a library.** Login creates a random token stored in an `httpOnly` cookie; the database keeps only its SHA-256 hash, so a leaked database cannot be used to log in. Logging out deletes the row. Passwords are hashed with bcrypt, and a wrong login returns the same message whether the account exists or not.
 - **Phone numbers are normalized** (`050 123 45 67`, `+994 50 123-45-67` → `+994501234567`) before saving and before login, so any common way of writing the number works.
-- **Images live in PostgreSQL** (`Image` table, served by `/api/images/[id]` with year-long caching). No extra storage service is needed; all access goes through `src/lib/storage.ts`, so moving to S3/R2 is a one-file change.
+- **Images live in PostgreSQL** (`Image` table, served by `/api/images/[id]` with year-long caching). No extra storage service is needed; all access goes through `apps/web/src/lib/storage.ts`, so moving to S3/R2 is a one-file change.
 - **Private CVs.** CVs are served only by `/api/resumes/[id]`, which checks the session on every request: the owner, admins, and employers the CV was sent to with an application. Everyone else gets 404. A replaced CV is a new record, so employers keep the version they received.
-- **Notifications without email (for now).** Each application creates one notification row (unique per application, so a retried submit cannot notify twice), shown to the employer on the site. Email sending is one module, `src/lib/mailer.ts`; until it is configured, notifications are stored with status `NOT_CONFIGURED`, and a mail failure never fails an application.
-- **Listing periods and archiving.** A full-time or part-time job is listed for one calendar month from approval; a one-day job until the end of the employer's end date, or of the third day after the work date (`src/lib/job-expiry.ts`, Baku calendar). Listings hide a job from that moment. A scheduled run, `GET /api/cron/archive-jobs` (needs `Authorization: Bearer $CRON_SECRET`), then marks it `ARCHIVED` and emails the employer once per archiving (`JobArchiveNotice`, retried up to 5 times). On Vercel, `vercel.json` runs it daily at 00:00 UTC (04:00 Baku); elsewhere, call it from any scheduler, e.g. cron: `0 0 * * * curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://<site>/api/cron/archive-jobs`.
+- **Notifications without email (for now).** Each application creates one notification row (unique per application, so a retried submit cannot notify twice), shown to the employer on the site. Email sending is one module, `apps/web/src/lib/mailer.ts`; until it is configured, notifications are stored with status `NOT_CONFIGURED`, and a mail failure never fails an application.
+- **Listing periods and archiving.** A full-time or part-time job is listed for one calendar month from approval; a one-day job until the end of the employer's end date, or of the third day after the work date (`apps/web/src/lib/job-expiry.ts`, Baku calendar). Listings hide a job from that moment. A scheduled run, `GET /api/cron/archive-jobs` (needs `Authorization: Bearer $CRON_SECRET`), then marks it `ARCHIVED` and emails the employer once per archiving (`JobArchiveNotice`, retried up to 5 times). On Vercel, `apps/web/vercel.json` runs it daily at 00:00 UTC (04:00 Baku); elsewhere, call it from any scheduler, e.g. cron: `0 0 * * * curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://<site>/api/cron/archive-jobs`.
 - **Times are Baku time.** One-day jobs are entered and shown in Azerbaijan time (UTC+4, no daylight saving), stored in UTC, and formatted with an explicit time zone so the server's or browser's zone never shifts them.
-- **District-agnostic.** Categories and areas are configured in `src/config/site.ts`, so the same code can serve another district.
+- **District-agnostic.** Categories and areas are configured in `apps/web/src/config/site.ts`, so the same code can serve another district.
 
 ### Data model
 
@@ -79,8 +91,8 @@ Requirements: Node.js 22+, PostgreSQL.
 
 ```bash
 npm install
-cp .env.example .env          # set DATABASE_URL
-createdb zaqawork
+cp apps/web/.env.example apps/web/.env   # set DATABASE_URL
+createdb baito
 npm run db:migrate            # create tables
 npm run db:seed               # demo data
 npm run dev                   # http://localhost:3000
@@ -92,10 +104,10 @@ All demo accounts use the password `demo1234`. The job seeker can also log in wi
 
 | Role | Email |
 |---|---|
-| Admin | admin@zaqawork.test |
-| Employer | market@zaqawork.test |
-| Employer | restoran@zaqawork.test |
-| Job seeker | seeker@zaqawork.test |
+| Admin | admin@baito.test |
+| Employer | market@baito.test |
+| Employer | restoran@baito.test |
+| Job seeker | seeker@baito.test |
 
 ## Scripts
 
