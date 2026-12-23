@@ -1,24 +1,29 @@
-import type { JobDetail } from "@baito/contracts";
 import { radius, spacing } from "@baito/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import type { ReactNode } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { Image, Linking, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { canApply } from "@/applications/status";
+import { StatusTag } from "@/applications/status-tag";
+import { useRequireLogin } from "@/auth/require-login";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { Icon } from "@/components/icon";
 import { IconButton } from "@/components/icon-button";
+import { JobPlace } from "@/components/job-place";
 import { Pay } from "@/components/pay";
-import { SaveButton } from "@/components/save-button";
 import { LoadProblem } from "@/components/problem";
+import { SaveButton } from "@/components/save-button";
 import { Screen, useGoBack } from "@/components/screen";
+import { SidewaysList } from "@/components/sideways-list";
 import { Text } from "@/components/text";
 import { ApiError } from "@/api/errors";
 import { useIsOnline } from "@/api/query-client";
+import type { Job } from "@/api/responses";
 import { fill, useStrings, type Strings } from "@/i18n";
 import { categoryLook } from "@/jobs/categories";
-import { formatDate, formatDistance, formatHours, formatPlace, type DistrictName } from "@/jobs/format-job";
+import { formatDate, formatHours, formatPlace, type DistrictName } from "@/jobs/format-job";
 import { useDistrictName, useJob } from "@/jobs/queries";
 import { useTheme } from "@/theme/theme";
 
@@ -49,12 +54,10 @@ export default function JobScreen() {
   );
 }
 
-function JobDetails({ job }: { job: JobDetail }) {
+function JobDetails({ job }: { job: Job }) {
   const strings = useStrings();
-  const insets = useSafeAreaInsets();
   const { colors, category } = useTheme();
   const tint = category(categoryLook(job.category));
-  const distance = formatDistance(job, strings);
   const districtName = useDistrictName();
   const facts = listFacts(job, strings, districtName);
   const requirements = job.requirements?.split("\n").filter((line) => line.trim()) ?? [];
@@ -80,14 +83,7 @@ function JobDetails({ job }: { job: JobDetail }) {
             </View>
           ))}
         </View>
-        {distance && (
-          <View style={styles.line}>
-            <Icon name="pin" size={18} color={colors.textPlace} strokeWidth={2} />
-            <Text variant="label" color="textPlace">
-              {distance}
-            </Text>
-          </View>
-        )}
+        <JobPlace job={job} />
         <Section title={strings.job.about}>
           <Text>{job.description}</Text>
         </Section>
@@ -101,26 +97,84 @@ function JobDetails({ job }: { job: JobDetail }) {
             ))}
           </Section>
         )}
+        {job.images.length > 0 && (
+          <Section title={strings.job.photos}>
+            <SidewaysList>
+              {job.images.map(({ id, url }, index) => (
+                <Image
+                  key={id}
+                  source={{ uri: url }}
+                  accessible
+                  accessibilityRole="image"
+                  accessibilityLabel={fill(strings.job.photo, { number: index + 1 })}
+                  style={[styles.photo, { backgroundColor: colors.surfaceMuted }]}
+                />
+              ))}
+            </SidewaysList>
+          </Section>
+        )}
         <Section title={strings.job.employer}>
-          <Text weight="600">{job.company.name}</Text>
+          <View style={styles.employer}>
+            {job.company.logo && (
+              <Image source={{ uri: job.company.logo.url }} style={[styles.logo, { backgroundColor: colors.surfaceMuted }]} />
+            )}
+            <View style={styles.lineText}>
+              <Text weight="600">{job.company.name}</Text>
+              {job.company.isPrivatePerson && (
+                <Text variant="small" color="textSecondary">
+                  {strings.job.privatePerson}
+                </Text>
+              )}
+            </View>
+          </View>
+          {job.phone && (
+            <Button
+              variant="quiet"
+              label={fill(strings.job.call, { phone: job.phone })}
+              onPress={() => Linking.openURL(`tel:${job.phone}`)}
+            />
+          )}
         </Section>
       </ScrollView>
-      <View
-        style={[
-          styles.footer,
-          { borderTopColor: colors.borderSubtle, paddingBottom: Math.max(insets.bottom, spacing.md) },
-        ]}
-      >
-        <Text variant="small" color="textSecondary" maxFontSizeMultiplier={1.4} style={styles.footerNote}>
-          {strings.job.applySoon}
-        </Text>
-        <Button label={strings.job.apply} disabled />
-      </View>
+      <Footer job={job} />
     </View>
   );
 }
 
-function Cover({ job }: { job: JobDetail }) {
+/** Applying, or what became of the application */
+function Footer({ job }: { job: Job }) {
+  const strings = useStrings();
+  const router = useRouter();
+  const requireLogin = useRequireLogin();
+  const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
+  const { myApplication } = job;
+
+  return (
+    <View
+      style={[styles.footer, { borderTopColor: colors.borderSubtle, paddingBottom: Math.max(insets.bottom, spacing.md) }]}
+    >
+      {myApplication && (
+        <View style={styles.applied}>
+          <Text variant="small" maxFontSizeMultiplier={1.4}>
+            {fill(strings.job.applied, { date: formatDate(myApplication.createdAt, strings).short })}
+          </Text>
+          <StatusTag status={myApplication.status} />
+        </View>
+      )}
+      {canApply(myApplication) ? (
+        <Button
+          label={strings.job.apply}
+          onPress={() => requireLogin(() => router.push({ pathname: "/job/[id]/apply", params: { id: job.id } }))}
+        />
+      ) : (
+        <Button variant="quiet" label={strings.applications.title} onPress={() => router.navigate("/applications")} />
+      )}
+    </View>
+  );
+}
+
+function Cover({ job }: { job: Job }) {
   const strings = useStrings();
   const goBack = useGoBack();
   const insets = useSafeAreaInsets();
@@ -150,7 +204,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function listFacts(job: JobDetail, strings: Strings, districtName: DistrictName): { label: string; value: string }[] {
+function listFacts(job: Job, strings: Strings, districtName: DistrictName): { label: string; value: string }[] {
   const facts = [];
   const hours = formatHours(job);
   if (job.workStart) facts.push({ label: strings.job.date, value: formatDate(job.workStart, strings).long });
@@ -158,7 +212,7 @@ function listFacts(job: JobDetail, strings: Strings, districtName: DistrictName)
   if (job.workersNeeded) {
     facts.push({ label: strings.job.workersNeeded, value: fill(strings.job.people, { count: job.workersNeeded }) });
   }
-  facts.push({ label: strings.job.address, value: job.address ?? formatPlace(job, districtName) });
+  facts.push({ label: strings.job.place, value: formatPlace(job, districtName) });
   return facts;
 }
 
@@ -197,5 +251,8 @@ const styles = StyleSheet.create({
   lineText: { flex: 1 },
   section: { marginTop: spacing.xl, gap: spacing.xs },
   footer: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, borderTopWidth: 1, gap: spacing.xs },
-  footerNote: { textAlign: "center" },
+  applied: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: spacing.xs },
+  photo: { width: 220, height: 150, borderRadius: radius.tile },
+  employer: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  logo: { width: 48, height: 48, borderRadius: radius.control },
 });
