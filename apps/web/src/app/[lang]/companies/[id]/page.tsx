@@ -5,6 +5,7 @@ import { Avatar } from "@/components/Avatar";
 import { BackLink } from "@/components/BackLink";
 import { CompanyLocation } from "@/components/maps/CompanyLocation";
 import { JobList } from "@/components/JobCard";
+import { getSaved } from "@/components/SaveJob";
 import { PanelsSkeleton } from "@/components/Skeletons";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
@@ -97,7 +98,7 @@ async function Company({ lang, dict, params }: { lang: Locale; dict: Dictionary;
         {company.jobs.length === 0 ? (
           <EmptyState text={dict.companies.noJobs} />
         ) : (
-          <JobList jobs={company.jobs} lang={lang} dict={dict} now={now} />
+          <JobList jobs={company.jobs} lang={lang} dict={dict} now={now} saved={getSaved(company.jobs.map((job) => job.id))} next={`/${lang}/companies/${company.id}`} />
         )}
       </section>
 

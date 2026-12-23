@@ -9,6 +9,7 @@ import { JobGallery } from "@/components/JobGallery";
 import { JobPay } from "@/components/JobPay";
 import { CompanyLocation } from "@/components/maps/CompanyLocation";
 import { RatingSummary } from "@/components/reviews/RatingSummary";
+import { getSaved, SaveJob } from "@/components/SaveJob";
 import { StickyApply } from "@/components/StickyApply";
 import { buttonClass, cardClass, cardPadding, EmptyState, linkClass, noticeClass, titleLinkClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
@@ -132,6 +133,7 @@ async function JobDetail({ lang, dict, params }: { lang: Locale; dict: Dictionar
     <article className="pb-20 lg:pb-0">
       <div className={bandClass} style={categoryTint(job.category.slug)}>
         <CategoryIcon slug={job.category.slug} className="absolute -bottom-9 left-1/2 size-44 -translate-x-1/2 opacity-90 [stroke-width:1.1] lg:-bottom-12 lg:left-auto lg:right-16 lg:size-56 lg:translate-x-0" />
+        <SaveJob job={job} saved={getSaved([job.id])} lang={lang} dict={dict} look="page" className="absolute right-5 top-3 sm:right-8 lg:right-4 lg:top-4" />
       </div>
 
       <div className="grid gap-8 pt-5 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-12 lg:pt-8">

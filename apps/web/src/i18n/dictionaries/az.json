@@ -26,6 +26,7 @@
     "offersSent": "Göndərilmiş təkliflər",
     "tabs": "Alt menyu",
     "tabDiscover": "Kəşf",
+    "tabSaved": "Seçilmiş",
     "tabApplications": "Müraciət",
     "tabProfile": "Profil"
   },
@@ -618,6 +619,16 @@
       "resumeTooLarge": "Fayl çox böyükdür (ən çox 5 MB)."
     },
     "sentStatus": "Müraciət göndərilib · Statusa bax"
+  },
+  "saved": {
+    "title": "Seçilmişlər",
+    "count": "{count} elan saxlanılıb",
+    "empty": "Hələ seçilmiş elan yoxdur",
+    "emptyHint": "Bəyəndiyiniz elanın yanındakı ürəyə basın, elan burada qalacaq.",
+    "closed": "Bağlanıb",
+    "save": "Seçilmişlərə əlavə et: {title}",
+    "unsave": "Seçilmişlərdən çıxar: {title}",
+    "failed": "Alınmadı. İnternet bağlantısını yoxlayıb yenidən cəhd edin."
   },
   "applications": {
     "titleSeeker": "Müraciətlərim",

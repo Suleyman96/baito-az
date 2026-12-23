@@ -26,6 +26,7 @@ In small districts, job openings are usually shared in Facebook groups and Whats
 - **Profile photos** for job seekers and employers (an employer's photo is the company logo), and up to **5 optional images per job**, with previews; images are shrunk in the browser and type-checked on the server from their bytes
 - **Company location**: an optional address and a point picked on **Google Maps**, shown on the company and job pages; a private person's address only to the candidate they accepted, until the job is completed (needs `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`; without it, addresses and "Open in Google Maps" links still work)
 - **CVs and online applications**: job seekers upload a CV (PDF, DOC, DOCX; checked from the file's bytes) and apply with an optional message. A CV is required for full-time jobs, optional for part-time and one-day jobs. One application per job; seekers see their status on the job page and under "My applications"
+- **Saved jobs**: a heart on every job, and a page with the saved ones, where closed jobs stay visible as closed
 - **Employers review applications**: per job or all together, with the applicant's profile, contacts, message and CV (PDF preview in the page, download for Word), and set the status (New / Reviewed / Accepted / Rejected). New applications are counted in the header
 - **Admin panel**: overview (jobs waiting for review, active jobs, one-day jobs today and tomorrow, new users), review queue with an optional rejection reason shown to the employer, all jobs by status with search and "take down", and users with search by name, phone or email and **blocking** (a blocked user is logged out everywhere, cannot log in, and their jobs are hidden)
 - Sign up / log in with **email or mobile number** + password. Users pick a role at sign-up (job seeker or employer); browsing needs no account, only applying and posting do. After logging in, users return to the page they came from
@@ -33,7 +34,7 @@ In small districts, job openings are usually shared in Facebook groups and Whats
 **Planned**
 - [ ] New design (Concept E)
 - [ ] API and mobile app (see `docs/architecture-plan.md`)
-- [ ] Saved jobs and jobs near me
+- [ ] Jobs near me
 - [ ] Launch
 
 ## Tech stack

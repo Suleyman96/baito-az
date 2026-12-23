@@ -26,6 +26,7 @@
     "offersSent": "Sent offers",
     "tabs": "Bottom menu",
     "tabDiscover": "Discover",
+    "tabSaved": "Saved",
     "tabApplications": "Applied",
     "tabProfile": "Profile"
   },
@@ -618,6 +619,16 @@
       "resumeTooLarge": "The file is too large (5 MB at most)."
     },
     "sentStatus": "Applied · See the status"
+  },
+  "saved": {
+    "title": "Saved jobs",
+    "count": "Saved jobs: {count}",
+    "empty": "No saved jobs yet",
+    "emptyHint": "Tap the heart next to a job you like and it will stay here.",
+    "closed": "Closed",
+    "save": "Save job: {title}",
+    "unsave": "Remove from saved: {title}",
+    "failed": "That didn't work. Check your connection and try again."
   },
   "applications": {
     "titleSeeker": "My applications",

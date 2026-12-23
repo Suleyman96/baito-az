@@ -61,6 +61,9 @@ export async function UserMenu({ lang, dict, layout }: { lang: Locale; dict: Dic
           <span className="block text-xs font-normal text-muted">{dict.account.title}</span>
         </span>
       </Link>
+      <Link href={`/${lang}/my/saved`} className={link}>
+        {dict.saved.title}
+      </Link>
       {user.role === "EMPLOYER" && (
         <>
           <Link href={`/${lang}/my/applications`} className={link}>

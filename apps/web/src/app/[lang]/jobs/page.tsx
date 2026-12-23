@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import { ActiveFilters } from "@/components/home/ActiveFilters";
 import { JobList } from "@/components/JobCard";
 import { JobFilters } from "@/components/JobFilters";
+import { Pagination } from "@/components/Pagination";
+import { getSaved } from "@/components/SaveJob";
 import { JobRowsSkeleton, JobSearchSkeleton } from "@/components/Skeletons";
 import { buttonClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
@@ -70,9 +72,9 @@ async function JobSearch({ lang, dict, searchParams }: { lang: Locale; dict: Dic
           </Link>
         </div>
       ) : (
-        <JobList jobs={jobs} lang={lang} dict={dict} now={now} />
+        <JobList jobs={jobs} lang={lang} dict={dict} now={now} saved={getSaved(jobs.map((job) => job.id))} next={filtersHref(lang, filters, { page: filters.page })} />
       )}
-      {pageCount > 1 && <Pagination lang={lang} dict={dict} filters={filters} pageCount={pageCount} />}
+      <Pagination dict={dict} page={filters.page} pageCount={pageCount} href={(page) => filtersHref(lang, filters, { page })} />
     </section>
   );
 }
@@ -98,26 +100,6 @@ function JobTypeTabs({ lang, dict, filters }: { lang: Locale; dict: Dictionary; 
           </li>
         ))}
       </ul>
-    </nav>
-  );
-}
-
-function Pagination({ lang, dict, filters, pageCount }: { lang: Locale; dict: Dictionary; filters: Filters; pageCount: number }) {
-  return (
-    <nav aria-label={dict.home.pages} className="flex items-center justify-center gap-3 pt-4">
-      {filters.page > 1 && (
-        <Link href={filtersHref(lang, filters, { page: filters.page - 1 })} className={buttonClass.secondary}>
-          {dict.home.prev}
-        </Link>
-      )}
-      <span className="text-sm text-muted">
-        {filters.page} / {pageCount}
-      </span>
-      {filters.page < pageCount && (
-        <Link href={filtersHref(lang, filters, { page: filters.page + 1 })} className={buttonClass.secondary}>
-          {dict.home.next}
-        </Link>
-      )}
     </nav>
   );
 }
