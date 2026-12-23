@@ -6,10 +6,11 @@ import { Prisma } from "@/generated/prisma/client";
 import { defaultLocale, hasLocale } from "@/i18n/config";
 import { companyNameKey } from "@/lib/company-name";
 import { db } from "@/lib/db";
-import { approximatePoint, storedPoint } from "@/lib/geo";
+import { storedPoint } from "@/lib/geo";
 import type { ImageErrorKey } from "@/lib/images";
 import { parseSocialLinks, SOCIAL_KINDS } from "@/lib/social-links";
 import { readUploadedImages } from "@/lib/storage";
+import { updateJobPositions } from "@/server/services/job-positions";
 import * as me from "@/server/services/me";
 import * as passwords from "@/server/services/passwords";
 import { softDeleteUser } from "./delete-account";
@@ -45,15 +46,6 @@ export async function updateAccount(_prev: AccountFormState, formData: FormData)
   return { errors: {}, values, saved: true };
 }
 
-/** Rounds the exact points of a private person's jobs, left from when they posted as a company. */
-async function roundJobPoints(tx: Prisma.TransactionClient, ownerId: string) {
-  const jobs = await tx.job.findMany({ where: { company: { ownerId }, geoExact: true }, select: { id: true, latitude: true, longitude: true } });
-  for (const { id, latitude, longitude } of jobs) {
-    if (latitude === null || longitude === null) continue;
-    await tx.job.update({ where: { id }, data: { ...approximatePoint({ latitude, longitude }), geoExact: false } });
-  }
-}
-
 export async function updateCompany(_prev: AccountFormState, formData: FormData): Promise<AccountFormState> {
   const user = await requireUser(formData);
   const values = text(formData, ["companyName", "description", "phone", "address", "latitude", "longitude", ...SOCIAL_KINDS]);
@@ -75,8 +67,9 @@ export async function updateCompany(_prev: AccountFormState, formData: FormData)
 
   try {
     await db.$transaction(async (tx) => {
-      await tx.company.updateMany({
+      const [company] = await tx.company.updateManyAndReturn({
         where: { ownerId: user.id },
+        select: { id: true },
         data: {
           // Private persons post under their own name
           name: parsed.data.companyName ?? user.name,
@@ -87,7 +80,8 @@ export async function updateCompany(_prev: AccountFormState, formData: FormData)
           ...point,
         },
       });
-      if (privatePerson) await roundJobPoints(tx, user.id);
+      // None for an account that is not an employer
+      if (company) await updateJobPositions(tx, company.id);
     });
   } catch (e) {
     // Unique constraint: another company took this name between the check above and this save
