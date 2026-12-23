@@ -21,6 +21,9 @@ export const LIMITS = {
   resetIp: { max: 30, seconds: HOUR },
   /** Wrong current passwords of a logged-in user, by user id: a right one starts the count over */
   currentPassword: { max: 10, seconds: 15 * MINUTE },
+  /** Files a user sends, by user id, used or not */
+  uploadHour: { max: 60, seconds: HOUR },
+  uploadDay: { max: 150, seconds: 24 * HOUR },
 } as const;
 export type LimitName = keyof typeof LIMITS;
 

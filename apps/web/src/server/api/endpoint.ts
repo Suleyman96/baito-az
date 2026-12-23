@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { endpoints, FORM_FIELD, toFieldErrors, type EndpointKey, type ParamsOf, type ParsedBodyOf, type ResponseOf } from "@baito/contracts";
+import { endpoints, FORM_FIELD, TOO_LARGE_KEYS, toFieldErrors, type EndpointKey, type ParamsOf, type ParsedBodyOf, type ResponseOf } from "@baito/contracts";
 import type { z } from "zod";
 import { clientIp } from "@/server/client-ip";
 import { describeError } from "@/server/log";
@@ -28,8 +28,8 @@ export type Context<Key extends EndpointKey> = {
 
 type RouteHandler = (request: Request, context: { params: Promise<unknown> }) => Promise<Response>;
 
-/** What a route gives back. `existing`: the request made nothing new, so 201 becomes 200 */
-type Answer<Data> = Result<Data> | { ok: true; data: Data; existing: true };
+/** What a route gives back. `existing`: the request made nothing new, so 201 becomes 200. `file`: an answer that is not JSON */
+type Answer<Data> = Result<Data> | { ok: true; data: Data; existing: true } | { ok: true; file: Response };
 
 /** For a repeated request: the answer is what an earlier one made */
 export const okExisting = <Data>(data: Data) => ({ ok: true as const, data, existing: true as const });
@@ -41,6 +41,12 @@ type Options = {
 
 /** The Bearer token of a request; undefined when the header is missing or is not a Bearer header */
 const bearerToken = (headers: Headers) => /^Bearer +(\S+) *$/i.exec(headers.get("authorization") ?? "")?.[1];
+
+/** Fields that do not fit the contract. A file that is only too big has a code of its own */
+function bodyProblem(fields: ReturnType<typeof toFieldErrors>) {
+  const tooLarge = Object.values(fields).every((key) => (TOO_LARGE_KEYS as readonly (string | undefined)[]).includes(key));
+  return fail(tooLarge ? "TOO_LARGE" : "VALIDATION", fields);
+}
 
 /** Who asks. Only the Authorization header counts: cookies are never read, so other sites cannot act for a user. */
 async function authenticate(headers: Headers, auth: Endpoints[EndpointKey]["auth"]): Promise<{ ok: true; data: Viewer | null } | ReturnType<typeof fail>> {
@@ -79,13 +85,14 @@ export function endpoint<Key extends EndpointKey>(key: Key, handle: (context: Co
         const json = await readJson(request);
         if (!json.ok) return errorResponse(json.code === "TOO_LARGE" ? fail(json.code) : fail(json.code, { [FORM_FIELD]: "invalid" }), requestId);
         const parsed = definition.body.safeParse(json.value);
-        if (!parsed.success) return errorResponse(fail("VALIDATION", toFieldErrors(parsed.error)), requestId);
+        if (!parsed.success) return errorResponse(bodyProblem(toFieldErrors(parsed.error)), requestId);
         body = parsed.data;
       }
 
       const input = { viewer: viewer.data, params, query: query?.data, body, client: { ip: clientIp(headers) } };
       const result = await handle(input as Context<Key>);
       if (!result.ok) return errorResponse(result, requestId);
+      if ("file" in result) return result.file;
       // Checked on the way out too: fields that are not in the contract are dropped, and a wrong answer is our error
       const status = "existing" in result ? 200 : definition.status;
       return dataResponse(definition.response?.parse(result.data), status, publicCache);

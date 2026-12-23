@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { NO_POSITION } from "@/lib/geo";
+import { discardUploadsOf } from "@/server/services/uploads";
 
 /** Shown wherever a deleted user's name used to appear (reviews, applications, offers) */
 export const DELETED_USER_NAME = "Silinmiş istifadəçi";
@@ -15,7 +16,8 @@ export const DELETED_USER_NAME = "Silinmiş istifadəçi";
  * - email and phone are freed, so the person can register again with them;
  * - the employer's open jobs are closed and lose their map point, the company page is hidden and its name freed;
  * - open offers to or from the user are withdrawn; every session and password reset link ends.
- * One transaction: either all of it happens or none.
+ * One transaction: either all of it happens or none. The stored files of what is deleted are queued in it; the
+ * caller runs deleteQueuedFiles() after its answer.
  */
 export async function softDeleteUser(userId: string) {
   const { avatarId } = await db.user.findUniqueOrThrow({ where: { id: userId }, select: { avatarId: true } });
@@ -54,5 +56,6 @@ export async function softDeleteUser(userId: string) {
     ...(avatarId ? [db.image.deleteMany({ where: { id: avatarId } })] : []),
     db.session.deleteMany({ where: { userId } }),
     db.passwordResetToken.deleteMany({ where: { userId } }),
+    discardUploadsOf(userId),
   ]);
 }
