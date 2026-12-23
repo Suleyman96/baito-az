@@ -4,6 +4,14 @@ import { en, jobLink, resultCount, searchFor, untilItWorks } from "./helpers";
 const select = (page: Page, name: string) => page.getByRole("main").getByRole("combobox", { name });
 const search = (page: Page) => page.getByRole("main").getByRole("button", { name: en.home.search, exact: true }).click();
 
+/** The panel closes again after every search. */
+const openFilters = (page: Page) =>
+  expect(async () => {
+    const results = page.getByRole("button", { name: en.home.showResults });
+    if (!(await results.isVisible())) await page.getByLabel(new RegExp(`^${en.home.filters}`)).click({ timeout: 1000 });
+    await expect(results).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
+
 test("a visitor searches by keyword and opens a job", async ({ page }) => {
   await searchFor(page, "Kassir");
   await expect(resultCount(page, 1)).toBeVisible();
@@ -15,6 +23,7 @@ test("a visitor searches by keyword and opens a job", async ({ page }) => {
 
 test("category and job type narrow the list, and the filters stay in the address", async ({ page }) => {
   await page.goto("/en/jobs");
+  await openFilters(page);
   await select(page, en.home.allCategories).selectOption({ label: en.categories.service });
   await select(page, en.home.allTypes).selectOption({ label: en.jobType.FULL_TIME });
   await search(page);
@@ -23,6 +32,7 @@ test("category and job type narrow the list, and the filters stay in the address
 
   // A shared link shows the same search
   await page.goto(page.url());
+  await openFilters(page);
   await expect(select(page, en.home.allCategories)).toHaveValue("service");
   await expect(resultCount(page, 1)).toBeVisible();
 
@@ -33,7 +43,7 @@ test("category and job type narrow the list, and the filters stay in the address
 
 test("district, village and pay narrow the list", async ({ page }) => {
   await page.goto("/en/jobs");
-  await page.getByText(en.home.moreFilters).click();
+  await openFilters(page);
   await untilItWorks(
     () => select(page, en.home.allDistricts).selectOption({ label: en.districts.balaken }),
     () => expect(select(page, en.home.allVillages).getByRole("option", { name: "Katex" })).toBeAttached({ timeout: 2000 }),
@@ -41,6 +51,7 @@ test("district, village and pay narrow the list", async ({ page }) => {
   await search(page);
   await expect(resultCount(page, 2)).toBeVisible();
 
+  await openFilters(page);
   await select(page, en.home.allVillages).selectOption({ label: "Katex" });
   await search(page);
   await expect(resultCount(page, 1)).toBeVisible();
@@ -48,10 +59,12 @@ test("district, village and pay narrow the list", async ({ page }) => {
 
   // That job pays 600–700 a month
   const payMin = page.getByRole("spinbutton", { name: en.home.payMin });
+  await openFilters(page);
   await payMin.fill("700");
   await search(page);
   await expect(page).toHaveURL(/payMin=700/);
   await expect(resultCount(page, 1)).toBeVisible();
+  await openFilters(page);
   await payMin.fill("701");
   await search(page);
   await expect(page.getByText(en.home.noResults)).toBeVisible();

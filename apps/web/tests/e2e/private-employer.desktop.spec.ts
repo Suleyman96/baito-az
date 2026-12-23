@@ -17,7 +17,9 @@ test("a private employer's public page shows no exact map point", async ({ page,
   const visitor = await otherPerson(browser, page);
   await searchFor(visitor, "Bağda ağac budama");
   await jobLink(visitor, "Bağda ağac budama").click();
-  const address = visitor.getByRole("link", { name: "Kamran Əliyev" });
+  // Rows of the list name the employer too, so be sure that this is the job's own page
+  await expect(visitor.getByRole("heading", { level: 1, name: "Bağda ağac budama" })).toBeVisible();
+  const address = visitor.getByRole("link", { name: "Kamran Əliyev", exact: true });
   await expect(address).toBeVisible();
   const pages = [visitor.url(), (await address.getAttribute("href"))!];
   for (const url of pages) {
