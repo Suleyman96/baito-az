@@ -122,6 +122,6 @@ export function buildQuery(query: object = {}) {
 
 /** The path of a request, to put after the site's address: buildPath("getJob", { id }) → "/api/v1/jobs/…" */
 export function buildPath<Key extends EndpointKey>(key: Key, params: ParamsOf<Key>, query?: QueryOf<Key>) {
-  const path = endpoints[key].path.replace(/\{(\w+)\}/g, (_, name: string) => encodeURIComponent((params as Record<string, string>)[name]));
+  const path = endpoints[key].path.replace(/\{(\w+)\}/g, (_, name: string) => encodeURIComponent((params as Record<string, string>)[name] ?? ""));
   return `${API_BASE_PATH}${path}${buildQuery(query)}`;
 }

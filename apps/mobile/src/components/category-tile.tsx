@@ -1,29 +1,30 @@
-import { radius, spacing, type CategoryName } from "@baito/tokens";
+import { radius, spacing } from "@baito/tokens";
 import { Pressable, StyleSheet } from "react-native";
 
 import { useStrings } from "@/i18n";
+import { categoryLook } from "@/jobs/categories";
 import { useTheme } from "@/theme/theme";
 
 import { Icon } from "./icon";
 import { Text } from "./text";
 
 type CategoryTileProps = {
-  category: CategoryName;
-  selected: boolean;
+  /** The API's name for it */
+  slug: string;
   onPress: () => void;
 };
 
-export function CategoryTile({ category, selected, onPress }: CategoryTileProps) {
+export function CategoryTile({ slug, onPress }: CategoryTileProps) {
   const strings = useStrings();
+  const category = categoryLook(slug);
   const tint = useTheme().category(category);
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ selected }}
       onPress={onPress}
       style={({ pressed }) => [
         styles.tile,
-        { backgroundColor: tint.background, borderColor: selected ? tint.foreground : tint.background },
+        { backgroundColor: tint.background },
         pressed && styles.pressed,
       ]}
     >
@@ -39,11 +40,10 @@ const styles = StyleSheet.create({
   tile: {
     minWidth: 98,
     minHeight: 92,
-    padding: 10,
+    padding: spacing.sm,
     gap: spacing.sm,
     justifyContent: "space-between",
     borderRadius: radius.tile,
-    borderWidth: 2,
   },
   pressed: { opacity: 0.7 },
 });

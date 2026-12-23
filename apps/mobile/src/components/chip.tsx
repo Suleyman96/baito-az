@@ -17,6 +17,7 @@ export function Chip({ label, selected, onPress }: ChipProps) {
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected }}
+      aria-pressed={selected}
       onPress={onPress}
       style={({ pressed }) => [
         styles.chip,

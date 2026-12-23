@@ -1,5 +1,5 @@
 import { radius, size, spacing, type ColorName } from "@baito/tokens";
-import { Pressable, StyleSheet, type PressableProps } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, type PressableProps } from "react-native";
 
 import { useTheme } from "@/theme/theme";
 
@@ -10,6 +10,8 @@ type ButtonVariant = "primary" | "strong" | "quiet" | "link";
 type ButtonProps = Omit<PressableProps, "children" | "style"> & {
   label: string;
   variant?: ButtonVariant;
+  /** Shows a spinner instead of the label, which screen readers still read, and ignores presses */
+  busy?: boolean;
 };
 
 const textColors: Record<ButtonVariant, ColorName> = {
@@ -19,7 +21,7 @@ const textColors: Record<ButtonVariant, ColorName> = {
   link: "textLink",
 };
 
-export function Button({ label, variant = "primary", disabled, ...props }: ButtonProps) {
+export function Button({ label, variant = "primary", disabled, busy = false, ...props }: ButtonProps) {
   const { colors } = useTheme();
 
   function backgroundColor(pressed: boolean) {
@@ -32,8 +34,9 @@ export function Button({ label, variant = "primary", disabled, ...props }: Butto
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: Boolean(disabled) }}
-      disabled={disabled}
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: Boolean(disabled), busy }}
+      disabled={disabled || busy}
       style={({ pressed }) => [
         variant === "link" ? styles.link : styles.button,
         { backgroundColor: backgroundColor(pressed) },
@@ -41,13 +44,18 @@ export function Button({ label, variant = "primary", disabled, ...props }: Butto
       ]}
       {...props}
     >
-      <Text
-        variant={variant === "link" ? "label" : "bodyStrong"}
-        color={disabled ? "textSecondary" : textColors[variant]}
-        style={styles.label}
-      >
-        {label}
-      </Text>
+      {busy ? (
+        <ActivityIndicator color={colors[textColors[variant]]} />
+      ) : (
+        <Text
+          variant={variant === "link" ? "label" : "bodyStrong"}
+          color={disabled ? "textSecondary" : textColors[variant]}
+          maxFontSizeMultiplier={1.6}
+          style={styles.label}
+        >
+          {label}
+        </Text>
+      )}
     </Pressable>
   );
 }

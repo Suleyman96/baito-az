@@ -1,14 +1,17 @@
+import type { JobCard } from "@baito/contracts";
+
+import { useRequireLogin } from "@/auth/require-login";
 import { useStrings } from "@/i18n";
-import { useSavedJobs } from "@/jobs/saved-jobs";
+import { saveJob, unsaveJob, useIsSaved } from "@/jobs/saved-jobs";
 import { useTheme } from "@/theme/theme";
 
 import { IconButton } from "./icon-button";
 
-export function SaveButton({ jobId, raised }: { jobId: string; raised?: boolean }) {
+export function SaveButton({ job, raised }: { job: JobCard; raised?: boolean }) {
   const strings = useStrings();
   const { colors } = useTheme();
-  const { savedIds, toggleSaved } = useSavedJobs();
-  const saved = savedIds.has(jobId);
+  const requireLogin = useRequireLogin();
+  const saved = useIsSaved(job.id);
   return (
     <IconButton
       icon="heart"
@@ -16,7 +19,7 @@ export function SaveButton({ jobId, raised }: { jobId: string; raised?: boolean 
       raised={raised}
       filled={saved}
       color={saved ? colors.accent : undefined}
-      onPress={() => toggleSaved(jobId)}
+      onPress={() => (saved ? unsaveJob(job.id) : requireLogin(() => saveJob(job)))}
     />
   );
 }

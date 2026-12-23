@@ -2,19 +2,20 @@
   "expo": {
     "name": "Baito.az",
     "slug": "baito",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "baito",
     "userInterfaceStyle": "automatic",
     "platforms": ["ios", "android", "web"],
     "ios": {
-      "bundleIdentifier": "az.baito.app"
+      "bundleIdentifier": "az.baito.app",
+      "config": { "usesNonExemptEncryption": false }
     },
     "android": {
       "package": "az.baito.app",
       "adaptiveIcon": {
-        "backgroundColor": "#173B65",
+        "backgroundColor": "#2457F5",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
@@ -43,7 +44,8 @@
           }
         }
       ],
-      ["expo-localization", { "supportedLocales": ["az", "en", "ja", "ru"] }]
+      ["expo-localization", { "supportedLocales": ["az", "en", "ja", "ru"] }],
+      ["expo-secure-store", { "faceIDPermission": false }]
     ],
     "experiments": {
       "typedRoutes": true

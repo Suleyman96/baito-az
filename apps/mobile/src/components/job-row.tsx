@@ -1,9 +1,11 @@
+import type { JobCard as Job } from "@baito/contracts";
 import { radius, spacing } from "@baito/tokens";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { useStrings } from "@/i18n";
-import { describeJob, formatDate, formatDistance } from "@/jobs/format-job";
-import type { Job } from "@/jobs/types";
+import { categoryLook } from "@/jobs/categories";
+import { describeJob, formatDate, formatDistance, formatPlace } from "@/jobs/format-job";
+import { useDistrictName } from "@/jobs/queries";
 import { useTheme } from "@/theme/theme";
 
 import { Icon } from "./icon";
@@ -19,15 +21,18 @@ type JobRowProps = {
 /** One line of a downward list */
 export function JobRow({ job, onPress }: JobRowProps) {
   const strings = useStrings();
+  const districtName = useDistrictName();
   const { colors, category } = useTheme();
-  const tint = category(job.category);
-  const date = job.date ? formatDate(job.date, strings) : null;
+  const tint = category(categoryLook(job.category));
+  const date = job.workStart ? formatDate(job.workStart, strings) : null;
+
+  const distance = formatDistance(job, strings);
 
   return (
     <View style={[styles.row, { borderBottomColor: colors.borderSubtle }]}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={describeJob(job, strings)}
+        accessibilityLabel={describeJob(job, strings, districtName)}
         onPress={onPress}
         style={({ pressed }) => [styles.main, pressed && styles.pressed]}
       >
@@ -42,24 +47,24 @@ export function JobRow({ job, onPress }: JobRowProps) {
               </Text>
             </>
           ) : (
-            <Icon category={job.category} size={26} color={tint.foreground} />
+            <Icon category={categoryLook(job.category)} size={26} color={tint.foreground} />
           )}
         </View>
         <View style={styles.details}>
           <Text variant="bodyStrong">{job.title}</Text>
-          <Text variant="small" color="textSecondary">{`${job.company} · ${job.place}`}</Text>
+          <Text variant="small" color="textSecondary">{`${job.company.name} · ${formatPlace(job, districtName)}`}</Text>
           <View style={styles.payLine}>
             <Pay job={job} variant="label" />
-            {job.distanceKm !== undefined && (
+            {distance && (
               <Text variant="small" weight="600" color="textPlace">
-                {`· ${formatDistance(job, strings)}`}
+                {`· ${distance}`}
               </Text>
             )}
           </View>
         </View>
       </Pressable>
       <View style={styles.save}>
-        <SaveButton jobId={job.id} />
+        <SaveButton job={job} />
       </View>
     </View>
   );

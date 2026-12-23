@@ -1,9 +1,11 @@
+import type { JobCard as Job } from "@baito/contracts";
 import { radius, spacing } from "@baito/tokens";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { useStrings } from "@/i18n";
-import { describeJob, formatDate, formatDistance, formatDuration } from "@/jobs/format-job";
-import type { Job } from "@/jobs/types";
+import { categoryLook } from "@/jobs/categories";
+import { describeJob, formatDate, formatDistance, formatDuration, formatPlace } from "@/jobs/format-job";
+import { useDistrictName } from "@/jobs/queries";
 import { useTheme } from "@/theme/theme";
 
 import { Icon } from "./icon";
@@ -19,15 +21,16 @@ type JobCardProps = {
 /** The tall card of a sideways list */
 export function JobCard({ job, onPress }: JobCardProps) {
   const strings = useStrings();
+  const districtName = useDistrictName();
   const { colors, category } = useTheme();
-  const tint = category(job.category);
+  const tint = category(categoryLook(job.category));
   const duration = formatDuration(job, strings);
 
   return (
     <View style={styles.container}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={describeJob(job, strings)}
+        accessibilityLabel={describeJob(job, strings, districtName)}
         onPress={onPress}
         style={({ pressed }) => [
           styles.card,
@@ -37,12 +40,12 @@ export function JobCard({ job, onPress }: JobCardProps) {
       >
         <View style={[styles.cover, { backgroundColor: tint.background }]}>
           <View style={styles.art}>
-            <Icon category={job.category} size={104} color={tint.foreground} strokeWidth={1.25} />
+            <Icon category={categoryLook(job.category)} size={104} color={tint.foreground} strokeWidth={1.25} />
           </View>
-          {job.date && (
+          {job.workStart && (
             <View style={[styles.date, { backgroundColor: colors.surface }]}>
               <Text variant="small" weight="700" color="textAccent" maxFontSizeMultiplier={1.4}>
-                {formatDate(job.date, strings).short}
+                {formatDate(job.workStart, strings).short}
               </Text>
             </View>
           )}
@@ -50,21 +53,21 @@ export function JobCard({ job, onPress }: JobCardProps) {
         <View style={styles.body}>
           <Text variant="bodyStrong">{job.title}</Text>
           <Text variant="small" color="textSecondary">
-            {duration ? `${job.company} · ${duration}` : job.company}
+            {duration ? `${job.company.name} · ${duration}` : job.company.name}
           </Text>
           <View style={styles.footer}>
             <Pay job={job} variant="title" />
             <View style={styles.place}>
               <Icon name="pin" size={15} color={colors.textPlace} strokeWidth={2} />
               <Text variant="small" weight="600" color="textPlace" style={styles.placeText}>
-                {formatDistance(job, strings) ?? job.place}
+                {formatDistance(job, strings) ?? formatPlace(job, districtName)}
               </Text>
             </View>
           </View>
         </View>
       </Pressable>
       <View style={styles.save}>
-        <SaveButton jobId={job.id} raised />
+        <SaveButton job={job} raised />
       </View>
     </View>
   );
