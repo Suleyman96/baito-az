@@ -94,7 +94,7 @@ async function Worker({ lang, dict, params }: { lang: Locale; dict: Dictionary; 
           {profile && <p className="text-body-strong lg:text-lg">{professionName(profile.primaryProfession, lang)}</p>}
           <RatingSummary summary={summary} dict={dict} size="md" />
           <p className="text-small text-muted">
-            {t(dict.applications.memberSince, { date: new Intl.DateTimeFormat(lang, { dateStyle: "medium" }).format(worker.createdAt) })}
+            {t(dict.applications.memberSince, { date: new Intl.DateTimeFormat(lang, { timeZone: "Asia/Baku", dateStyle: "medium" }).format(worker.createdAt) })}
             {profile && profile.completedJobs > 0 && ` · ${t(w.completedJobs, { count: profile.completedJobs })}`}
           </p>
           {profile && (

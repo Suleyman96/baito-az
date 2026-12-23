@@ -63,7 +63,7 @@ async function Application({ lang, dict, params }: { lang: Locale; dict: Diction
           <div className="min-w-0 flex-1 basis-48">
             <p className="text-small text-muted">{a.applicant}</p>
             <h1 className="break-words text-heading lg:text-display">{app.user.name}</h1>
-            <p className="text-small text-muted">{t(a.memberSince, { date: new Intl.DateTimeFormat(lang, { dateStyle: "medium" }).format(app.user.createdAt) })}</p>
+            <p className="text-small text-muted">{t(a.memberSince, { date: new Intl.DateTimeFormat(lang, { timeZone: "Asia/Baku", dateStyle: "medium" }).format(app.user.createdAt) })}</p>
             <div className="mt-1 flex flex-wrap items-center gap-x-4">
               <RatingSummary summary={summary} dict={dict} />
               <Link href={`/${lang}/workers/${app.user.id}`} className={linkClass}>
