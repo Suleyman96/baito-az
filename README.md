@@ -45,8 +45,8 @@ In small districts, job openings are usually shared in Facebook groups and Whats
 | Database | PostgreSQL + Prisma 7 (driver adapter `@prisma/adapter-pg`) |
 | Styling | Tailwind CSS 4 |
 | Validation | Zod |
-| Testing | Vitest |
-| CI | GitHub Actions (lint, typecheck, test, build) |
+| Testing | Vitest, Playwright (see `docs/testing.md`) |
+| CI | GitHub Actions (lint, typecheck, unit, integration and end-to-end tests, build) |
 
 ## Repository
 
@@ -117,5 +117,6 @@ All demo accounts use the password `demo1234`. The job seeker can also log in wi
 | `npm run dev` | Start the dev server |
 | `npm run build` | Production build |
 | `npm test` | Unit tests |
+| `npm run test:integration` / `npm run test:e2e` | Tests that need a test database (`docs/testing.md`) |
 | `npm run lint` / `npm run typecheck` | Static checks |
 | `npm run db:migrate` / `npm run db:seed` | Database migrations / demo data |
