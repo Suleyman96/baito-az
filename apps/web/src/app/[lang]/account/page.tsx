@@ -1,23 +1,31 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AccountForms } from "@/components/auth/AccountForms";
 import { AvatarForm } from "@/components/auth/AvatarForm";
 import { DeleteAccount } from "@/components/auth/DeleteAccount";
 import { ResumeForm } from "@/components/auth/ResumeForm";
+import { PageHeader } from "@/components/PageHeader";
+import { PanelsSkeleton } from "@/components/Skeletons";
+import { pageClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { SOCIAL_KINDS, socialInputValue, socialSelect } from "@/lib/social-links";
 
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: getDictionary(await getLocale()).account.title };
+}
+
 export default async function AccountPage() {
   const lang = await getLocale();
   const dict = getDictionary(lang);
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
-      <h1 className="text-2xl font-bold">{dict.account.title}</h1>
-      <Suspense fallback={<p className="text-muted">{dict.home.loading}</p>}>
+    <div className={`${pageClass} mx-auto max-w-3xl`}>
+      <PageHeader title={dict.account.title} />
+      <Suspense fallback={<PanelsSkeleton label={dict.home.loading} heading={false} />}>
         <Account lang={lang} dict={dict} />
       </Suspense>
     </div>

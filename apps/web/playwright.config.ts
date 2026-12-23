@@ -1,4 +1,6 @@
 import "dotenv/config";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 import { assertTestDatabase } from "./tests/test-database";
 
@@ -37,6 +39,9 @@ export default defineConfig({
       APP_URL: baseURL,
       // No email may leave the tests, even if a developer's .env has a key
       RESEND_API_KEY: "",
+      // And no file may reach a real store
+      FILE_STORAGE: "local",
+      LOCAL_FILES_DIR: join(tmpdir(), "baito-e2e-files"),
     },
   },
 });

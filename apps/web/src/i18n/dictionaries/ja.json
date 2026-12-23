@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Baito.az — 単発の仕事と求人",
+    "title": "Baito.az — 単発・アルバイトの求人",
     "description": "単発・アルバイト・正社員の求人。求職者と雇用主のために。"
   },
   "nav": {
@@ -47,7 +47,6 @@
     "loading": "読み込み中…",
     "prev": "前へ",
     "next": "次へ",
-    "moreFilters": "詳細な条件",
     "oneDayTitle": "今週の1日バイト",
     "seeAll": "すべて見る",
     "latest": "新着の求人",
@@ -111,15 +110,17 @@
     "description": "仕事内容",
     "employer": "雇用主",
     "phone": "電話番号",
-    "apply": "応募する",
-    "applySoon": "オンライン応募は近日公開予定です。現在はお電話でお問い合わせください。",
     "back": "求人一覧へ",
     "notFound": "求人が見つからないか、掲載が終了しています。",
     "hours": "{hours}時間",
     "workers": "募集人数：{count}名",
-    "workTime": "勤務日時",
     "new": "新着",
-    "workersShort": "{count}名"
+    "workersShort": "{count}名",
+    "requirements": "応募条件",
+    "date": "日付",
+    "time": "時間",
+    "needed": "募集人数",
+    "place": "勤務地"
   },
   "auth": {
     "loginTitle": "ログイン",
@@ -174,7 +175,7 @@
       "termsRequired": "続行するには、利用規約とプライバシーポリシーに同意してください。",
       "nameInvalid": "名前には文字のみ使用できます（スペースとハイフンは可）。2文字以上。",
       "passwordWeak": "パスワードには文字と数字をそれぞれ1つ以上含めてください。",
-      "passwordLong": "パスワードが長すぎます。",
+      "passwordLong": "パスワードが長すぎます。半角英数字で72文字までです（ひらがな・漢字は1文字を3文字と数えます）。",
       "companyNameInvalid": "名前に使えるのは文字、数字、および . , & « » ( ) - / № などの記号です。"
     }
   },
@@ -277,14 +278,14 @@
     "location": "地区・村",
     "chooseDistrict": "地区を選択",
     "chooseVillage": "村・町を選択",
-    "salaryMin": "給与（下限）AZN",
-    "salaryMax": "給与（上限）AZN",
+    "salaryMin": "給与（下限）₼",
+    "salaryMax": "給与（上限）₼",
     "salaryHint": "空欄の場合は「応相談」と表示されます。小数も入力できます: 3.50",
     "workDate": "日付",
     "startTime": "開始時刻",
     "durationHours": "作業時間（時間）",
     "workersNeeded": "募集人数",
-    "payAmount": "報酬 AZN",
+    "payAmount": "報酬 ₼",
     "payType": "給与の単位",
     "payJob": "作業全体で",
     "payMonth": "月給",
@@ -316,7 +317,9 @@
     },
     "monthlyNote": "求人は掲載日から1か月間公開されます。期間が終了すると自動的にアーカイブされます。",
     "endDate": "掲載終了日（任意）",
-    "endDateNote": "終了日を選ばない場合、求人は勤務日の3日後に自動的にアーカイブされます。"
+    "endDateNote": "終了日を選ばない場合、求人は勤務日の3日後に自動的にアーカイブされます。",
+    "whenTitle": "日時",
+    "payTitle": "報酬"
   },
   "myJobs": {
     "title": "掲載中の求人",
@@ -427,13 +430,11 @@
     "subtitle": "現在求人を出している地元の雇用主。",
     "jobCount": "求人 {count}件",
     "empty": "現在、求人を掲載している企業はありません。",
-    "viewJobs": "求人を見る",
     "about": "企業について",
     "noDescription": "企業の紹介はまだありません。",
     "openJobs": "掲載中の求人",
     "noJobs": "この企業には現在掲載中の求人がありません。",
     "back": "すべての企業",
-    "hiresIn": "募集地区",
     "notFound": "企業が見つかりません。",
     "location": "住所",
     "openInMaps": "Google マップで開く",
@@ -571,6 +572,9 @@
     "removeImage": "画像を削除",
     "undoRemove": "元に戻す",
     "reselectImages": "新しく選んだ画像は保存されていません。もう一度選んでください。",
+    "uploadInvalid": "このファイルは利用できなくなりました。もう一度選んでください。",
+    "uploadFailed": "ファイルをアップロードできませんでした。接続を確認して、もう一度お試しください。",
+    "tooManyRequests": "リクエストが多すぎます。1時間後にもう一度お試しください。",
     "gallery": "画像"
   },
   "resume": {
@@ -588,11 +592,10 @@
       "resumeType": "ファイルはPDF・DOC・DOCXのいずれかにしてください。",
       "resumeTooLarge": "ファイルが大きすぎます（5MBまで）。",
       "noFile": "ファイルを選んでください。",
-      "resumeRequired": "常勤の求人に応募するには履歴書が必要です。"
+      "resumeRequired": "正社員の求人に応募するには履歴書が必要です。"
     }
   },
   "apply": {
-    "title": "応募する",
     "messageLabel": "雇用主へのメッセージ（任意）",
     "messagePlaceholder": "自己紹介や勤務開始可能日など…",
     "submit": "応募する",
@@ -600,21 +603,21 @@
     "withResume": "履歴書が添付されます：{file}",
     "withoutResume": "履歴書なしで応募します。先にプロフィールでアップロードすることもできます。",
     "uploadResume": "プロフィールで履歴書をアップロード",
-    "resumeRequired": "常勤の求人に応募するには履歴書が必要です。",
+    "resumeRequired": "正社員の求人に応募するには履歴書が必要です。",
     "success": "応募が送信されました！雇用主から連絡があります。",
     "already": "この求人には応募済みです。",
     "appliedOn": "応募日：{date}",
     "seeAll": "応募履歴をすべて見る",
     "employerNote": "応募するには求職者アカウントが必要です。",
-    "card": "応募する",
     "errors": {
       "messageLong": "メッセージが長すぎます（1000文字まで）。",
       "jobUnavailable": "この求人は掲載が終了しています。",
       "seekersOnly": "応募するには求職者アカウントが必要です。",
-      "resumeRequired": "常勤の求人に応募するには履歴書が必要です。",
+      "resumeRequired": "正社員の求人に応募するには履歴書が必要です。",
       "resumeType": "ファイルはPDF・DOC・DOCXのいずれかにしてください。",
       "resumeTooLarge": "ファイルが大きすぎます（5MBまで）。"
-    }
+    },
+    "sentStatus": "応募済み・状況を見る"
   },
   "applications": {
     "titleSeeker": "応募履歴",
@@ -741,7 +744,7 @@
     "availability": "働ける曜日",
     "weekdays": "平日",
     "weekends": "週末",
-    "expectedPay": "希望給与 AZN（任意）",
+    "expectedPay": "希望給与 ₼（任意）",
     "payNegotiableNote": "給与は雇用主との相談で決めます。",
     "workplace": "勤務場所",
     "workplaceOptions": {
@@ -796,7 +799,6 @@
     "availableNow": "すぐ働ける",
     "availableFrom": "{date}から",
     "completedJobs": "完了した仕事 {count}件",
-    "viewProfile": "プロフィールを見る",
     "hiddenNote": "プロフィールは非公開で、「求職者」ページに表示されていません。",
     "noProfileYet": "職業プロフィールがまだありません。",
     "fillProfile": "プロフィールを入力",

@@ -2,16 +2,20 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
 import { defaultLocale, hasLocale } from "@/i18n/config";
 import { companyNameKey } from "@/lib/company-name";
 import { db } from "@/lib/db";
+import { readFile } from "@/lib/form-files";
 import { storedPoint } from "@/lib/geo";
 import type { ImageErrorKey } from "@/lib/images";
 import { parseSocialLinks, SOCIAL_KINDS } from "@/lib/social-links";
-import { readUploadedImages } from "@/lib/storage";
+import type { UploadErrorKey } from "@/lib/uploads";
+import { deleteQueuedFiles } from "@/server/services/files";
 import { updateJobPositions } from "@/server/services/job-positions";
 import * as me from "@/server/services/me";
+import { setAvatar } from "@/server/services/own-files";
 import * as passwords from "@/server/services/passwords";
 import { softDeleteUser } from "./delete-account";
 import { deleteSession, getViewer } from "./session";
@@ -109,31 +113,27 @@ export async function changePassword(_prev: AccountFormState, formData: FormData
   return { errors: {}, values: {}, saved: true };
 }
 
-export type AvatarFormState = { error?: ImageErrorKey | "imageRequired"; saved?: boolean } | undefined;
+export type AvatarFormState = { error?: ImageErrorKey | "imageRequired" | UploadErrorKey; saved?: boolean } | undefined;
 
-/** Sets or replaces the logged-in user's own profile photo. */
+/** Sets or replaces the logged-in user's own profile photo: an `uploadId`, or the file itself as `avatar`. */
 export async function updateAvatar(_prev: AvatarFormState, formData: FormData): Promise<AvatarFormState> {
   const user = await requireUser(formData);
-  const upload = await readUploadedImages(formData.getAll("avatar"));
-  if ("error" in upload) return { error: upload.error };
-  const [image] = upload.images;
-  if (!image) return { error: "imageRequired" };
+  const file = await readFile(user, "AVATAR", formData, "avatar");
+  // A photo is never refused with a CV's error
+  if ("error" in file) return { error: file.error as ImageErrorKey | UploadErrorKey };
+  if (file.ids.length === 0) return { error: "imageRequired" };
 
-  const { avatarId: oldId } = await db.user.findUniqueOrThrow({ where: { id: user.id }, select: { avatarId: true } });
-  await db.user.update({ where: { id: user.id }, data: { avatar: { create: image } } });
-  // The replaced photo is not used anywhere else
-  if (oldId) await db.image.deleteMany({ where: { id: oldId } });
+  const result = await setAvatar(user, file.ids[0]);
+  if (!result.ok) return { error: "uploadInvalid" };
+  after(deleteQueuedFiles);
   refresh();
   return { saved: true };
 }
 
 export async function removeAvatar(formData: FormData) {
   const user = await requireUser(formData);
-  const { avatarId } = await db.user.findUniqueOrThrow({ where: { id: user.id }, select: { avatarId: true } });
-  if (avatarId) {
-    await db.user.update({ where: { id: user.id }, data: { avatarId: null } });
-    await db.image.deleteMany({ where: { id: avatarId } });
-  }
+  await setAvatar(user, null);
+  after(deleteQueuedFiles);
   refresh();
 }
 
@@ -154,6 +154,7 @@ export async function deleteAccount(_prev: AccountFormState, formData: FormData)
   if (!checked.ok) return { errors: checked.fields ?? {}, values: {} };
 
   await softDeleteUser(user.id);
+  after(deleteQueuedFiles);
   await deleteSession();
   redirect(`/${hasLocale(lang) ? lang : defaultLocale}/goodbye`);
 }

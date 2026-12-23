@@ -1,6 +1,10 @@
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { JobFormLoader } from "@/components/JobFormLoader";
+import { PageHeader } from "@/components/PageHeader";
+import { PanelsSkeleton } from "@/components/Skeletons";
+import { pageClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -8,15 +12,18 @@ import { updateJob } from "@/lib/job-actions";
 import { jobToFormValues } from "@/lib/job-form";
 import { getOwnedJob } from "@/lib/jobs";
 
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: getDictionary(await getLocale()).manageJob.editTitle };
+}
+
 export default async function EditJobPage({ params }: PageProps<"/[lang]/jobs/[id]/edit">) {
   const lang = await getLocale();
   const dict = getDictionary(lang);
 
   return (
-    <div className="mx-auto max-w-3xl rounded-xl border border-line bg-surface p-5 sm:p-6">
-      <h1 className="mb-2 text-2xl font-bold">{dict.manageJob.editTitle}</h1>
-      <p className="mb-5 text-sm text-muted">{dict.manageJob.editNote}</p>
-      <Suspense fallback={<p className="text-muted">{dict.home.loading}</p>}>
+    <div className={`${pageClass} mx-auto max-w-3xl`}>
+      <PageHeader title={dict.manageJob.editTitle} subtitle={dict.manageJob.editNote} />
+      <Suspense fallback={<PanelsSkeleton label={dict.home.loading} heading={false} />}>
         <EditJob lang={lang} dict={dict} params={params} />
       </Suspense>
     </div>

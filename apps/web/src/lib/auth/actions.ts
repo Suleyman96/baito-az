@@ -30,9 +30,8 @@ export async function register(_prev: AuthFormState, formData: FormData): Promis
 
   const result = await auth.register(parsed.data, { kind: "WEB" }, { ip: clientIp(await headers()) });
   if (!result.ok) {
-    const { form, ...errors } = result.fields ?? {};
-    // The sign-up form has no place for a general error, so it is shown at the email field, like contactRequired
-    return { errors: form ? { email: form } : errors, values };
+    // `form`: an error about no single field, such as too many attempts
+    return { errors: result.fields ?? {}, values };
   }
   await setSessionCookie(result.data.session);
   redirect(safeNext(formData.get("next"), homeFor(formData)));

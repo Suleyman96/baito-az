@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AuthCard } from "@/components/auth/AuthCard";
@@ -6,6 +7,10 @@ import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/auth/session";
 import { safeNext } from "@/lib/auth/validation";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: getDictionary(await getLocale()).auth.registerTitle };
+}
 
 export default async function RegisterPage({ searchParams }: PageProps<"/[lang]/register">) {
   const lang = await getLocale();

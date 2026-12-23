@@ -1,4 +1,8 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
+import { PageHeader } from "@/components/PageHeader";
+import { PanelsSkeleton } from "@/components/Skeletons";
+import { Badge, buttonClass, dangerHover, EmptyState, inputClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { Avatar } from "@/components/Avatar";
@@ -9,14 +13,21 @@ import { ADMIN_LINK_HOURS } from "@/lib/auth/password-reset";
 import { t } from "@/lib/format";
 import { setUserBlocked } from "@/lib/job-actions";
 
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: getDictionary(await getLocale()).admin.nav.users };
+}
+
 export default async function AdminUsersPage({ searchParams }: PageProps<"/[lang]/admin/users">) {
   const lang = await getLocale();
   const dict = getDictionary(lang);
 
   return (
-    <Suspense fallback={<p className="text-muted">{dict.home.loading}</p>}>
-      <AdminUsers lang={lang} dict={dict} searchParams={searchParams} />
-    </Suspense>
+    <div className="space-y-6">
+      <PageHeader title={dict.admin.nav.users} />
+      <Suspense fallback={<PanelsSkeleton label={dict.home.loading} heading={false} />}>
+        <AdminUsers lang={lang} dict={dict} searchParams={searchParams} />
+      </Suspense>
+    </div>
   );
 }
 
@@ -33,14 +44,13 @@ async function AdminUsers({
   const query = parseAdminUsersQuery(await searchParams);
   const users = await getAdminUsers(query);
   const a = dict.admin;
-  const field = "rounded-lg border border-line bg-surface px-3 py-2";
   const date = new Intl.DateTimeFormat(lang, { timeZone: "Asia/Baku", day: "numeric", month: "short", year: "numeric" });
 
   return (
     <div className="space-y-4">
       <form action={`/${lang}/admin/users`} className="grid gap-2 sm:grid-cols-[1fr_auto_auto]">
-        <input type="search" name="q" defaultValue={query.q} placeholder={a.searchUsers} aria-label={a.searchUsers} className={field} />
-        <select name="role" defaultValue={query.role ?? ""} aria-label={a.allRoles} className={field}>
+        <input type="search" name="q" defaultValue={query.q} placeholder={a.searchUsers} aria-label={a.searchUsers} className={inputClass} />
+        <select name="role" defaultValue={query.role ?? ""} aria-label={a.allRoles} className={inputClass}>
           <option value="">{a.allRoles}</option>
           {(["SEEKER", "EMPLOYER", "ADMIN"] as const).map((r) => (
             <option key={r} value={r}>
@@ -48,30 +58,28 @@ async function AdminUsers({
             </option>
           ))}
         </select>
-        <button type="submit" className="rounded-lg bg-brand px-4 py-2 font-medium text-on-brand hover:bg-brand-strong">
+        <button type="submit" className={buttonClass.strong}>
           {a.search}
         </button>
       </form>
-      <p className="text-sm text-muted">{a.blockHint}</p>
+      <p className="text-small text-muted">{a.blockHint}</p>
 
       {users.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-line p-8 text-center text-muted">{a.noUsers}</p>
+        <EmptyState text={a.noUsers} />
       ) : (
-        <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
+        <ul className="divide-y divide-line border-y border-line">
           {users.map((u) => (
-            <li key={u.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+            <li key={u.id} className="flex flex-wrap items-center gap-x-3.5 gap-y-3 py-4">
               <Avatar name={u.name} imageId={u.avatarId} size="md" />
-              <div className="min-w-0 flex-1 space-y-0.5">
-                <p className="font-semibold">
+              <div className="min-w-0 flex-1 basis-60 space-y-0.5">
+                <p className="flex flex-wrap items-center gap-1.5 text-body-strong">
                   {u.name}
-                  <span className="ml-2 rounded-full bg-surface-2 px-2 py-0.5 text-xs font-normal text-muted">{a.roles[u.role]}</span>
-                  {u.blockedAt && (
-                    <span className="ml-1 rounded-full bg-error-soft px-2 py-0.5 text-xs font-normal text-error">{a.blockedBadge}</span>
-                  )}
-                  {u.deletedAt && <span className="ml-1 rounded-full bg-surface-2 px-2 py-0.5 text-xs font-normal text-muted">{a.deletedBadge}</span>}
+                  <Badge>{a.roles[u.role]}</Badge>
+                  {u.blockedAt && <Badge tone="error">{a.blockedBadge}</Badge>}
+                  {u.deletedAt && <Badge>{a.deletedBadge}</Badge>}
                 </p>
-                <p className="truncate text-sm text-muted">{[u.phone, u.email].filter(Boolean).join(" · ")}</p>
-                <p className="text-sm text-muted">
+                <p className="break-words text-small text-muted">{[u.phone, u.email].filter(Boolean).join(" · ")}</p>
+                <p className="text-small text-muted">
                   {u.company && u.company.name !== u.name && `${u.company.name} · `}
                   {u.company && `${t(a.jobsCount, { count: u.company._count.jobs })} · `}
                   {t(a.joined, { date: date.format(u.createdAt) })}
@@ -88,9 +96,7 @@ async function AdminUsers({
                   <input type="hidden" name="id" value={u.id} />
                   <input type="hidden" name="block" value={u.blockedAt ? "0" : "1"} />
                   <button
-                    className={`rounded-lg border px-4 py-2 text-sm ${
-                      u.blockedAt ? "border-line hover:bg-surface-2" : "border-line hover:border-error hover:text-error"
-                    }`}
+                    className={`${buttonClass.small} ${u.blockedAt ? "" : dangerHover}`}
                   >
                     {u.blockedAt ? a.unblock : a.block}
                   </button>
@@ -100,7 +106,7 @@ async function AdminUsers({
           ))}
         </ul>
       )}
-      {users.length >= 100 && <p className="text-sm text-muted">{a.limitNote}</p>}
+      {users.length >= 100 && <p className="text-small text-muted">{a.limitNote}</p>}
     </div>
   );
 }

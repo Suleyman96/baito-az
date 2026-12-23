@@ -7,7 +7,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { t } from "@/lib/format";
 import { submitReview, type ReviewFormState } from "@/lib/review-actions";
 import { useLiveValidation } from "../forms/useLiveValidation";
-import { buttonClass, inputClass } from "../ui";
+import { buttonClass, Field, FieldGroup, inputClass, noticeClass } from "../ui";
 
 /**
  * Star rating + comment for one person on one completed job. The stars are a radio group,
@@ -22,7 +22,7 @@ export function ReviewForm({ lang, dict, jobId, subjectId }: { lang: Locale; dic
 
   if (state?.saved) {
     return (
-      <p role="status" className="flex items-center gap-2 rounded-xl bg-success-soft p-3 text-sm font-medium text-success">
+      <p role="status" className={`${noticeClass.success} flex items-center gap-2`}>
         <CheckCircle2 className="size-4" aria-hidden />
         {r.saved}
       </p>
@@ -31,13 +31,12 @@ export function ReviewForm({ lang, dict, jobId, subjectId }: { lang: Locale; dic
 
   const shown = hover || rating;
   return (
-    <form action={action} className="space-y-3" {...live.formProps}>
+    <form action={action} className="space-y-4" {...live.formProps}>
       <input type="hidden" name="lang" value={lang} />
-      <fieldset>
-        <legend className="mb-1 text-sm font-semibold">{r.rateLabel}</legend>
+      <FieldGroup label={r.rateLabel} error={live.error("rating")} required>
         <div className="flex gap-1" onMouseLeave={() => setHover(0)}>
           {[1, 2, 3, 4, 5].map((n) => (
-            <label key={n} onMouseEnter={() => setHover(n)} className="cursor-pointer rounded-md p-0.5 has-focus-visible:ring-4 has-focus-visible:ring-accent/25">
+            <label key={n} onMouseEnter={() => setHover(n)} className="flex size-11 cursor-pointer items-center justify-center rounded-small has-focus-visible:outline-2 has-focus-visible:outline-accent">
               <input
                 type="radio"
                 name="rating"
@@ -48,21 +47,13 @@ export function ReviewForm({ lang, dict, jobId, subjectId }: { lang: Locale; dic
                 data-required={r.errors.ratingInvalid}
                 className="sr-only"
               />
-              <Star className={`size-7 transition ${n <= shown ? "fill-accent text-accent" : "text-line-strong"}`} aria-hidden />
+              <Star className={`size-7 transition ${n <= shown ? "fill-token-rating text-token-rating" : "text-line-strong"}`} aria-hidden />
               <span className="sr-only">{t(r.star, { count: n })}</span>
             </label>
           ))}
         </div>
-        {live.error("rating") && <p className="mt-1 text-sm text-error">{live.error("rating")}</p>}
-      </fieldset>
-      <label className="block space-y-1.5">
-        <span className="text-sm font-semibold">
-          {r.commentLabel}
-          <span className="text-error" aria-hidden>
-            {" "}
-            *
-          </span>
-        </span>
+      </FieldGroup>
+      <Field label={r.commentLabel} hint={dict.validation.maxChars.replace("{max}", "1000")} error={live.error("comment")} required>
         <textarea
           name="comment"
           rows={3}
@@ -75,14 +66,9 @@ export function ReviewForm({ lang, dict, jobId, subjectId }: { lang: Locale; dic
           aria-invalid={!!live.error("comment")}
           className={inputClass}
         />
-        {live.error("comment") ? (
-          <span className="block text-sm text-error">{live.error("comment")}</span>
-        ) : (
-          <span className="block text-xs text-muted">{dict.validation.maxChars.replace("{max}", "1000")}</span>
-        )}
-      </label>
+      </Field>
       {state?.error && (
-        <p role="alert" className="text-sm text-error">
+        <p role="alert" className={noticeClass.error}>
           {r.errors[state.error]}
         </p>
       )}

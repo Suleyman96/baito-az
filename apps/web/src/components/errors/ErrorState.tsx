@@ -7,11 +7,11 @@ import type { ReactNode } from "react";
 export function ErrorState({ badge, title, text, children }: { badge: ReactNode; title: string; text: string; children: ReactNode }) {
   return (
     <section className="mx-auto flex max-w-xl flex-col items-center gap-5 py-12 text-center sm:py-20">
-      <span aria-hidden className="font-heading text-6xl font-extrabold tracking-tight text-accent sm:text-7xl">
+      <span aria-hidden className="text-6xl font-extrabold tracking-tight text-brand sm:text-7xl">
         {badge}
       </span>
-      <h1 className="font-heading text-3xl font-bold sm:text-4xl">{title}</h1>
-      <p className="text-lg leading-relaxed text-muted">{text}</p>
+      <h1 className="text-heading sm:text-display">{title}</h1>
+      <p className="leading-relaxed text-muted sm:text-lg">{text}</p>
       <div className="flex w-full flex-col gap-3 pt-2 sm:w-auto sm:flex-row">{children}</div>
     </section>
   );

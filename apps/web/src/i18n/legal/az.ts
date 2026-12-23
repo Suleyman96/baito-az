@@ -33,10 +33,10 @@ export const privacyPolicy: LegalDocument = {
             "Şirkət məlumatları (işəgötürənlər üçün): şirkət adı (fərdi işəgötürənlər üçün boş qala bilər), təsvir, telefon, ünvan və xəritədə seçilmiş yer (koordinatlar).",
             "Elanlar: vakansiyanın mətni, əmək haqqı, iş yeri, əlaqə telefonu və 5-ə qədər şəkil.",
             "Saytdakı əlaqələr: müraciətlər və onlara əlavə etdiyiniz mesajlar, müraciətin statusu, yeni müraciət və elanın arxivə keçirilməsi barədə bildirişlər və onların e-poçtla göndərilib-göndərilmədiyi, işəgötürənlərin göndərdiyi iş təklifləri və onlara cavablarınız, tamamlanmış iş üzrə yazdığınız və aldığınız rəylər (qiymət və şərh), saytdaxili bildirişlər.",
-            "Texniki məlumatlar: giriş sessiyası (aşağıdakı «Cookie və brauzer yaddaşı» bölməsinə baxın) uğursuz giriş cəhdləri (daxil edilən e-poçt və ya telefon və cəhdin vaxtı) – şifrənin təxmin edilməsinin qarşısını almaq üçün, və şifrə bərpası linkləri (linkin yalnız şifrələnmiş forması (hash), göndərildiyi e-poçt və ya linki yaradan administrator, yaradılma və bitmə vaxtı).",
+            "Texniki məlumatlar: giriş sessiyası (aşağıdakı «Cookie və brauzer yaddaşı» bölməsinə baxın) və şifrə bərpası linkləri (linkin yalnız şifrələnmiş forması (hash), göndərildiyi e-poçt və ya linki yaradan administrator, yaradılma və bitmə vaxtı).",
           ],
         },
-        "Saytın dili brauzerinizin dil ayarına görə seçilir; bu ayar saxlanılmır. Saytın proqram kodu IP ünvanınızı verilənlər bazasında saxlamır, lakin hostinq provayderinin standart texniki jurnalları ola bilər (aşağıdakı «Üçüncü tərəf xidmətləri» bölməsinə baxın).",
+        "Saytın dili brauzerinizin dil ayarına görə seçilir; bu ayar saxlanılmır. Şifrənin təxmin edilməsinin və kütləvi sorğuların qarşısını almaq üçün giriş, qeydiyyat və şifrə bərpası cəhdlərinin sayını məhdudlaşdırırıq. Bunun üçün IP ünvanınız və daxil etdiyiniz e-poçt və ya telefon nömrəsi verilənlər bazasında yalnız hash formasında, cəhdlərin sayı ilə birlikdə saxlanılır. Bu məlumat 15 dəqiqədən 1 saata qədər istifadə olunur, sonra silinir; sayta az müraciət olduqda silinmə bir qədər gecikə bilər. Hostinq provayderinin standart texniki jurnalları da ola bilər (aşağıdakı «Üçüncü tərəf xidmətləri» bölməsinə baxın).",
       ],
     },
     {

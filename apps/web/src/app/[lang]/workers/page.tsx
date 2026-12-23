@@ -1,9 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { PageHero } from "@/components/home/PageHero";
 import { PageHeader } from "@/components/PageHeader";
-import { JobGridSkeleton, SearchSkeleton } from "@/components/Skeletons";
-import { buttonClass } from "@/components/ui";
+import { CardGridSkeleton, JobSearchSkeleton } from "@/components/Skeletons";
+import { buttonClass, EmptyState, pageClass, pillClass } from "@/components/ui";
 import { WorkerCard } from "@/components/workers/WorkerCard";
 import { WorkerFilters } from "@/components/workers/WorkerFilters";
 import type { Locale } from "@/i18n/config";
@@ -11,6 +11,11 @@ import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { t } from "@/lib/format";
 import { searchWorkers } from "@/lib/worker-directory";
 import { parseWorkerFilters, workerFiltersHref, type WorkerFilters as Filters } from "@/lib/worker-filters";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { title, subtitle } = getDictionary(await getLocale()).workers;
+  return { title, description: subtitle };
+}
 
 type SearchParams = PageProps<"/[lang]/workers">["searchParams"];
 
@@ -20,14 +25,12 @@ export default async function WorkersPage({ searchParams }: PageProps<"/[lang]/w
   const dict = getDictionary(lang);
 
   return (
-    <div className="space-y-6">
-      <PageHero>
-        <PageHeader title={dict.workers.title} subtitle={dict.workers.subtitle} />
-        <Suspense fallback={<SearchSkeleton label={dict.home.loading} />}>
-          <DirectorySearchForm lang={lang} dict={dict} searchParams={searchParams} />
-        </Suspense>
-      </PageHero>
-      <Suspense fallback={<JobGridSkeleton label={dict.home.loading} />}>
+    <div className={pageClass}>
+      <PageHeader title={dict.workers.title} subtitle={dict.workers.subtitle} />
+      <Suspense fallback={<JobSearchSkeleton label={dict.home.loading} />}>
+        <DirectorySearchForm lang={lang} dict={dict} searchParams={searchParams} />
+      </Suspense>
+      <Suspense fallback={<CardGridSkeleton label={dict.home.loading} />}>
         <Directory lang={lang} dict={dict} searchParams={searchParams} />
       </Suspense>
     </div>
@@ -42,46 +45,41 @@ async function Directory({ lang, dict, searchParams }: { lang: Locale; dict: Dic
   const filters = parseWorkerFilters(await searchParams);
   const { workers, total, pageCount } = await searchWorkers(filters);
   const w = dict.workers;
-  const pill = (active: boolean) =>
-    `rounded-full px-3 py-1 text-sm ${active ? "bg-brand text-on-brand" : "border border-line bg-surface text-muted hover:border-accent"}`;
 
   return (
-    <>
-      <section className="space-y-4">
+    <section className="space-y-4 lg:space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-heading text-xl font-bold">{t(w.found, { count: total })}</h2>
-          <nav aria-label={w.sortLabel} className="flex items-center gap-2">
-            <span className="text-sm text-muted">{w.sortLabel}:</span>
+          <h2 className="text-title lg:text-heading">{t(w.found, { count: total })}</h2>
+          <nav aria-label={w.sortLabel} className="flex flex-wrap items-center gap-2">
+            <span className="text-small text-muted">{w.sortLabel}:</span>
             {(["relevance", "rating"] as const).map((sort) => (
-              <Link key={sort} href={workerFiltersHref(lang, filters, { sort })} aria-current={filters.sort === sort ? "true" : undefined} className={pill(filters.sort === sort)}>
+              <Link key={sort} href={workerFiltersHref(lang, filters, { sort })} aria-current={filters.sort === sort ? "true" : undefined} className={pillClass}>
                 {sort === "relevance" ? w.sortRelevance : w.sortRating}
               </Link>
             ))}
           </nav>
         </div>
         {workers.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-line-strong p-10 text-center">
-            <p className="text-muted">{w.empty}</p>
-            <Link href={`/${lang}/workers`} className={`${buttonClass.secondary} mt-4`}>
+          <EmptyState text={w.empty}>
+            <Link href={`/${lang}/workers`} className={buttonClass.secondary}>
               {dict.home.clear}
             </Link>
-          </div>
+          </EmptyState>
         ) : (
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
             {workers.map((worker) => (
               <WorkerCard key={worker.id} worker={worker} lang={lang} dict={dict} />
             ))}
           </ul>
         )}
         {pageCount > 1 && <Pagination lang={lang} dict={dict} filters={filters} pageCount={pageCount} />}
-      </section>
-    </>
+    </section>
   );
 }
 
 function Pagination({ lang, dict, filters, pageCount }: { lang: Locale; dict: Dictionary; filters: Filters; pageCount: number }) {
   return (
-    <nav className="flex items-center justify-center gap-3 pt-2">
+    <nav aria-label={dict.home.pages} className="flex items-center justify-center gap-3 pt-4">
       {filters.page > 1 && (
         <Link href={workerFiltersHref(lang, filters, { page: filters.page - 1 })} className={buttonClass.secondary}>
           {dict.home.prev}

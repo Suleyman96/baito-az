@@ -2,6 +2,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { t } from "@/lib/format";
 import { presentLinks, type SocialLinks } from "@/lib/social-links";
 import { SocialIcon } from "./SocialIcons";
+import { buttonClass } from "./ui";
 
 /** Buttons to a profile's social pages; nothing is rendered when none are set. */
 export function SocialLinksList({ links, dict }: { links: Partial<SocialLinks>; dict: Dictionary }) {
@@ -20,7 +21,7 @@ export function SocialLinksList({ links, dict }: { links: Partial<SocialLinks>; 
             rel="noopener noreferrer nofollow"
             referrerPolicy="no-referrer"
             aria-label={t(s.open, { network: s.names[item.kind], name: item.label })}
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-line-strong bg-surface px-3 py-1.5 text-sm font-semibold transition hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/20"
+            className={buttonClass.small}
           >
             <SocialIcon kind={item.kind} className="size-4" />
             <span className="max-w-48 truncate">{item.label}</span>

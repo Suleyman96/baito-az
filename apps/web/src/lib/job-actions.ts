@@ -2,18 +2,22 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { defaultLocale, hasLocale } from "@/i18n/config";
 import { getCurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
+import { readImages } from "@/lib/form-files";
 import { MAX_JOB_IMAGES, type ImageErrorKey } from "@/lib/images";
 import { checkEndDate, monthlyExpiry, oneDayExpiry, type EndDateError } from "@/lib/job-expiry";
 import { parseJobForm, parseWorkStart, type JobFormErrorKey } from "@/lib/job-form";
+import type { UploadErrorKey } from "@/lib/uploads";
 import { cleanText } from "@/lib/validation-rules";
-import { readUploadedImages, type CheckedImage } from "@/lib/storage";
+import { deleteQueuedFiles } from "@/server/services/files";
 import { positionOfEditedJob, positionOfJob } from "@/server/services/job-positions";
+import { withUploads } from "@/server/services/uploads";
 
 export type JobFormState = {
-  errors: Partial<Record<string, JobFormErrorKey | ImageErrorKey>>;
+  errors: Partial<Record<string, JobFormErrorKey | ImageErrorKey | UploadErrorKey>>;
   // Echoed back so the form keeps what the user typed
   values: Record<string, string>;
 } | undefined;
@@ -35,7 +39,7 @@ async function requireEmployer(lang: string, back: string) {
   if (!user) redirect(`/${lang}/login?next=${encodeURIComponent(back)}`);
   const company = user.role === "EMPLOYER" ? await db.company.findUnique({ where: { ownerId: user.id } }) : null;
   if (!company) redirect(`/${lang}/jobs/new`);
-  return company;
+  return { user, company };
 }
 
 /** Validates the job form; returns the data to save, or the state to show the form again. */
@@ -56,35 +60,32 @@ async function readJobForm(formData: FormData) {
   return { data: result.data };
 }
 
-/**
- * New images from the form, checked. `keep` is how many saved images stay (edit),
- * so the total never goes over the limit.
- */
-async function readJobImages(formData: FormData, keep: number): Promise<{ images: CheckedImage[] } | { error: ImageErrorKey }> {
-  const upload = await readUploadedImages(formData.getAll("images"));
-  if ("error" in upload) return upload;
-  if (keep + upload.images.length > MAX_JOB_IMAGES) return { error: "imagesTooMany" };
-  return upload;
-}
+/** The form again, with a problem of its images. Job images are never refused with a CV's error. */
+const imageProblem = (formData: FormData, error: string): JobFormState => ({ errors: { images: error as ImageErrorKey | UploadErrorKey }, values: textValues(formData) });
 
 export async function createJob(_prev: JobFormState, formData: FormData): Promise<JobFormState> {
   const lang = langOf(formData);
-  const company = await requireEmployer(lang, `/${lang}/jobs/new`);
+  const { user, company } = await requireEmployer(lang, `/${lang}/jobs/new`);
   const form = await readJobForm(formData);
   if (!form.data) return form.state;
-  const upload = await readJobImages(formData, 0);
-  if ("error" in upload) return { errors: { images: upload.error }, values: textValues(formData) };
+  const images = await readImages(user, "JOB_IMAGE", formData, MAX_JOB_IMAGES);
+  if ("error" in images) return imageProblem(formData, images.error);
 
-  // Job and images are written in one query, so a job never ends up with half its images
-  await db.job.create({
-    data: {
-      ...form.data,
-      ...(await positionOfJob(company, form.data.locationId)),
-      companyId: company.id,
-      status: "PENDING",
-      images: { create: upload.images.map((image, position) => ({ ...image, position })) },
-    },
-  });
+  // Job and images are written together, so a job never ends up with half its images
+  const position = await positionOfJob(company, form.data.locationId);
+  const saved = await withUploads(user, "JOB_IMAGE", images.ids, (tx, files) =>
+    tx.job.create({
+      data: {
+        ...form.data,
+        ...position,
+        companyId: company.id,
+        status: "PENDING",
+        images: { create: files.map(({ storageKey, mimeType, size }, position) => ({ storageKey, mimeType, size, position })) },
+      },
+      select: { id: true },
+    }),
+  );
+  if (!saved.ok) return imageProblem(formData, "uploadInvalid");
   redirect(`/${lang}/my/jobs?created=1`);
 }
 
@@ -94,7 +95,7 @@ export async function createJob(_prev: JobFormState, formData: FormData): Promis
  */
 export async function updateJob(jobId: string, _prev: JobFormState, formData: FormData): Promise<JobFormState> {
   const lang = langOf(formData);
-  const company = await requireEmployer(lang, `/${lang}/jobs/${jobId}/edit`);
+  const { user, company } = await requireEmployer(lang, `/${lang}/jobs/${jobId}/edit`);
   // companyId in the filter: employers can only change their own jobs
   const job = await db.job.findFirst({
     where: { id: jobId, companyId: company.id, status: { not: "COMPLETED" } },
@@ -108,33 +109,39 @@ export async function updateJob(jobId: string, _prev: JobFormState, formData: Fo
   const requested = new Set(formData.getAll("removeImage").map(String));
   const remove = job.images.filter((i) => requested.has(i.id)).map((i) => i.id);
   const kept = job.images.length - remove.length;
-  const upload = await readJobImages(formData, kept);
-  if ("error" in upload) return { errors: { images: upload.error }, values: textValues(formData) };
+  const images = await readImages(user, "JOB_IMAGE", formData, MAX_JOB_IMAGES - kept);
+  if ("error" in images) return imageProblem(formData, images.error);
 
   const next = (job.images.at(-1)?.position ?? -1) + 1;
-  await db.job.update({
-    // Checked again here: the job may have been completed while the form was being filled in
-    where: { id: jobId, status: { not: "COMPLETED" } },
-    data: {
-      ...form.data,
-      // A one-day job turned into a monthly one starts its month at approval; a monthly one keeps its month
-      ...(job.employmentType === "ONE_DAY" && form.data.employmentType !== "ONE_DAY" ? { expiresAt: null, publishedAt: null } : {}),
-      ...(await positionOfEditedJob(company, job, form.data.locationId)),
-      status: "PENDING",
-      rejectReason: null,
-      images: {
-        deleteMany: { id: { in: remove } },
-        create: upload.images.map((image, i) => ({ ...image, position: next + i })),
+  const position = await positionOfEditedJob(company, job, form.data.locationId);
+  const saved = await withUploads(user, "JOB_IMAGE", images.ids, (tx, files) =>
+    tx.job.update({
+      // Checked again here: the job may have been completed while the form was being filled in
+      where: { id: jobId, status: { not: "COMPLETED" } },
+      data: {
+        ...form.data,
+        // A one-day job turned into a monthly one starts its month at approval; a monthly one keeps its month
+        ...(job.employmentType === "ONE_DAY" && form.data.employmentType !== "ONE_DAY" ? { expiresAt: null, publishedAt: null } : {}),
+        ...position,
+        status: "PENDING",
+        rejectReason: null,
+        images: {
+          deleteMany: { id: { in: remove } },
+          create: files.map(({ storageKey, mimeType, size }, i) => ({ storageKey, mimeType, size, position: next + i })),
+        },
       },
-    },
-  });
+      select: { id: true },
+    }),
+  );
+  if (!saved.ok) return imageProblem(formData, "uploadInvalid");
+  if (remove.length > 0) after(deleteQueuedFiles);
   redirect(`/${lang}/my/jobs?updated=1`);
 }
 
 /** Employer closes their own published job ("worker found"). */
 export async function closeOwnJob(formData: FormData) {
   const lang = langOf(formData);
-  const company = await requireEmployer(lang, `/${lang}/my/jobs`);
+  const { company } = await requireEmployer(lang, `/${lang}/my/jobs`);
   await db.job.updateMany({ where: { id: String(formData.get("id") ?? ""), companyId: company.id, status: "ACTIVE" }, data: { status: "CLOSED" } });
   refresh();
 }
@@ -145,7 +152,7 @@ export async function closeOwnJob(formData: FormData) {
  */
 export async function reopenOwnJob(formData: FormData) {
   const lang = langOf(formData);
-  const company = await requireEmployer(lang, `/${lang}/my/jobs`);
+  const { company } = await requireEmployer(lang, `/${lang}/my/jobs`);
   await db.job.updateMany({ where: { id: String(formData.get("id") ?? ""), companyId: company.id, status: "CLOSED" }, data: { status: "PENDING" } });
   refresh();
 }
@@ -156,7 +163,7 @@ export async function reopenOwnJob(formData: FormData) {
  */
 export async function completeOwnJob(formData: FormData) {
   const lang = langOf(formData);
-  const company = await requireEmployer(lang, `/${lang}/my/jobs`);
+  const { company } = await requireEmployer(lang, `/${lang}/my/jobs`);
   await db.job.updateMany({
     where: { id: String(formData.get("id") ?? ""), companyId: company.id, status: { in: ["ACTIVE", "CLOSED", "ARCHIVED"] } },
     data: { status: "COMPLETED", completedAt: new Date() },
@@ -176,7 +183,7 @@ const expired = (now: Date) => ({ OR: [{ status: "ARCHIVED" as const }, { status
  */
 export async function reactivateJob(_prev: ReactivateState, formData: FormData): Promise<ReactivateState> {
   const lang = langOf(formData);
-  const company = await requireEmployer(lang, `/${lang}/my/jobs`);
+  const { company } = await requireEmployer(lang, `/${lang}/my/jobs`);
   const now = new Date();
   const id = String(formData.get("id") ?? "");
   const job = await db.job.findFirst({ where: { id, companyId: company.id, ...expired(now) }, select: { employmentType: true } });

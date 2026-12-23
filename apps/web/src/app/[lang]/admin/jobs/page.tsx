@@ -1,6 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { JobPay, WorkTime } from "@/components/JobPay";
+import { PageHeader } from "@/components/PageHeader";
+import { PanelsSkeleton } from "@/components/Skeletons";
+import { Badge, buttonClass, cardClass, cardPadding, dangerHover, EmptyState, Field, inputClass, pillClass, titleLinkClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { ADMIN_JOB_TABS, getAdminJobs, parseAdminJobsQuery, type AdminJobTab } from "@/lib/admin";
@@ -9,14 +13,21 @@ import { formatPlace, formatRelativeDate, t } from "@/lib/format";
 import { imageUrl } from "@/lib/images";
 import { closeJob, reviewJob } from "@/lib/job-actions";
 
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: getDictionary(await getLocale()).admin.nav.jobs };
+}
+
 export default async function AdminJobsPage({ searchParams }: PageProps<"/[lang]/admin/jobs">) {
   const lang = await getLocale();
   const dict = getDictionary(lang);
 
   return (
-    <Suspense fallback={<p className="text-muted">{dict.home.loading}</p>}>
-      <AdminJobs lang={lang} dict={dict} searchParams={searchParams} />
-    </Suspense>
+    <div className="space-y-6">
+      <PageHeader title={dict.admin.nav.jobs} />
+      <Suspense fallback={<PanelsSkeleton label={dict.home.loading} heading={false} />}>
+        <AdminJobs lang={lang} dict={dict} searchParams={searchParams} />
+      </Suspense>
+    </div>
   );
 }
 
@@ -38,15 +49,13 @@ async function AdminJobs({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2">
+      <div className="-mx-5 flex gap-2 overflow-x-auto px-5 py-0.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
         {ADMIN_JOB_TABS.map((tab) => (
           <Link
             key={tab}
             href={tabHref(tab)}
             aria-current={tab === query.tab ? "page" : undefined}
-            className={`rounded-full px-3 py-1 text-sm ${
-              tab === query.tab ? "bg-brand text-on-brand" : "border border-line bg-surface text-muted hover:border-accent"
-            }`}
+            className={pillClass}
           >
             {a.tabs[tab]} <span className="opacity-75">({counts[tab]})</span>
           </Link>
@@ -61,45 +70,45 @@ async function AdminJobs({
           defaultValue={query.q}
           placeholder={a.searchJobs}
           aria-label={a.searchJobs}
-          className="w-full rounded-lg border border-line bg-surface px-3 py-2"
+          className={`${inputClass} min-w-0`}
         />
-        <button type="submit" className="rounded-lg bg-brand px-4 py-2 font-medium text-on-brand hover:bg-brand-strong">
+        <button type="submit" className={buttonClass.strong}>
           {a.search}
         </button>
       </form>
 
       {jobs.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-line p-8 text-center text-muted">{query.tab === "PENDING" && !query.q ? a.empty : a.noJobs}</p>
+        <EmptyState text={query.tab === "PENDING" && !query.q ? a.empty : a.noJobs} />
       ) : (
         <ul className="space-y-3">
           {jobs.map((job) => {
             const owner = job.company.owner;
             return (
-              <li key={job.id} className="rounded-xl border border-line bg-surface p-4">
+              <li key={job.id} className={`${cardClass} ${cardPadding}`}>
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   {query.tab === "ACTIVE" ? (
-                    <Link href={`/${lang}/jobs/${job.id}`} className="text-lg font-semibold hover:text-accent hover:underline">
+                    <Link href={`/${lang}/jobs/${job.id}`} className={`${titleLinkClass} break-words text-title`}>
                       {job.title}
                     </Link>
                   ) : (
-                    <h2 className="text-lg font-semibold">{job.title}</h2>
+                    <h2 className="break-words text-title">{job.title}</h2>
                   )}
-                  <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent">{dict.jobType[job.employmentType]}</span>
+                  <Badge tone="info">{dict.jobType[job.employmentType]}</Badge>
                 </div>
-                <p className="mt-1 text-sm text-muted">
+                <p className="mt-1 text-small text-muted">
                   {dict.categories[job.category.slug as keyof Dictionary["categories"]]} · {formatPlace(job.location, dict)} ·{" "}
                   {formatRelativeDate(job.createdAt, lang, now)}
                 </p>
-                <WorkTime job={job} lang={lang} dict={dict} className="mt-1 text-sm text-accent" />
-                <p className="mt-1 text-sm font-medium">
+                <WorkTime job={job} lang={lang} dict={dict} className="mt-1 text-small font-semibold" />
+                <p className="mt-1.5 text-body-strong">
                   <JobPay job={job} lang={lang} dict={dict} />
                 </p>
-                {query.tab === "PENDING" && <p className="mt-3 whitespace-pre-line text-sm leading-relaxed">{job.description}</p>}
+                {query.tab === "PENDING" && <p className="mt-3 max-w-prose whitespace-pre-line break-words leading-relaxed">{job.description}</p>}
                 {job.images.length > 0 && (
                   <ul className="mt-3 flex flex-wrap gap-2">
                     {job.images.map((image) => (
                       <li key={image.id}>
-                        <a href={imageUrl(image.id)} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-lg border border-line">
+                        <a href={imageUrl(image.id)} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-small border border-line">
                           {/* eslint-disable-next-line @next/next/no-img-element -- our own image route with long caching */}
                           <img src={imageUrl(image.id)} alt="" loading="lazy" className="size-20 object-cover" />
                         </a>
@@ -107,34 +116,27 @@ async function AdminJobs({
                     ))}
                   </ul>
                 )}
-                <p className="mt-3 text-sm text-muted">
+                <p className="mt-3 text-small text-muted">
                   {a.postedBy}: {job.company.name}
                   {job.company.name !== owner.name && ` (${owner.name})`} · {job.contactPhone ?? owner.phone ?? owner.email}
-                  {owner.blockedAt && <span className="ml-2 rounded-full bg-error-soft px-2 py-0.5 text-xs text-error">{a.blockedBadge}</span>}
+                  {owner.blockedAt &&  <Badge tone="error">{a.blockedBadge}</Badge>}
                 </p>
                 {job.status === "REJECTED" && job.rejectReason && (
-                  <p className="mt-2 text-sm text-error">{t(dict.myJobs.reason, { reason: job.rejectReason })}</p>
+                  <p className="mt-2 text-small font-semibold text-error">{t(dict.myJobs.reason, { reason: job.rejectReason })}</p>
                 )}
 
                 {query.tab === "PENDING" && (
-                  <form action={reviewJob} className="mt-4 space-y-2">
+                  <form action={reviewJob} className="mt-4 space-y-4 border-t border-line pt-4">
                     <input type="hidden" name="lang" value={lang} />
                     <input type="hidden" name="id" value={job.id} />
-                    <label className="block space-y-1">
-                      <span className="text-sm font-medium">{a.rejectReason}</span>
-                      <input
-                        name="reason"
-                        maxLength={300}
-                        placeholder={a.rejectReasonPlaceholder}
-                        className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm"
-                      />
-                      <span className="block text-xs text-muted">{a.rejectReasonHint}</span>
-                    </label>
+                    <Field label={a.rejectReason} hint={a.rejectReasonHint}>
+                      <input name="reason" maxLength={300} placeholder={a.rejectReasonPlaceholder} className={inputClass} />
+                    </Field>
                     <div className="flex gap-2">
-                      <button name="decision" value="approve" className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-on-brand hover:bg-brand-strong">
+                      <button name="decision" value="approve" className={`${buttonClass.primary} flex-1 sm:flex-none sm:px-8`}>
                         {a.approve}
                       </button>
-                      <button name="decision" value="reject" className="rounded-lg border border-line px-4 py-2 text-sm hover:bg-surface-2">
+                      <button name="decision" value="reject" className={`${buttonClass.secondary} ${dangerHover} flex-1 sm:flex-none sm:px-8`}>
                         {a.reject}
                       </button>
                     </div>
@@ -144,7 +146,7 @@ async function AdminJobs({
                   <form action={closeJob} className="mt-3">
                     <input type="hidden" name="lang" value={lang} />
                     <input type="hidden" name="id" value={job.id} />
-                    <button className="rounded-lg border border-line px-4 py-2 text-sm hover:border-error hover:text-error">{a.close}</button>
+                    <button className={`${buttonClass.small} ${dangerHover}`}>{a.close}</button>
                   </form>
                 )}
               </li>
@@ -152,7 +154,7 @@ async function AdminJobs({
           })}
         </ul>
       )}
-      {jobs.length >= 100 && <p className="text-sm text-muted">{a.limitNote}</p>}
+      {jobs.length >= 100 && <p className="text-small text-muted">{a.limitNote}</p>}
     </div>
   );
 }

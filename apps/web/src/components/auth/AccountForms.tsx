@@ -3,14 +3,13 @@
 import { useActionState, type ReactNode } from "react";
 import { MapPicker } from "@/components/maps/MapPicker";
 import { SocialLinksFields } from "@/components/SocialLinksFields";
-import { buttonClass, Field, inputClass } from "@/components/ui";
+import { buttonClass, cardClass, cardPadding, Field, FieldNote, inputClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { changePassword, updateAccount, updateCompany, type AccountFormState } from "@/lib/auth/account-actions";
 import type { SocialKind } from "@/lib/social-links";
 import { MAX_EMAIL_LENGTH, NAME_CHARS, PHONE_CHARS } from "@/lib/validation-rules";
 import { useLiveValidation } from "../forms/useLiveValidation";
-
 
 
 /** One profile section: its own form, action and "saved" message. */
@@ -44,11 +43,11 @@ function Section({
   };
 
   return (
-    <section id={id} className="scroll-mt-24 rounded-xl border border-line bg-surface p-5">
-      <h2 className="text-lg font-semibold">{title}</h2>
-      {hint && <p className="text-sm text-muted">{hint}</p>}
+    <section id={id} className={`${cardClass} ${cardPadding} scroll-mt-24`}>
+      <h2 className="text-title">{title}</h2>
+      {hint && <p className="mt-1 text-small text-muted">{hint}</p>}
       {/* key: React resets uncontrolled fields after an action; remounting with the returned values keeps them */}
-      <form key={JSON.stringify(state?.values ?? {})} action={formAction} className="mt-4 space-y-4" {...live.formProps}>
+      <form key={JSON.stringify(state?.values ?? {})} action={formAction} className="mt-5 space-y-5" {...live.formProps}>
         <input type="hidden" name="lang" value={lang} />
         {children(state, err)}
         <div className="flex flex-wrap items-center gap-3">
@@ -56,7 +55,7 @@ function Section({
             {submitLabel}
           </button>
           {state?.saved && (
-            <span role="status" className="text-sm text-success">
+            <span role="status" className="text-small font-semibold text-success">
               ✓ {savedText}
             </span>
           )}
@@ -190,9 +189,9 @@ export function AccountForms({
                 <Field label={t.address} hint={t.addressHint} error={err("address")}>
                   <input name="address" defaultValue={v.address} maxLength={200} autoComplete="street-address" placeholder={t.addressPlaceholder} aria-invalid={!!err("address")} className={inputClass} />
                 </Field>
-                <MapPicker latitude={v.latitude} longitude={v.longitude} texts={t} />
-                {err("latitude") && <p className="text-sm text-error">{err("latitude")}</p>}
-                <h3 className="pt-2 font-semibold">{dict.social.title}</h3>
+                <MapPicker latitude={v.latitude} longitude={v.longitude} texts={t} describedBy={err("latitude") ? "latitude-error" : undefined} />
+                <FieldNote id="latitude-error" error={err("latitude")} />
+                <h3 className="pt-2 text-body-strong">{dict.social.title}</h3>
                 <SocialLinksFields dict={dict} values={v} errors={state?.errors} />
               </>
             );
@@ -215,6 +214,7 @@ export function AccountForms({
                 minLength={8}
                 data-check="password"
                 data-error={a.passwordHint}
+                data-error-long={a.errors.passwordLong}
                 aria-invalid={!!err("newPassword")}
                 className={inputClass}
               />

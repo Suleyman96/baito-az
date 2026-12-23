@@ -10,25 +10,24 @@ import { saveWorkerProfile, type WorkerProfileState } from "@/lib/worker-profile
 import { MAX_EXTRA_PROFESSIONS, MAX_SKILLS, NEGOTIABLE } from "@/lib/worker-profile";
 import { NAME_CHARS, PHONE_CHARS } from "@/lib/validation-rules";
 import { useLiveValidation } from "./forms/useLiveValidation";
-import { ImagesField } from "./ImagesField";
+import { ImagesField, type NewImage } from "./ImagesField";
 import { LocationSelect } from "./LocationSelect";
 import { OptionPicker } from "./OptionPicker";
 import { SocialLinksFields } from "./SocialLinksFields";
-import { buttonClass, Field, inputClass } from "./ui";
+import { buttonClass, cardClass, cardPadding, Field, FieldGroup, FieldNote, inputClass, noticeClass } from "./ui";
 
 type PickerGroup = { label: string; items: { value: string; label: string }[] };
 type District = { slug: string; label: string; kind: "city" | "rayon" };
 type Place = { id: number; name: string };
 
-const WORK_TYPES = ["FULL_TIME", "PART_TIME", "ONE_DAY"] as const;
-/** Choice buttons in the work-preferences section, as tall as the inputs beside them */
-const tallChoice = "min-h-11.5";
-const choice = "flex cursor-pointer items-center gap-2 rounded-xl border border-line-strong px-3 py-2.5 text-sm has-checked:border-accent has-checked:bg-accent-tint has-checked:font-semibold";
+const WORK_TYPES = ["ONE_DAY", "PART_TIME", "FULL_TIME"] as const;
+const choice =
+  "flex min-h-13 cursor-pointer items-center gap-2.5 rounded-control border border-line-strong px-3.5 py-2.5 text-label transition hover:border-accent has-checked:border-accent has-checked:bg-accent-tint has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="space-y-4 rounded-2xl border border-line bg-surface p-5">
-      <h2 className="font-heading text-lg font-bold">{title}</h2>
+    <section className={`${cardClass} ${cardPadding} space-y-5`}>
+      <h2 className="text-title">{title}</h2>
       {children}
     </section>
   );
@@ -44,7 +43,7 @@ function ExpectedPayField({ dict, amount, period, error }: { dict: Dictionary; a
   const negotiable = current === NEGOTIABLE;
   return (
     <div className="space-y-1.5">
-      <label htmlFor={negotiable ? "expectedPayPeriod" : "expectedPay"} className="block text-sm font-semibold">
+      <label htmlFor={negotiable ? "expectedPayPeriod" : "expectedPay"} className="block text-label">
         {p.expectedPay}
       </label>
       <div className="grid grid-cols-2 gap-2">
@@ -59,7 +58,8 @@ function ExpectedPayField({ dict, amount, period, error }: { dict: Dictionary; a
             data-error={p.errors.payInvalid}
             defaultValue={amount}
             aria-invalid={!!error}
-            className={`${inputClass} min-h-11.5`}
+            aria-describedby={error ? "expectedPayNote" : undefined}
+            className={`${inputClass}`}
           />
         )}
         <select
@@ -69,7 +69,7 @@ function ExpectedPayField({ dict, amount, period, error }: { dict: Dictionary; a
           onChange={(e) => setCurrent(e.target.value)}
           aria-label={dict.postJob.payType}
           aria-describedby={negotiable ? "expectedPayNote" : undefined}
-          className={`${inputClass} min-h-11.5 min-w-0 whitespace-nowrap ${negotiable ? "col-span-2" : ""}`}
+          className={`${inputClass} min-w-0 whitespace-nowrap ${negotiable ? "col-span-2" : ""}`}
         >
           <option value="MONTH">{dict.postJob.payMonth}</option>
           <option value="DAY">{dict.postJob.payDay}</option>
@@ -77,15 +77,7 @@ function ExpectedPayField({ dict, amount, period, error }: { dict: Dictionary; a
           <option value={NEGOTIABLE}>{dict.workers.negotiable}</option>
         </select>
       </div>
-      {error ? (
-        <span className="block text-sm text-error">{error}</span>
-      ) : (
-        negotiable && (
-          <span id="expectedPayNote" className="block text-sm text-info">
-            {p.payNegotiableNote}
-          </span>
-        )
-      )}
+      <FieldNote id="expectedPayNote" error={error} hint={negotiable ? p.payNegotiableNote : undefined} />
     </div>
   );
 }
@@ -115,7 +107,7 @@ export function WorkerProfileForm({
 }) {
   const [state, action, pending] = useActionState<WorkerProfileState, FormData>(saveWorkerProfile, undefined);
   // Portfolio files live outside the <form> (which remounts after an error), as in the job form
-  const [files, setFiles] = useState<File[]>([]);
+  const [files, setFiles] = useState<NewImage[]>([]);
   const [removed, setRemoved] = useState<string[]>([]);
   // After a successful save the chosen files are uploaded: clear them so a second save does not send them again
   // (state adjusted during render, React's documented pattern for reacting to a changed value)
@@ -197,21 +189,15 @@ export function WorkerProfileForm({
       </Section>
 
       <Section title={p.profession}>
-        <div className="space-y-1.5">
-          <span className="text-sm font-semibold">{p.primaryProfession}</span>
+        <FieldGroup label={p.primaryProfession} error={err("primaryProfession")} required>
           <OptionPicker name="primaryProfession" groups={professions} defaultValues={many("primaryProfession")} placeholder={p.choose} texts={pickerTexts} invalid={!!err("primaryProfession")} />
-          {err("primaryProfession") && <span className="block text-sm text-error">{err("primaryProfession")}</span>}
-        </div>
-        <div className="space-y-1.5">
-          <span className="text-sm font-semibold">{p.additionalProfessions}</span>
+        </FieldGroup>
+        <FieldGroup label={p.additionalProfessions} error={err("additionalProfessions")}>
           <OptionPicker name="additionalProfessions" multiple max={MAX_EXTRA_PROFESSIONS} groups={professions} defaultValues={many("additionalProfessions")} placeholder={p.choose} texts={pickerTexts} />
-          {err("additionalProfessions") && <span className="block text-sm text-error">{err("additionalProfessions")}</span>}
-        </div>
-        <div className="space-y-1.5">
-          <span className="text-sm font-semibold">{p.skills}</span>
+        </FieldGroup>
+        <FieldGroup label={p.skills} error={err("skills")}>
           <OptionPicker name="skills" multiple max={MAX_SKILLS} groups={skills} defaultValues={many("skills")} placeholder={p.choose} texts={pickerTexts} />
-          {err("skills") && <span className="block text-sm text-error">{err("skills")}</span>}
-        </div>
+        </FieldGroup>
         <div className="grid gap-4 sm:grid-cols-[200px_1fr]">
           <Field label={p.experienceYears} error={err("experienceYears")}>
             <input
@@ -237,10 +223,7 @@ export function WorkerProfileForm({
       </Section>
 
       <Section title={p.location}>
-        <div className="space-y-1.5">
-          <span className="text-sm font-semibold">
-            {p.district} / {p.village}
-          </span>
+        <FieldGroup label={`${p.district} / ${p.village}`} error={err("district") ?? err("locationId")} noteId="location-note">
           <div className="grid gap-2 sm:grid-cols-2">
             <LocationSelect
               districts={districts}
@@ -250,13 +233,13 @@ export function WorkerProfileForm({
               labels={{ allDistricts: dict.postJob.chooseDistrict, allVillages: dict.postJob.chooseVillage, loadFailed: dict.errorPage.placesFailed }}
               villageName="locationId"
               className={inputClass}
+              invalid={!!err("locationId")}
+              describedBy={(err("district") ?? err("locationId")) ? "location-note" : undefined}
             />
           </div>
-          {(err("district") ?? err("locationId")) && <span className="block text-sm text-error">{err("district") ?? err("locationId")}</span>}
-        </div>
+        </FieldGroup>
         {/* A searchable list: there are 75 cities and districts */}
-        <div className="space-y-1.5">
-          <span className="text-sm font-semibold">{p.preferredDistricts}</span>
+        <FieldGroup label={p.preferredDistricts}>
           <OptionPicker
             name="preferredDistricts"
             multiple
@@ -268,7 +251,7 @@ export function WorkerProfileForm({
             placeholder={dict.postJob.chooseDistrict}
             texts={pickerTexts}
           />
-        </div>
+        </FieldGroup>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={p.maxCommuteKm} error={err("maxCommuteKm")}>
             <input
@@ -285,61 +268,58 @@ export function WorkerProfileForm({
             />
           </Field>
           <label className={`${choice} self-end`}>
-            <input type="checkbox" name="willingToRelocate" defaultChecked={checked("willingToRelocate")} className="size-4 accent-accent" />
+            <input type="checkbox" name="willingToRelocate" defaultChecked={checked("willingToRelocate")} className="size-5 shrink-0 accent-accent" />
             {p.willingToRelocate}
           </label>
         </div>
       </Section>
 
       <Section title={p.preferences}>
-        <fieldset className="space-y-1.5">
-          <legend className="text-sm font-semibold">{p.workTypes}</legend>
+        <FieldGroup label={p.workTypes} error={err("workTypes")}>
           <div className="flex flex-wrap gap-2">
             {WORK_TYPES.map((type) => (
-              <label key={type} className={`${choice} ${tallChoice}`}>
-                <input type="checkbox" name="workTypes" value={type} defaultChecked={many("workTypes").includes(type)} className="size-4 accent-accent" />
+              <label key={type} className={`${choice}`}>
+                <input type="checkbox" name="workTypes" value={type} defaultChecked={many("workTypes").includes(type)} className="size-5 shrink-0 accent-accent" />
                 {dict.jobType[type]}
               </label>
             ))}
           </div>
-          {err("workTypes") && <span className="block text-sm text-error">{err("workTypes")}</span>}
-        </fieldset>
+        </FieldGroup>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={p.availableFrom} error={err("availableFrom")}>
             <input name="availableFrom" type="date" max={yearAhead(today)} defaultValue={one("availableFrom")} data-error={p.errors.dateInvalid} aria-invalid={!!err("availableFrom")} className={inputClass} />
           </Field>
-          <fieldset className="space-y-1.5">
-            <legend className="text-sm font-semibold">{p.availability}</legend>
+          <FieldGroup label={p.availability}>
             <div className="flex flex-wrap gap-2">
-              <label className={`${choice} ${tallChoice} flex-auto whitespace-nowrap`}>
-                <input type="checkbox" name="availableWeekdays" defaultChecked={checked("availableWeekdays", true)} className="size-4 accent-accent" />
+              <label className={`${choice} flex-auto whitespace-nowrap`}>
+                <input type="checkbox" name="availableWeekdays" defaultChecked={checked("availableWeekdays", true)} className="size-5 shrink-0 accent-accent" />
                 {p.weekdays}
               </label>
-              <label className={`${choice} ${tallChoice} flex-auto whitespace-nowrap`}>
-                <input type="checkbox" name="availableWeekends" defaultChecked={checked("availableWeekends")} className="size-4 accent-accent" />
+              <label className={`${choice} flex-auto whitespace-nowrap`}>
+                <input type="checkbox" name="availableWeekends" defaultChecked={checked("availableWeekends")} className="size-5 shrink-0 accent-accent" />
                 {p.weekends}
               </label>
             </div>
-          </fieldset>
+          </FieldGroup>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <ExpectedPayField dict={dict} amount={one("expectedPay")} period={one("expectedPayPeriod") || "MONTH"} error={err("expectedPay")} />
-          <fieldset className="space-y-1.5">
-            <legend className="text-sm font-semibold">{p.workplace}</legend>
+          <FieldGroup label={p.workplace}>
             <div className="flex flex-wrap gap-2">
               {(["ONSITE", "REMOTE", "ANY"] as const).map((w) => (
-                <label key={w} className={`${choice} ${tallChoice} flex-auto justify-center whitespace-nowrap`}>
+                <label key={w} className={`${choice} flex-auto justify-center whitespace-nowrap`}>
                   <input type="radio" name="workplace" value={w} defaultChecked={(one("workplace") || "ONSITE") === w} className="sr-only" />
                   {p.workplaceOptions[w]}
                 </label>
               ))}
             </div>
-          </fieldset>
+          </FieldGroup>
         </div>
       </Section>
 
       <Section title={p.portfolio}>
         <ImagesField
+          purpose="PORTFOLIO"
           existing={portfolio}
           files={files}
           setFiles={setFiles}
@@ -359,7 +339,7 @@ export function WorkerProfileForm({
           <input type="checkbox" name="visible" defaultChecked={checked("visible")} className="size-5 accent-accent" />
           {p.visible}
         </label>
-        <p className="text-sm text-muted">{p.visibleHint}</p>
+        <p className="text-small text-muted">{p.visibleHint}</p>
       </Section>
 
       <div className="space-y-2">
@@ -367,12 +347,12 @@ export function WorkerProfileForm({
           {pending ? dict.upload.uploading : p.save}
         </button>
         {hasErrors && (
-          <p role="alert" className="rounded-lg bg-error-soft px-3 py-2 text-sm text-error">
+          <p role="alert" className={noticeClass.error}>
             {p.formHasErrors}
           </p>
         )}
         {state?.saved && (
-          <p role="status" className="rounded-lg bg-success-soft px-3 py-2 text-sm text-success">
+          <p role="status" className={noticeClass.success}>
             ✓ {p.saved}
           </p>
         )}

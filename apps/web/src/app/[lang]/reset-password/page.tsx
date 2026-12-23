@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { InvalidResetLink, ResetPasswordForm } from "@/components/auth/PasswordResetForms";
@@ -5,6 +6,10 @@ import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { hashResetToken, isResetTokenShaped, resetLinkUsable } from "@/lib/auth/password-reset";
 import { db } from "@/lib/db";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: getDictionary(await getLocale()).passwordReset.resetTitle };
+}
 
 /** Opened from the link in the reset email (?token=...) */
 export default async function ResetPasswordPage({ searchParams }: PageProps<"/[lang]/reset-password">) {

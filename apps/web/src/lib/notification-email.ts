@@ -17,7 +17,7 @@ export function buildApplicationEmail(input: { to: string; applicantName: string
     text: [
       "Salam,",
       "",
-      `«${input.jobTitle}» vakansiyanıza yeni müraciət gəldi.`,
+      `«${input.jobTitle}» elanınıza yeni müraciət gəldi.`,
       "",
       `Namizəd: ${input.applicantName}`,
       `Tarix: ${date}`,
