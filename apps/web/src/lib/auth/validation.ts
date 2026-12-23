@@ -16,6 +16,7 @@ export type AuthErrorKey =
   | "invalidCredentials"
   | "blocked"
   | "tooManyAttempts"
+  | "tooManyRequests"
   | "currentPasswordWrong"
   | "companyNameLong"
   | "companyNameInvalid"

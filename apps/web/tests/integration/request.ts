@@ -15,8 +15,9 @@ export const afterResponse: Promise<void>[] = [];
 export async function actAs(user: { id: string } | null) {
   values.clear();
   if (!user) return;
-  const { createSession } = await import("@/lib/auth/session");
-  await createSession(user.id);
+  const { setSessionCookie } = await import("@/lib/auth/session");
+  const { createSession } = await import("@/server/services/sessions");
+  await setSessionCookie(await createSession(user.id, { kind: "WEB" }));
 }
 
 /** Keeps this browser's cookies while other people act, and puts them back. */

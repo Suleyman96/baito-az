@@ -140,6 +140,7 @@
       "invalidCredentials": "Email/telefon və ya şifrə yanlışdır.",
       "blocked": "Hesabınız bloklanıb. Sayt administrasiyası ilə əlaqə saxlayın.",
       "tooManyAttempts": "Çox sayda uğursuz giriş cəhdi. 15 dəqiqə sonra yenidən yoxlayın.",
+      "tooManyRequests": "Çox sayda sorğu göndərildi. Bir saat sonra yenidən yoxlayın.",
       "currentPasswordWrong": "Hazırkı şifrə yanlışdır.",
       "companyNameLong": "Ad çox uzundur (ən çox 100 simvol).",
       "descriptionLong": "Təsvir çox uzundur (ən çox 1000 simvol).",
