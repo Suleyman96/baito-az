@@ -37,8 +37,9 @@ export default defineConfig({
     env: {
       DATABASE_URL: databaseUrl,
       APP_URL: baseURL,
-      // No email may leave the tests, even if a developer's .env has a key
+      // No email or push message may leave the tests, even if a developer's .env has a key
       RESEND_API_KEY: "",
+      EXPO_ACCESS_TOKEN: "",
       // And no file may reach a real store
       FILE_STORAGE: "local",
       LOCAL_FILES_DIR: join(tmpdir(), "baito-e2e-files"),
