@@ -6,6 +6,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { districtName, formatMoney, t } from "@/lib/format";
 import type { searchWorkers } from "@/lib/worker-directory";
 import { Avatar } from "../Avatar";
+import { Badge } from "../ui";
 import { RatingSummary } from "../reviews/RatingSummary";
 
 type Worker = Awaited<ReturnType<typeof searchWorkers>>["workers"][number];
@@ -37,18 +38,18 @@ export function WorkerCard({ worker, lang, dict }: { worker: Worker; lang: Local
     <li>
       <Link
         href={`/${lang}/workers/${worker.user.id}`}
-        className="group flex h-full flex-col gap-3 rounded-2xl border border-line bg-surface p-5 shadow-[0_4px_14px_rgba(23,32,51,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(23,32,51,0.12)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/25"
+        className="group flex h-full flex-col gap-3 rounded-card border border-line bg-surface p-5 transition hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <span className="flex items-center gap-3">
           <Avatar name={worker.user.name} imageId={worker.user.avatarId} size="md" />
           <span className="min-w-0">
-            <span className="block truncate font-heading text-lg font-bold group-hover:text-accent">{worker.user.name}</span>
-            <span className="block truncate text-sm font-semibold text-brand">{professionName(worker.primaryProfession, lang)}</span>
+            <span className="block truncate text-body-strong group-hover:text-brand">{worker.user.name}</span>
+            <span className="block truncate text-small font-bold text-muted">{professionName(worker.primaryProfession, lang)}</span>
           </span>
         </span>
         <RatingSummary summary={worker.rating} dict={dict} />
-        <span className="space-y-1.5 text-sm text-muted">
-          <span className="flex items-center gap-2">
+        <span className="space-y-1.5 text-small text-muted">
+          <span className="flex items-center gap-2 font-bold text-token-text-place">
             <MapPin className="size-4 shrink-0" aria-hidden />
             {placeText(worker, dict)}
           </span>
@@ -63,17 +64,14 @@ export function WorkerCard({ worker, lang, dict }: { worker: Worker; lang: Local
             {availabilityText(worker, lang, dict)}
           </span>
         </span>
-        <span className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-line pt-3">
-          <span className="font-bold">{expectedPayText(worker, dict, lang)}</span>
+        <span className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+          <span className="text-body-strong">{expectedPayText(worker, dict, lang)}</span>
           <span className="flex flex-wrap gap-1">
             {worker.workTypes.map((type) => (
-              <span key={type} className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand-strong">
-                {dict.jobType[type]}
-              </span>
+              <Badge key={type}>{dict.jobType[type]}</Badge>
             ))}
           </span>
         </span>
-        <span className="text-right text-xs font-semibold text-accent group-hover:underline">{w.viewProfile} →</span>
       </Link>
     </li>
   );
