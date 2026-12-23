@@ -30,7 +30,7 @@ export const AUTH_ERROR_KEYS = [
 export const JOB_FORM_ERROR_KEYS = [
   "titleRequired", "descriptionRequired", "categoryRequired", "locationRequired", "phoneInvalid", "salaryInvalid", "salaryRange",
   "dateRequired", "dateInPast", "dateTooFar", "durationInvalid", "workersInvalid", "endDateInvalid", "endDateInPast",
-  "endDateBeforeWork", "endDateTooFar",
+  "endDateBeforeWork", "endDateTooFar", "requirementsLong",
 ] as const;
 
 /** workerProfile.errors */
@@ -45,7 +45,7 @@ export const IMAGE_ERROR_KEYS = ["imageType", "imageTooLarge", "imagesTooMany", 
 export const RESUME_ERROR_KEYS = ["resumeType", "resumeTooLarge", "resumeRequired", "noFile"] as const;
 
 /** apply.errors */
-export const APPLY_ERROR_KEYS = ["resumeType", "resumeTooLarge", "resumeRequired", "messageLong", "jobUnavailable", "seekersOnly"] as const;
+export const APPLY_ERROR_KEYS = ["resumeType", "resumeTooLarge", "resumeRequired", "messageLong", "jobUnavailable", "seekersOnly", "tooManyRequests"] as const;
 
 /** reviews.errors */
 export const REVIEW_ERROR_KEYS = [
@@ -68,6 +68,8 @@ export const API_ERROR_KEYS = [
   "boundsInvalid",
   /** The upload does not exist, expired, is not completed, or was made for something else */
   "uploadInvalid",
+  /** The employer rejected the application, or the job is completed: it cannot be withdrawn any more */
+  "notWithdrawable",
 ] as const;
 
 export const FIELD_ERROR_KEYS = [

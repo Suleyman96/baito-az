@@ -142,4 +142,16 @@ describe("amounts and texts", () => {
     const cleaned = parseJobForm({ ...base, title: "  Satış   məsləhətçisi ", description: "Mağazada iş.\u0000 Növbəli\r\nqrafik." }, now);
     expect(cleaned.success && [cleaned.data.title, cleaned.data.description]).toEqual(["Satış məsləhətçisi", "Mağazada iş. Növbəli\nqrafik."]);
   });
+
+  it("takes optional requirements, one per line, up to 2000 characters", () => {
+    const of = (requirements?: string) => {
+      const result = parseJobForm({ ...base, ...(requirements === undefined ? {} : { requirements }) }, now);
+      return result.success ? result.data.requirements : result.errors;
+    };
+    expect(of()).toBeNull();
+    expect(of("  \n ")).toBeNull();
+    expect(of(" Sürücülük vəsiqəsi\r\nAlət\u0000 ")).toBe("Sürücülük vəsiqəsi\nAlət");
+    expect(of("x".repeat(2000))).toHaveLength(2000);
+    expect(of("x".repeat(2001))).toEqual({ requirements: "requirementsLong" });
+  });
 });

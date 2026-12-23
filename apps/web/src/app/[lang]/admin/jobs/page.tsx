@@ -104,6 +104,12 @@ async function AdminJobs({
                   <JobPay job={job} lang={lang} dict={dict} />
                 </p>
                 {query.tab === "PENDING" && <p className="mt-3 max-w-prose whitespace-pre-line break-words leading-relaxed">{job.description}</p>}
+                {query.tab === "PENDING" && job.requirements && (
+                  <div className="mt-3 max-w-prose">
+                    <p className="text-label">{dict.job.requirements}</p>
+                    <p className="whitespace-pre-line break-words leading-relaxed">{job.requirements}</p>
+                  </div>
+                )}
                 {job.images.length > 0 && (
                   <ul className="mt-3 flex flex-wrap gap-2">
                     {job.images.map((image) => (

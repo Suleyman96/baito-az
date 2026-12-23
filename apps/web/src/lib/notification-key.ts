@@ -6,6 +6,8 @@ import type { ApplicationStatus } from "@/generated/prisma/enums";
  */
 export const notificationKey = {
   newApplication: (applicationId: string) => `NEW_APPLICATION:${applicationId}`,
+  /** Applying again deletes the notifications of the application, so the next withdrawal has its own */
+  applicationWithdrawn: (applicationId: string) => `APPLICATION_WITHDRAWN:${applicationId}`,
   /** One message per answer: "accepted" after "reviewed" is news, "accepted" again is not */
   applicationStatus: (applicationId: string, status: ApplicationStatus) => `APPLICATION_STATUS:${applicationId}:${status}`,
   newOffer: (offerId: string) => `NEW_OFFER:${offerId}`,

@@ -272,7 +272,10 @@
     "titleLabel": "Başlıq",
     "titlePlaceholder": "Məsələn: Həyət təmizləmə işi",
     "description": "İş haqqında",
-    "descriptionPlaceholder": "Nə etmək lazımdır, tələblər, şərait…",
+    "descriptionPlaceholder": "Nə etmək lazımdır, iş şəraiti…",
+    "requirements": "Tələblər (istəyə bağlı)",
+    "requirementsHint": "Hər tələbi yeni sətirdən yazın.",
+    "requirementsPlaceholder": "Azərbaycan dilini sərbəst bilmək\nSürücülük vəsiqəsi",
     "category": "Kateqoriya",
     "chooseCategory": "Kateqoriya seçin",
     "location": "Rayon və kənd",
@@ -313,7 +316,8 @@
       "endDateInvalid": "Bitmə tarixi düzgün deyil.",
       "endDateInPast": "Bitmə tarixi keçmişdə ola bilməz.",
       "endDateBeforeWork": "Bitmə tarixi iş tarixindən əvvəl ola bilməz.",
-      "endDateTooFar": "Bitmə tarixi iş tarixindən ən çox 30 gün sonra ola bilər."
+      "endDateTooFar": "Bitmə tarixi iş tarixindən ən çox 30 gün sonra ola bilər.",
+      "requirementsLong": "Tələblər çox uzundur (ən çox 2000 simvol)."
     },
     "monthlyNote": "Elanınız yerləşdirildiyi tarixdən etibarən 1 ay aktiv olacaq. Müddət bitdikdə avtomatik arxivə keçiriləcək.",
     "endDate": "Elanın bitmə tarixi (istəyə bağlı)",
@@ -652,9 +656,11 @@
       "seekersOnly": "Müraciət etmək üçün iş axtaran hesabı lazımdır.",
       "resumeRequired": "Tam ştat işə müraciət üçün CV lazımdır.",
       "resumeType": "Fayl PDF, DOC və ya DOCX olmalıdır.",
-      "resumeTooLarge": "Fayl çox böyükdür (ən çox 5 MB)."
+      "resumeTooLarge": "Fayl çox böyükdür (ən çox 5 MB).",
+      "tooManyRequests": "Bu elana bu gün çox dəfə müraciət etmisiniz. Sabah yenidən cəhd edin."
     },
-    "sentStatus": "Müraciət göndərilib · Statusa bax"
+    "sentStatus": "Müraciət göndərilib · Statusa bax",
+    "withdrawn": "Bu müraciəti {date} tarixində geri götürmüsünüz. İstəsəniz, yenidən müraciət edə bilərsiniz."
   },
   "applications": {
     "titleSeeker": "Müraciətlərim",
@@ -671,14 +677,16 @@
       "NEW": "Yeni",
       "REVIEWED": "Baxıldı",
       "ACCEPTED": "Qəbul edildi",
-      "REJECTED": "Rədd edildi"
+      "REJECTED": "Rədd edildi",
+      "WITHDRAWN": "Geri götürülüb"
     },
     "workAddress": "Ünvan: {address}",
     "seekerStatus": {
       "NEW": "Göndərildi",
       "REVIEWED": "Baxılıb",
       "ACCEPTED": "Qəbul edildi",
-      "REJECTED": "Rədd edildi"
+      "REJECTED": "Rədd edildi",
+      "WITHDRAWN": "Geri götürülüb"
     },
     "back": "Bütün müraciətlər",
     "applicant": "Namizəd",
@@ -704,7 +712,11 @@
     "jobClosed": "Elan artıq aktiv deyil",
     "writeReview": "Rəy yaz",
     "jobCompleted": "İş tamamlanıb",
-    "viewProfile": "Profilə bax"
+    "viewProfile": "Profilə bax",
+    "withdraw": "Müraciəti geri götür",
+    "withdrawNote": "İşəgötürən müraciəti geri götürdüyünüzü görəcək, CV-niz, mesajınız və əlaqə məlumatlarınız isə ona daha göstərilməyəcək. Elan aktiv olduğu müddətdə yenidən müraciət edə bilərsiniz.",
+    "withdrawConfirm": "Bəli, geri götür",
+    "withdrawnNotice": "Namizəd bu müraciəti {date} tarixində geri götürüb. CV-si, mesajı və əlaqə məlumatları artıq göstərilmir."
   },
   "reviews": {
     "title": "Rəylər",

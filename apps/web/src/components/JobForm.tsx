@@ -7,7 +7,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import type { JobFormState } from "@/lib/job-actions";
 import { MAX_JOB_IMAGES } from "@/lib/images";
 import { t as fill } from "@/lib/format";
-import { PHONE_CHARS } from "@/lib/validation-rules";
+import { MAX_JOB_REQUIREMENTS, PHONE_CHARS } from "@/lib/validation-rules";
 import { useLiveValidation } from "./forms/useLiveValidation";
 import { ImagesField, type NewImage } from "./ImagesField";
 import { LocationSelect } from "./LocationSelect";
@@ -137,6 +137,18 @@ export function JobForm({
           maxLength={3000}
           data-error={t.errors.descriptionRequired}
           aria-invalid={!!err("description")}
+          className={inputClass}
+        />
+      </Field>
+      <Field label={t.requirements} hint={`${t.requirementsHint} ${limit(MAX_JOB_REQUIREMENTS)}`} error={err("requirements")}>
+        <textarea
+          name="requirements"
+          rows={4}
+          defaultValue={v.requirements}
+          placeholder={t.requirementsPlaceholder}
+          maxLength={MAX_JOB_REQUIREMENTS}
+          data-error={t.errors.requirementsLong}
+          aria-invalid={!!err("requirements")}
           className={inputClass}
         />
       </Field>

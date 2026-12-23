@@ -17,7 +17,8 @@ export const EXPECTED_PAY_PERIODS = ["MONTH", "DAY", "HOUR"] as const satisfies 
 export const JOB_STATUSES = ["PENDING", "ACTIVE", "CLOSED", "REJECTED", "COMPLETED", "ARCHIVED"] as const;
 export type JobStatus = (typeof JOB_STATUSES)[number];
 
-export const APPLICATION_STATUSES = ["NEW", "REVIEWED", "ACCEPTED", "REJECTED"] as const;
+/** WITHDRAWN is set by the job seeker, the others by the employer */
+export const APPLICATION_STATUSES = ["NEW", "REVIEWED", "ACCEPTED", "REJECTED", "WITHDRAWN"] as const;
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
 
 export const OFFER_STATUSES = ["PENDING", "ACCEPTED", "DECLINED"] as const;
@@ -35,7 +36,7 @@ export type SessionKind = (typeof SESSION_KINDS)[number];
 export const DEVICE_PLATFORMS = ["IOS", "ANDROID"] as const;
 export type DevicePlatform = (typeof DEVICE_PLATFORMS)[number];
 
-export const NOTIFICATION_TYPES = ["NEW_APPLICATION", "APPLICATION_STATUS", "NEW_OFFER", "OFFER_REPLY"] as const;
+export const NOTIFICATION_TYPES = ["NEW_APPLICATION", "APPLICATION_STATUS", "APPLICATION_WITHDRAWN", "NEW_OFFER", "OFFER_REPLY"] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
 export const UPLOAD_PURPOSES = ["AVATAR", "JOB_IMAGE", "PORTFOLIO", "RESUME"] as const;

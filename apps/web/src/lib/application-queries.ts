@@ -1,14 +1,18 @@
 import "server-only";
+import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { addressForApplicant, addressRuleSelect } from "@/server/services/company-address";
 
 // Every employer query filters by the job's owner, so an employer only ever reads applications to their own jobs
 
+/** What an employer is told about an application */
+const toEmployer = { type: { in: ["NEW_APPLICATION", "APPLICATION_WITHDRAWN"] } } satisfies Prisma.NotificationWhereInput;
+
 const applicant = { select: { id: true, name: true, avatarId: true } } as const;
 
 /** This seeker's application to this job, if any (shown on the job page). */
 export function getMyApplication(jobId: string, userId: string) {
-  return db.application.findUnique({ where: { jobId_userId: { jobId, userId } }, select: { status: true, createdAt: true } });
+  return db.application.findUnique({ where: { jobId_userId: { jobId, userId } }, select: { id: true, status: true, createdAt: true, updatedAt: true } });
 }
 
 /** A job seeker's own applications, newest first. `address`: where to go, once a private person accepted them. */
@@ -43,14 +47,17 @@ export function getEmployerApplications(employerId: string, jobId?: string) {
       resumeId: true,
       user: applicant,
       job: { select: { id: true, title: true } },
-      notifications: { where: { type: "NEW_APPLICATION" }, select: { readAt: true } },
+      notifications: { where: toEmployer, select: { readAt: true } },
     },
   });
 }
 
-/** One application for its employer, with the applicant's profile and contacts; null for anyone else. */
-export function getEmployerApplication(employerId: string, applicationId: string) {
-  return db.application.findFirst({
+/**
+ * One application for its employer, with the applicant's profile and contacts; null for anyone else. Of a withdrawn
+ * one only the name, photo and dates are left.
+ */
+export async function getEmployerApplication(employerId: string, applicationId: string) {
+  const application = await db.application.findFirst({
     where: { id: applicationId, job: { company: { ownerId: employerId } } },
     select: {
       id: true,
@@ -63,16 +70,18 @@ export function getEmployerApplication(employerId: string, applicationId: string
       job: { select: { id: true, title: true, employmentType: true, status: true } },
     },
   });
+  if (application?.status !== "WITHDRAWN") return application;
+  return { ...application, message: null, resume: null, user: { ...application.user, email: null, phone: null } };
 }
 
-/** The employer opened this application: its notification no longer counts as new. */
+/** The employer opened this application: its notifications no longer count as new. */
 export async function markApplicationSeen(employerId: string, applicationId: string) {
-  await db.notification.updateMany({ where: { type: "NEW_APPLICATION", applicationId, userId: employerId, readAt: null }, data: { readAt: new Date() } });
+  await db.notification.updateMany({ where: { ...toEmployer, applicationId, userId: employerId, readAt: null }, data: { readAt: new Date() } });
 }
 
-/** Number of applications the employer has not opened yet (header badge). */
+/** Number of applications that are new or withdrawn since the employer last looked (header badge). */
 export function getUnseenApplicationCount(employerId: string) {
-  return db.notification.count({ where: { type: "NEW_APPLICATION", userId: employerId, readAt: null } });
+  return db.notification.count({ where: { ...toEmployer, userId: employerId, readAt: null } });
 }
 
 /** The seeker's current CV, for the profile page and the apply form. */

@@ -4,10 +4,11 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { defaultLocale, hasLocale } from "@/i18n/config";
-import { APPLICATION_STATUSES, applySchema, type ApplicationStatusValue, type ApplyErrorKey } from "@/lib/applications";
+import { applySchema, EMPLOYER_STATUSES, type ApplyErrorKey, type EmployerStatus } from "@/lib/applications";
 import { getCurrentUser } from "@/lib/auth/session";
-import { notifyNewApplication } from "@/lib/notify";
+import { notifyNewApplication, notifyWithdrawal } from "@/lib/notify";
 import * as applications from "@/server/services/applications";
+import { deleteQueuedFiles } from "@/server/services/files";
 
 export type ApplyState = { error?: ApplyErrorKey; applied?: boolean; message?: string } | undefined;
 
@@ -43,13 +44,30 @@ export async function applyToJob(jobId: string, _prev: ApplyState, formData: For
   return { applied: true };
 }
 
+/**
+ * A job seeker takes back their own application. When that is no longer possible, the refreshed page shows why:
+ * the employer's answer or the completed job.
+ */
+export async function withdrawApplication(formData: FormData) {
+  const user = await getCurrentUser();
+  if (user?.role !== "SEEKER") redirect(`/${langOf(formData)}`);
+
+  const id = String(formData.get("id") ?? "");
+  const result = await applications.withdrawApplication(user, id);
+  if (result.ok && result.data.changed) {
+    after(() => notifyWithdrawal(id));
+    after(deleteQueuedFiles);
+  }
+  refresh();
+}
+
 /** The employer of the job sets an application's status. */
 export async function updateApplicationStatus(formData: FormData) {
   const user = await getCurrentUser();
   if (user?.role !== "EMPLOYER") redirect(`/${langOf(formData)}`);
   const status = String(formData.get("status") ?? "");
-  if (!(APPLICATION_STATUSES as readonly string[]).includes(status)) return;
+  if (!(EMPLOYER_STATUSES as readonly string[]).includes(status)) return;
 
-  await applications.setApplicationStatus(user, String(formData.get("id") ?? ""), status as ApplicationStatusValue);
+  await applications.setApplicationStatus(user, String(formData.get("id") ?? ""), status as EmployerStatus);
   refresh();
 }

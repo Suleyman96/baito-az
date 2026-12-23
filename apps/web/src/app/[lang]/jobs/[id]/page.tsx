@@ -10,11 +10,12 @@ import { JobPay } from "@/components/JobPay";
 import { CompanyLocation } from "@/components/maps/CompanyLocation";
 import { RatingSummary } from "@/components/reviews/RatingSummary";
 import { StickyApply } from "@/components/StickyApply";
+import { WithdrawApplication } from "@/components/WithdrawApplication";
 import { buttonClass, cardClass, cardPadding, EmptyState, linkClass, noticeClass, titleLinkClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentResume, getMyApplication } from "@/lib/application-queries";
-import { resumeRequired } from "@/lib/applications";
+import { canWithdraw, resumeRequired } from "@/lib/applications";
 import { getCurrentUser } from "@/lib/auth/session";
 import { formatPlace, formatRelativeDate, formatWorkDate, formatWorkTime, t } from "@/lib/format";
 import { getActiveJob } from "@/lib/jobs";
@@ -211,7 +212,7 @@ async function JobDetail({ lang, dict, params }: { lang: Locale; dict: Dictionar
 }
 
 /** The way to apply, for each kind of visitor. On phones the main step is also in a bar at the bottom of the screen. */
-async function ApplySection({ lang, dict, job, user }: { lang: Locale; dict: Dictionary; job: Pick<Job, "id" | "employmentType">; user: User }) {
+async function ApplySection({ lang, dict, job, user }: { lang: Locale; dict: Dictionary; job: Pick<Job, "id" | "employmentType" | "status">; user: User }) {
   const a = dict.apply;
   if (!user) {
     const login = `/${lang}/login?next=${encodeURIComponent(`/${lang}/jobs/${job.id}`)}`;
@@ -228,25 +229,31 @@ async function ApplySection({ lang, dict, job, user }: { lang: Locale; dict: Dic
 
   const [application, resume] = await Promise.all([getMyApplication(job.id, user.id), getCurrentResume(user.id)]);
   // Coming back to a job they applied to: show where it stands instead of the form
-  if (application) {
-    const date = new Intl.DateTimeFormat(lang, { timeZone: "Asia/Baku", dateStyle: "medium" }).format(application.createdAt);
+  const formatDate = (date: Date) => new Intl.DateTimeFormat(lang, { timeZone: "Asia/Baku", dateStyle: "medium" }).format(date);
+  if (application && application.status !== "WITHDRAWN") {
     return (
       <>
         <div className={`${noticeClass.success} space-y-1`}>
           <p>{a.already}</p>
           <p className="font-medium">
-            {t(a.appliedOn, { date })} · <span className="font-bold">{dict.applications.seekerStatus[application.status]}</span>
+            {t(a.appliedOn, { date: formatDate(application.createdAt) })} · <span className="font-bold">{dict.applications.seekerStatus[application.status]}</span>
           </p>
           <Link href={`/${lang}/my/applications`} className={`${linkClass} text-success!`}>
             {a.seeAll}
           </Link>
         </div>
+        {canWithdraw(application.status, job.status) && <WithdrawApplication lang={lang} dict={dict} id={application.id} />}
         <StickyApply href={`/${lang}/my/applications`} label={a.sentStatus} done />
       </>
     );
   }
   return (
     <>
+      {application && (
+        <p role="status" className={noticeClass.info}>
+          {t(a.withdrawn, { date: formatDate(application.updatedAt) })}
+        </p>
+      )}
       <ApplyPanel lang={lang} dict={dict} jobId={job.id} resumeFile={resume?.fileName ?? null} resumeRequired={resumeRequired(job.employmentType)} />
       <StickyApply href="#apply" label={a.submit} />
     </>
