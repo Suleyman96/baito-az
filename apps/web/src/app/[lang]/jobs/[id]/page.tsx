@@ -10,7 +10,7 @@ import { JobPay } from "@/components/JobPay";
 import { CompanyLocation } from "@/components/maps/CompanyLocation";
 import { RatingSummary } from "@/components/reviews/RatingSummary";
 import { StickyApply } from "@/components/StickyApply";
-import { buttonClass, cardClass, cardPadding, EmptyState, linkClass, noticeClass } from "@/components/ui";
+import { buttonClass, cardClass, cardPadding, EmptyState, linkClass, noticeClass, titleLinkClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentResume, getMyApplication } from "@/lib/application-queries";
@@ -177,7 +177,7 @@ async function JobDetail({ lang, dict, params }: { lang: Locale; dict: Dictionar
             <div className="flex items-center gap-3.5">
               <Avatar name={job.company.name} imageId={job.company.owner.avatarId} size="md" />
               <div className="min-w-0">
-                <Link href={`/${lang}/companies/${job.company.id}`} className="break-words text-body-strong hover:text-brand hover:underline">
+                <Link href={`/${lang}/companies/${job.company.id}`} className={`${titleLinkClass} break-words text-body-strong`}>
                   {job.company.name}
                 </Link>
                 {/* Reviews are about the company's owner */}

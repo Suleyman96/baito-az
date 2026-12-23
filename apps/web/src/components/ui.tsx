@@ -25,6 +25,10 @@ export const buttonClass = {
 /** Added to a quiet button that takes something away */
 export const dangerHover = "hover:border-error! hover:text-error!";
 
+/** A job's or person's name that is a link: looks like plain text, with a touch area of 44 px that takes no extra space */
+export const titleLinkClass =
+  "-my-3 inline-block rounded-small py-3 hover:text-brand hover:underline focus-visible:outline-2 focus-visible:outline-accent";
+
 /** A link on its own line, tall enough to tap */
 export const linkClass =
   "inline-flex min-h-11 items-center gap-1.5 rounded-small text-label text-token-text-link underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";

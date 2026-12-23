@@ -7,7 +7,7 @@ import { ApplicationStatusBadge } from "@/components/ApplicationStatusBadge";
 import { Avatar } from "@/components/Avatar";
 import { BackLink } from "@/components/BackLink";
 import { PanelsSkeleton } from "@/components/Skeletons";
-import { buttonClass, cardClass, cardPadding, Field, inputClass, linkClass, noticeClass } from "@/components/ui";
+import { buttonClass, cardClass, cardPadding, Field, inputClass, linkClass, noticeClass, titleLinkClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { updateApplicationStatus } from "@/lib/application-actions";
@@ -112,7 +112,7 @@ async function Application({ lang, dict, params }: { lang: Locale; dict: Diction
       <aside className={`${cardClass} ${cardPadding} h-fit space-y-4 lg:sticky lg:top-24`}>
         <div>
           <p className="text-small text-muted">{a.appliedFor}</p>
-          <Link href={`/${lang}/jobs/${app.job.id}`} className="break-words text-body-strong hover:text-brand hover:underline">
+          <Link href={`/${lang}/jobs/${app.job.id}`} className={`${titleLinkClass} break-words text-body-strong`}>
             {app.job.title}
           </Link>
           <p className="text-small text-muted">{t(a.appliedOn, { date: date(lang, app.createdAt) })}</p>

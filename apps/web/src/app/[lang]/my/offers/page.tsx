@@ -6,7 +6,7 @@ import { Avatar } from "@/components/Avatar";
 import { OfferReplyForm } from "@/components/offers/OfferReplyForm";
 import { PageHeader } from "@/components/PageHeader";
 import { PanelsSkeleton } from "@/components/Skeletons";
-import { Badge, buttonClass, EmptyState, pageClass, type BadgeTone } from "@/components/ui";
+import { Badge, buttonClass, EmptyState, pageClass, type BadgeTone, titleLinkClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -87,7 +87,7 @@ async function ReceivedOffers({ lang, dict, userId }: { lang: Locale; dict: Dict
                     <Avatar name={company?.name ?? offer.employer.name} imageId={offer.employer.avatarId} size="md" />
                     <div className="min-w-0">
                       {company ? (
-                        <Link href={`/${lang}/companies/${company.id}`} className="break-words text-body-strong hover:text-brand hover:underline">
+                        <Link href={`/${lang}/companies/${company.id}`} className={`${titleLinkClass} break-words text-body-strong`}>
                           {company.name}
                         </Link>
                       ) : (
@@ -146,7 +146,7 @@ async function SentOffers({ lang, dict, userId }: { lang: Locale; dict: Dictiona
                   <div className="flex min-w-0 items-center gap-3">
                     <Avatar name={offer.worker.name} imageId={offer.worker.avatarId} size="md" />
                     <div className="min-w-0">
-                      <Link href={`/${lang}/workers/${offer.worker.id}`} className="break-words text-body-strong hover:text-brand hover:underline">
+                      <Link href={`/${lang}/workers/${offer.worker.id}`} className={`${titleLinkClass} break-words text-body-strong`}>
                         {offer.worker.name}
                       </Link>
                       <p className="text-small text-muted">

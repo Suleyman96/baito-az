@@ -7,7 +7,7 @@ import { ApplicationStatusBadge } from "@/components/ApplicationStatusBadge";
 import { Avatar } from "@/components/Avatar";
 import { PageHeader } from "@/components/PageHeader";
 import { PanelsSkeleton } from "@/components/Skeletons";
-import { buttonClass, EmptyState, Field, inputClass, linkClass, noticeClass, pageClass } from "@/components/ui";
+import { buttonClass, EmptyState, Field, inputClass, linkClass, noticeClass, pageClass, titleLinkClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { getEmployerApplications, getSeekerApplications } from "@/lib/application-queries";
@@ -62,7 +62,7 @@ async function SeekerApplications({ lang, dict, userId }: { lang: Locale; dict: 
             <li key={app.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4">
               <div className="min-w-0 flex-1 basis-60">
                 {app.job.status === "ACTIVE" ? (
-                  <Link href={`/${lang}/jobs/${app.job.id}`} className="break-words text-body-strong hover:text-brand hover:underline">
+                  <Link href={`/${lang}/jobs/${app.job.id}`} className={`${titleLinkClass} break-words text-body-strong`}>
                     {app.job.title}
                   </Link>
                 ) : (

@@ -7,7 +7,7 @@ import { JobPay, WorkTime } from "@/components/JobPay";
 import { PageHeader } from "@/components/PageHeader";
 import { ReactivateJob } from "@/components/ReactivateJob";
 import { PanelsSkeleton } from "@/components/Skeletons";
-import { Badge, buttonClass, EmptyState, linkClass, noticeClass, pageClass } from "@/components/ui";
+import { Badge, buttonClass, EmptyState, linkClass, noticeClass, pageClass, titleLinkClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -93,7 +93,7 @@ async function MyJobs({
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   {/* Only published jobs have a public page */}
                   {live ? (
-                    <Link href={`/${lang}/jobs/${job.id}`} className="hover:text-brand hover:underline">
+                    <Link href={`/${lang}/jobs/${job.id}`} className={titleLinkClass}>
                       {title}
                     </Link>
                   ) : (

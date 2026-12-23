@@ -87,7 +87,7 @@ async function Profile({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   return (
     <div className="space-y-4">
       {profile && (
-        <div className={`${profile.visible ? noticeClass.success : noticeClass.info} flex flex-wrap items-center justify-between gap-x-4 py-1.5!`}>
+        <div className={`${profile.visible ? noticeClass.success : noticeClass.info} flex flex-wrap items-center justify-between gap-x-4 py-1.5! max-sm:pt-3.5!`}>
           <span className="inline-flex items-center gap-2">
             {profile.visible ? <Eye className="size-4" aria-hidden /> : <EyeOff className="size-4" aria-hidden />}
             {profile.visible ? dict.workerProfile.visible : dict.workers.hiddenNote}

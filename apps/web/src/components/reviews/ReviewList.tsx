@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { Avatar } from "../Avatar";
-import { EmptyState } from "../ui";
+import { EmptyState, titleLinkClass } from "../ui";
 import { Stars } from "./Stars";
 
 type Person = { id: string; name: string; avatarId: string | null; role: string; company: { id: string; name: string } | null };
@@ -31,7 +31,7 @@ export function ReviewList({ reviews, lang, dict, empty }: { reviews: Review[]; 
               <Avatar name={name} imageId={r.person.avatarId} size="md" />
               <div className="min-w-0 flex-1">
                 {href ? (
-                  <Link href={href} className="font-bold hover:text-brand hover:underline">
+                  <Link href={href} className={`${titleLinkClass} font-bold`}>
                     {name}
                   </Link>
                 ) : (

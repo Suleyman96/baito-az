@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { JobPay, WorkTime } from "@/components/JobPay";
 import { PageHeader } from "@/components/PageHeader";
 import { PanelsSkeleton } from "@/components/Skeletons";
-import { Badge, buttonClass, cardClass, cardPadding, dangerHover, EmptyState, Field, inputClass, pillClass } from "@/components/ui";
+import { Badge, buttonClass, cardClass, cardPadding, dangerHover, EmptyState, Field, inputClass, pillClass, titleLinkClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { ADMIN_JOB_TABS, getAdminJobs, parseAdminJobsQuery, type AdminJobTab } from "@/lib/admin";
@@ -87,7 +87,7 @@ async function AdminJobs({
               <li key={job.id} className={`${cardClass} ${cardPadding}`}>
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   {query.tab === "ACTIVE" ? (
-                    <Link href={`/${lang}/jobs/${job.id}`} className="break-words text-title hover:text-brand hover:underline">
+                    <Link href={`/${lang}/jobs/${job.id}`} className={`${titleLinkClass} break-words text-title`}>
                       {job.title}
                     </Link>
                   ) : (
