@@ -8,7 +8,7 @@ import { MAX_JOB_IMAGES } from "@/lib/images";
 import { t } from "@/lib/format";
 import { saveWorkerProfile, type WorkerProfileState } from "@/lib/worker-profile-actions";
 import { MAX_EXTRA_PROFESSIONS, MAX_SKILLS, NEGOTIABLE } from "@/lib/worker-profile";
-import { AMOUNT_CHARS, NAME_CHARS, PHONE_CHARS } from "@/lib/validation-rules";
+import { NAME_CHARS, PHONE_CHARS } from "@/lib/validation-rules";
 import { useLiveValidation } from "./forms/useLiveValidation";
 import { ImagesField } from "./ImagesField";
 import { LocationSelect } from "./LocationSelect";
@@ -56,7 +56,6 @@ function ExpectedPayField({ dict, amount, period, error }: { dict: Dictionary; a
             inputMode="decimal"
             maxLength={9}
             data-check="amount"
-            data-allow={AMOUNT_CHARS}
             data-error={p.errors.payInvalid}
             defaultValue={amount}
             aria-invalid={!!error}

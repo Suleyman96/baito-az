@@ -1,21 +1,29 @@
 import { describe, expect, it } from "vitest";
 import { registerSchema } from "../auth/validation";
-import { cleanText, EMAIL, isCompanyName, isJobTitle, isPersonName, parseAmount, passwordProblem } from "../validation-rules";
+import { cleanText, EMAIL, isCompanyName, isJobTitle, isPersonName, NAME_CHARS, parseAmount, passwordProblem } from "../validation-rules";
 
 const form = { role: "SEEKER", name: "Əli Məmmədov", phone: "", password: "secret123", companyName: "", acceptTerms: "on" };
 
 describe("isPersonName", () => {
-  it.each(["Əli Məmmədov", "Şəhla Qasımova", "Anna-Mariya", "O'Neil", "Иван Петров", "山田 太郎", "ヤマダ・タロウ", "  Leyla   Quliyeva "])(
+  it.each(["Əli Məmmədov", "Şəhla Qasımova", "Anna-Mariya", "O'Neil", "Иван Петров", "山田 太郎", "ヤマダ・タロウ", "山田　太郎", "Əli M.", "А. С. Пушкин", "А.С. Пушкин", "Dr. Əli Vəliyev", "  Leyla   Quliyeva "])(
     "accepts %s",
     (name) => expect(isPersonName(name)).toBe(true),
   );
-  it.each(["Əli123", "12345", "Əli!", "a", "Əli  -Vəli", "-Əli", "Əli_Vəli", "x".repeat(81), "Əli @gmail"])("refuses %s", (name) =>
+  it.each(["Əli123", "12345", "Əli!", "a", "Əli  -Vəli", "-Əli", "Əli_Vəli", "x".repeat(81), "Əli @gmail", "A.", "Əli..", ".Əli"])("refuses %s", (name) =>
     expect(isPersonName(name)).toBe(false),
   );
 });
 
+describe("NAME_CHARS", () => {
+  it("keeps wide and no-break spaces while typing, drops digits", () => {
+    const typed = (v: string) => v.replace(new RegExp(`[^${NAME_CHARS}]`, "gu"), "");
+    expect(typed("山田　太郎")).toBe("山田　太郎");
+    expect(typed("Əli\u00a0Məmmədov1")).toBe("Əli\u00a0Məmmədov");
+  });
+});
+
 describe("isCompanyName", () => {
-  it.each(["Bərəkət Market — Qax", "«Aqro» MMC", "A&B Co.", "№1 Aptek", "Dağ Restoranı", "24/7 Market"])("accepts %s", (name) =>
+  it.each(["Bərəkət Market — Qax", "«Aqro» MMC", "A&B Co.", "№1 Aptek", "Dağ Restoranı", "24/7 Market", "„Aqro“ MMC", "（株）山田", "Shop @ Qax"])("accepts %s", (name) =>
     expect(isCompanyName(name)).toBe(true),
   );
   it.each(["--", "Market <script>", "Shop 😀", "A", "x".repeat(101)])("refuses %s", (name) => expect(isCompanyName(name)).toBe(false));
@@ -59,7 +67,7 @@ describe("parseAmount", () => {
     ["", null],
     ["  ", null],
   ])("reads %j", (raw, amount) => expect(parseAmount(raw)).toBe(amount));
-  it.each(["0", "-5", "3.555", "abc", "3,5,0", "100000.01", "1e3"])("refuses %j", (raw) => expect(parseAmount(raw)).toBeUndefined());
+  it.each(["0", "-5", "3.555", "abc", "3,5,0", "100000.01", "1e3", "50-60"])("refuses %j", (raw) => expect(parseAmount(raw)).toBeUndefined());
 });
 
 describe("EMAIL (same rule in the browser and on the server)", () => {

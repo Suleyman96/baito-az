@@ -41,6 +41,12 @@ describe("registerSchema", () => {
     expect(registerSchema.parse({ ...base, phone: "0501234567", role: "EMPLOYER", companyName: " Bərəkət " }).companyName).toBe("Bərəkət");
   });
 
+  it("ignores a company name left over from switching to job seeker", () => {
+    const input = { ...base, phone: "0501234567", companyName: "Shop 😀" };
+    expect(registerSchema.parse(input).companyName).toBeUndefined();
+    expect(errors({ ...input, role: "EMPLOYER" })).toEqual(["companyName:companyNameInvalid"]);
+  });
+
   it("reports invalid fields with dictionary keys", () => {
     expect(errors({ ...base, name: "A", email: "nope", phone: "123", password: "short" })).toEqual(
       expect.arrayContaining(["name:nameInvalid", "email:emailInvalid", "phone:phoneInvalid", "password:passwordShort"]),

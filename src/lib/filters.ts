@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isDistrict } from "@/config/site";
+import { parseAmount } from "@/lib/validation-rules";
 
 // Query string values are untrusted: anything invalid is silently ignored
 const filtersSchema = z.object({
@@ -10,9 +11,9 @@ const filtersSchema = z.object({
   location: z.coerce.number().int().positive().optional().catch(undefined),
   // Pay: amounts only make sense within one pay period (500 a month vs 8 an hour)
   pay: z.enum(["MONTH", "DAY", "HOUR", "JOB"]).optional().catch(undefined),
-  // Amounts may have decimals, like the pay itself (3.50 AZN an hour)
-  payMin: z.coerce.number().min(0.01).max(100000).transform((n) => Math.round(n * 100) / 100).optional().catch(undefined),
-  payMax: z.coerce.number().min(0.01).max(100000).transform((n) => Math.round(n * 100) / 100).optional().catch(undefined),
+  // Amounts may have decimals, like the pay itself (3.50 or 3,50 AZN an hour)
+  payMin: z.string().transform((v) => parseAmount(v) ?? undefined).optional().catch(undefined),
+  payMax: z.string().transform((v) => parseAmount(v) ?? undefined).optional().catch(undefined),
   page: z.coerce.number().int().min(1).max(1000).catch(1).default(1),
 });
 

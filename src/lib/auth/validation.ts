@@ -77,7 +77,7 @@ const optionalFreeText = (max: number, message: AuthErrorKey) =>
     .transform((v) => v || undefined)
     .optional();
 
-export const registerSchema = z
+const registerFields = z
   .object({
     role: z.enum(["SEEKER", "EMPLOYER"]).catch("SEEKER"),
     name: personName,
@@ -102,6 +102,13 @@ export const registerSchema = z
       ctx.addIssue({ code: "custom", path: ["email"], message: "contactRequired" });
     }
   });
+
+// Only employers have a company. A name left over from switching the role sits in a hidden field, where the
+// user could not see or fix an error about it
+export const registerSchema = z.preprocess(
+  (v) => (v && typeof v === "object" && (v as { role?: unknown }).role !== "EMPLOYER" ? { ...v, companyName: undefined } : v),
+  registerFields,
+);
 
 export const loginSchema = z.object({
   identifier: z.string().trim().min(1, "invalidCredentials"),

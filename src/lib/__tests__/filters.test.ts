@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import { filtersHref, hasActiveFilters, parseJobFilters } from "../filters";
 
 describe("parseJobFilters", () => {
+  it("reads pay typed with a comma or a dot", () => {
+    expect(parseJobFilters({ pay: "HOUR", payMin: "3,50", payMax: "5.5" })).toMatchObject({ payMin: 3.5, payMax: 5.5 });
+  });
+
   it("parses valid query values", () => {
     expect(parseJobFilters({ q: " aşpaz ", type: "PART_TIME", category: "service", district: "qax", location: "3", page: "2" })).toEqual({
       q: "aşpaz",

@@ -5,20 +5,21 @@
 export const squeezeSpaces = (value: string) => value.trim().replace(/\s+/gu, " ");
 
 // Letters of any script (Azerbaijani, Russian, Japanese, ...) with their combining marks. Words are joined by
-// one space, a hyphen, an apostrophe or the Japanese middle dot: "Əli Məmmədov", "Anna-Mariya", "O'Neil", "ヤマダ・タロウ"
-const NAME = /^[\p{L}\p{M}]+(?:[ \-'’・][\p{L}\p{M}]+)*$/u;
+// one space, a hyphen, an apostrophe or the Japanese middle dot, and may be shortened with a dot ("Əli M.", "А.С. Пушкин"): "Əli Məmmədov", "Anna-Mariya", "O'Neil", "ヤマダ・タロウ"
+const NAME = /^[\p{L}\p{M}]+(?:(?:\. ?|[ \-'’・])[\p{L}\p{M}]+)*\.?$/u;
 
 /** A person's name: letters only (no digits or symbols), 2 to 80 characters */
 export function isPersonName(value: string) {
   const name = squeezeSpaces(value);
-  return name.length >= 2 && name.length <= 80 && NAME.test(name);
+  return name.length >= 2 && name.length <= 80 && NAME.test(name) && /\p{L}.*\p{L}/u.test(name);
 }
 
-/** Characters a name field accepts while typing; anything else is dropped as it is typed */
-export const NAME_CHARS = "\\p{L}\\p{M} \\-'’・";
+/** Characters a name field accepts while typing; anything else is dropped as it is typed. Any space counts, as
+ *  a Japanese keyboard types a wide one (squeezeSpaces makes it a plain one) */
+export const NAME_CHARS = "\\p{L}\\p{M}\\s.\\-'’・";
 
 // Letters, digits and the punctuation real company names use: "Bərəkət Market — Qax", "«Aqro» MMC", "A&B Co.", "№1 Aptek"
-const COMPANY = /^[\p{L}\p{M}\p{N} .,&'’"«»“”()\-–—/+#№!:]+$/u;
+const COMPANY = /^[\p{L}\p{M}\p{N} .,&'’"«»“”„‘・()（）\-–—/+#№!:%@*_]+$/u;
 
 /** A company name: up to 100 characters, with at least one letter or digit */
 export function isCompanyName(value: string) {
@@ -80,9 +81,6 @@ export function parseAmount(raw: string): number | null | undefined {
   if (amount <= 0 || amount > MAX_AMOUNT) return undefined;
   return Math.round(amount * 100) / 100;
 }
-
-/** Characters an amount field accepts while typing */
-export const AMOUNT_CHARS = "0-9.,";
 
 // Azerbaijani mobile operator codes (Azercell, Bakcell, Nar, Naxtel)
 const MOBILE_CODES = ["10", "50", "51", "55", "60", "70", "77", "99"];

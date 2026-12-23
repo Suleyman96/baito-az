@@ -7,7 +7,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import type { JobFormState } from "@/lib/job-actions";
 import { MAX_JOB_IMAGES } from "@/lib/images";
 import { t as fill } from "@/lib/format";
-import { AMOUNT_CHARS, PHONE_CHARS } from "@/lib/validation-rules";
+import { PHONE_CHARS } from "@/lib/validation-rules";
 import { useLiveValidation } from "./forms/useLiveValidation";
 import { ImagesField } from "./ImagesField";
 import { LocationSelect } from "./LocationSelect";
@@ -64,7 +64,7 @@ export function JobForm({
   const err = (field: string) => live.error(field, serverError(field));
   const limit = (max: number) => dict.validation.maxChars.replace("{max}", String(max));
   // Pay fields: amounts with up to 2 decimals ("3,50"), with the decimal keyboard on phones
-  const amount = { type: "text", inputMode: "decimal", "data-check": "amount", "data-allow": AMOUNT_CHARS, "data-error": t.errors.salaryInvalid, maxLength: 9 } as const;
+  const amount = { type: "text", inputMode: "decimal", "data-check": "amount", "data-error": t.errors.salaryInvalid, maxLength: 9 } as const;
   // Chosen images live here, outside the <form> below (which remounts after a server error), so they survive it
   const [files, setFiles] = useState<File[]>([]);
   const [removed, setRemoved] = useState<string[]>([]);

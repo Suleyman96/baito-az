@@ -40,7 +40,7 @@ const optionalAmount = z.string().optional().transform((v, ctx) => {
 const schema = z
   .object({
     employmentType: z.enum(["FULL_TIME", "PART_TIME", "ONE_DAY"]).catch("FULL_TIME"),
-    title: z.string().transform(squeezeSpaces).refine(isJobTitle, "titleRequired"),
+    title: z.string().transform((v) => squeezeSpaces(cleanText(v))).refine(isJobTitle, "titleRequired"),
     description: z.string().transform(cleanText).pipe(z.string().min(10, "descriptionRequired").max(3000, "descriptionRequired")),
     categoryId: z.coerce.number({ message: "categoryRequired" }).int().positive("categoryRequired"),
     locationId: z.coerce.number({ message: "locationRequired" }).int().positive("locationRequired"),
