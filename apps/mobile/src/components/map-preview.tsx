@@ -1,9 +1,9 @@
+import type { JobCard } from "@baito/contracts";
 import { radius, size, spacing } from "@baito/tokens";
 import { Pressable, StyleSheet, View } from "react-native";
 import Svg, { Circle, Defs, Path, Pattern, Rect } from "react-native-svg";
 
 import { useStrings } from "@/i18n";
-import type { Job } from "@/jobs/types";
 import { useTheme } from "@/theme/theme";
 
 import { PayAmount } from "./pay";
@@ -16,7 +16,7 @@ const pinPositions = [
 ] as const;
 
 type MapPreviewProps = {
-  jobs: Job[];
+  jobs: JobCard[];
   onPress: () => void;
 };
 

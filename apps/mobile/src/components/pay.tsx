@@ -1,23 +1,18 @@
-import { StyleSheet } from "react-native";
+import type { JobCard } from "@baito/contracts";
 
 import { useStrings } from "@/i18n";
-import { formatAmount } from "@/jobs/format-job";
-import type { Job } from "@/jobs/types";
-import { systemFont } from "@/theme/fonts";
+import { formatPay, isPayByAgreement } from "@/jobs/format-job";
 
 import { Text, type TextProps } from "./text";
 
-type PayAmountProps = Omit<TextProps, "children" | "weight"> & { job: Job };
+type PayAmountProps = Omit<TextProps, "children" | "weight"> & { job: Pick<JobCard, "pay" | "employmentType"> };
 
 /** "45 ₼" */
 export function PayAmount({ job, ...props }: PayAmountProps) {
+  const strings = useStrings();
   return (
     <Text weight="800" {...props}>
-      {`${formatAmount(job)}\u00A0`}
-      {/* Manrope has no manat sign; left to itself, the phone would draw it thin next to the bold number */}
-      <Text {...props} style={styles.manat}>
-        ₼
-      </Text>
+      {formatPay(job, strings)}
     </Text>
   );
 }
@@ -28,11 +23,7 @@ export function Pay({ job, variant }: Pick<PayAmountProps, "job" | "variant">) {
   return (
     <Text variant="small" color="textSecondary">
       <PayAmount job={job} variant={variant} />
-      {` / ${strings.payPeriod[job.payPeriod]}`}
+      {!isPayByAgreement(job.pay) && ` / ${strings.payPeriod[job.pay.period]}`}
     </Text>
   );
 }
-
-const styles = StyleSheet.create({
-  manat: { fontFamily: systemFont, fontWeight: "800" },
-});
