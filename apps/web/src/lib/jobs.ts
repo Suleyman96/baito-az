@@ -5,7 +5,10 @@ import type { Prisma } from "@/generated/prisma/client";
 import { DISTRICT_SLUGS } from "@/config/site";
 import type { JobFilters } from "@/lib/filters";
 import { getVisibleAddress } from "@/server/services/company-address";
+import { NEWEST_FIRST, searchConditions, visible } from "@/server/services/job-search";
 import type { Viewer } from "@/server/services/result";
+
+export { visible };
 
 export const PAGE_SIZE = 10;
 
@@ -17,62 +20,24 @@ export const cardInclude = {
   images: { select: { id: true }, orderBy: { position: "asc" }, take: 1 },
 } as const satisfies Prisma.JobInclude;
 
-/**
- * Publicly listed and open to applications: approved, posted by a user who is not blocked, and within its
- * listing period (src/lib/job-expiry.ts). The period is checked here, so a job leaves the site the moment
- * it ends, whenever the archive run (src/lib/job-archive.ts) gets to it.
- */
-export function visible(now: Date): Prisma.JobWhereInput {
-  return {
-    status: "ACTIVE",
-    expiresAt: { gt: now },
-    company: { owner: { blockedAt: null, deletedAt: null } },
-  };
-}
-
-/**
- * Jobs whose pay range overlaps [min, max]. A job states a range (salaryMin–salaryMax) or one bound;
- * jobs with no amount ("negotiable") never match an amount filter.
- */
-export function payOverlaps(min?: number, max?: number): Prisma.JobWhereInput[] {
-  const where: Prisma.JobWhereInput[] = [];
-  if (min) where.push({ OR: [{ salaryMax: { gte: min } }, { salaryMax: null, salaryMin: { gte: min } }] });
-  if (max) where.push({ OR: [{ salaryMin: { lte: max } }, { salaryMin: null, salaryMax: { lte: max } }] });
-  return where;
-}
-
-/** `districts`: slugs the search text names in the page's language (matchingDistricts), found besides titles and companies */
-export async function searchJobs(filters: JobFilters, { excludeOneDay = false, districts = [] }: { excludeOneDay?: boolean; districts?: string[] } = {}) {
+/** The website's list, by page number. The API's list (services/jobs.ts) has the same conditions and order. */
+export async function searchJobs(filters: JobFilters, { excludeOneDay = false } = {}) {
   await connection();
-  const where: Prisma.JobWhereInput = {
-    AND: [
-      visible(new Date()),
-      ...payOverlaps(filters.payMin, filters.payMax),
-      ...(excludeOneDay ? [{ employmentType: { not: "ONE_DAY" as const } }] : []),
-    ],
-    payPeriod: filters.pay,
-    employmentType: filters.type,
-    location: { id: filters.location, district: filters.district ? { slug: filters.district } : undefined },
-    category: filters.category ? { slug: filters.category } : undefined,
-    OR: filters.q
-      ? [
-          { title: { contains: filters.q, mode: "insensitive" } },
-          { description: { contains: filters.q, mode: "insensitive" } },
-          { company: { name: { contains: filters.q, mode: "insensitive" } } },
-          { location: { name: { contains: filters.q, mode: "insensitive" } } },
-          { location: { district: { slug: { in: districts } } } },
-        ]
-      : undefined,
-  };
+  const { type, category, district, location, page, ...rest } = filters;
+  const where = searchConditions(
+    {
+      ...rest,
+      types: type && [type],
+      categories: category !== undefined ? [category] : undefined,
+      districts: district && [district],
+      locationId: location,
+      excludeOneDay,
+    },
+    new Date(),
+  );
 
   const [jobs, total] = await Promise.all([
-    db.job.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-      skip: (filters.page - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
-      include: cardInclude,
-    }),
+    db.job.findMany({ where, orderBy: NEWEST_FIRST, skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE, include: cardInclude }),
     db.job.count({ where }),
   ]);
 

@@ -2,10 +2,18 @@ import "server-only";
 import { connection } from "next/server";
 import { DISTRICT_SLUGS } from "@/config/site";
 import { db } from "@/lib/db";
-import { cardInclude, visible } from "@/lib/jobs";
+import { cardInclude } from "@/lib/jobs";
+import { visible } from "@/server/services/job-search";
 import { socialSelect } from "@/lib/social-links";
 import { getVisibleAddress } from "@/server/services/company-address";
 import type { Viewer } from "@/server/services/result";
+
+type Listed = { jobCount: number; name: string; id: string };
+/** The order of the companies list: most jobs first, then by name */
+export const byJobCount = (a: Listed, b: Listed) => b.jobCount - a.jobCount || a.name.localeCompare(b.name) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+
+/** Each district once, in the order the site lists them */
+export const inSiteOrder = (slugs: string[]) => [...new Set(slugs)].sort((a, b) => DISTRICT_SLUGS.indexOf(a) - DISTRICT_SLUGS.indexOf(b));
 
 /** Companies with at least one listed job, most active first. Blocked users' companies are left out. */
 export async function getCompaniesWithJobs() {
@@ -26,10 +34,10 @@ export async function getCompaniesWithJobs() {
     .map(({ jobs, ...c }) => ({
       ...c,
       jobCount: jobs.length,
-      // Districts the company currently hires in, in the order the site lists them
-      districts: [...new Set(jobs.map((j) => j.location.district.slug))].sort((a, b) => DISTRICT_SLUGS.indexOf(a) - DISTRICT_SLUGS.indexOf(b)),
+      // Where the company hires now
+      districts: inSiteOrder(jobs.map((j) => j.location.district.slug)),
     }))
-    .sort((a, b) => b.jobCount - a.jobCount || a.name.localeCompare(b.name));
+    .sort(byJobCount);
 }
 
 /**

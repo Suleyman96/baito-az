@@ -1,7 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import az from "@/i18n/dictionaries/az.json";
 import ru from "@/i18n/dictionaries/ru.json";
-import { matchingDistricts } from "../district-search";
+import { districtsNamed, matchingDistricts } from "../district-search";
+
+vi.mock("server-only", () => ({}));
+vi.mock("next/root-params", () => ({ lang: async () => "az" }));
 
 describe("matchingDistricts", () => {
   it("finds a district by its name, in any case and without Azerbaijani letters", () => {
@@ -12,5 +15,12 @@ describe("matchingDistricts", () => {
   });
   it("matches nothing for a job title, one letter or no text", () => {
     for (const query of ["ofisiant", "b", "", undefined]) expect(matchingDistricts(query, az)).toEqual([]);
+  });
+});
+
+describe("districtsNamed", () => {
+  it("knows the names of every language, each district once", () => {
+    for (const query of ["Şəki", "sheki", ru.districts.sheki]) expect(districtsNamed(query).filter((slug) => slug === "sheki")).toEqual(["sheki"]);
+    expect(districtsNamed("ofisiant")).toEqual([]);
   });
 });

@@ -7,13 +7,13 @@ import { defaultLocale, hasLocale } from "@/i18n/config";
 import { getCurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { readImages } from "@/lib/form-files";
-import { NO_POSITION } from "@/lib/geo";
 import { MAX_JOB_IMAGES, type ImageErrorKey } from "@/lib/images";
 import { checkEndDate, monthlyExpiry, oneDayExpiry, type EndDateError } from "@/lib/job-expiry";
 import { parseJobForm, parseWorkStart, type JobFormErrorKey } from "@/lib/job-form";
 import type { UploadErrorKey } from "@/lib/uploads";
 import { cleanText } from "@/lib/validation-rules";
 import { deleteQueuedFiles } from "@/server/services/files";
+import { positionOfEditedJob, positionOfJob } from "@/server/services/job-positions";
 import { withUploads } from "@/server/services/uploads";
 
 export type JobFormState = {
@@ -72,10 +72,12 @@ export async function createJob(_prev: JobFormState, formData: FormData): Promis
   if ("error" in images) return imageProblem(formData, images.error);
 
   // Job and images are written together, so a job never ends up with half its images
+  const position = await positionOfJob(company, form.data.locationId);
   const saved = await withUploads(user, "JOB_IMAGE", images.ids, (tx, files) =>
     tx.job.create({
       data: {
         ...form.data,
+        ...position,
         companyId: company.id,
         status: "PENDING",
         images: { create: files.map(({ storageKey, mimeType, size }, position) => ({ storageKey, mimeType, size, position })) },
@@ -97,7 +99,7 @@ export async function updateJob(jobId: string, _prev: JobFormState, formData: Fo
   // companyId in the filter: employers can only change their own jobs
   const job = await db.job.findFirst({
     where: { id: jobId, companyId: company.id, status: { not: "COMPLETED" } },
-    select: { employmentType: true, locationId: true, images: { select: { id: true, position: true }, orderBy: { position: "asc" } } },
+    select: { employmentType: true, locationId: true, geoSource: true, images: { select: { id: true, position: true }, orderBy: { position: "asc" } } },
   });
   if (!job) redirect(`/${lang}/my/jobs`);
 
@@ -111,6 +113,7 @@ export async function updateJob(jobId: string, _prev: JobFormState, formData: Fo
   if ("error" in images) return imageProblem(formData, images.error);
 
   const next = (job.images.at(-1)?.position ?? -1) + 1;
+  const position = await positionOfEditedJob(company, job, form.data.locationId);
   const saved = await withUploads(user, "JOB_IMAGE", images.ids, (tx, files) =>
     tx.job.update({
       // Checked again here: the job may have been completed while the form was being filled in
@@ -119,8 +122,7 @@ export async function updateJob(jobId: string, _prev: JobFormState, formData: Fo
         ...form.data,
         // A one-day job turned into a monthly one starts its month at approval; a monthly one keeps its month
         ...(job.employmentType === "ONE_DAY" && form.data.employmentType !== "ONE_DAY" ? { expiresAt: null, publishedAt: null } : {}),
-        // The old map point would be in the wrong place
-        ...(job.locationId !== form.data.locationId ? NO_POSITION : {}),
+        ...position,
         status: "PENDING",
         rejectReason: null,
         images: {
