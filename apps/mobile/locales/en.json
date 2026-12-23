@@ -1,0 +1,5 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Baito.az uses your location to show jobs near you and how far away they are. It is not stored."
+  }
+}
