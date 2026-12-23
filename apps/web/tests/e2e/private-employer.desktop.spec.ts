@@ -9,12 +9,12 @@ test("a private employer's exact map point and address are not public; the accep
   await logIn(page, demo.privatePerson);
   await page.goto("/en/account");
   const company = page.getByRole("main").locator("form").filter({ has: page.getByRole("textbox", { name: en.account.companyPhone }) });
+  await expect(company.getByText(en.account.addressHint)).toBeVisible();
+  await company.getByRole("textbox", { name: en.account.address }).fill(ADDRESS);
   // Tests have no Google Maps key, so the point goes straight into the fields that the map fills in
   for (const [name, value] of Object.entries(exact)) {
     await company.locator(`input[name="${name}"]`).evaluate((input: HTMLInputElement, v) => (input.value = v), value);
   }
-  await expect(company.getByText(en.account.addressHint)).toBeVisible();
-  await company.getByRole("textbox", { name: en.account.address }).fill(ADDRESS);
   await company.getByRole("button", { name: en.account.save, exact: true }).click();
   await expect(company.getByText(en.account.saved)).toBeVisible();
 
