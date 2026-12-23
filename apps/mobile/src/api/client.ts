@@ -1,18 +1,18 @@
 import {
   buildPath,
   endpoints,
+  formatPosition,
   HEADERS,
   type BodyOf,
   type EndpointKey,
   type ParamsOf,
   type QueryOf,
-  type ResponseOf,
+  type UserPosition,
 } from "@baito/contracts";
 
 import { appPlatform, appVersion } from "./config";
 import { ApiError, readErrorResponse } from "./errors";
-
-export type MockAnswer = (key: EndpointKey, params: Record<string, string>, query: object) => Promise<unknown> | null;
+import { responseSchema, type AnswerOf } from "./responses";
 
 type ClientOptions = {
   baseUrl: string;
@@ -24,7 +24,6 @@ type ClientOptions = {
   /** The server no longer accepts this version of the app */
   onUpdateRequired: () => void;
   timeoutMs?: number;
-  mockAnswer?: MockAnswer | null;
 };
 
 type Optional<Name extends string, Value> = undefined extends Value ? { [key in Name]?: undefined } : { [key in Name]: Value };
@@ -34,13 +33,15 @@ export type RequestOptions<Key extends EndpointKey> = {
   signal?: AbortSignal;
   /** Used instead of the saved token */
   token?: string;
+  /** For distances (getJobs, getJob). Rounded and sent only as a header, never in the address, which servers log */
+  position?: UserPosition | null;
 } & (keyof ParamsOf<Key> extends never ? { params?: undefined } : { params: ParamsOf<Key> }) &
   Optional<"body", BodyOf<Key>>;
 
 type RequestArguments<Key extends EndpointKey> =
   object extends RequestOptions<Key> ? [options?: RequestOptions<Key>] : [options: RequestOptions<Key>];
 
-export type ApiRequest = <Key extends EndpointKey>(key: Key, ...args: RequestArguments<Key>) => Promise<ResponseOf<Key>>;
+export type ApiRequest = <Key extends EndpointKey>(key: Key, ...args: RequestArguments<Key>) => Promise<AnswerOf<Key>>;
 
 const defaultTimeoutMs = 15_000;
 
@@ -60,7 +61,6 @@ export function createApiClient({
   onSessionEnded,
   onUpdateRequired,
   timeoutMs = defaultTimeoutMs,
-  mockAnswer,
 }: ClientOptions): ApiRequest {
   /** fetch() with a time limit that covers the whole answer */
   async function send(url: string, init: RequestInit, signal?: AbortSignal) {
@@ -88,18 +88,20 @@ export function createApiClient({
   }
 
   return async function request(key, ...[options]) {
-    const { params, query, body, signal, token: givenToken } = (options ?? {}) as {
+    const { params, query, body, signal, token: givenToken, position } = (options ?? {}) as {
       params?: Record<string, string>;
       query?: object;
       body?: unknown;
       signal?: AbortSignal;
       token?: string;
+      position?: UserPosition | null;
     };
     const endpoint = endpoints[key];
 
     function check(data: unknown) {
-      if (!endpoint.response) return null;
-      const parsed = endpoint.response.safeParse(data);
+      const schema = responseSchema(key);
+      if (!schema) return null;
+      const parsed = schema.safeParse(data);
       if (!parsed.success) throw new ApiError("BAD_RESPONSE");
       return parsed.data;
     }
@@ -115,6 +117,7 @@ export function createApiClient({
             [HEADERS.appVersion]: appVersion,
             [HEADERS.appPlatform]: appPlatform,
             ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+            ...(position ? { [HEADERS.position]: formatPosition(position) } : {}),
             ...(token ? { [HEADERS.authorization]: `Bearer ${token}` } : {}),
           },
           body: body === undefined ? undefined : JSON.stringify(body),
@@ -134,10 +137,6 @@ export function createApiClient({
       throw error;
     }
 
-    const mocked = mockAnswer?.(key, params ?? {}, query ?? {});
-    const answer = mocked
-      ? check(await mocked)
-      : await attempt(endpoint.auth === "none" ? null : (givenToken ?? (await getToken())));
-    return answer as never;
+    return (await attempt(endpoint.auth === "none" ? null : (givenToken ?? (await getToken())))) as never;
   };
 }

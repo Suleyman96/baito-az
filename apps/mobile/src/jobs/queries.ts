@@ -1,8 +1,11 @@
-import { configSchema, type Config, type JobCard, type JobsPage, type QueryOf } from "@baito/contracts";
-import { keepPreviousData, useInfiniteQuery, useQuery, type InfiniteData } from "@tanstack/react-query";
+import { configSchema, type Config, type EmploymentType, type JobCard, type JobsPage, type QueryOf } from "@baito/contracts";
+import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 
 import { api } from "@/api";
+import { ApiError } from "@/api/errors";
 import { useStrings } from "@/i18n";
+import { useUserPosition } from "@/location/position";
+import type { Bounds } from "@/map/areas";
 import { createSavedValue } from "@/storage/saved-value";
 
 import type { DistrictName } from "./format-job";
@@ -54,28 +57,74 @@ function joinPages({ pages }: InfiniteData<JobsPage>): { jobs: JobCard[]; comple
   return { jobs: [...byId.values()], complete: pages.at(-1)?.nextCursor === null };
 }
 
-/** All jobs that fit the filters, page by page */
-export function useJobs(query: JobsQuery) {
-  return useInfiniteQuery({
-    queryKey: ["jobs", "list", query],
-    queryFn: ({ pageParam, signal }) => api("getJobs", { query: { ...query, cursor: pageParam }, signal }),
+/** All jobs that fit the filters, page by page. Sorting by distance needs the position; without it the newest come first */
+export function useJobs({ sort, ...filters }: JobsQuery) {
+  const queryClient = useQueryClient();
+  const position = useUserPosition();
+  const query: JobsQuery = sort && (sort !== "distance" || position) ? { ...filters, sort } : filters;
+  const queryKey = ["jobs", "list", query, position];
+  const results = useInfiniteQuery({
+    queryKey,
+    queryFn: ({ pageParam, signal }) => api("getJobs", { query: { ...query, cursor: pageParam }, position, signal }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page) => page.nextCursor ?? undefined,
     select: joinPages,
     // While typing, the last results stay until the new ones are there
     placeholderData: keepPreviousData,
   });
+
+  function retryNextPage() {
+    const { error } = results;
+    // The server no longer knows where the list stopped, so it starts again
+    if (error instanceof ApiError && error.fields.cursor) queryClient.resetQueries({ queryKey, exact: true });
+    else results.fetchNextPage();
+  }
+
+  return { ...results, retryNextPage };
 }
 
 /** A few jobs for a section of the home screen */
 export function useJobSection(query: JobsQuery) {
+  const position = useUserPosition();
   return useQuery({
-    queryKey: ["jobs", "section", query],
-    queryFn: ({ signal }) => api("getJobs", { query: { limit: 10, ...query }, signal }),
+    queryKey: ["jobs", "section", query, position],
+    queryFn: ({ signal }) => api("getJobs", { query: { limit: 10, ...query }, position, signal }),
     select: (page) => page.items,
+    // Only the distances are new when the position is; another district is another list
+    placeholderData: (last, lastQuery) =>
+      JSON.stringify(lastQuery?.queryKey[2]) === JSON.stringify(query) ? last : undefined,
+  });
+}
+
+/** Farther away is not "nearby" */
+export const nearbyKm = 50;
+
+/** The nearest jobs; asks nothing while the position is unknown */
+export function useNearbyJobs(limit: number) {
+  const position = useUserPosition();
+  return useQuery({
+    queryKey: ["jobs", "nearby", limit, position],
+    queryFn: ({ signal }) => api("getJobs", { query: { sort: "distance", radiusKm: nearbyKm, limit }, position, signal }),
+    select: (page) => page.items,
+    enabled: position !== null,
+    placeholderData: (last) => (position ? last : undefined),
   });
 }
 
 export function useJob(id: string) {
-  return useQuery({ queryKey: ["jobs", "detail", id], queryFn: ({ signal }) => api("getJob", { params: { id }, signal }) });
+  const position = useUserPosition();
+  return useQuery({
+    queryKey: ["jobs", "detail", id, position],
+    queryFn: ({ signal }) => api("getJob", { params: { id }, position, signal }),
+    placeholderData: (last) => (last?.id === id ? last : undefined),
+  });
+}
+
+/** The pins of a part of the map. Public data, and never sent with the position */
+export function useJobPins(bounds: Bounds, types: EmploymentType[]) {
+  return useQuery({
+    queryKey: ["map", bounds, types],
+    queryFn: ({ signal }) => api("getJobsMap", { query: { ...bounds, types }, signal }),
+    placeholderData: keepPreviousData,
+  });
 }

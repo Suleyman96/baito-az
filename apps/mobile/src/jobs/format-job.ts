@@ -1,6 +1,6 @@
 import type { JobCard } from "@baito/contracts";
 
-import { fill, type Strings } from "@/i18n";
+import { dictionaries, fill, type Strings } from "@/i18n";
 
 import { categoryLook } from "./categories";
 
@@ -89,12 +89,36 @@ export const isWithinDays = (moment: string, days: number, now = Date.now()) =>
 
 export type DistrictName = (slug: string) => string;
 
-/** "Car, Zaqatala"; a district's own town is shown on its own: "Zaqatala şəhəri" */
+const azerbaijaniDistricts: Record<string, string | undefined> = dictionaries.az.district;
+
+/**
+ * "Car, Zaqatala"; a district's own town is shown on its own: "Zaqatala şəhəri", or "Закатала" in a language with its
+ * own name for the district, because the API sends the names of towns in Azerbaijani. As formatPlace of the website
+ */
 export function formatPlace({ place }: Pick<JobCard, "place">, districtName: DistrictName): string {
   const district = districtName(place.district);
   if (!place.name) return district;
+  const inAzerbaijani = azerbaijaniDistricts[place.district];
+  if (inAzerbaijani && district !== inAzerbaijani && [inAzerbaijani, `${inAzerbaijani} şəhəri`].includes(place.name)) {
+    return district;
+  }
   return place.name.startsWith(district) ? place.name : `${place.name}, ${district}`;
 }
+
+const walkingMetresPerMinute = 80;
+const longestWalkMetres = 2000;
+
+/** "≈ 12 dəq piyada" for a place close by. Along streets it is farther than the straight line, so it is only a guess */
+export function formatWalk({ distanceMeters }: Pick<JobCard, "distanceMeters">, strings: Strings): string | null {
+  if (distanceMeters === null || distanceMeters > longestWalkMetres) return null;
+  return fill(strings.format.walk, { minutes: Math.max(1, Math.round((distanceMeters * 1.25) / walkingMetresPerMinute)) });
+}
+
+/** "245 KB", "1,2 MB" */
+export const formatFileSize = (bytes: number, strings: Strings) =>
+  bytes < 1024 * 1024
+    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+    : `${(bytes / 1024 / 1024).toFixed(1).replace(".", strings.format.decimalSeparator)} MB`;
 
 /** Everything a job card says, as one sentence for screen readers */
 export function describeJob(job: JobCard, strings: Strings, districtName: DistrictName): string {

@@ -52,7 +52,7 @@ export function Screen({ title, back = false, refreshControl, children }: Screen
             </View>
           )}
           {title && (
-            <Text variant="heading" accessibilityRole="header" style={styles.title}>
+            <Text variant="heading" accessibilityRole="header" style={screenTitleStyle}>
               {title}
             </Text>
           )}
@@ -63,6 +63,8 @@ export function Screen({ title, back = false, refreshControl, children }: Screen
   );
 }
 
+export const screenTitleStyle = { fontSize: 32, lineHeight: 38, marginTop: spacing.md };
+
 const styles = StyleSheet.create({
   page: { flex: 1 },
   content: { flexGrow: 1, alignItems: "center" },
@@ -70,5 +72,4 @@ const styles = StyleSheet.create({
   column: { flex: 1, width: "100%", maxWidth: 640, paddingHorizontal: spacing.lg },
   // The arrow, not its touch area, lines up with the page margin
   back: { marginLeft: -12 },
-  title: { fontSize: 32, lineHeight: 38, marginTop: spacing.md },
 });

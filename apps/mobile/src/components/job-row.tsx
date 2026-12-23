@@ -11,15 +11,18 @@ import { useTheme } from "@/theme/theme";
 import { Icon } from "./icon";
 import { Pay } from "./pay";
 import { SaveButton } from "./save-button";
+import { Tag } from "./tag";
 import { Text } from "./text";
 
 type JobRowProps = {
   job: Job;
   onPress: () => void;
+  /** No longer listed, so it cannot be opened */
+  closed?: boolean;
 };
 
 /** One line of a downward list */
-export function JobRow({ job, onPress }: JobRowProps) {
+export function JobRow({ job, onPress, closed = false }: JobRowProps) {
   const strings = useStrings();
   const districtName = useDistrictName();
   const { colors, category } = useTheme();
@@ -32,7 +35,9 @@ export function JobRow({ job, onPress }: JobRowProps) {
     <View style={[styles.row, { borderBottomColor: colors.borderSubtle }]}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={describeJob(job, strings, districtName)}
+        accessibilityLabel={`${closed ? `${strings.job.closed}. ` : ""}${describeJob(job, strings, districtName)}`}
+        accessibilityState={{ disabled: closed }}
+        disabled={closed}
         onPress={onPress}
         style={({ pressed }) => [styles.main, pressed && styles.pressed]}
       >
@@ -51,6 +56,7 @@ export function JobRow({ job, onPress }: JobRowProps) {
           )}
         </View>
         <View style={styles.details}>
+          {closed && <Tag label={strings.job.closed} />}
           <Text variant="bodyStrong">{job.title}</Text>
           <Text variant="small" color="textSecondary">{`${job.company.name} · ${formatPlace(job, districtName)}`}</Text>
           <View style={styles.payLine}>

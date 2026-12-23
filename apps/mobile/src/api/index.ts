@@ -5,7 +5,6 @@ import { pickLanguage } from "@/i18n";
 
 import { createApiClient } from "./client";
 import { apiUrl } from "./config";
-import { mockAnswer } from "./mock";
 import { requireUpdate } from "./update-required";
 
 export const api = createApiClient({
@@ -14,5 +13,4 @@ export const api = createApiClient({
   getLanguage: () => pickLanguage(getLocales().map((locale) => locale.languageCode)),
   onSessionEnded: endSession,
   onUpdateRequired: requireUpdate,
-  mockAnswer,
 });
