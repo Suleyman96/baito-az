@@ -1,0 +1,122 @@
+# Baito.az API
+
+The API for the mobile app, under `/api/v1`. The exact fields are in `packages/contracts`; this page explains the rules around them. Background: `architecture-plan.md`, sections 3 to 6.
+
+The server is built in phase 1. Until then the app uses the example answers.
+
+## Using the contract
+
+```ts
+import { buildPath, endpoints, errorResponseSchema, type ResponseOf } from "@baito/contracts";
+import { examples } from "@baito/contracts/examples"; // development and tests only
+
+buildPath("getJobs", {}, { types: ["ONE_DAY"], districts: ["zaqatala", "qax"] });
+// "/api/v1/jobs?types=ONE_DAY&districts=zaqatala%2Cqax"
+
+endpoints.getJobs.response.parse(json); // checked JobsPage
+const jobs: ResponseOf<"getJobs"> = examples.getJobs;
+```
+
+`endpoints` holds the method, path, login rule, query, body and response of every endpoint. The package needs no build step and uses only `zod`.
+
+## Requests
+
+| Header | When |
+|---|---|
+| `Authorization: Bearer <token>` | Logged-in requests. Cookies are ignored. |
+| `X-App-Version: 1.0.0`, `X-App-Platform: ios` or `android` | Always |
+| `X-Position: 41.634,46.643` | `getJobs` and `getJob`, when the user shared a location. Make it with `formatPosition()`, which rounds to about 100 m. |
+
+The position is a header because web addresses are written to server logs, and the position must never be stored. The server must not log this header or cache answers to requests that have it.
+
+- **Login:** `register` and `login` return the token once. It lasts 90 days and is extended while used.
+- **Dates:** moments are UTC, `2026-12-26T05:00:00.000Z`. Days are Azerbaijani calendar days, `2026-12-26`.
+- **Pay:** numbers in AZN with a `period`. Both amounts `null` means by agreement.
+- **Lists in a query:** separated by commas, `districts=zaqatala,qax`. Values of one filter are joined with "or", different filters with "and".
+- **Positions:** `approximate: true` means show "≈", also with the distance. Private persons' jobs are always approximate.
+- **Names of categories, districts and professions:** the API sends codes. The app translates them, with names from `getConfig` for what it does not know.
+
+## Pages
+
+`?limit=20&cursor=...` returns `{ items, nextCursor }`. The limit is at most 50. Send `nextCursor` back unchanged, with the same filters; `null` means the last page. Do not read or build cursors.
+
+`getSessions`, `getMyReviews` and `getLocations` return everything at once. `getJobsMap` returns at most 300 pins, with `truncated: true` when there are more.
+
+## Errors
+
+```json
+{ "error": { "code": "VALIDATION", "fields": { "phone": "phoneInvalid" }, "requestId": "..." } }
+```
+
+| Code | Status | Meaning |
+|---|---|---|
+| `UNAUTHENTICATED` | 401 | Token missing, expired or ended: delete it and ask for login. From `login`: `form: invalidCredentials`. |
+| `FORBIDDEN` | 403 | Not allowed, for example `form: seekersOnly` or `form: blocked` |
+| `NOT_FOUND` | 404 | Does not exist, or the user may not know that it does |
+| `CONFLICT` | 409 | Clashes with saved data, for example `phone: phoneTaken` or `form: offerClosed` |
+| `TOO_LARGE` | 413 | `size: imageTooLarge` or `resumeTooLarge` |
+| `VALIDATION` | 422 | Invalid input |
+| `UPDATE_REQUIRED` | 426 | The app is too old. `getConfig` still works. |
+| `RATE_LIMITED` | 429 | Wait for the seconds in `Retry-After` |
+| `INTERNAL` | 500 | Our mistake. Show `requestId`. |
+
+`fields` gives one key per field, and `form` for a problem of no single field. Keys are the website's own (`FIELD_ERROR_KEYS`), so translations can be shared. A wrong current password is 422 with `currentPasswordWrong`, so it never logs the user out.
+
+## Endpoints
+
+Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `seeker` = job seekers only.
+
+| Name | Request | Login | Notes |
+|---|---|---|---|
+| `getConfig` | `GET /config` | none | Categories, districts, professions, oldest allowed app version |
+| `getLocations` | `GET /districts/{slug}/locations` | none | Towns and villages of a district |
+| `register` | `POST /auth/register` | none | Duplicates: 409 with `emailTaken`, `phoneTaken`, `companyNameTaken` |
+| `login` | `POST /auth/login` | none | 401 `invalidCredentials`, 403 `blocked`, 429 `tooManyAttempts` |
+| `logout` | `POST /auth/logout` | user | Also stops push messages to this phone |
+| `requestPasswordReset` | `POST /auth/password-reset` | none | Same answer whether or not the account exists. The link opens the website. |
+| `getJobs` | `GET /jobs` | optional | Filters in `jobsQuerySchema`. `sort=distance` and `radiusKm` need `X-Position` (422 `position: positionRequired`). |
+| `getJobsMap` | `GET /jobs/map` | none | `north`, `south`, `east`, `west` and the same filters. Jobs without a position are left out. |
+| `getJob` | `GET /jobs/{id}` | optional | 404 when the job is no longer listed |
+| `getCompanies` | `GET /companies` | none | Companies that hire now |
+| `getCompany` | `GET /companies/{id}` | none | Its jobs: `GET /jobs?companyId=` |
+| `getWorkers` | `GET /workers` | none | Job seekers who show their profile |
+| `getWorker` | `GET /workers/{id}` | optional | `profile` is `null` when hidden, except for its owner |
+| `getSavedJobs` | `GET /me/saved-jobs` | user | Closed jobs stay, with `open: false` |
+| `saveJob` | `PUT /me/saved-jobs/{jobId}` | user | Repeating it changes nothing |
+| `unsaveJob` | `DELETE /me/saved-jobs/{jobId}` | user | Repeating it changes nothing |
+| `apply` | `POST /jobs/{id}/applications` | seeker | Sends the current CV. Applying again returns the first application with 200. 404 `jobUnavailable`, 422 `resumeRequired` (in `form`). |
+| `getMyApplications` | `GET /me/applications` | seeker | |
+| `getMe` | `GET /me` | user | Account, CV, work profile, unread counts |
+| `updateMe` | `PATCH /me` | user | Changes only the fields sent |
+| `deleteMe` | `DELETE /me` | user | JSON body with `confirm` and `password`. 403 `deleteNotAllowed` for admins. |
+| `saveWorkerProfile` | `PUT /me/worker-profile` | seeker | Replaces the whole profile, and saves name and phone |
+| `setAvatar` | `PUT /me/avatar` | user | `uploadId: null` removes it |
+| `setResume` | `PUT /me/resume` | seeker | `uploadId: null` removes it |
+| `changePassword` | `PUT /me/password` | user | Logs out every other device |
+| `getOffers` | `GET /me/offers` | seeker | Marks the returned offers as seen, so do not load it in advance |
+| `replyToOffer` | `POST /me/offers/{id}/reply` | seeker | 409 `offerClosed` when already answered |
+| `getMyReviews` | `GET /me/reviews` | user | Received, written, and still to write |
+| `createReview` | `POST /reviews` | user | 403 `notParticipant` or `selfReview`, 409 `notCompleted` or `alreadyReviewed` |
+| `getSessions` | `GET /me/sessions` | user | Devices where the user is logged in |
+| `deleteSession` | `DELETE /me/sessions/{id}` | user | |
+| `setPushToken` | `PUT /me/push-token` | user | Send after login and whenever the token or language changes |
+| `getNotifications` | `GET /me/notifications` | user | The app writes the texts from `type` |
+| `readNotifications` | `POST /me/notifications/read` | user | `{ "ids": [...] }` or `{ "all": true }` |
+| `createUpload` | `POST /uploads` | user | See below |
+| `completeUpload` | `POST /uploads/{id}/complete` | user | Checks the real file: 422 `form: imageType` or `resumeType`, 413 if too large |
+| `getResumeFile` | `GET /resumes/{id}` | user | The file itself, not JSON. 404 for everyone it was not sent to. |
+| `createReport` | `POST /reports` | user | Repeating it changes nothing |
+
+Employer endpoints come in a later version. Admin stays on the website.
+
+**Sending a file:** call `createUpload`, send the file to the `url` it returns with that `method` and those `headers`, call `completeUpload`, then use the id as `uploadId` (`setAvatar`, `setResume`) or in `portfolioUploadIds` (`saveWorkerProfile`). An unusable id gives 422 `uploadInvalid`. Images: JPEG, PNG or WebP up to 3 MB. CVs: PDF, DOC or DOCX up to 5 MB.
+
+## Changing the contract
+
+Old app versions stay on phones for months, so within `v1`:
+
+1. **Allowed:** a new endpoint, a new optional request field, a new response field, a new notification type, a new error code or key.
+2. **Not allowed:** removing or renaming anything, changing a type, making a response field `null` that never was, making a request field required, making a check stricter.
+3. **A new value in any other fixed list** (job type, status, pay period) breaks old apps. Raise `minAppVersion` first, or make it part of `v2`.
+4. Each change is its own small PR, approved by the architect, with the schema, the example and this page together. Tests fail when they disagree.
+5. Database enums and the website's error keys must match the contract. `apps/web/src/lib/__tests__/contracts.test.ts` checks this.

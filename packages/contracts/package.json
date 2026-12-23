@@ -1,0 +1,29 @@
+{
+  "name": "@baito/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./examples": "./src/examples/index.ts",
+    "./validation-rules": "./src/validation-rules.ts"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "eslint": "^9",
+    "typescript": "^5",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.0.3"
+  }
+}
