@@ -3,13 +3,11 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
-import { Prisma } from "@/generated/prisma/client";
 import { defaultLocale, hasLocale } from "@/i18n/config";
-import { APPLICATION_STATUSES, applyProblem, applySchema, type ApplyErrorKey } from "@/lib/applications";
+import { APPLICATION_STATUSES, applySchema, type ApplicationStatusValue, type ApplyErrorKey } from "@/lib/applications";
 import { getCurrentUser } from "@/lib/auth/session";
-import { db } from "@/lib/db";
-import { visible } from "@/lib/jobs";
 import { notifyNewApplication } from "@/lib/notify";
+import * as applications from "@/server/services/applications";
 
 export type ApplyState = { error?: ApplyErrorKey; applied?: boolean; message?: string } | undefined;
 
@@ -30,32 +28,17 @@ export async function applyToJob(jobId: string, _prev: ApplyState, formData: For
   const message = String(formData.get("message") ?? "");
   if (!parsed.success) return { error: "messageLong", message };
 
-  // Only jobs that are publicly listed right now accept applications
-  const job = await db.job.findFirst({ where: { id: jobId, ...visible(new Date()) }, select: { employmentType: true } });
-  if (!job) return { error: "jobUnavailable" };
-  const { resumeId } = await db.user.findUniqueOrThrow({ where: { id: user.id }, select: { resumeId: true } });
-  const problem = applyProblem(job, !!resumeId);
-  if (problem) return { error: problem, message };
-
-  let applicationId: string;
-  try {
-    const application = await db.application.create({
-      data: { jobId, userId: user.id, message: parsed.data.message, resumeId },
-      select: { id: true },
-    });
-    applicationId = application.id;
-  } catch (e) {
-    // Already applied (a double click or a retried request): not an error, nothing new is created
-    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
-      refresh();
-      return { applied: true };
-    }
-    throw e;
+  const result = await applications.applyToJob(user, jobId, parsed.data.message ?? null);
+  if (!result.ok) {
+    const error = result.fields?.form ?? "jobUnavailable";
+    // A job that is gone has no form left to keep the message in
+    return error === "jobUnavailable" ? { error } : { error, message };
   }
 
   // Only after the application is saved, and after the response: the job seeker never waits for the
   // email, and it never fails the application (errors are recorded and logged)
-  after(() => notifyNewApplication(applicationId));
+  const { id, created } = result.data;
+  if (created) after(() => notifyNewApplication(id));
   refresh();
   return { applied: true };
 }
@@ -67,11 +50,6 @@ export async function updateApplicationStatus(formData: FormData) {
   const status = String(formData.get("status") ?? "");
   if (!(APPLICATION_STATUSES as readonly string[]).includes(status)) return;
 
-  // The job's owner in the filter: other employers' applications cannot be changed.
-  // Once the job is completed, a hired worker stays hired: un-hiring them would take away their review of the employer
-  await db.application.updateMany({
-    where: { id: String(formData.get("id") ?? ""), job: { company: { ownerId: user.id } }, NOT: { status: "ACCEPTED", job: { status: "COMPLETED" } } },
-    data: { status: status as (typeof APPLICATION_STATUSES)[number] },
-  });
+  await applications.setApplicationStatus(user, String(formData.get("id") ?? ""), status as ApplicationStatusValue);
   refresh();
 }
