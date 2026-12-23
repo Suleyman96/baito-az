@@ -46,6 +46,8 @@ enum ApplicationStatus {
   REVIEWED
   ACCEPTED
   REJECTED
+  /// Set by the job seeker. The row is kept, without its CV, and used again if they apply again
+  WITHDRAWN
 }
 
 /// Where a job's map point comes from (picked by src/lib/geo.ts)
@@ -344,6 +346,7 @@ model Application {
   message   String?           @db.Text
   status    ApplicationStatus @default(NEW)
   /// The CV as it was when the seeker applied; later replacements do not change what the employer received
+  /// Empty once the application is withdrawn
   resume    Resume?           @relation(fields: [resumeId], references: [id], onDelete: SetNull)
   resumeId  String?
   notifications Notification[]
@@ -414,6 +417,8 @@ enum NotificationType {
   NEW_APPLICATION
   /// To the job seeker: the employer answered their application
   APPLICATION_STATUS
+  /// To the employer: the job seeker withdrew their application
+  APPLICATION_WITHDRAWN
   /// To the job seeker: an employer sent an offer
   NEW_OFFER
   /// To the employer: the job seeker answered their offer
