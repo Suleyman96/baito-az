@@ -53,6 +53,15 @@ function whatsappDigits(input: string): string | null {
   return match ? match[1] : null;
 }
 
+/** The first part of a link's path; "" when there is none or its percent codes are broken */
+function firstPathSegment(url: URL): string {
+  try {
+    return decodeURIComponent(url.pathname.split("/").filter(Boolean)[0] ?? "");
+  } catch {
+    return "";
+  }
+}
+
 /** The stored value for what was typed: "" → null (not given), undefined → not valid */
 export function normalizeSocial(kind: SocialKind, raw: string): string | null | undefined {
   const input = raw.trim();
@@ -61,7 +70,7 @@ export function normalizeSocial(kind: SocialKind, raw: string): string | null | 
   const looksLikeLink = /^https?:\/\//i.test(input) || HOSTS[kind].some((h) => input.toLowerCase().replace(/^(www|m|api|web)\./, "").startsWith(`${h}/`));
   const url = looksLikeLink ? asUrl(kind, input) : null;
   if (looksLikeLink && !url) return undefined;
-  const firstSegment = url ? decodeURIComponent(url.pathname.split("/").filter(Boolean)[0] ?? "") : "";
+  const firstSegment = url ? firstPathSegment(url) : "";
 
   switch (kind) {
     case "whatsapp": {
