@@ -6,9 +6,9 @@ import { usePathname } from "next/navigation";
 export type NavItem = { href: string; label: string };
 
 const itemClass = (active: boolean, column: boolean) =>
-  `rounded-xl px-3 py-2.5 font-medium transition ${column ? "text-base" : "text-sm"} ${
-    active ? "bg-brand-soft text-brand-strong" : "text-muted hover:bg-surface-2 hover:text-foreground"
-  }`;
+  `flex min-h-11 items-center rounded-small px-3 transition focus-visible:outline-2 focus-visible:outline-accent ${column ? "text-base font-semibold" : "text-label"} ${
+    active ? "text-brand" : "text-foreground hover:text-brand"
+  } ${active && column ? "bg-brand-soft" : ""}`;
 
 /** Site sections. The current one is highlighted (the item whose path the URL starts with). */
 export function MainNav({ items, label, layout }: { items: NavItem[]; label: string; layout: "row" | "column" }) {
@@ -36,7 +36,7 @@ export function NavList({
           const active = isActive(item.href);
           return (
             <li key={item.href}>
-              <Link href={item.href} aria-current={active ? "page" : undefined} className={`block ${itemClass(active, column)}`}>
+              <Link href={item.href} aria-current={active ? "page" : undefined} className={itemClass(active, column)}>
                 {item.label}
               </Link>
             </li>

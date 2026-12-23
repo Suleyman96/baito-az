@@ -6,14 +6,15 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { districtName } from "@/lib/format";
 import { CurrentYear } from "./CurrentYear";
 import { Logo } from "./Logo";
+import { containerClass } from "./ui";
 
-const link = "text-on-footer transition hover:text-white hover:underline";
+const link = "flex min-h-11 items-center rounded-small transition hover:text-brand hover:underline focus-visible:outline-2 focus-visible:outline-accent sm:min-h-8 sm:w-fit";
 
 function Column({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <nav aria-label={title} className="space-y-3">
-      <p className="text-sm font-semibold text-white">{title}</p>
-      <ul className="space-y-2 text-sm">{children}</ul>
+    <nav aria-label={title} className="space-y-1.5">
+      <p className="text-label text-foreground">{title}</p>
+      <ul className="text-small">{children}</ul>
     </nav>
   );
 }
@@ -27,13 +28,12 @@ export function SiteFooter({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const [before, after] = f.copyright.split("{year}");
 
   return (
-    <footer className="bg-footer text-on-footer">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="grid gap-x-8 gap-y-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.6fr_repeat(4,1fr)]">
-          <div className="space-y-3 sm:col-span-2 lg:col-span-1 lg:max-w-xs">
-            <Logo onDark />
-            <p className="font-semibold text-white">{f.text}</p>
-            <p className="text-sm leading-relaxed">{f.tagline}</p>
+    <footer className="bg-token-surface-subtle text-muted">
+      <div className={containerClass}>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-7 py-9 lg:grid-cols-[1.6fr_repeat(4,1fr)]">
+          <div className="col-span-2 space-y-3 text-foreground lg:col-span-1 lg:max-w-64">
+            <Logo />
+            <p className="text-small text-muted">{f.tagline}</p>
           </div>
 
           <Column title={f.seekersTitle}>
@@ -43,8 +43,18 @@ export function SiteFooter({ lang, dict }: { lang: Locale; dict: Dictionary }) {
               </Link>
             </li>
             <li>
+              <Link href={`/${lang}/categories`} className={link}>
+                {dict.nav.categories}
+              </Link>
+            </li>
+            <li>
               <Link href={`/${lang}/workers`} className={link}>
                 {f.workers}
+              </Link>
+            </li>
+            <li>
+              <Link href={`/${lang}/companies`} className={link}>
+                {dict.nav.companies}
               </Link>
             </li>
             <li>
@@ -101,7 +111,7 @@ export function SiteFooter({ lang, dict }: { lang: Locale; dict: Dictionary }) {
               </li>
             ))}
             <li>
-              <Link href={`/${lang}/jobs`} className="font-semibold text-white hover:underline">
+              <Link href={`/${lang}/jobs`} className={`${link} font-bold text-foreground`}>
                 {/* Non-breaking space: the arrow never wraps alone onto a new line */}
                 {f.allDistricts}&nbsp;→
               </Link>
@@ -109,7 +119,7 @@ export function SiteFooter({ lang, dict }: { lang: Locale; dict: Dictionary }) {
           </Column>
         </div>
 
-        <p className="border-t border-white/10 py-5 text-xs text-on-footer">
+        <p className="border-t border-line py-5 text-small">
           {before}
           <CurrentYear />
           {after}

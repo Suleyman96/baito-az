@@ -40,7 +40,7 @@
   --warning-soft: var(--token-status-review-background);
   --info: var(--token-status-new-text);
   --info-soft: var(--token-status-new-background);
-  /* Page hero band (home, About, Jobs, Job seekers), its line-art pattern and the people-at-work drawings */
+  /* Page hero band (About, Job seekers, legal pages), its line-art pattern and the people-at-work drawings */
   --hero-top: var(--token-surface-subtle);
   --hero-bottom: var(--token-surface-selected);
   --hero-glow: color-mix(in srgb, var(--token-surface) 70%, transparent);
@@ -48,9 +48,6 @@
   --hero-figure: var(--token-border-control);
   --hero-figure-soft: var(--token-surface-muted);
   --hero-figure-accent: var(--token-border-subtle);
-  /* The footer is dark in both themes */
-  --footer: #0b1b33;
-  --on-footer: #b3bfd1;
   /* Logo (components/Logo.tsx) */
   --logo-bg: var(--token-action-primary);
   --logo-fg: var(--token-on-action-primary);
@@ -98,8 +95,6 @@
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
   --color-hero-figure: var(--hero-figure);
-  --color-footer: var(--footer);
-  --color-on-footer: var(--on-footer);
   /* Tailwind's own radius names, on the design's corners */
   --radius-lg: var(--radius-small);
   --radius-xl: var(--radius-control);
@@ -108,6 +103,11 @@
   /* Fonts are loaded in src/fonts. Japanese uses the system's Japanese font */
   --font-sans: var(--font-azerbaijani), var(--font-manrope), "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, system-ui, sans-serif;
   --font-heading: var(--font-sans);
+}
+
+/* Keyboard focus never stops under the sticky header or, on phones, the bottom tab bar */
+html {
+  scroll-padding-block: 5rem 6rem;
 }
 
 body {
@@ -235,7 +235,7 @@ h3:lang(ja) {
 }
 
 /*
- * Home hero background: a soft blue gradient with a repeating line-art pattern of everyday
+ * Page hero background: a soft blue gradient with a repeating line-art pattern of everyday
  * work (kitchen, construction, delivery, retail, farming, cleaning, warehouse, office).
  * The pattern is one 4 KB SVG tile used as a mask, so its color comes from --hero-line and follows
  * the theme. It fades out toward the work scenes at the bottom and is decorative only.
@@ -276,7 +276,7 @@ h3:lang(ja) {
 }
 
 /*
- * The people-at-work drawings along the bottom of the home hero (components/home/WorkScenes.tsx):
+ * The people-at-work drawings along the bottom of the page hero (components/home/WorkScenes.tsx):
  * soft fills, and small looping motions that stop when the user asks for reduced motion.
  */
 .work-scenes .ws-fill {
@@ -376,9 +376,4 @@ h3:lang(ja) {
     transform: translateX(-6px);
     opacity: 0;
   }
-}
-
-/* The logo on the dark footer, in both themes */
-.logo-on-dark {
-  --logo-domain: #8fb0ff;
 }

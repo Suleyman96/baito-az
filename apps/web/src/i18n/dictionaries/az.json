@@ -4,7 +4,7 @@
     "description": "Günlük, part-time və full-time işlər. İş axtaranlar və işəgötürənlər üçün."
   },
   "nav": {
-    "jobs": "Vakansiyalar",
+    "jobs": "İşlər",
     "login": "Daxil ol",
     "register": "Qeydiyyat",
     "postJob": "Elan yerləşdir",
@@ -20,44 +20,57 @@
     "applications": "Müraciətlər",
     "myApplications": "Müraciətlərim",
     "reviews": "Rəylər",
-    "workers": "İş axtaranlar",
+    "workers": "İşçilər",
     "myProfile": "İşçi profilim",
     "offersReceived": "İş təklifləri",
-    "offersSent": "Göndərilmiş təkliflər"
+    "offersSent": "Göndərilmiş təkliflər",
+    "tabs": "Alt menyu",
+    "tabDiscover": "Kəşf",
+    "tabApplications": "Müraciət",
+    "tabProfile": "Profil"
   },
   "home": {
-    "title": "Yaxınında günlük iş / işçi tap",
-    "subtitle": "Bir günlük işlər, həmçinin part-time və full-time vakansiyalar. İşçi lazımdırsa, elan yerləşdir.",
-    "searchPlaceholder": "Vəzifə və ya açar söz",
+    "title": "Nə axtarırsan?",
+    "searchPlaceholder": "Vəzifə, şirkət və ya rayon",
+    "searchExample": "Məsələn, ofisiant",
     "search": "Axtar",
     "allCategories": "Bütün kateqoriyalar",
     "allDistricts": "Bütün rayonlar",
     "allVillages": "Bütün kəndlər",
     "allTypes": "Bütün iş növləri",
     "allPayTypes": "Bütün ödəniş növləri",
-    "payMin": "Min AZN",
-    "payMax": "Max AZN",
-    "results": "{count} vakansiya tapıldı",
-    "noResults": "Bu filtrlərə uyğun vakansiya tapılmadı.",
+    "payMin": "Min ₼",
+    "payMax": "Maks ₼",
+    "results": "{count} elan",
+    "noResults": "Uyğun elan tapılmadı",
     "clear": "Filtrləri təmizlə",
     "loading": "Yüklənir…",
     "prev": "Əvvəlki",
     "next": "Növbəti",
     "moreFilters": "Ətraflı filtrlər",
-    "oneDayTitle": "Bu həftə günlük işlər",
-    "seeAll": "Hamısına bax",
-    "latest": "Son vakansiyalar",
-    "stats": "{jobs} aktiv vakansiya",
+    "oneDayTitle": "Bu həftə, bir günlük",
+    "seeAll": "Hamısı",
+    "latest": "Yeni elanlar",
     "removeFilter": "Filtri sil: {name}",
+    "oneDayEmpty": "Bu həftə bir günlük iş elanı yoxdur.",
+    "oneDayPost": "Bir günlük iş elanı yerləşdir",
+    "showAll": "Hamısını göstər",
+    "filters": "Filtrlər",
+    "filtersActive": "Filtrlər, seçilib: {count}",
+    "showResults": "Elanları göstər",
+    "typeLabel": "İş növü",
+    "anyType": "Hamısı",
+    "pages": "Səhifələr",
+    "latestEmpty": "Hələ elan yoxdur.",
+    "subtitle": "Bir günlük işlər, həmçinin part-time və full-time vakansiyalar. İşçi lazımdırsa, elan yerləşdir.",
+    "stats": "{jobs} aktiv vakansiya",
     "allJobs": "Bütün vakansiyalar",
-    "statsOneDay": "bu həftə {count} günlük iş",
-    "oneDayEmpty": "Bu həftə günlük iş elanı yoxdur.",
-    "oneDayPost": "Günlük iş elanı yerləşdir"
+    "statsOneDay": "bu həftə {count} günlük iş"
   },
   "jobType": {
-    "FULL_TIME": "Full-time",
-    "PART_TIME": "Part-time",
-    "ONE_DAY": "Günlük iş"
+    "FULL_TIME": "Tam ştat",
+    "PART_TIME": "Yarım ştat",
+    "ONE_DAY": "Bir günlük"
   },
   "categories": {
     "sales": "Satış və ticarət",
@@ -69,6 +82,18 @@
     "transport": "Nəqliyyat və sürücülük",
     "it": "İT və kompüter",
     "office": "Ofis işi",
+    "other": "Digər"
+  },
+  "categoriesShort": {
+    "sales": "Satış",
+    "service": "Xidmət",
+    "agriculture": "Kənd işləri",
+    "construction": "Tikinti",
+    "education": "Təhsil",
+    "healthcare": "Səhiyyə",
+    "transport": "Nəqliyyat",
+    "it": "İT",
+    "office": "Ofis",
     "other": "Digər"
   },
   "districts": {
@@ -85,14 +110,14 @@
       "MONTH": "/ ay",
       "DAY": "/ gün",
       "HOUR": "/ saat",
-      "JOB": "· bütün iş üçün"
+      "JOB": "/ iş"
     },
     "description": "İş haqqında",
     "employer": "İşəgötürən",
     "phone": "Telefon",
     "apply": "Müraciət et",
     "applySoon": "Onlayn müraciət tezliklə əlavə olunacaq. Hələlik telefonla əlaqə saxlayın.",
-    "back": "Bütün vakansiyalar",
+    "back": "Bütün elanlar",
     "notFound": "Vakansiya tapılmadı və ya artıq aktiv deyil.",
     "hours": "{hours} saat",
     "workers": "{count} nəfər lazımdır",
@@ -398,7 +423,7 @@
     }
   },
   "jobsPage": {
-    "title": "Bütün vakansiyalar",
+    "title": "Bütün elanlar",
     "subtitle": "Bütün şəhər və rayonlar üzrə aktiv elanlar."
   },
   "companies": {
@@ -554,7 +579,7 @@
   },
   "resume": {
     "title": "CV (rezüme)",
-    "hint": "PDF, DOC və ya DOCX, ən çox 5 MB. Full-time müraciət üçün lazımdır. Yalnız müraciət etdiyiniz işəgötürənlər görür.",
+    "hint": "PDF, DOC və ya DOCX, ən çox 5 MB. Tam ştat işə müraciət üçün lazımdır. Yalnız müraciət etdiyiniz işəgötürənlər görür.",
     "none": "Hələ CV yükləməmisiniz.",
     "upload": "CV yüklə",
     "replace": "CV-ni dəyiş",
@@ -567,7 +592,7 @@
       "resumeType": "Fayl PDF, DOC və ya DOCX olmalıdır.",
       "resumeTooLarge": "Fayl çox böyükdür (ən çox 5 MB).",
       "noFile": "Fayl seçin.",
-      "resumeRequired": "Full-time vakansiyaya müraciət üçün CV lazımdır."
+      "resumeRequired": "Tam ştat işə müraciət üçün CV lazımdır."
     }
   },
   "apply": {
@@ -579,7 +604,7 @@
     "withResume": "CV-niz əlavə olunacaq: {file}",
     "withoutResume": "CV-siz müraciət edəcəksiniz. İstəsəniz, əvvəlcə profilinizə CV yükləyin.",
     "uploadResume": "Profildə CV yüklə",
-    "resumeRequired": "Full-time vakansiyaya müraciət üçün CV lazımdır.",
+    "resumeRequired": "Tam ştat işə müraciət üçün CV lazımdır.",
     "success": "Müraciətiniz göndərildi! İşəgötürən sizinlə əlaqə saxlayacaq.",
     "already": "Bu vakansiyaya müraciət etmisiniz.",
     "appliedOn": "Müraciət tarixi: {date}",
@@ -590,7 +615,7 @@
       "messageLong": "Mesaj çox uzundur (ən çox 1000 simvol).",
       "jobUnavailable": "Bu vakansiya artıq aktiv deyil.",
       "seekersOnly": "Müraciət etmək üçün iş axtaran hesabı lazımdır.",
-      "resumeRequired": "Full-time vakansiyaya müraciət üçün CV lazımdır.",
+      "resumeRequired": "Tam ştat işə müraciət üçün CV lazımdır.",
       "resumeType": "Fayl PDF, DOC və ya DOCX olmalıdır.",
       "resumeTooLarge": "Fayl çox böyükdür (ən çox 5 MB)."
     }
@@ -764,7 +789,7 @@
     "availNow": "İndi hazırdır",
     "availWeekdays": "Həftə içi",
     "availWeekends": "Həftə sonu",
-    "payMax": "Maks. maaş, AZN",
+    "payMax": "Maks. maaş, ₼",
     "sortRelevance": "Uyğunluq",
     "sortRating": "Reytinq",
     "sortLabel": "Sırala",
@@ -795,14 +820,13 @@
     "negotiable": "Razılaşma yolu ilə"
   },
   "footer": {
-    "text": "İş axtaranlara fürsət, işəgötürənlərə doğru namizəd.",
-    "tagline": "Azərbaycanın şəhər və rayonlarında günlük iş və vakansiyalar.",
+    "tagline": "Azərbaycan üzrə yarım ştat və bir günlük işlər.",
     "seekersTitle": "İş axtaranlar",
-    "jobs": "Vakansiyalar",
-    "workers": "İş axtaranlar",
+    "jobs": "İşlər",
+    "workers": "İşçilər",
     "createProfile": "Profil yarat",
     "employersTitle": "İşəgötürənlər",
-    "postJob": "Vakansiya yerləşdir",
+    "postJob": "Elan yerləşdir",
     "findCandidates": "Namizəd axtar",
     "about": "Haqqımızda",
     "contact": "Əlaqə",
@@ -810,7 +834,8 @@
     "terms": "İstifadə qaydaları",
     "districts": "Rayonlar üzrə",
     "allDistricts": "Bütün şəhər və rayonlar",
-    "copyright": "© {year} Baito.az. Bütün hüquqlar qorunur."
+    "copyright": "© {year} Baito.az. Bütün hüquqlar qorunur.",
+    "text": "İş axtaranlara fürsət, işəgötürənlərə doğru namizəd."
   },
   "social": {
     "title": "Sosial şəbəkələr",

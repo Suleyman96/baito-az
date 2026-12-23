@@ -9,12 +9,15 @@ import { MainNav, NavList, type NavItem } from "@/components/MainNav";
 import { Logo } from "@/components/Logo";
 import { MobileMenu } from "@/components/MobileMenu";
 import { SiteFooter } from "@/components/SiteFooter";
+import { TabBar } from "@/components/TabBar";
 import { THEME_SCRIPT, ThemeToggle } from "@/components/ThemeToggle";
+import { containerClass } from "@/components/ui";
 import { UserMenu } from "@/components/UserMenu";
 import { site } from "@/config/site";
 import { fontVariables } from "@/fonts";
-import { hasLocale, locales } from "@/i18n/config";
-import { getDictionary } from "@/i18n/dictionaries";
+import { hasLocale, locales, type Locale } from "@/i18n/config";
+import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
+import { getCurrentUser } from "@/lib/auth/session";
 import "./globals.css";
 
 export function generateStaticParams() {
@@ -36,16 +39,20 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   if (!hasLocale(lang)) notFound();
   const dict = getDictionary(lang);
   const sections: NavItem[] = [
-    { href: `/${lang}/about`, label: dict.nav.about },
     { href: `/${lang}/jobs`, label: dict.nav.jobs },
     { href: `/${lang}/workers`, label: dict.nav.workers },
     { href: `/${lang}/companies`, label: dict.nav.companies },
+  ];
+  // The phone menu has room for every section; on wide screens the other two are in the footer
+  const allSections: NavItem[] = [
+    ...sections,
     { href: `/${lang}/categories`, label: dict.nav.categories },
+    { href: `/${lang}/about`, label: dict.nav.about },
   ];
   // The highlighted item depends on the URL, known only at request time; the fallback is the same links unhighlighted
-  const nav = (layout: "row" | "column") => (
-    <Suspense fallback={<NavList items={sections} label={dict.nav.main} layout={layout} />}>
-      <MainNav items={sections} label={dict.nav.main} layout={layout} />
+  const nav = (items: NavItem[], layout: "row" | "column") => (
+    <Suspense fallback={<NavList items={items} label={dict.nav.main} layout={layout} />}>
+      <MainNav items={items} label={dict.nav.main} layout={layout} />
     </Suspense>
   );
 
@@ -56,29 +63,28 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         {/* Applies the saved theme before the first paint, so the page does not flash */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      {/* overflow-x-clip: the home page hero spans the full window width */}
+      {/* overflow-x-clip: the hero bands of some pages span the full window width */}
       <body className="flex min-h-full flex-col overflow-x-clip">
-        <header className="sticky top-0 z-30 border-b border-line bg-background/90 backdrop-blur">
-          {/* A bit wider than the page on large screens: it holds 5 section links and the account menu side by side */}
-          <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 xl:max-w-7xl">
+        <header className="sticky top-0 z-30 bg-background/95 backdrop-blur">
+          <div className={`${containerClass} relative flex h-17 items-center justify-between gap-1 sm:gap-3 lg:h-19`}>
             <div className="flex items-center gap-4 xl:gap-6">
-              <Link href={`/${lang}`} aria-label={site.name} className="rounded-xl">
+              <Link href={`/${lang}`} aria-label={site.name} className="flex min-h-11 items-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
                 <Logo />
               </Link>
-              <div className="hidden xl:block">{nav("row")}</div>
+              <div className="hidden lg:block">{nav(sections, "row")}</div>
             </div>
-            <div className="flex items-center gap-3">
-              <div className="hidden xl:flex">
-                <Suspense>
-                  <UserMenu lang={lang} dict={dict} layout="row" />
-                </Suspense>
-              </div>
+            <div className="flex items-center gap-1 sm:gap-2">
               <ThemeToggle label={dict.nav.theme} />
               <Suspense>
                 <LanguageSwitcher current={lang} label={dict.nav.language} />
               </Suspense>
+              <div className="hidden lg:flex">
+                <Suspense>
+                  <UserMenu lang={lang} dict={dict} layout="row" />
+                </Suspense>
+              </div>
               <MobileMenu label={dict.nav.menu}>
-                {nav("column")}
+                {nav(allSections, "column")}
                 <hr className="my-3 border-line" />
                 <Suspense>
                   <UserMenu lang={lang} dict={dict} layout="column" />
@@ -87,7 +93,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
             </div>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
+        <main className={`${containerClass} flex-1 py-6`}>
           <Suspense>
             <EmailReminder lang={lang} t={dict.account} />
           </Suspense>
@@ -96,7 +102,18 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           </ErrorTextsProvider>
         </main>
         <SiteFooter lang={lang} dict={dict} />
+        <Suspense>
+          <SeekerTabBar lang={lang} dict={dict} />
+        </Suspense>
       </body>
     </html>
   );
+}
+
+/** The phone tab bar is for people looking for work: visitors and job seekers. Employers and admins use the menu. */
+async function SeekerTabBar({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+  const user = await getCurrentUser();
+  if (user && user.role !== "SEEKER") return null;
+  const { tabs, tabDiscover, tabApplications, tabProfile } = dict.nav;
+  return <TabBar lang={lang} label={tabs} labels={{ discover: tabDiscover, applications: tabApplications, profile: tabProfile }} />;
 }
