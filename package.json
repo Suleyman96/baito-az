@@ -13,6 +13,8 @@
     "lint": "npm run lint --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
+    "test:integration": "npm run test:integration -w @baito/web",
+    "test:e2e": "npm run test:e2e -w @baito/web",
     "db:migrate": "npm run db:migrate -w @baito/web",
     "db:seed": "npm run db:seed -w @baito/web"
   },

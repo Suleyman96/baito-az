@@ -1,0 +1,128 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { db } from "@/lib/db";
+import { closeJob, closeOwnJob, completeOwnJob, createJob as postJob, reactivateJob, reopenOwnJob, reviewJob, updateJob } from "@/lib/job-actions";
+import { getActiveJob } from "@/lib/jobs";
+import { categoryAndPlace, createAdmin, createEmployer, createJob, createSeeker, jobNow } from "./data";
+import { actAs, form, redirectOf } from "./request";
+
+let employer: Awaited<ReturnType<typeof createEmployer>>;
+let other: Awaited<ReturnType<typeof createEmployer>>;
+let edited: FormData;
+
+beforeEach(async () => {
+  [employer, other] = await Promise.all([createEmployer(), createEmployer()]);
+  const { categoryId, locationId } = await categoryAndPlace();
+  edited = form({
+    employmentType: "PART_TIME",
+    title: "Edited title",
+    description: "An edited description",
+    categoryId: String(categoryId),
+    locationId: String(locationId),
+    contactPhone: "050 123 45 67",
+  });
+});
+
+describe("who can post and edit a job", () => {
+  it("makes a new job wait for review", async () => {
+    await actAs(employer);
+    expect(await redirectOf(postJob(undefined, edited))).toBe("/en/my/jobs?created=1");
+    const job = await db.job.findFirstOrThrow({ where: { companyId: employer.companyId } });
+    expect(job.status).toBe("PENDING");
+    expect(await getActiveJob(job.id)).toBeNull();
+  });
+
+  it("lets the owner edit it, which takes it off the site until it is reviewed again", async () => {
+    const job = await createJob(employer);
+    expect(await getActiveJob(job.id)).not.toBeNull();
+    await actAs(employer);
+    expect(await redirectOf(updateJob(job.id, undefined, edited))).toBe("/en/my/jobs?updated=1");
+    expect(await jobNow(job)).toMatchObject({ title: "Edited title", status: "PENDING" });
+    expect(await getActiveJob(job.id)).toBeNull();
+  });
+
+  it("refuses everyone else", async () => {
+    const job = await createJob(employer);
+    const cases: [{ id: string } | null, string][] = [
+      [other, "/en/my/jobs"],
+      [await createSeeker(), "/en/jobs/new"],
+      [await createAdmin(), "/en/jobs/new"],
+      [null, `/en/login?next=${encodeURIComponent(`/en/jobs/${job.id}/edit`)}`],
+    ];
+    for (const [user, address] of cases) {
+      await actAs(user);
+      expect(await redirectOf(updateJob(job.id, undefined, edited))).toBe(address);
+    }
+    expect(await jobNow(job)).toEqual(job);
+  });
+
+  it("does not change a completed job", async () => {
+    const job = await createJob(employer, { status: "COMPLETED" });
+    await actAs(employer);
+    expect(await redirectOf(updateJob(job.id, undefined, edited))).toBe("/en/my/jobs");
+    expect(await jobNow(job)).toEqual(job);
+  });
+
+  it("does not remove an image of someone else's job", async () => {
+    const image = { data: new Uint8Array([1]), mimeType: "image/png", size: 1 };
+    const [mine, theirs] = await Promise.all([createJob(employer), createJob(other)]);
+    const [myImage, theirImage] = await Promise.all([mine, theirs].map((job) => db.image.create({ data: { ...image, jobId: job.id } })));
+    edited.append("removeImage", myImage.id);
+    edited.append("removeImage", theirImage.id);
+    await actAs(employer);
+    await redirectOf(updateJob(mine.id, undefined, edited));
+    expect(await db.image.findMany({ where: { id: { in: [myImage.id, theirImage.id] } }, select: { id: true } })).toEqual([{ id: theirImage.id }]);
+  });
+});
+
+describe("who can close, reopen, complete and reactivate a job", () => {
+  const actions = [
+    { name: "close", run: closeOwnJob, from: "ACTIVE", to: "CLOSED" },
+    // Back to review, so closing is not a way around an admin who took the job down
+    { name: "reopen", run: reopenOwnJob, from: "CLOSED", to: "PENDING" },
+    { name: "complete", run: completeOwnJob, from: "ACTIVE", to: "COMPLETED" },
+    { name: "reactivate", run: (data: FormData) => reactivateJob(undefined, data), from: "ARCHIVED", to: "ACTIVE" },
+  ] as const;
+
+  it.each(actions)("$name: only the owner", async ({ run, from, to }) => {
+    const job = await createJob(employer, { status: from });
+    await actAs(other);
+    await run(form({ id: job.id }));
+    expect((await jobNow(job)).status).toBe(from);
+
+    await actAs(await createSeeker());
+    expect(await redirectOf(run(form({ id: job.id })))).toBe("/en/jobs/new");
+    await actAs(null);
+    expect(await redirectOf(run(form({ id: job.id })))).toContain("/en/login");
+    expect((await jobNow(job)).status).toBe(from);
+
+    await actAs(employer);
+    await run(form({ id: job.id }));
+    expect((await jobNow(job)).status).toBe(to);
+  });
+
+  it.each(["PENDING", "REJECTED", "CLOSED"] as const)("does not let the owner publish a %s job without a review", async (status) => {
+    const job = await createJob(employer, { status });
+    await actAs(employer);
+    await reactivateJob(undefined, form({ id: job.id }));
+    expect((await jobNow(job)).status).toBe(status);
+  });
+});
+
+describe("admin decisions", () => {
+  it("only an admin approves, rejects or takes down a job", async () => {
+    const [pending, active] = await Promise.all([createJob(employer, { status: "PENDING" }), createJob(employer)]);
+    for (const user of [employer, await createSeeker(), null]) {
+      await actAs(user);
+      expect(await redirectOf(reviewJob(form({ id: pending.id, decision: "approve" })))).toBe("/en");
+      expect(await redirectOf(closeJob(form({ id: active.id })))).toBe("/en");
+    }
+    expect((await jobNow(pending)).status).toBe("PENDING");
+    expect((await jobNow(active)).status).toBe("ACTIVE");
+
+    await actAs(await createAdmin());
+    await reviewJob(form({ id: pending.id, decision: "approve" }));
+    await closeJob(form({ id: active.id }));
+    expect((await jobNow(pending)).status).toBe("ACTIVE");
+    expect((await jobNow(active)).status).toBe("CLOSED");
+  });
+});
