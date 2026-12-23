@@ -1,13 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { bakuMidnight, formatRelativeDate, formatSalary, formatWorkStart, t } from "../format";
+import az from "@/i18n/dictionaries/az.json";
+import ru from "@/i18n/dictionaries/ru.json";
+import { bakuMidnight, formatPlace, formatRelativeDate, formatSalary, formatWorkStart, t } from "../format";
 
 const labels = { negotiable: "Negotiable", from: "From {min} {currency}", upTo: "Up to {max} {currency}" };
 
 describe("formatSalary", () => {
-  it("formats a range", () => expect(formatSalary(400, 600, labels, "en")).toBe("400–600 AZN"));
-  it("formats a lower bound only", () => expect(formatSalary(500, null, labels, "en")).toBe("From 500 AZN"));
-  it("formats an upper bound only", () => expect(formatSalary(null, 300, labels, "en")).toBe("Up to 300 AZN"));
+  it("formats a range", () => expect(formatSalary(400, 600, labels, "en")).toBe("400–600 ₼"));
+  it("formats a lower bound only", () => expect(formatSalary(500, null, labels, "en")).toBe("From 500 ₼"));
+  it("formats an upper bound only", () => expect(formatSalary(null, 300, labels, "en")).toBe("Up to 300 ₼"));
   it("falls back to negotiable", () => expect(formatSalary(null, null, labels, "en")).toBe("Negotiable"));
+});
+
+describe("formatPlace", () => {
+  const place = (name: string) => ({ name, district: { slug: "zaqatala" } });
+  it("adds the district to a village", () => expect(formatPlace(place("Car"), az)).toBe("Car, Zaqatala"));
+  it("shows the district's own town once, in the page's language", () => {
+    expect(formatPlace(place("Zaqatala şəhəri"), az)).toBe("Zaqatala şəhəri");
+    expect(formatPlace(place("Zaqatala şəhəri"), ru)).toBe(ru.districts.zaqatala);
+  });
 });
 
 describe("t", () => {

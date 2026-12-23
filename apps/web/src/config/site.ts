@@ -3,7 +3,8 @@ import { regions } from "./regions";
 // District-specific settings. Change these to adapt the site to another district.
 export const site = {
   name: "Baito.az",
-  currency: "AZN",
+  /** Shown next to every amount, through src/lib/format.ts */
+  currency: "₼",
   categories: [
     "sales",
     "service",
