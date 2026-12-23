@@ -1,0 +1,77 @@
+import { radius, spacing } from "@baito/tokens";
+import { Pressable, StyleSheet, View } from "react-native";
+
+import { useStrings } from "@/i18n";
+import { describeJob, formatDate, formatDistance } from "@/jobs/format-job";
+import type { Job } from "@/jobs/types";
+import { useTheme } from "@/theme/theme";
+
+import { Icon } from "./icon";
+import { Pay } from "./pay";
+import { SaveButton } from "./save-button";
+import { Text } from "./text";
+
+type JobRowProps = {
+  job: Job;
+  onPress: () => void;
+};
+
+/** One line of a downward list */
+export function JobRow({ job, onPress }: JobRowProps) {
+  const strings = useStrings();
+  const { colors, category } = useTheme();
+  const tint = category(job.category);
+  const date = job.date ? formatDate(job.date, strings) : null;
+
+  return (
+    <View style={[styles.row, { borderBottomColor: colors.borderSubtle }]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={describeJob(job, strings)}
+        onPress={onPress}
+        style={({ pressed }) => [styles.main, pressed && styles.pressed]}
+      >
+        <View style={[styles.tile, { backgroundColor: tint.background }]}>
+          {date ? (
+            <>
+              <Text variant="title" style={{ color: tint.foreground }} maxFontSizeMultiplier={1.2}>
+                {date.day}
+              </Text>
+              <Text variant="caption" style={{ color: tint.foreground }} maxFontSizeMultiplier={1.2}>
+                {date.monthShort}
+              </Text>
+            </>
+          ) : (
+            <Icon category={job.category} size={26} color={tint.foreground} />
+          )}
+        </View>
+        <View style={styles.details}>
+          <Text variant="bodyStrong">{job.title}</Text>
+          <Text variant="small" color="textSecondary">{`${job.company} · ${job.place}`}</Text>
+          <View style={styles.payLine}>
+            <Pay job={job} variant="label" />
+            {job.distanceKm !== undefined && (
+              <Text variant="small" weight="600" color="textPlace">
+                {`· ${formatDistance(job, strings)}`}
+              </Text>
+            )}
+          </View>
+        </View>
+      </Pressable>
+      <View style={styles.save}>
+        <SaveButton jobId={job.id} />
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", paddingVertical: spacing.md, borderBottomWidth: 1 },
+  main: { flex: 1, flexDirection: "row", gap: 14 },
+  pressed: { opacity: 0.6 },
+  tile: { width: 48, height: 54, borderRadius: radius.control, alignItems: "center", justifyContent: "center" },
+  details: { flex: 1, minWidth: 0, gap: 3 },
+  // The heart's touch area reaches past the margin, so the heart itself lines up with the page edge
+  save: { marginRight: -11 },
+  payLine: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", gap: spacing.xxs, marginTop: spacing.xxs },
+});
