@@ -1,10 +1,12 @@
 import { Eye, EyeOff } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AvatarForm } from "@/components/auth/AvatarForm";
 import { PageHeader } from "@/components/PageHeader";
-import { JobGridSkeleton } from "@/components/Skeletons";
+import { PanelsSkeleton } from "@/components/Skeletons";
+import { linkClass, noticeClass, pageClass } from "@/components/ui";
 import { WorkerProfileForm } from "@/components/WorkerProfileForm";
 import { pickerOptions, professionGroups, skillGroups } from "@/config/professions";
 import type { Locale } from "@/i18n/config";
@@ -18,14 +20,18 @@ import { SOCIAL_KINDS, socialInputValue, socialSelect } from "@/lib/social-links
 import { getOwnWorkerProfile } from "@/lib/worker-directory";
 import { NEGOTIABLE } from "@/lib/worker-profile";
 
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: getDictionary(await getLocale()).workerProfile.title };
+}
+
 export default async function MyProfilePage() {
   const lang = await getLocale();
   const dict = getDictionary(lang);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className={`${pageClass} mx-auto max-w-3xl`}>
       <PageHeader title={dict.workerProfile.title} subtitle={dict.workerProfile.subtitle} />
-      <Suspense fallback={<JobGridSkeleton label={dict.home.loading} />}>
+      <Suspense fallback={<PanelsSkeleton label={dict.home.loading} heading={false} />}>
         <Profile lang={lang} dict={dict} />
       </Suspense>
     </div>
@@ -79,14 +85,14 @@ async function Profile({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   };
 
   return (
-    <>
+    <div className="space-y-4">
       {profile && (
-        <div className={`flex flex-wrap items-center justify-between gap-3 rounded-xl p-3 text-sm ${profile.visible ? "bg-success-soft text-success" : "bg-surface-2 text-muted"}`}>
+        <div className={`${profile.visible ? noticeClass.success : noticeClass.info} flex flex-wrap items-center justify-between gap-x-4 py-1.5! max-sm:pt-3.5!`}>
           <span className="inline-flex items-center gap-2">
             {profile.visible ? <Eye className="size-4" aria-hidden /> : <EyeOff className="size-4" aria-hidden />}
             {profile.visible ? dict.workerProfile.visible : dict.workers.hiddenNote}
           </span>
-          <Link href={`/${lang}/workers/${user.id}`} className="font-semibold text-accent hover:underline">
+          <Link href={`/${lang}/workers/${user.id}`} className={linkClass}>
             {dict.workerProfile.viewPublic}
           </Link>
         </div>
@@ -103,6 +109,6 @@ async function Profile({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         portfolio={profile?.portfolio.map((i) => i.id) ?? []}
         today={dateInput(new Date())}
       />
-    </>
+    </div>
   );
 }

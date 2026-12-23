@@ -1,12 +1,13 @@
 import { FileText, Mail, MapPin } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ApplicationStatusBadge } from "@/components/ApplicationStatusBadge";
 import { Avatar } from "@/components/Avatar";
 import { PageHeader } from "@/components/PageHeader";
-import { JobGridSkeleton } from "@/components/Skeletons";
-import { buttonClass, inputClass } from "@/components/ui";
+import { PanelsSkeleton } from "@/components/Skeletons";
+import { buttonClass, EmptyState, Field, inputClass, linkClass, noticeClass, pageClass, titleLinkClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { getEmployerApplications, getSeekerApplications } from "@/lib/application-queries";
@@ -15,6 +16,10 @@ import { db } from "@/lib/db";
 import { mailer } from "@/lib/mailer";
 import { t } from "@/lib/format";
 
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: getDictionary(await getLocale()).nav.applications };
+}
+
 type SearchParams = PageProps<"/[lang]/my/applications">["searchParams"];
 
 export default async function ApplicationsPage({ searchParams }: PageProps<"/[lang]/my/applications">) {
@@ -22,7 +27,7 @@ export default async function ApplicationsPage({ searchParams }: PageProps<"/[la
   const dict = getDictionary(lang);
 
   return (
-    <Suspense fallback={<JobGridSkeleton label={dict.home.loading} />}>
+    <Suspense fallback={<PanelsSkeleton label={dict.home.loading} />}>
       <Applications lang={lang} dict={dict} searchParams={searchParams} />
     </Suspense>
   );
@@ -37,38 +42,36 @@ async function Applications({ lang, dict, searchParams }: { lang: Locale; dict: 
 }
 
 const date = (lang: Locale, d: Date) => new Intl.DateTimeFormat(lang, { timeZone: "Asia/Baku", dateStyle: "medium" }).format(d);
-const empty = "rounded-2xl border border-dashed border-line-strong p-10 text-center";
 
 async function SeekerApplications({ lang, dict, userId }: { lang: Locale; dict: Dictionary; userId: string }) {
   const a = dict.applications;
   const applications = await getSeekerApplications(userId);
 
   return (
-    <div className="space-y-6">
+    <div className={pageClass}>
       <PageHeader title={a.titleSeeker} />
       {applications.length === 0 ? (
-        <div className={empty}>
-          <p className="text-muted">{a.emptySeeker}</p>
-          <Link href={`/${lang}/jobs`} className={`${buttonClass.primary} mt-4`}>
+        <EmptyState text={a.emptySeeker}>
+          <Link href={`/${lang}/jobs`} className={buttonClass.primary}>
             {a.browse}
           </Link>
-        </div>
+        </EmptyState>
       ) : (
-        <ul className="space-y-3">
+        <ul className="divide-y divide-line border-y border-line">
           {applications.map((app) => (
-            <li key={app.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4">
-              <div className="min-w-0">
+            <li key={app.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4">
+              <div className="min-w-0 flex-1 basis-60">
                 {app.job.status === "ACTIVE" ? (
-                  <Link href={`/${lang}/jobs/${app.job.id}`} className="font-heading text-lg font-bold hover:text-accent">
+                  <Link href={`/${lang}/jobs/${app.job.id}`} className={`${titleLinkClass} break-words text-body-strong`}>
                     {app.job.title}
                   </Link>
                 ) : (
-                  <p className="font-heading text-lg font-bold">
+                  <p className="break-words text-body-strong">
                     {app.job.title}{" "}
-                    <span className="text-sm font-normal text-muted">· {app.job.status === "COMPLETED" ? a.jobCompleted : a.jobClosed}</span>
+                    <span className="text-small font-medium text-muted">· {app.job.status === "COMPLETED" ? a.jobCompleted : a.jobClosed}</span>
                   </p>
                 )}
-                <p className="text-sm text-muted">
+                <p className="mt-0.5 text-small text-muted">
                   {app.job.company.name} · {t(a.appliedOn, { date: date(lang, app.createdAt) })}
                   {app.resume && (
                     <span className="ml-2 inline-flex items-center gap-1">
@@ -86,7 +89,7 @@ async function SeekerApplications({ lang, dict, userId }: { lang: Locale; dict: 
               </div>
               <div className="flex items-center gap-3">
                 {app.job.status === "COMPLETED" && app.status === "ACCEPTED" && (
-                  <Link href={`/${lang}/my/reviews`} className="text-sm font-semibold text-accent hover:underline">
+                  <Link href={`/${lang}/my/reviews`} className={linkClass}>
                     {a.writeReview}
                   </Link>
                 )}
@@ -110,48 +113,49 @@ async function EmployerApplications({ lang, dict, userId, searchParams }: { lang
   ]);
 
   return (
-    <div className="space-y-6">
+    <div className={pageClass}>
       <PageHeader title={a.titleEmployer} subtitle={a.subtitleEmployer} />
       {!mailer.configured && (
-        <p className="flex items-start gap-2 rounded-xl bg-surface-2 p-3 text-sm text-muted">
+        <p className={`${noticeClass.info} flex items-start gap-2`}>
           <Mail className="mt-0.5 size-4 shrink-0" aria-hidden />
           {a.emailOff}
         </p>
       )}
       {jobs.length > 1 && (
         <form action={`/${lang}/my/applications`} className="flex flex-wrap items-end gap-2">
-          <label className="min-w-0 flex-1 space-y-1.5 sm:max-w-md">
-            <span className="text-sm font-semibold">{a.filterJob}</span>
-            <select name="job" defaultValue={jobId ?? ""} className={inputClass}>
-              <option value="">{a.allJobs}</option>
-              {jobs.map((j) => (
-                <option key={j.id} value={j.id}>
-                  {j.title}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button type="submit" className={buttonClass.secondary}>
+          <div className="min-w-0 flex-1 sm:max-w-md">
+            <Field label={a.filterJob}>
+              <select name="job" defaultValue={jobId ?? ""} className={inputClass}>
+                <option value="">{a.allJobs}</option>
+                {jobs.map((j) => (
+                  <option key={j.id} value={j.id}>
+                    {j.title}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </div>
+          <button type="submit" className={`${buttonClass.secondary} min-h-13`}>
             {a.filter}
           </button>
         </form>
       )}
       {applications.length === 0 ? (
-        <p className={`${empty} text-muted`}>{a.emptyEmployer}</p>
+        <EmptyState text={a.emptyEmployer} />
       ) : (
-        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+        <ul className="divide-y divide-line border-y border-line">
           {applications.map((app) => {
             const unseen = !app.notifications[0]?.readAt;
             return (
               <li key={app.id}>
-                <Link href={`/${lang}/my/applications/${app.id}`} className={`flex flex-wrap items-center gap-3 p-4 hover:bg-surface-2 ${unseen ? "bg-accent-tint" : ""}`}>
+                <Link href={`/${lang}/my/applications/${app.id}`} className={`group -mx-3 flex flex-wrap items-center gap-x-3.5 gap-y-2 rounded-control px-3 py-4 transition hover:bg-token-surface-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${unseen ? "bg-accent-tint" : ""}`}>
                   <Avatar name={app.user.name} imageId={app.user.avatarId} size="md" />
-                  <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-2 font-semibold">
+                  <span className="min-w-0 flex-1 basis-40">
+                    <span className="flex flex-wrap items-center gap-2 text-body-strong group-hover:text-brand">
                       {app.user.name}
-                      {unseen && <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold text-on-brand">{a.new}</span>}
+                      {unseen && <span className="rounded-small bg-brand px-2.5 py-1 text-[13px] font-bold leading-4 text-on-brand">{a.new}</span>}
                     </span>
-                    <span className="block truncate text-sm text-muted">
+                    <span className="block text-small text-muted">
                       {app.job.title} · {date(lang, app.createdAt)}
                       {app.resumeId && " · CV"}
                     </span>

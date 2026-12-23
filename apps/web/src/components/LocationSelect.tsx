@@ -25,6 +25,8 @@ export function LocationSelect({
   labels,
   className,
   villageName = "location",
+  invalid = false,
+  describedBy,
 }: {
   districts: District[];
   district?: string;
@@ -36,6 +38,9 @@ export function LocationSelect({
   className: string;
   /** Form field name of the village select */
   villageName?: string;
+  /** The village has an error; `describedBy` is the id of its message */
+  invalid?: boolean;
+  describedBy?: string;
 }) {
   const [district, setDistrict] = useState(initialDistrict ?? "");
   const [village, setVillage] = useState(location ? String(location) : "");
@@ -114,7 +119,8 @@ export function LocationSelect({
         onChange={(e) => setVillage(e.target.value)}
         onFocus={() => failed && load(failed)}
         aria-label={labels.allVillages}
-        aria-invalid={!!failed || undefined}
+        aria-invalid={!!failed || invalid || undefined}
+        aria-describedby={describedBy}
         aria-busy={loading}
         disabled={loading}
         className={className}

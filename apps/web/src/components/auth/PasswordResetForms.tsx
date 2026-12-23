@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { buttonClass, Field, inputClass } from "@/components/ui";
+import { buttonClass, Field, inputClass, linkClass, noticeClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { requestPasswordReset, resetPassword } from "@/lib/auth/password-reset-actions";
@@ -13,8 +13,8 @@ type Texts = { t: Dictionary["passwordReset"]; auth: Dictionary["auth"]; checks:
 
 function BackToLogin({ lang, t }: { lang: Locale; t: Texts["t"] }) {
   return (
-    <p className="text-center text-sm">
-      <Link href={`/${lang}/login`} className="font-medium text-accent hover:underline">
+    <p className="text-center">
+      <Link href={`/${lang}/login`} className={linkClass}>
         {t.backToLogin}
       </Link>
     </p>
@@ -29,7 +29,7 @@ export function ForgotPasswordForm({ lang, minutes, t, auth, checks }: { lang: L
   if (state?.sent) {
     return (
       <div className="space-y-4">
-        <p role="status" className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
+        <p role="status" className={noticeClass.success}>
           {t.sentText.replace("{email}", state.email).replace("{minutes}", String(minutes))}
         </p>
         <BackToLogin lang={lang} t={t} />
@@ -37,11 +37,19 @@ export function ForgotPasswordForm({ lang, minutes, t, auth, checks }: { lang: L
     );
   }
 
-  const error = live.error("email", state?.error ? auth.errors[state.error] : undefined);
+  const serverError = state?.error ? auth.errors[state.error] : undefined;
+  // Too many requests is about the form, not about what was typed in the field
+  const formError = state?.error === "tooManyRequests" ? serverError : undefined;
+  const error = live.error("email", formError ? undefined : serverError);
   return (
-    <form action={action} className="space-y-4" {...live.formProps}>
+    <form action={action} className="space-y-5" {...live.formProps}>
       <input type="hidden" name="lang" value={lang} />
-      <p className="text-sm text-muted">{t.forgotText}</p>
+      <p className="text-small text-muted">{t.forgotText}</p>
+      {formError && (
+        <p role="alert" className={noticeClass.error}>
+          {formError}
+        </p>
+      )}
       <Field label={auth.email} error={error} required>
         <input
           name="email"
@@ -60,7 +68,7 @@ export function ForgotPasswordForm({ lang, minutes, t, auth, checks }: { lang: L
       <button type="submit" disabled={pending} className={`${buttonClass.primary} w-full`}>
         {t.submitRequest}
       </button>
-      <p className="text-sm text-muted">{t.phoneOnly}</p>
+      <p className="text-small text-muted">{t.phoneOnly}</p>
       <BackToLogin lang={lang} t={t} />
     </form>
   );
@@ -70,7 +78,7 @@ export function ForgotPasswordForm({ lang, minutes, t, auth, checks }: { lang: L
 export function InvalidResetLink({ lang, t }: { lang: Locale; t: Texts["t"] }) {
   return (
     <div className="space-y-4">
-      <p role="alert" className="rounded-lg bg-error-soft px-3 py-2 text-sm text-error">
+      <p role="alert" className={noticeClass.error}>
         <strong className="block">{t.invalidTitle}</strong>
         {t.invalidText}
       </p>
@@ -91,10 +99,10 @@ export function ResetPasswordForm({ lang, token, t, auth, checks }: { lang: Loca
 
   const error = live.error("password", state?.error ? auth.errors[state.error] : undefined);
   return (
-    <form action={action} className="space-y-4" {...live.formProps}>
+    <form action={action} className="space-y-5" {...live.formProps}>
       <input type="hidden" name="lang" value={lang} />
       <input type="hidden" name="token" value={token} />
-      <p className="text-sm text-muted">{t.resetText}</p>
+      <p className="text-small text-muted">{t.resetText}</p>
       <Field label={t.newPassword} hint={auth.passwordHint} error={error} required>
         <input
           name="password"
@@ -104,6 +112,7 @@ export function ResetPasswordForm({ lang, token, t, auth, checks }: { lang: Loca
           minLength={8}
           data-check="password"
           data-error={auth.passwordHint}
+          data-error-long={auth.errors.passwordLong}
           aria-invalid={!!error}
           className={inputClass}
         />

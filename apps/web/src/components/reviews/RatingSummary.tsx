@@ -8,7 +8,7 @@ export function RatingSummary({ summary, dict, size = "sm" }: { summary: { avera
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
       <Stars rating={summary.average} size={size} />
-      <span className={`font-semibold ${size === "md" ? "text-lg" : "text-sm"}`}>{summary.average.toFixed(1)}</span>
+      <span className={`font-bold ${size === "md" ? "text-lg" : "text-sm"}`}>{summary.average.toFixed(1)}</span>
       <span className="text-sm text-muted">· {t(dict.reviews.count, { count: summary.count })}</span>
     </span>
   );

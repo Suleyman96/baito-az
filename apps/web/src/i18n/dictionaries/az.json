@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Baito.az — günlük iş və vakansiyalar",
-    "description": "Günlük, part-time və full-time işlər. İş axtaranlar və işəgötürənlər üçün."
+    "title": "Baito.az — bir günlük və yarım ştat iş elanları",
+    "description": "Bir günlük, yarım ştat və tam ştat işlər. İş axtaranlar və işəgötürənlər üçün."
   },
   "nav": {
     "jobs": "İşlər",
@@ -47,7 +47,6 @@
     "loading": "Yüklənir…",
     "prev": "Əvvəlki",
     "next": "Növbəti",
-    "moreFilters": "Ətraflı filtrlər",
     "oneDayTitle": "Bu həftə, bir günlük",
     "seeAll": "Hamısı",
     "latest": "Yeni elanlar",
@@ -111,15 +110,17 @@
     "description": "İş haqqında",
     "employer": "İşəgötürən",
     "phone": "Telefon",
-    "apply": "Müraciət et",
-    "applySoon": "Onlayn müraciət tezliklə əlavə olunacaq. Hələlik telefonla əlaqə saxlayın.",
     "back": "Bütün elanlar",
-    "notFound": "Vakansiya tapılmadı və ya artıq aktiv deyil.",
+    "notFound": "Elan tapılmadı və ya artıq aktiv deyil.",
     "hours": "{hours} saat",
     "workers": "{count} nəfər lazımdır",
-    "workTime": "İş vaxtı",
     "new": "Yeni",
-    "workersShort": "{count} nəfər"
+    "workersShort": "{count} nəfər",
+    "requirements": "Tələblər",
+    "date": "Tarix",
+    "time": "Saat",
+    "needed": "Lazımdır",
+    "place": "Yer"
   },
   "auth": {
     "loginTitle": "Daxil ol",
@@ -136,9 +137,9 @@
     "companyHint": "Fərdi şəxssinizsə, boş saxlayın. Elanlarda adınız göstəriləcək.",
     "roleQuestion": "Siz kimsiniz?",
     "roleSeeker": "İş axtarıram",
-    "roleSeekerHint": "Vakansiyalara müraciət edin",
+    "roleSeekerHint": "İş elanlarına müraciət edin",
     "roleEmployer": "İşçi axtarıram",
-    "roleEmployerHint": "Vakansiya elanı yerləşdirin",
+    "roleEmployerHint": "İş elanı yerləşdirin",
     "submitLogin": "Daxil ol",
     "submitRegister": "Qeydiyyatdan keç",
     "noAccount": "Hesabınız yoxdur?",
@@ -174,7 +175,7 @@
       "termsRequired": "Davam etmək üçün İstifadə qaydalarını və Məxfilik siyasətini qəbul edin.",
       "nameInvalid": "Ad yalnız hərflərdən ibarət olmalıdır (boşluq və defis ola bilər), ən azı 2 hərf.",
       "passwordWeak": "Şifrədə ən azı bir hərf və bir rəqəm olmalıdır.",
-      "passwordLong": "Şifrə çox uzundur.",
+      "passwordLong": "Şifrə çox uzundur: ən çox 72 latın hərfi və ya rəqəm. Ə, ş, ğ kimi hərflər iki simvol sayılır.",
       "companyNameInvalid": "Adda yalnız hərf, rəqəm və . , & « » ( ) - / № kimi işarələr ola bilər."
     }
   },
@@ -248,7 +249,7 @@
         "Email və telefon nömrəniz hesabdan silinəcək.",
         "Aldığınız müraciətlər və yazdığınız rəylər tarixçədə adınız olmadan qalacaq."
       ],
-      "password": "Cari parolunuz",
+      "password": "Hazırkı şifrəniz",
       "confirm": "Bəli, profilimi birdəfəlik silmək istəyirəm.",
       "cancel": "Ləğv et",
       "submit": "Profili birdəfəlik sil",
@@ -277,14 +278,14 @@
     "location": "Rayon və kənd",
     "chooseDistrict": "Rayon seçin",
     "chooseVillage": "Kənd və ya şəhər seçin",
-    "salaryMin": "Maaş (min), AZN",
-    "salaryMax": "Maaş (max), AZN",
+    "salaryMin": "Maaş (min), ₼",
+    "salaryMax": "Maaş (maks), ₼",
     "salaryHint": "Boş saxlasanız, «Razılaşma yolu ilə» yazılacaq. Qəpik də yaza bilərsiniz: 3,50",
     "workDate": "Tarix",
     "startTime": "Başlama saatı",
     "durationHours": "Müddət (saat)",
     "workersNeeded": "Neçə nəfər lazımdır",
-    "payAmount": "Ödəniş, AZN",
+    "payAmount": "Ödəniş, ₼",
     "payType": "Ödəniş necə hesablanır",
     "payJob": "Bütün iş üçün",
     "payMonth": "Aylıq",
@@ -316,7 +317,9 @@
     },
     "monthlyNote": "Elanınız yerləşdirildiyi tarixdən etibarən 1 ay aktiv olacaq. Müddət bitdikdə avtomatik arxivə keçiriləcək.",
     "endDate": "Elanın bitmə tarixi (istəyə bağlı)",
-    "endDateNote": "Bitmə tarixi seçməsəniz, elan iş tarixindən 3 gün sonra avtomatik arxivə keçiriləcək."
+    "endDateNote": "Bitmə tarixi seçməsəniz, elan iş tarixindən 3 gün sonra avtomatik arxivə keçiriləcək.",
+    "whenTitle": "Nə vaxt",
+    "payTitle": "Ödəniş"
   },
   "myJobs": {
     "title": "Elanlarım",
@@ -372,7 +375,7 @@
     "overview": {
       "pending": "Yoxlama gözləyir",
       "active": "Saytda aktiv elanlar",
-      "oneDaySoon": "Bu gün və sabah günlük işlər",
+      "oneDaySoon": "Bu gün və sabah bir günlük işlər",
       "newUsers": "Son 7 gündə yeni istifadəçilər",
       "newSeekers": "{count} iş axtaran",
       "newEmployers": "{count} işəgötürən",
@@ -424,16 +427,14 @@
   },
   "companies": {
     "title": "Şirkətlər",
-    "subtitle": "Hazırda vakansiyası olan yerli işəgötürənlər.",
-    "jobCount": "{count} vakansiya",
-    "empty": "Hazırda aktiv vakansiyası olan şirkət yoxdur.",
-    "viewJobs": "Vakansiyalara bax",
+    "subtitle": "Hazırda iş elanı olan yerli işəgötürənlər.",
+    "jobCount": "{count} elan",
+    "empty": "Hazırda aktiv elanı olan şirkət yoxdur.",
     "about": "Şirkət haqqında",
     "noDescription": "Şirkət haqqında məlumat əlavə olunmayıb.",
-    "openJobs": "Aktiv vakansiyalar",
-    "noJobs": "Bu şirkətin hazırda aktiv vakansiyası yoxdur.",
+    "openJobs": "Aktiv elanlar",
+    "noJobs": "Bu şirkətin hazırda aktiv elanı yoxdur.",
     "back": "Bütün şirkətlər",
-    "hiresIn": "İşə götürür",
     "notFound": "Şirkət tapılmadı.",
     "location": "Ünvan",
     "openInMaps": "Google Maps-da aç",
@@ -442,13 +443,13 @@
   },
   "categoriesPage": {
     "title": "Kateqoriyalar",
-    "subtitle": "Sahəni seçin və həmin sahədəki bütün vakansiyalara baxın.",
-    "count": "{count} vakansiya",
-    "none": "Hələ vakansiya yoxdur"
+    "subtitle": "Sahəni seçin və həmin sahədəki bütün elanlara baxın.",
+    "count": "{count} elan",
+    "none": "Hələ elan yoxdur"
   },
   "about": {
     "title": "Baito.az haqqında",
-    "lead": "Baito.az — günlük, part-time və full-time işlərin tapılması, eləcə də uyğun işçi tapmaq üçün vakansiya platformasıdır.",
+    "lead": "Baito.az bir günlük, yarım ştat və tam ştat iş, eləcə də uyğun işçi tapmaq üçün elan platformasıdır.",
     "whoTitle": "Biz kimik?",
     "who": [
       "Baito.az Azərbaycan üçün onlayn iş platformasıdır. Məqsədimiz iş imkanlarını hər kəs üçün əlçatan etməkdir.",
@@ -460,16 +461,16 @@
     "offerLead": "Saytda hazırda bunlar var:",
     "offers": [
       {
-        "title": "Vakansiya yerləşdirmə",
-        "text": "İşəgötürənlər günlük, part-time və full-time elan yerləşdirir. Hər elan dərcdən əvvəl yoxlanılır."
+        "title": "Elan yerləşdirmə",
+        "text": "İşəgötürənlər bir günlük, yarım ştat və tam ştat iş elanları yerləşdirir. Hər elan dərcdən əvvəl yoxlanılır."
       },
       {
-        "title": "Vakansiya axtarışı",
+        "title": "İş axtarışı",
         "text": "Açar söz, rayon, kənd, kateqoriya, iş növü və maaşa görə filtrlər."
       },
       {
         "title": "Onlayn müraciət",
-        "text": "Sayt üzərindən müraciət edin, vəziyyətini profilinizdə izləyin. Full-time işlər üçün CV lazımdır."
+        "text": "Sayt üzərindən müraciət edin, vəziyyətini profilinizdə izləyin. Tam ştat işlər üçün CV lazımdır."
       },
       {
         "title": "İş axtaranlar bölməsi",
@@ -488,7 +489,7 @@
     "audiences": [
       {
         "title": "İş axtaranlar",
-        "text": "Günlük, part-time və ya daimi iş axtaranlar üçün."
+        "text": "Bir günlük, yarım ştat və ya tam ştat iş axtaranlar üçün."
       },
       {
         "title": "Şirkətlər",
@@ -511,7 +512,7 @@
       },
       {
         "title": "Rahat istifadə",
-        "text": "Vakansiyalara qeydiyyatsız baxmaq olar. Qeydiyyat üçün email və ya telefon kifayətdir."
+        "text": "Elanlara qeydiyyatsız baxmaq olar. Qeydiyyat üçün email və ya telefon kifayətdir."
       },
       {
         "title": "Qarşılıqlı etibar",
@@ -520,9 +521,9 @@
     ],
     "ctaSeekers": {
       "title": "İş axtarırsınız?",
-      "text": "Profil yaradın ki, işəgötürənlər sizi tapsın, və ya vakansiyalara baxın.",
+      "text": "Profil yaradın ki, işəgötürənlər sizi tapsın, və ya elanlara baxın.",
       "register": "Qeydiyyatdan keç",
-      "browse": "Vakansiyalara bax"
+      "browse": "Elanlara bax"
     },
     "ctaEmployers": {
       "title": "İşçi axtarırsınız?",
@@ -592,7 +593,6 @@
     }
   },
   "apply": {
-    "title": "Müraciət et",
     "messageLabel": "İşəgötürənə qısa mesaj (istəyə bağlı)",
     "messagePlaceholder": "Özünüz haqqında bir neçə söz, nə vaxt başlaya bilərsiniz…",
     "submit": "Müraciət et",
@@ -602,29 +602,29 @@
     "uploadResume": "Profildə CV yüklə",
     "resumeRequired": "Tam ştat işə müraciət üçün CV lazımdır.",
     "success": "Müraciətiniz göndərildi! İşəgötürən sizinlə əlaqə saxlayacaq.",
-    "already": "Bu vakansiyaya müraciət etmisiniz.",
+    "already": "Bu elana müraciət etmisiniz.",
     "appliedOn": "Müraciət tarixi: {date}",
     "seeAll": "Bütün müraciətlərim",
     "employerNote": "Müraciət etmək üçün iş axtaran hesabı lazımdır.",
-    "card": "Müraciət et",
     "errors": {
       "messageLong": "Mesaj çox uzundur (ən çox 1000 simvol).",
-      "jobUnavailable": "Bu vakansiya artıq aktiv deyil.",
+      "jobUnavailable": "Bu elan artıq aktiv deyil.",
       "seekersOnly": "Müraciət etmək üçün iş axtaran hesabı lazımdır.",
       "resumeRequired": "Tam ştat işə müraciət üçün CV lazımdır.",
       "resumeType": "Fayl PDF, DOC və ya DOCX olmalıdır.",
       "resumeTooLarge": "Fayl çox böyükdür (ən çox 5 MB)."
-    }
+    },
+    "sentStatus": "Müraciət göndərilib · Statusa bax"
   },
   "applications": {
     "titleSeeker": "Müraciətlərim",
     "titleEmployer": "Müraciətlər",
-    "subtitleEmployer": "Vakansiyalarınıza gələn müraciətlər.",
-    "emptySeeker": "Hələ heç bir vakansiyaya müraciət etməmisiniz.",
-    "browse": "Vakansiyalara bax",
+    "subtitleEmployer": "Elanlarınıza gələn müraciətlər.",
+    "emptySeeker": "Hələ heç bir elana müraciət etməmisiniz.",
+    "browse": "Elanlara bax",
     "emptyEmployer": "Hələ müraciət gəlməyib. Namizədlər müraciət edəndə burada görünəcək.",
-    "allJobs": "Bütün vakansiyalar",
-    "filterJob": "Vakansiya",
+    "allJobs": "Bütün elanlar",
+    "filterJob": "Elan",
     "filter": "Göstər",
     "new": "Yeni",
     "status": {
@@ -656,12 +656,12 @@
     "count": "{count} müraciət",
     "newCount": "{count} yeni",
     "memberSince": "Saytda: {date}",
-    "appliedFor": "Vakansiya",
+    "appliedFor": "Elan",
     "appliedOn": "Müraciət: {date}",
     "notFound": "Müraciət tapılmadı.",
     "emailOff": "Email bildirişləri hələ qoşulmayıb. Yeni müraciətlər burada «Yeni» nişanı ilə göstərilir.",
     "noApplications": "Müraciət yoxdur",
-    "jobClosed": "Vakansiya artıq aktiv deyil",
+    "jobClosed": "Elan artıq aktiv deyil",
     "writeReview": "Rəy yaz",
     "jobCompleted": "İş tamamlanıb",
     "viewProfile": "Profilə bax"
@@ -674,7 +674,7 @@
     "writtenTitle": "Yazdığım rəylər",
     "writtenEmpty": "Hələ rəy yazmamısınız.",
     "receivedTitle": "Haqqımda yazılan rəylər",
-    "forJob": "Vakansiya: {title}",
+    "forJob": "Elan: {title}",
     "rateLabel": "Qiymət",
     "star": "{count} ulduz",
     "commentLabel": "Şərh",
@@ -741,7 +741,7 @@
     "availability": "Hansı günlər işləyə bilərsiniz",
     "weekdays": "Həftə içi",
     "weekends": "Həftə sonu",
-    "expectedPay": "Gözlənilən maaş, AZN (istəyə bağlı)",
+    "expectedPay": "Gözlənilən maaş, ₼ (istəyə bağlı)",
     "payNegotiableNote": "Maaş işəgötürənlə razılaşma əsasında müəyyənləşdiriləcək.",
     "workplace": "İş yeri",
     "workplaceOptions": {
@@ -796,7 +796,6 @@
     "availableNow": "İndi hazırdır",
     "availableFrom": "{date} tarixindən",
     "completedJobs": "{count} tamamlanmış iş",
-    "viewProfile": "Profilə bax",
     "hiddenNote": "Profiliniz gizlidir və «İş axtaranlar» səhifəsində görünmür.",
     "noProfileYet": "Hələ işçi profili doldurmamısınız.",
     "fillProfile": "Profili doldur",
@@ -866,8 +865,8 @@
     "close": "Bağla",
     "siteTitle": "Sayt üzərindən iş təklifi",
     "siteHint": "Təklif şirkətinizin adı ilə gedəcək. İş axtaran onu «İş təklifləri» səhifəsində görüb cavab verəcək.",
-    "job": "Vakansiya (istəyə bağlı)",
-    "noJob": "Konkret vakansiya olmadan",
+    "job": "Elan (istəyə bağlı)",
+    "noJob": "Konkret elan olmadan",
     "message": "Mesaj",
     "messagePlaceholder": "Məsələn: Salam! Zaqatalada elektrik işi üçün sizinlə danışmaq istərdik.",
     "send": "Təklifi göndər",
@@ -893,7 +892,7 @@
       "DECLINED": "İmtina edildi"
     },
     "new": "Yeni",
-    "about": "Vakansiya: {title}",
+    "about": "Elan: {title}",
     "generalOffer": "Ümumi təklif",
     "replyLabel": "Cavabınız (istəyə bağlı)",
     "replyPlaceholder": "Məsələn: Maraqlıdır, ətraflı danışaq.",
@@ -911,7 +910,7 @@
       "employersOnly": "Yalnız işəgötürənlər iş təklifi göndərə bilər.",
       "ownProfile": "Öz profilinizə təklif göndərə bilməzsiniz.",
       "notAvailable": "Bu iş axtaran hazırda təklif qəbul etmir.",
-      "jobInvalid": "Bu vakansiya aktiv deyil və ya sizə aid deyil.",
+      "jobInvalid": "Bu elan aktiv deyil və ya sizə aid deyil.",
       "alreadySent": "Bu iş axtarana bu mövzuda təklifiniz artıq göndərilib və cavab gözləyir.",
       "tooMany": "Bu gün çox təklif göndərmisiniz. Sabah yenidən cəhd edin.",
       "offerClosed": "Bu təklifə artıq cavab verilib.",

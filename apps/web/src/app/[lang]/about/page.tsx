@@ -22,13 +22,14 @@ import {
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { PageHero } from "@/components/home/PageHero";
+import { PageHeader } from "@/components/PageHeader";
 import { buttonClass } from "@/components/ui";
 import { site } from "@/config/site";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: getDictionary(await getLocale()).about.title };
+  const { title, lead } = getDictionary(await getLocale()).about;
+  return { title, description: lead };
 }
 
 const icon = "size-5";
@@ -38,7 +39,7 @@ const AUDIENCE_ICONS = [UserSearch, Building2, UserRound];
 const VALUE_ICONS = [Smartphone, Eye, MousePointerClick, ShieldCheck];
 
 function SectionTitle({ children }: { children: ReactNode }) {
-  return <h2 className="font-heading text-2xl font-bold sm:text-3xl">{children}</h2>;
+  return <h2 className="text-heading">{children}</h2>;
 }
 
 // Static content: the whole page is prerendered per language
@@ -54,28 +55,23 @@ export default async function AboutPage() {
   ].filter(Boolean) as { icon: ReactNode; label: string; value: string; href: string }[];
 
   return (
-    <div className="space-y-14">
-      <PageHero>
-        <h1 className="max-w-3xl text-4xl font-extrabold tracking-tight sm:text-5xl">{a.title}</h1>
-        <p className="max-w-2xl text-lg leading-relaxed text-muted">{a.lead}</p>
-      </PageHero>
+    <div className="space-y-12 lg:space-y-16 lg:pb-10 lg:pt-3">
+      <PageHeader title={a.title} subtitle={a.lead} />
 
       {/* Who we are + mission */}
       <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr] lg:items-start">
         <section className="space-y-4">
           <SectionTitle>{a.whoTitle}</SectionTitle>
           {a.who.map((p, i) => (
-            <p key={i} className="max-w-2xl text-lg leading-relaxed text-muted">
+            <p key={i} className="max-w-2xl leading-relaxed text-muted lg:text-lg">
               {p}
             </p>
           ))}
         </section>
-        <section className="space-y-3 rounded-2xl bg-brand p-6 text-on-brand sm:p-7">
-          <span className="flex size-11 items-center justify-center rounded-xl bg-white/15">
-            <Target className="size-6" aria-hidden />
-          </span>
-          <h2 className="font-heading text-xl font-bold">{a.missionTitle}</h2>
-          <p className="leading-relaxed opacity-90">{a.mission}</p>
+        <section className="space-y-3 rounded-card bg-brand-soft p-6 sm:p-7">
+          <Target className="size-7" aria-hidden />
+          <h2 className="text-title">{a.missionTitle}</h2>
+          <p className="leading-relaxed">{a.mission}</p>
         </section>
       </div>
 
@@ -89,12 +85,12 @@ export default async function AboutPage() {
           {a.offers.map((item, i) => {
             const Icon = OFFER_ICONS[i] ?? Megaphone;
             return (
-              <li key={item.title} className="space-y-2 rounded-2xl border border-line bg-surface p-5">
-                <span className="flex size-10 items-center justify-center rounded-xl bg-brand-soft text-brand">
+              <li key={item.title} className="space-y-2 rounded-card border border-line bg-surface p-5">
+                <span className="flex size-10 items-center justify-center rounded-small bg-brand-soft text-brand">
                   <Icon className={icon} aria-hidden />
                 </span>
-                <h3 className="font-heading text-lg font-bold">{item.title}</h3>
-                <p className="text-sm leading-relaxed text-muted">{item.text}</p>
+                <h3 className="text-body-strong">{item.title}</h3>
+                <p className="text-small leading-relaxed text-muted">{item.text}</p>
               </li>
             );
           })}
@@ -108,13 +104,13 @@ export default async function AboutPage() {
           {a.audiences.map((item, i) => {
             const Icon = AUDIENCE_ICONS[i] ?? UserRound;
             return (
-              <li key={item.title} className="flex gap-4 rounded-2xl border border-line bg-surface p-5">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-ink">
+              <li key={item.title} className="flex gap-4 rounded-card border border-line bg-surface p-5">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-small bg-accent-soft text-accent-ink">
                   <Icon className={icon} aria-hidden />
                 </span>
                 <div className="space-y-1">
-                  <h3 className="font-heading text-lg font-bold">{item.title}</h3>
-                  <p className="text-sm leading-relaxed text-muted">{item.text}</p>
+                  <h3 className="text-body-strong">{item.title}</h3>
+                  <p className="text-small leading-relaxed text-muted">{item.text}</p>
                 </div>
               </li>
             );
@@ -130,11 +126,11 @@ export default async function AboutPage() {
             const Icon = VALUE_ICONS[i] ?? Handshake;
             return (
               <li key={item.title} className="space-y-2">
-                <span className="flex items-center gap-2 font-heading text-lg font-bold">
-                  <Icon className="size-5 text-accent" aria-hidden />
+                <span className="flex items-center gap-2 text-body-strong">
+                  <Icon className="size-5 shrink-0 text-brand" aria-hidden />
                   {item.title}
                 </span>
-                <p className="text-sm leading-relaxed text-muted">{item.text}</p>
+                <p className="text-small leading-relaxed text-muted">{item.text}</p>
               </li>
             );
           })}
@@ -143,28 +139,28 @@ export default async function AboutPage() {
 
       {/* Call to action: job seekers and employers */}
       <div className="grid gap-4 md:grid-cols-2">
-        <section className="flex flex-col gap-3 rounded-2xl bg-accent-tint p-6">
-          <h2 className="font-heading text-xl font-bold">{a.ctaSeekers.title}</h2>
+        <section className="flex flex-col gap-3 rounded-card bg-token-surface-subtle p-6">
+          <h2 className="text-title">{a.ctaSeekers.title}</h2>
           <p className="flex-1 text-muted">{a.ctaSeekers.text}</p>
           <div className="flex flex-wrap gap-2">
             <Link href={`/${lang}/register`} className={buttonClass.primary}>
               {a.ctaSeekers.register}
             </Link>
-            <Link href={`/${lang}/jobs`} className={buttonClass.secondary}>
+            <Link href={`/${lang}/jobs`} className={`${buttonClass.secondary} bg-background!`}>
               {a.ctaSeekers.browse}
               <ArrowRight className="size-4" aria-hidden />
             </Link>
           </div>
         </section>
-        <section className="flex flex-col gap-3 rounded-2xl bg-accent-tint p-6">
-          <h2 className="font-heading text-xl font-bold">{a.ctaEmployers.title}</h2>
+        <section className="flex flex-col gap-3 rounded-card bg-token-surface-subtle p-6">
+          <h2 className="text-title">{a.ctaEmployers.title}</h2>
           <p className="flex-1 text-muted">{a.ctaEmployers.text}</p>
           <div className="flex flex-wrap gap-2">
             {/* Guests are sent to employer sign-up and come back to the form */}
             <Link href={`/${lang}/jobs/new`} className={buttonClass.primary}>
               {a.ctaEmployers.post}
             </Link>
-            <Link href={`/${lang}/workers`} className={buttonClass.secondary}>
+            <Link href={`/${lang}/workers`} className={`${buttonClass.secondary} bg-background!`}>
               {a.ctaEmployers.workers}
               <ArrowRight className="size-4" aria-hidden />
             </Link>
@@ -172,19 +168,19 @@ export default async function AboutPage() {
         </section>
       </div>
 
-      <section id="contact" className="space-y-4 rounded-2xl border border-line bg-surface p-6">
-        <h2 className="font-heading text-2xl font-bold">{a.contactTitle}</h2>
+      <section id="contact" className="scroll-mt-24 space-y-4 border-t border-line pt-8">
+        <h2 className="text-heading">{a.contactTitle}</h2>
         <p className="text-muted">{a.contactLead}</p>
         {contacts.length === 0 ? (
-          <p className="font-medium">{a.contactSoon}</p>
+          <p className="font-bold">{a.contactSoon}</p>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-3">
             {contacts.map((c) => (
               <li key={c.label}>
-                <a href={c.href} className="flex items-center gap-3 rounded-xl bg-surface-2 p-4 hover:text-accent">
-                  <span className="flex size-10 items-center justify-center rounded-xl bg-brand-soft text-brand">{c.icon}</span>
+                <a href={c.href} className="flex items-center gap-3 rounded-control bg-token-surface-subtle p-4 hover:text-brand">
+                  <span className="flex size-10 items-center justify-center rounded-small bg-brand-soft text-brand">{c.icon}</span>
                   <span className="min-w-0">
-                    <span className="block text-sm text-muted">{c.label}</span>
+                    <span className="block text-small text-muted">{c.label}</span>
                     <span className="block truncate font-semibold">{c.value}</span>
                   </span>
                 </a>

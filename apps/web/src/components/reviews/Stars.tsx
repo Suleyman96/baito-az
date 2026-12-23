@@ -7,7 +7,7 @@ export function Stars({ rating, size = "sm" }: { rating: number; size?: "sm" | "
   return (
     <span role="img" aria-label={`${rating} / 5`} className="inline-flex items-center gap-0.5">
       {[1, 2, 3, 4, 5].map((n) => (
-        <Star key={n} className={`${icon} ${n <= full ? "fill-accent text-accent" : "text-line-strong"}`} aria-hidden />
+        <Star key={n} className={`${icon} ${n <= full ? "fill-token-rating text-token-rating" : "text-line-strong"}`} aria-hidden />
       ))}
     </span>
   );

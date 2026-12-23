@@ -46,5 +46,48 @@ test("sign-up explains what is missing and refuses an email that is in use", asy
   await form.getByRole("checkbox").check();
   await form.getByRole("button", { name: en.auth.submitRegister }).click();
   await expect(form.getByText(en.auth.errors.emailTaken)).toBeVisible();
+  // The message belongs to its field, also for a screen reader
+  const email = form.getByRole("textbox", { name: en.auth.email });
+  await expect(email).toHaveAttribute("aria-invalid", "true");
+  await expect(email).toHaveAccessibleDescription(en.auth.errors.emailTaken);
   await expect(page).toHaveURL("/en/register");
+});
+
+test("sign-up says that a password is too long, not too short", async ({ page }) => {
+  await page.goto("/en/register");
+  const form = page.getByRole("main");
+  const password = form.getByLabel(en.auth.password);
+  await form.getByRole("textbox", { name: en.auth.name }).fill("Test Person");
+  await form.getByRole("textbox", { name: en.auth.email }).fill(newPerson().email);
+  // 40 letters, but 2 bytes each: more than the 72 bytes that can be kept
+  await password.fill(`${"ə".repeat(39)}1`);
+  // Shown when the field is left
+  await password.blur();
+  await expect(password).toHaveAccessibleDescription(en.auth.errors.passwordLong);
+  await form.getByRole("checkbox").check();
+  await form.getByRole("button", { name: en.auth.submitRegister }).click();
+  await expect(password).toHaveAttribute("aria-invalid", "true");
+  await expect(page).toHaveURL("/en/register");
+});
+
+test("too many sign-ups are refused with a message for the whole form, not for the email", async ({ page }) => {
+  await page.goto("/en/register");
+  const form = page.getByRole("main");
+  const email = form.getByRole("textbox", { name: en.auth.email });
+  const refused = form.getByRole("alert").filter({ hasText: en.auth.errors.tooManyRequests });
+  await form.getByRole("textbox", { name: en.auth.name }).fill("Test Person");
+  await email.fill(demo.restaurant);
+  // Ten attempts an hour for one address; the other screen size may have used some of them
+  for (let attempt = 1; attempt <= 11 && !(await refused.isVisible()); attempt++) {
+    await form.getByLabel(en.auth.password).fill("e2e-test-1234");
+    await form.getByRole("checkbox").check();
+    const answered = page.waitForResponse((response) => response.request().method() === "POST");
+    await form.getByRole("button", { name: en.auth.submitRegister }).click();
+    await (await answered).finished();
+    await expect(form.getByRole("button", { name: en.auth.submitRegister })).toBeEnabled();
+    await expect(refused.or(form.getByText(en.auth.errors.emailTaken))).toBeVisible();
+  }
+  await expect(refused).toBeVisible();
+  await expect(email).not.toHaveAttribute("aria-invalid", "true");
+  await expect(email).toHaveValue(demo.restaurant);
 });

@@ -12,7 +12,7 @@ type TabLabel = "discover" | "applications" | "profile";
  * `path` comes after /{lang}. `also`: other sections during which the tab stays highlighted.
  */
 const TABS: { label: TabLabel; path: string; icon: LucideIcon; also: string[] }[] = [
-  { label: "discover", path: "", icon: House, also: ["/jobs", "/companies", "/categories"] },
+  { label: "discover", path: "", icon: House, also: ["/jobs", "/workers", "/companies", "/categories"] },
   { label: "applications", path: "/my/applications", icon: Send, also: [] },
   { label: "profile", path: "/account", icon: User, also: ["/my/profile", "/my/offers", "/my/reviews", "/login", "/register"] },
 ];

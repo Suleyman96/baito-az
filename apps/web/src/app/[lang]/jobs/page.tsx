@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ActiveFilters } from "@/components/home/ActiveFilters";
@@ -12,6 +13,10 @@ import { matchingDistricts } from "@/lib/district-search";
 import { filtersHref, hasActiveFilters, parseJobFilters, type JobFilters as Filters } from "@/lib/filters";
 import { t } from "@/lib/format";
 import { getDistrictPlaces, getFilterOptions, searchJobs } from "@/lib/jobs";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: getDictionary(await getLocale()).jobsPage.title };
+}
 
 type SearchParams = PageProps<"/[lang]/jobs">["searchParams"];
 

@@ -65,10 +65,16 @@ export function formatPlace(location: { name: string; district: { slug: string }
 /** "20 oktyabr, çərşənbə axşamı, 09:30", always in Azerbaijan time regardless of the server or browser time zone. */
 export function formatWorkStart(date: Date, locale: Locale) {
   // Date and time are formatted separately: combined, some locales join them oddly (e.g. "Ç.a./09:30")
-  const day = new Intl.DateTimeFormat(locale, { timeZone: "Asia/Baku", weekday: "long", day: "numeric", month: "long" }).format(date);
-  const time = new Intl.DateTimeFormat(locale, { timeZone: "Asia/Baku", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(date);
-  return `${day}, ${time}`;
+  return `${formatWorkDate(date, locale)}, ${formatWorkTime(date, locale)}`;
 }
+
+/** "20 oktyabr, çərşənbə axşamı", in Azerbaijan time */
+export const formatWorkDate = (date: Date, locale: Locale) =>
+  new Intl.DateTimeFormat(locale, { timeZone: "Asia/Baku", weekday: "long", day: "numeric", month: "long" }).format(date);
+
+/** "09:30", in Azerbaijan time */
+export const formatWorkTime = (date: Date, locale: Locale) =>
+  new Intl.DateTimeFormat(locale, { timeZone: "Asia/Baku", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(date);
 
 /** Midnight in Baku (UTC+4, no daylight saving) of the day `now` falls on, plus `days`. */
 export function bakuMidnight(now: Date, days = 0) {

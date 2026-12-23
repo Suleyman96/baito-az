@@ -7,8 +7,9 @@ export default async function AdminLayout({ children }: LayoutProps<"/[lang]/adm
   const nav = getDictionary(lang).admin.nav;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6 lg:pb-10">
       <AdminNav
+        label={getDictionary(lang).nav.admin}
         links={[
           { href: `/${lang}/admin`, label: nav.overview },
           { href: `/${lang}/admin/jobs`, label: nav.jobs },

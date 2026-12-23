@@ -8,7 +8,7 @@ import { removeAvatar, updateAvatar } from "@/lib/auth/account-actions";
 import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES } from "@/lib/images";
 import { resizeImage } from "@/lib/resize-image";
 import { Avatar } from "../Avatar";
-import { buttonClass } from "../ui";
+import { buttonClass, cardClass, cardPadding, dangerHover } from "../ui";
 
 /**
  * Profile photo with preview: choose → see it → save. Also used as the company logo for employers.
@@ -40,20 +40,20 @@ export function AvatarForm({ lang, dict, name, avatarId }: { lang: Locale; dict:
   const error = clientError ?? (state?.error ? u[state.error] : null);
 
   return (
-    <section className="rounded-2xl border border-line bg-surface p-5">
-      <h2 className="text-lg font-semibold">{u.photoTitle}</h2>
-      <p className="text-sm text-muted">{u.photoHint}</p>
+    <section className={`${cardClass} ${cardPadding}`}>
+      <h2 className="text-title">{u.photoTitle}</h2>
+      <p className="mt-1 text-small text-muted">{u.photoHint}</p>
       <div className="mt-4 flex flex-wrap items-center gap-5">
         {shownPreview ? (
           // eslint-disable-next-line @next/next/no-img-element -- local preview of a file not uploaded yet
-          <img src={shownPreview} alt="" className="size-24 rounded-3xl object-cover" />
+          <img src={shownPreview} alt="" className="size-24 rounded-sheet object-cover" />
         ) : (
           <Avatar name={name} imageId={avatarId} size="xl" />
         )}
         <div className="flex flex-wrap items-center gap-2">
           <form action={action} className="flex flex-wrap items-center gap-2">
             <input type="hidden" name="lang" value={lang} />
-            <label className={`${buttonClass.secondary} cursor-pointer focus-within:ring-4 focus-within:ring-accent/20`}>
+            <label className={`${buttonClass.secondary} cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent`}>
               <Camera className="size-4" aria-hidden />
               {avatarId || shownPreview ? u.changePhoto : u.choosePhoto}
               <input type="file" name="avatar" accept={ALLOWED_IMAGE_TYPES.join(",")} onChange={choose} className="sr-only" />
@@ -67,7 +67,7 @@ export function AvatarForm({ lang, dict, name, avatarId }: { lang: Locale; dict:
           {avatarId && !shownPreview && (
             <form action={removeAvatar}>
               <input type="hidden" name="lang" value={lang} />
-              <button type="submit" className={`${buttonClass.secondary} hover:border-error hover:text-error`}>
+              <button type="submit" className={`${buttonClass.secondary} ${dangerHover}`}>
                 <Trash2 className="size-4" aria-hidden />
                 {u.removePhoto}
               </button>
@@ -76,7 +76,7 @@ export function AvatarForm({ lang, dict, name, avatarId }: { lang: Locale; dict:
         </div>
       </div>
       {error && (
-        <p role="alert" className="mt-3 text-sm text-error">
+        <p role="alert" className="mt-3 text-small font-semibold text-error">
           {error}
         </p>
       )}

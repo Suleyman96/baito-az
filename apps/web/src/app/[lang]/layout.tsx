@@ -63,8 +63,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         {/* Applies the saved theme before the first paint, so the page does not flash */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      {/* overflow-x-clip: the hero bands of some pages span the full window width */}
-      <body className="flex min-h-full flex-col overflow-x-clip">
+      <body className="flex min-h-full flex-col">
         <header className="sticky top-0 z-30 bg-background/95 backdrop-blur">
           <div className={`${containerClass} relative flex h-17 items-center justify-between gap-1 sm:gap-3 lg:h-19`}>
             <div className="flex items-center gap-4 xl:gap-6">

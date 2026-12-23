@@ -1,10 +1,11 @@
 "use client";
 
 import { ImagePlus, RotateCcw, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { ALLOWED_IMAGE_TYPES, imageUrl, MAX_IMAGE_BYTES, MAX_JOB_IMAGES } from "@/lib/images";
 import { resizeImage } from "@/lib/resize-image";
 import { t } from "@/lib/format";
+import { FieldNote } from "./ui";
 
 type Texts = {
   imagesTitle: string;
@@ -38,6 +39,7 @@ export function ImagesField({
   error?: string;
   texts: Texts;
 }) {
+  const id = useId();
   const fileInput = useRef<HTMLInputElement>(null);
   const [clientError, setClientError] = useState<string | null>(null);
   const kept = existing.filter((id) => !removed.includes(id));
@@ -66,13 +68,13 @@ export function ImagesField({
     setFiles([...files, ...fitting]);
   }
 
-  const tile = "relative aspect-[4/3] overflow-hidden rounded-xl border border-line bg-surface-2";
-  const removeButton = "absolute right-1.5 top-1.5 flex size-8 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80";
+  const tile = "relative aspect-[4/3] overflow-hidden rounded-control border border-line bg-surface-2";
+  const removeButton = "absolute right-1.5 top-1.5 flex size-11 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
   return (
-    <fieldset className="space-y-2">
-      <legend className="text-sm font-semibold">{texts.imagesTitle}</legend>
-      <p className="text-xs text-muted">{t(texts.imagesHint, { max: MAX_JOB_IMAGES })}</p>
+    <fieldset aria-describedby={`${id}-hint ${id}-error`} className="space-y-2">
+      <legend className="text-label">{texts.imagesTitle}</legend>
+      <p id={`${id}-hint`} className="text-small text-muted">{t(texts.imagesHint, { max: MAX_JOB_IMAGES })}</p>
       {removed.map((id) => (
         <input key={id} type="hidden" name="removeImage" value={id} />
       ))}
@@ -109,7 +111,7 @@ export function ImagesField({
         ))}
         {room > 0 && (
           <li>
-            <label className={`${tile} flex cursor-pointer flex-col items-center justify-center gap-1 border-dashed border-line-strong text-sm font-medium text-muted hover:border-accent hover:text-accent focus-within:ring-4 focus-within:ring-accent/20`}>
+            <label className={`${tile} flex cursor-pointer flex-col items-center justify-center gap-1 border-dashed border-line-strong text-label text-muted hover:border-accent hover:text-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent`}>
               <ImagePlus className="size-6" aria-hidden />
               {texts.addImages}
               <input type="file" multiple accept={ALLOWED_IMAGE_TYPES.join(",")} onChange={add} className="sr-only" />
@@ -117,7 +119,7 @@ export function ImagesField({
           </li>
         )}
       </ul>
-      {(clientError ?? error) && <p className="text-sm text-error">{clientError ?? error}</p>}
+      <FieldNote id={`${id}-error`} error={clientError ?? error} />
     </fieldset>
   );
 }
