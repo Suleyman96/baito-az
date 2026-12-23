@@ -327,6 +327,8 @@ export const examples = {
   unsaveJob: null,
 
   apply: { ...application, id: "cmapplication00000003", status: "NEW", message: null, resume: { id: resume.id, fileName: resume.fileName }, job: summary(yardJob), createdAt: "2026-12-24T15:05:00.000Z", updatedAt: "2026-12-24T15:05:00.000Z" },
+  // The CV and, for a private person's job, the address are gone
+  withdrawApplication: { ...application, status: "WITHDRAWN", resume: null, updatedAt: "2026-12-24T15:20:00.000Z" },
   getMyApplications: {
     items: [
       application,

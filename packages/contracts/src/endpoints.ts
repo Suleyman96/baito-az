@@ -65,6 +65,7 @@ export const endpoints = {
   unsaveJob: { method: "DELETE", path: "/me/saved-jobs/{jobId}", auth: "user", status: 204, response: null },
 
   apply: { method: "POST", path: "/jobs/{id}/applications", auth: "seeker", body: applyBodySchema, status: 201, response: applicationSchema },
+  withdrawApplication: { method: "POST", path: "/me/applications/{id}/withdraw", auth: "seeker", status: 200, response: applicationSchema },
   getMyApplications: { method: "GET", path: "/me/applications", auth: "seeker", query: pageQuerySchema, status: 200, response: applicationsPageSchema },
 
   getMe: { method: "GET", path: "/me", auth: "user", status: 200, response: meSchema },

@@ -12,14 +12,15 @@ export const applicationSchema = z.object({
   id: idSchema,
   status: z.enum(APPLICATION_STATUSES),
   message: z.string().nullable(),
-  /** The CV as it was sent; null if none was, or it was deleted */
+  /** The CV as it was sent; null if none was, it was deleted, or the application was withdrawn */
   resume: z.object({ id: idSchema, fileName: z.string() }).nullable(),
   job: jobSummarySchema,
   /**
    * Where to go: the written address of a private person who accepted this application, until the job is completed.
-   * null in every other case; a company's address is on its own page
+   * null in every other case, also after withdrawing; a company's address is on its own page
    */
   address: z.string().nullable(),
+  /** When they applied; applying again after withdrawing sets it anew */
   createdAt: dateTimeSchema,
   updatedAt: dateTimeSchema,
 });

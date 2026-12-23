@@ -111,6 +111,7 @@ export type JobsMap = z.output<typeof jobsMapSchema>;
 
 export const jobDetailSchema = jobCardSchema.extend({
   description: z.string(),
+  /** One per line, at most MAX_JOB_REQUIREMENTS characters */
   requirements: z.string().nullable(),
   images: z.array(imageSchema),
   /** The job's own phone, or else the company's */
@@ -119,7 +120,7 @@ export const jobDetailSchema = jobCardSchema.extend({
   address: z.string().nullable(),
   /** Applying needs a CV (full-time jobs) */
   resumeRequired: z.boolean(),
-  /** The logged-in job seeker's own application */
+  /** The logged-in job seeker's own application. WITHDRAWN: they can apply again */
   myApplication: z.object({ id: idSchema, status: z.enum(APPLICATION_STATUSES), createdAt: dateTimeSchema }).nullable(),
 });
 export type JobDetail = z.output<typeof jobDetailSchema>;
