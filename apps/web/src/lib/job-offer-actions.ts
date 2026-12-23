@@ -2,10 +2,13 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { defaultLocale, hasLocale } from "@/i18n/config";
 import { getCurrentUser } from "@/lib/auth/session";
+import { notificationKey } from "@/lib/notification-key";
 import { parseOffer, parseReply, type OfferErrorKey } from "@/lib/job-offers";
 import * as offers from "@/server/services/offers";
+import { sendPush } from "@/server/services/push";
 
 export type OfferFormState = {
   errors: Partial<Record<string, OfferErrorKey>>;
@@ -27,6 +30,8 @@ export async function sendJobOffer(workerId: string, _prev: OfferFormState, form
   if (!parsed.success) return { errors: parsed.errors, values };
   const result = await offers.sendOffer(user, workerId, parsed.data);
   if (!result.ok) return { errors: result.fields ?? {}, values };
+  const { id } = result.data;
+  after(() => sendPush({ sendKey: notificationKey.newOffer(id) }));
   refresh();
   return { errors: {}, values: {}, sent: true };
 }
@@ -43,6 +48,7 @@ export async function respondToOffer(offerId: string, _prev: OfferFormState, for
 
   const result = await offers.replyToOffer(user, offerId, parsed.data);
   if (!result.ok) return { errors: result.fields ?? {}, values };
+  after(() => sendPush({ sendKey: notificationKey.offerReply(offerId) }));
   refresh();
   return { errors: {}, values: {}, sent: true };
 }

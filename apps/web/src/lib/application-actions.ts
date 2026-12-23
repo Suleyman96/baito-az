@@ -6,9 +6,11 @@ import { after } from "next/server";
 import { defaultLocale, hasLocale } from "@/i18n/config";
 import { applySchema, EMPLOYER_STATUSES, type ApplyErrorKey, type EmployerStatus } from "@/lib/applications";
 import { getCurrentUser } from "@/lib/auth/session";
+import { notificationKey } from "@/lib/notification-key";
 import { notifyNewApplication, notifyWithdrawal } from "@/lib/notify";
 import * as applications from "@/server/services/applications";
 import { deleteQueuedFiles } from "@/server/services/files";
+import { sendPush } from "@/server/services/push";
 
 export type ApplyState = { error?: ApplyErrorKey; applied?: boolean; message?: string } | undefined;
 
@@ -61,13 +63,15 @@ export async function withdrawApplication(formData: FormData) {
   refresh();
 }
 
-/** The employer of the job sets an application's status. */
+/** The employer of the job sets an application's status, and the job seeker is told. */
 export async function updateApplicationStatus(formData: FormData) {
   const user = await getCurrentUser();
   if (user?.role !== "EMPLOYER") redirect(`/${langOf(formData)}`);
   const status = String(formData.get("status") ?? "");
   if (!(EMPLOYER_STATUSES as readonly string[]).includes(status)) return;
 
-  await applications.setApplicationStatus(user, String(formData.get("id") ?? ""), status as EmployerStatus);
+  const id = String(formData.get("id") ?? "");
+  const result = await applications.setApplicationStatus(user, id, status as EmployerStatus);
+  if (result.ok) after(() => sendPush({ sendKey: notificationKey.applicationStatus(id, status as EmployerStatus) }));
   refresh();
 }
