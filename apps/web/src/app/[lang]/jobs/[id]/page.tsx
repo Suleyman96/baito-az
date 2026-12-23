@@ -8,6 +8,7 @@ import { CategoryIcon, categoryTint } from "@/components/CategoryIcon";
 import { JobGallery } from "@/components/JobGallery";
 import { JobPay } from "@/components/JobPay";
 import { CompanyLocation } from "@/components/maps/CompanyLocation";
+import { Report } from "@/components/Report";
 import { RatingSummary } from "@/components/reviews/RatingSummary";
 import { getSaved, SaveJob } from "@/components/SaveJob";
 import { StickyApply } from "@/components/StickyApply";
@@ -191,6 +192,8 @@ async function JobDetail({ lang, dict, params }: { lang: Locale; dict: Dictionar
             </div>
             {job.company.description && <p className="max-w-prose whitespace-pre-line break-words text-muted">{job.company.description}</p>}
           </Section>
+
+          <Report viewerId={user?.id} ownerId={job.company.ownerId} targetType="JOB" targetId={job.id} subject={job.title} back={`/${lang}/jobs/${job.id}`} lang={lang} dict={dict} />
         </div>
 
         <aside className={`${cardClass} ${cardPadding} h-fit space-y-4 lg:sticky lg:top-24 ${user || phone ? "" : "max-lg:border-0 max-lg:p-0"}`}>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { Avatar } from "../Avatar";
+import { Report } from "../Report";
 import { EmptyState, titleLinkClass } from "../ui";
 import { Stars } from "./Stars";
 
@@ -16,7 +17,20 @@ export function profileHref(lang: Locale, person: Person) {
 }
 
 /** Reviews with the other person (who wrote it, or who it is about), stars, date, job and comment. */
-export function ReviewList({ reviews, lang, dict, empty }: { reviews: Review[]; lang: Locale; dict: Dictionary; empty: string }) {
+export function ReviewList({
+  reviews,
+  lang,
+  dict,
+  empty,
+  report,
+}: {
+  reviews: Review[];
+  lang: Locale;
+  dict: Dictionary;
+  empty: string;
+  /** Adds "Report" to each review. Only for lists where `person` is who wrote it */
+  report?: { viewerId: string | undefined; back: string };
+}) {
   if (reviews.length === 0) return <EmptyState text={empty} />;
   const date = new Intl.DateTimeFormat(lang, { timeZone: "Asia/Baku", dateStyle: "medium" });
 
@@ -49,6 +63,7 @@ export function ReviewList({ reviews, lang, dict, empty }: { reviews: Review[]; 
               </div>
             </div>
             <p className="max-w-prose whitespace-pre-line break-words leading-relaxed">{r.comment}</p>
+            {report && <Report {...report} ownerId={r.person.id} targetType="REVIEW" targetId={r.id} subject={`${name}, ${r.job.title}`} lang={lang} dict={dict} />}
           </li>
         );
       })}

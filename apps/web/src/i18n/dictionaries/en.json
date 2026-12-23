@@ -673,6 +673,38 @@
     "unsave": "Remove from saved: {title}",
     "failed": "That didn't work. Check your connection and try again."
   },
+  "report": {
+    "button": "Report",
+    "titles": {
+      "JOB": "Report this job",
+      "USER": "Report this user",
+      "REVIEW": "Report this review",
+      "OFFER": "Report this offer or reply"
+    },
+    "note": "Only the site’s admins see reports. The person you report is not told about the report or who sent it.",
+    "reason": "Reason",
+    "reasons": {
+      "SPAM": "Spam or advertising",
+      "SCAM": "Scam",
+      "MISLEADING": "False information",
+      "OFFENSIVE": "Insults or threats",
+      "OTHER": "Another reason"
+    },
+    "details": "Details (optional)",
+    "detailsPlaceholder": "Briefly describe what happened.",
+    "submit": "Send report",
+    "sending": "Sending…",
+    "sent": "Your report was sent. The admins will look at it. The person you reported will not be told.",
+    "errors": {
+      "loginRequired": "Log in again to send the report.",
+      "reasonRequired": "Choose a reason.",
+      "textTooLong": "The text is too long.",
+      "notAvailable": "This content is no longer available.",
+      "ownContent": "You cannot report your own content.",
+      "tooManyRequests": "You have sent many reports. Please try again later.",
+      "failed": "The report could not be sent. Check your connection and try again."
+    }
+  },
   "applications": {
     "titleSeeker": "My applications",
     "titleEmployer": "Applications",
