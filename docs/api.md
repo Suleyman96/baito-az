@@ -2,7 +2,7 @@
 
 The API for the mobile app, under `/api/v1`. The exact fields are in `packages/contracts`; this page explains the rules around them. Background: `architecture-plan.md`, sections 3 to 6.
 
-The server is built in phase 1. Until then the app uses the example answers.
+The server is built in phase 1, endpoint by endpoint. What is not built yet answers 404; until then the app uses the example answers.
 
 ## Using the contract
 
@@ -57,23 +57,23 @@ The position is a header because web addresses are written to server logs, and t
 | `TOO_LARGE` | 413 | `size: imageTooLarge` or `resumeTooLarge` |
 | `VALIDATION` | 422 | Invalid input |
 | `UPDATE_REQUIRED` | 426 | The app is too old. `getConfig` still works. |
-| `RATE_LIMITED` | 429 | Wait for the seconds in `Retry-After` |
+| `RATE_LIMITED` | 429 | Wait for the seconds in `Retry-After`. `form: tooManyAttempts` after failed logins, `tooManyRequests` for the rest. |
 | `INTERNAL` | 500 | Our mistake. Show `requestId`. |
 
 `fields` gives one key per field, and `form` for a problem of no single field. Keys are the website's own (`FIELD_ERROR_KEYS`), so translations can be shared. A wrong current password is 422 with `currentPasswordWrong`, so it never logs the user out.
 
 ## Endpoints
 
-Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `seeker` = job seekers only.
+Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `seeker` = job seekers only. With `optional`, a token that no longer works still gives 401, so the app learns that the login ended; without a token the answer is public.
 
 | Name | Request | Login | Notes |
 |---|---|---|---|
 | `getConfig` | `GET /config` | none | Categories, districts, professions, oldest allowed app version |
 | `getLocations` | `GET /districts/{slug}/locations` | none | Towns and villages of a district |
-| `register` | `POST /auth/register` | none | Duplicates: 409 with `emailTaken`, `phoneTaken`, `companyNameTaken` |
+| `register` | `POST /auth/register` | none | Duplicates: 409 with `emailTaken`, `phoneTaken`, `companyNameTaken`. 429 `tooManyRequests` |
 | `login` | `POST /auth/login` | none | 401 `invalidCredentials`, 403 `blocked`, 429 `tooManyAttempts` |
 | `logout` | `POST /auth/logout` | user | Also stops push messages to this phone |
-| `requestPasswordReset` | `POST /auth/password-reset` | none | Same answer whether or not the account exists. The link opens the website. |
+| `requestPasswordReset` | `POST /auth/password-reset` | none | Same answer whether or not the account exists. The link opens the website. 429 `tooManyRequests` |
 | `getJobs` | `GET /jobs` | optional | Filters in `jobsQuerySchema`. `sort=distance` and `radiusKm` need `X-Position` (422 `position: positionRequired`). |
 | `getJobsMap` | `GET /jobs/map` | none | `north`, `south`, `east`, `west` and the same filters. Jobs without a position are left out. |
 | `getJob` | `GET /jobs/{id}` | optional | 404 when the job is no longer listed |
@@ -98,7 +98,7 @@ Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `s
 | `getMyReviews` | `GET /me/reviews` | user | Received, written, and still to write |
 | `createReview` | `POST /reviews` | user | 403 `notParticipant` or `selfReview`, 409 `notCompleted` or `alreadyReviewed` |
 | `getSessions` | `GET /me/sessions` | user | Devices where the user is logged in |
-| `deleteSession` | `DELETE /me/sessions/{id}` | user | |
+| `deleteSession` | `DELETE /me/sessions/{id}` | user | 404 for a session that is not the user's own |
 | `setPushToken` | `PUT /me/push-token` | user | Send after login and whenever the token or language changes |
 | `getNotifications` | `GET /me/notifications` | user | The app writes the texts from `type` |
 | `readNotifications` | `POST /me/notifications/read` | user | `{ "ids": [...] }` or `{ "all": true }` |

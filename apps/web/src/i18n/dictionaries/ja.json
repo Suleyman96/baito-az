@@ -140,6 +140,7 @@
       "invalidCredentials": "メールアドレス・電話番号またはパスワードが違います。",
       "blocked": "このアカウントは停止されています。サイト管理者にお問い合わせください。",
       "tooManyAttempts": "ログインの失敗が多すぎます。15分後にもう一度お試しください。",
+      "tooManyRequests": "リクエストが多すぎます。1時間後にもう一度お試しください。",
       "currentPasswordWrong": "現在のパスワードが違います。",
       "companyNameLong": "名前が長すぎます（100文字まで）。",
       "descriptionLong": "説明が長すぎます（1000文字まで）。",
