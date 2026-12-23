@@ -73,6 +73,9 @@ export const applicationStatus = async (application: { id: string }) => (await d
 
 /** Their companies, jobs, applications and CVs go with them. */
 export async function deleteTestUsers() {
-  await db.user.deleteMany({ where: { id: { in: created.splice(0) } } });
+  const ids = created.splice(0);
+  // Reports outlive the people in them
+  await db.report.deleteMany({ where: { reporterId: { in: ids } } });
+  await db.user.deleteMany({ where: { id: { in: ids } } });
   await db.$disconnect();
 }
