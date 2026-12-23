@@ -1,0 +1,13 @@
+import type { ApplicationStatus } from "@/generated/prisma/enums";
+
+/**
+ * Notification.sendKey: names the event, so the same event never notifies twice.
+ * The new_data_model migration writes the first key in SQL; keep the two in step.
+ */
+export const notificationKey = {
+  newApplication: (applicationId: string) => `NEW_APPLICATION:${applicationId}`,
+  /** One message per answer: "accepted" after "reviewed" is news, "accepted" again is not */
+  applicationStatus: (applicationId: string, status: ApplicationStatus) => `APPLICATION_STATUS:${applicationId}:${status}`,
+  newOffer: (offerId: string) => `NEW_OFFER:${offerId}`,
+  offerReply: (offerId: string) => `OFFER_REPLY:${offerId}`,
+};

@@ -38,7 +38,7 @@ export function getEmployerApplications(employerId: string, jobId?: string) {
       resumeId: true,
       user: applicant,
       job: { select: { id: true, title: true } },
-      notification: { select: { readAt: true } },
+      notifications: { where: { type: "NEW_APPLICATION" }, select: { readAt: true } },
     },
   });
 }
@@ -62,12 +62,12 @@ export function getEmployerApplication(employerId: string, applicationId: string
 
 /** The employer opened this application: its notification no longer counts as new. */
 export async function markApplicationSeen(employerId: string, applicationId: string) {
-  await db.notification.updateMany({ where: { applicationId, userId: employerId, readAt: null }, data: { readAt: new Date() } });
+  await db.notification.updateMany({ where: { type: "NEW_APPLICATION", applicationId, userId: employerId, readAt: null }, data: { readAt: new Date() } });
 }
 
 /** Number of applications the employer has not opened yet (header badge). */
 export function getUnseenApplicationCount(employerId: string) {
-  return db.notification.count({ where: { userId: employerId, readAt: null } });
+  return db.notification.count({ where: { type: "NEW_APPLICATION", userId: employerId, readAt: null } });
 }
 
 /** The seeker's current CV, for the profile page and the apply form. */

@@ -9,7 +9,7 @@ import { db } from "@/lib/db";
 import { MAX_JOB_IMAGES, type ImageErrorKey } from "@/lib/images";
 import { parseSocialLinks } from "@/lib/social-links";
 import { readUploadedImages } from "@/lib/storage";
-import { parseWorkerProfile, type WorkerProfileErrorKey } from "@/lib/worker-profile";
+import { availableDays, parseWorkerProfile, type WorkerProfileErrorKey } from "@/lib/worker-profile";
 
 export type WorkerProfileState = {
   errors: Partial<Record<string, WorkerProfileErrorKey | ImageErrorKey | "phoneTaken" | "locationInvalid" | "socialInvalid">>;
@@ -69,7 +69,7 @@ export async function saveWorkerProfile(_prev: WorkerProfileState, formData: For
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return { errors: { phone: "phoneTaken" }, values };
     throw e;
   }
-  const data = { ...profile, locationId };
+  const data = { ...profile, locationId, availableDays: availableDays(profile.availableWeekdays, profile.availableWeekends) };
   await db.workerProfile.upsert({
     where: { userId: user.id },
     create: { ...data, userId: user.id, portfolio: { create: newImages } },
