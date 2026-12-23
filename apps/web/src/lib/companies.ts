@@ -40,6 +40,7 @@ export async function getCompany(id: string) {
     select: {
       id: true,
       name: true,
+      nameKey: true,
       description: true,
       phone: true,
       address: true,

@@ -37,7 +37,7 @@ async function Account({ lang, dict }: { lang: Locale; dict: Dictionary }) {
       role: true,
       ...socialSelect,
       resume: { select: { id: true, fileName: true, size: true, createdAt: true } },
-      company: { select: { name: true, description: true, phone: true, address: true, latitude: true, longitude: true } },
+      company: { select: { name: true, nameKey: true, description: true, phone: true, address: true, latitude: true, longitude: true } },
     },
   });
   const company = user.company;
@@ -71,8 +71,9 @@ async function Account({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         company={
           company
             ? {
-                // A private person's "company" carries their own name; show it as empty, as at sign-up
-                name: company.name === user.name ? "" : company.name,
+                // A private person's "company" carries their own name; show it as empty, as at sign-up.
+                // Not compared with the user's name: after a rename the old one would come back as a company name
+                name: company.nameKey === null ? "" : company.name,
                 description: company.description ?? "",
                 phone: company.phone ?? "",
                 address: company.address ?? "",

@@ -135,7 +135,7 @@ async function EmployerApplications({ lang, dict, userId, searchParams }: { lang
       ) : (
         <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
           {applications.map((app) => {
-            const unseen = !app.notification?.readAt;
+            const unseen = !app.notifications[0]?.readAt;
             return (
               <li key={app.id}>
                 <Link href={`/${lang}/my/applications/${app.id}`} className={`flex flex-wrap items-center gap-3 p-4 hover:bg-surface-2 ${unseen ? "bg-accent-tint" : ""}`}>

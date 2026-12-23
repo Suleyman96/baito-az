@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { mailer } from "@/lib/mailer";
+import { notificationKey } from "@/lib/notification-key";
 import { appUrl, buildApplicationEmail, deliver } from "@/lib/notification-email";
 
 /**
@@ -19,8 +20,8 @@ export async function notifyNewApplication(applicationId: string) {
     });
     const employer = application.job.company.owner;
     const notification = await db.notification.upsert({
-      where: { applicationId },
-      create: { applicationId, userId: employer.id },
+      where: { sendKey: notificationKey.newApplication(applicationId) },
+      create: { type: "NEW_APPLICATION", sendKey: notificationKey.newApplication(applicationId), applicationId, userId: employer.id },
       update: {},
     });
 

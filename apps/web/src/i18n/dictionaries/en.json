@@ -416,7 +416,8 @@
     "notFound": "Company not found.",
     "location": "Address",
     "openInMaps": "Open in Google Maps",
-    "mapOf": "{name} on the map"
+    "mapOf": "{name} on the map",
+    "approximateLocation": "≈ Approximate location. Ask the employer for the exact address."
   },
   "categoriesPage": {
     "title": "Categories",

@@ -107,6 +107,7 @@ All demo accounts use the password `demo1234`. The job seeker can also log in wi
 | Admin | admin@baito.test |
 | Employer | market@baito.test |
 | Employer | restoran@baito.test |
+| Employer (private person) | private@baito.test |
 | Job seeker | seeker@baito.test |
 
 ## Scripts

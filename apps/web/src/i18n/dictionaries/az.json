@@ -416,7 +416,8 @@
     "notFound": "Şirkət tapılmadı.",
     "location": "Ünvan",
     "openInMaps": "Google Maps-da aç",
-    "mapOf": "{name} xəritədə"
+    "mapOf": "{name} xəritədə",
+    "approximateLocation": "≈ Təxmini yer. Dəqiq ünvanı işəgötürəndən soruşun."
   },
   "categoriesPage": {
     "title": "Kateqoriyalar",

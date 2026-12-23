@@ -124,6 +124,11 @@ export const NEGOTIABLE = "NEGOTIABLE";
 
 const MULTI = ["additionalProfessions", "skills", "preferredDistricts", "workTypes"] as const;
 
+/** WorkerProfile.availableDays for the form's two answers, until the form asks for exact days */
+export function availableDays(weekdays: boolean, weekends: boolean) {
+  return [...(weekdays ? (["MON", "TUE", "WED", "THU", "FRI"] as const) : []), ...(weekends ? (["SAT", "SUN"] as const) : [])];
+}
+
 /**
  * Validates the work profile form. Unknown codes in multi-selects are dropped rather than failing;
  * the primary profession is never also listed as an additional one.

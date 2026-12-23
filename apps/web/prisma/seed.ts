@@ -3,8 +3,11 @@ import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, type EmploymentType } from "../src/generated/prisma/client";
 import { site, type DistrictSlug } from "../src/config/site";
+import { regions } from "../src/config/regions";
 import { companyNameKey } from "../src/lib/company-name";
+import { pickJobPosition, type Point } from "../src/lib/geo";
 import { monthlyExpiry, oneDayExpiry } from "../src/lib/job-expiry";
+import { districtPoints } from "./data/town-points";
 
 const db = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
@@ -21,9 +24,12 @@ const jobs: {
   category: string;
   location: [DistrictSlug, string];
   company: 0 | 1;
+  /** The employer placed a pin, or confirmed the work is at the company; otherwise the town or district is used */
+  pin?: Point;
+  atCompany?: boolean;
 }[] = [
-  { title: "Satış məsləhətçisi", description: "Mağazada müştərilərə xidmət, kassa ilə iş. Təcrübə tələb olunmur, təlim veriləcək.", type: "FULL_TIME", salary: [450, 600], category: "sales", location: ["zaqatala", "Zaqatala şəhəri"], company: 0 },
-  { title: "Kassir (axşam növbəsi)", description: "Həftədə 4 gün, 18:00–23:00. Tələbələr üçün uyğundur.", type: "PART_TIME", salary: [300, 350], category: "sales", location: ["zaqatala", "Zaqatala şəhəri"], company: 0 },
+  { title: "Satış məsləhətçisi", description: "Mağazada müştərilərə xidmət, kassa ilə iş. Təcrübə tələb olunmur, təlim veriləcək.", type: "FULL_TIME", salary: [450, 600], category: "sales", location: ["zaqatala", "Zaqatala şəhəri"], company: 0, atCompany: true },
+  { title: "Kassir (axşam növbəsi)", description: "Həftədə 4 gün, 18:00–23:00. Tələbələr üçün uyğundur.", type: "PART_TIME", salary: [300, 350], category: "sales", location: ["zaqatala", "Zaqatala şəhəri"], company: 0, pin: { latitude: 41.6298, longitude: 46.6447 } },
   { title: "Anbar işçisi", description: "Malların qəbulu və yerləşdirilməsi. Fiziki cəhətdən sağlam olmaq.", type: "FULL_TIME", salary: [500, null], category: "other", location: ["zaqatala", "Əliabad qəsəbəsi"], company: 0 },
   { title: "Ofisiant", description: "Restoranda ofisiant. Nəzakətli ünsiyyət, komanda işi.", type: "PART_TIME", salary: [250, 400], category: "service", location: ["sheki", "Şəki şəhəri"], company: 1 },
   { title: "Aşpaz köməkçisi", description: "Mətbəxdə hazırlıq işləri. Yemək və iş geyimi təmin olunur.", type: "FULL_TIME", salary: [450, 550], category: "service", location: ["sheki", "Şəki şəhəri"], company: 1 },
@@ -45,6 +51,9 @@ async function main() {
   // Notifications and CVs go with their users and applications; listed here to keep the order obvious
   await db.notification.deleteMany();
   await db.resume.deleteMany();
+  // These outlive the users and jobs they point to
+  await db.report.deleteMany();
+  await db.upload.deleteMany();
   // Uploaded images (job images go with their jobs; profile photos would otherwise be left behind)
   await db.image.deleteMany();
   await db.job.deleteMany();
@@ -54,28 +63,39 @@ async function main() {
   for (const slug of site.categories) {
     await db.category.upsert({ where: { slug }, update: {}, create: { slug } });
   }
-  // Districts and places are loaded by the all_regions migration (official classification), not here
+  // Districts and places are loaded by the all_regions migration (official classification), not here.
+  // Only approximate points for each district and its main town are added; villages stay without one
+  for (const { slug, name } of regions) {
+    const [latitude, longitude] = districtPoints[slug];
+    await db.district.update({
+      where: { slug },
+      data: { latitude, longitude, locations: { updateMany: { where: { name: `${name} şəhəri` }, data: { latitude, longitude } } } },
+    });
+  }
 
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
 
   await db.user.create({
     data: { email: "admin@baito.test", name: "Admin", role: "ADMIN", passwordHash },
   });
-  await db.user.create({
+  const seeker = await db.user.create({
     data: { email: "seeker@baito.test", phone: "+994501110001", name: "Əli Məmmədov", role: "SEEKER", passwordHash },
   });
 
   const companies = await Promise.all(
     [
-      { email: "market@baito.test", owner: "Rəşad Həsənov", name: "Bərəkət Market", phone: "+994 50 000 00 01" },
-      { email: "restoran@baito.test", owner: "Leyla Quliyeva", name: "Dağ Restoranı", phone: "+994 50 000 00 02" },
+      { email: "market@baito.test", owner: "Rəşad Həsənov", name: "Bərəkət Market", phone: "+994 50 000 00 01", point: { latitude: 41.6325, longitude: 46.6412 } },
+      { email: "restoran@baito.test", owner: "Leyla Quliyeva", name: "Dağ Restoranı", phone: "+994 50 000 00 02", point: null },
+      // A private person: no company name, posts under their own name
+      { email: "private@baito.test", owner: "Kamran Əliyev", name: null, phone: "+994 50 000 00 03", point: null },
     ].map((c) =>
       db.company.create({
         data: {
-          name: c.name,
+          name: c.name ?? c.owner,
           // Same key sign-up sets, so demo company names are taken like real ones
-          nameKey: companyNameKey(c.name),
+          nameKey: c.name ? companyNameKey(c.name) : null,
           phone: c.phone,
+          ...c.point,
           owner: { create: { email: c.email, name: c.owner, role: "EMPLOYER", passwordHash } },
         },
       }),
@@ -84,11 +104,15 @@ async function main() {
 
   const categories = await db.category.findMany();
   const locations = await db.location.findMany({ include: { district: true } });
+  const place = (district: DistrictSlug, name: string) => locations.find((l) => l.district.slug === district && l.name === name)!;
+  const saved: string[] = [];
 
   for (const [i, job] of jobs.entries()) {
     // Spread creation dates so "newest first" ordering is visible; each was published when posted
     const createdAt = new Date(Date.now() - i * 1000 * 60 * 60 * 20);
-    await db.job.create({
+    const company = companies[job.company];
+    const location = place(...job.location);
+    const { id } = await db.job.create({
       data: {
         title: job.title,
         description: job.description,
@@ -96,14 +120,23 @@ async function main() {
         salaryMin: job.salary[0],
         salaryMax: job.salary[1],
         status: "ACTIVE",
-        companyId: companies[job.company].id,
+        companyId: company.id,
         categoryId: categories.find((c) => c.slug === job.category)!.id,
-        locationId: locations.find((l) => l.district.slug === job.location[0] && l.name === job.location[1])!.id,
+        locationId: location.id,
+        ...pickJobPosition({
+          privatePerson: company.nameKey === null,
+          pin: job.pin,
+          company,
+          workIsAtCompany: job.atCompany,
+          village: location,
+          district: location.district,
+        }),
         createdAt,
         publishedAt: createdAt,
         expiresAt: monthlyExpiry(createdAt),
       },
     });
+    if (i < 3) saved.push(id);
   }
 
   // One-day jobs a few days ahead (Baku time, UTC+4), so they stay visible after seeding
@@ -112,16 +145,18 @@ async function main() {
     d.setUTCHours(hour - 4, 0, 0, 0);
     return d;
   };
-  const place = (district: DistrictSlug, name: string) =>
-    locations.find((l) => l.district.slug === district && l.name === name)!.id;
   const oneDayJobs = [
-    { title: "Həyət təmizləmə işi", description: "Böyük həyətin yarpaqlardan və budaqlardan təmizlənməsi. Alətlər verilir.", start: daysAhead(4, 10), hours: 5, workers: 2, pay: 40, period: "JOB" as const, district: "zaqatala" as const, village: "Car", status: "ACTIVE" as const },
-    { title: "Toy üçün ofisiant", description: "Şənbə günü toy məclisində xidmət. Ağ köynək, qara şalvar.", start: daysAhead(6, 17), hours: 7, workers: 4, pay: 6, period: "HOUR" as const, district: "sheki" as const, village: "Şəki şəhəri", status: "ACTIVE" as const },
+    { title: "Həyət təmizləmə işi", description: "Böyük həyətin yarpaqlardan və budaqlardan təmizlənməsi. Alətlər verilir.", start: daysAhead(4, 10), hours: 5, workers: 2, pay: 40, period: "JOB" as const, district: "zaqatala" as const, village: "Car", status: "ACTIVE" as const, company: 1 },
+    { title: "Toy üçün ofisiant", description: "Şənbə günü toy məclisində xidmət. Ağ köynək, qara şalvar.", start: daysAhead(6, 17), hours: 7, workers: 4, pay: 6, period: "HOUR" as const, district: "sheki" as const, village: "Şəki şəhəri", status: "ACTIVE" as const, company: 1 },
+    // At a private person's home: the pin is saved rounded
+    { title: "Bağda ağac budama", description: "Həyətyanı bağda meyvə ağaclarının budanması. Alətlər verilir.", start: daysAhead(5, 9), hours: 4, workers: 1, pay: 35, period: "JOB" as const, district: "zaqatala" as const, village: "Zaqatala şəhəri", status: "ACTIVE" as const, company: 2, pin: { latitude: 41.6274, longitude: 46.6368 } },
     // Waits in the admin review queue
-    { title: "Mebel daşınması", description: "İkimərtəbəli evdən mebelin yük maşınına yüklənməsi.", start: daysAhead(3, 9), hours: 3, workers: 3, pay: 25, period: "JOB" as const, district: "qax" as const, village: "İlisu", status: "PENDING" as const },
+    { title: "Mebel daşınması", description: "İkimərtəbəli evdən mebelin yük maşınına yüklənməsi.", start: daysAhead(3, 9), hours: 3, workers: 3, pay: 25, period: "JOB" as const, district: "qax" as const, village: "İlisu", status: "PENDING" as const, company: 1 },
   ];
   for (const job of oneDayJobs) {
-    await db.job.create({
+    const company = companies[job.company];
+    const location = place(job.district, job.village);
+    const { id } = await db.job.create({
       data: {
         title: job.title,
         description: job.description,
@@ -134,14 +169,22 @@ async function main() {
         status: job.status,
         expiresAt: oneDayExpiry(job.start, null),
         ...(job.status === "ACTIVE" ? { publishedAt: new Date() } : {}),
-        companyId: companies[1].id,
+        companyId: company.id,
         categoryId: categories.find((c) => c.slug === "other")!.id,
-        locationId: place(job.district, job.village),
+        locationId: location.id,
+        ...pickJobPosition({ privatePerson: company.nameKey === null, pin: job.pin, village: location, district: location.district }),
       },
     });
+    if (company.nameKey === null) saved.push(id);
   }
 
-  console.log(`Seeded ${jobs.length + oneDayJobs.length} jobs. Demo password: ${DEMO_PASSWORD}`);
+  // One of them is closed: it stays in the saved list
+  await db.savedJob.createMany({
+    data: saved.map((jobId, i) => ({ userId: seeker.id, jobId, createdAt: new Date(Date.now() - i * 60 * 60 * 1000) })),
+  });
+  await db.job.update({ where: { id: saved[2] }, data: { status: "CLOSED" } });
+
+  console.log(`Seeded ${jobs.length + oneDayJobs.length} jobs, ${saved.length} saved by the demo job seeker. Demo password: ${DEMO_PASSWORD}`);
 }
 
 main()
