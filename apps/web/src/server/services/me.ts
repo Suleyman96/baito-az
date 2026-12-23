@@ -3,9 +3,9 @@ import { meSchema, type Me } from "@baito/contracts";
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { getUnseenOfferCount } from "@/lib/job-offer-queries";
-import { bakuDate } from "@/lib/job-expiry";
 import { SOCIAL_KINDS, parseSocialLinks, type SocialKind } from "@/lib/social-links";
 import { apiImage } from "./job-view";
+import { profileShape } from "./profile-view";
 import { fail, ok, type Result, type Viewer } from "./result";
 
 /** A user's own account as the API shows it. */
@@ -36,10 +36,7 @@ export async function getMe(userId: string): Promise<Me> {
       seeker && profile
         ? {
             ...profile,
-            place: { district: profile.district, locationId: profile.locationId, name: profile.location?.name ?? null },
-            availableFrom: profile.availableFrom && bakuDate(profile.availableFrom),
-            expectedPay: { amount: profile.expectedPay, period: profile.expectedPayPeriod },
-            portfolio: profile.portfolio.map(({ id }) => apiImage(id)),
+            ...profileShape(profile),
             updatedAt: profile.updatedAt.toISOString(),
           }
         : null,
