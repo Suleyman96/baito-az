@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Baito.az — one-day jobs and vacancies",
+    "title": "Baito.az — one-day and part-time jobs",
     "description": "One-day, part-time and full-time jobs. For job seekers and employers."
   },
   "nav": {
@@ -47,7 +47,6 @@
     "loading": "Loading…",
     "prev": "Previous",
     "next": "Next",
-    "moreFilters": "More filters",
     "oneDayTitle": "This week, one day",
     "seeAll": "See all",
     "latest": "New jobs",
@@ -111,15 +110,17 @@
     "description": "About the job",
     "employer": "Employer",
     "phone": "Phone",
-    "apply": "Apply",
-    "applySoon": "Online applications are coming soon. For now, please contact the employer by phone.",
     "back": "All jobs",
     "notFound": "This job was not found or is no longer active.",
     "hours": "{hours} h",
     "workers": "{count} worker(s) needed",
-    "workTime": "Work time",
     "new": "New",
-    "workersShort": "{count} people"
+    "workersShort": "{count} people",
+    "requirements": "Requirements",
+    "date": "Date",
+    "time": "Time",
+    "needed": "Needed",
+    "place": "Place"
   },
   "auth": {
     "loginTitle": "Log in",
@@ -136,9 +137,9 @@
     "companyHint": "Leave empty if you are hiring as a private person. Your name will be shown on your jobs.",
     "roleQuestion": "Who are you?",
     "roleSeeker": "I'm looking for a job",
-    "roleSeekerHint": "Apply to job openings",
+    "roleSeekerHint": "Apply to jobs",
     "roleEmployer": "I'm hiring",
-    "roleEmployerHint": "Post job openings",
+    "roleEmployerHint": "Post jobs",
     "submitLogin": "Log in",
     "submitRegister": "Sign up",
     "noAccount": "Don't have an account?",
@@ -174,7 +175,7 @@
       "termsRequired": "To continue, accept the Terms of Use and the Privacy Policy.",
       "nameInvalid": "A name can only contain letters (spaces and hyphens are fine), at least 2 letters.",
       "passwordWeak": "The password needs at least one letter and one digit.",
-      "passwordLong": "The password is too long.",
+      "passwordLong": "The password is too long: up to 72 Latin letters or digits. Letters such as ə, ş or ğ count as two.",
       "companyNameInvalid": "The name can only contain letters, digits and marks like . , & « » ( ) - / №."
     }
   },
@@ -277,14 +278,14 @@
     "location": "District and village",
     "chooseDistrict": "Choose a district",
     "chooseVillage": "Choose a village or town",
-    "salaryMin": "Salary (min), AZN",
-    "salaryMax": "Salary (max), AZN",
+    "salaryMin": "Salary (min), ₼",
+    "salaryMax": "Salary (max), ₼",
     "salaryHint": "Leave empty to show “Negotiable”. Decimals are fine: 3.50",
     "workDate": "Date",
     "startTime": "Start time",
     "durationHours": "Duration (hours)",
     "workersNeeded": "Workers needed",
-    "payAmount": "Pay, AZN",
+    "payAmount": "Pay, ₼",
     "payType": "How pay is calculated",
     "payJob": "For the whole job",
     "payMonth": "Monthly",
@@ -316,7 +317,9 @@
     },
     "monthlyNote": "Your job will be active for 1 month from the date it is posted. When that ends, it is archived automatically.",
     "endDate": "Listing end date (optional)",
-    "endDateNote": "If you don't pick an end date, the job is archived automatically 3 days after the work date."
+    "endDateNote": "If you don't pick an end date, the job is archived automatically 3 days after the work date.",
+    "whenTitle": "When",
+    "payTitle": "Pay"
   },
   "myJobs": {
     "title": "My jobs",
@@ -427,13 +430,11 @@
     "subtitle": "Local employers with open jobs right now.",
     "jobCount": "{count} jobs",
     "empty": "No company has an active job right now.",
-    "viewJobs": "See jobs",
     "about": "About the company",
     "noDescription": "The company has not added a description yet.",
     "openJobs": "Open jobs",
     "noJobs": "This company has no active jobs right now.",
     "back": "All companies",
-    "hiresIn": "Hiring in",
     "notFound": "Company not found.",
     "location": "Address",
     "openInMaps": "Open in Google Maps",
@@ -592,7 +593,6 @@
     }
   },
   "apply": {
-    "title": "Apply",
     "messageLabel": "Short message to the employer (optional)",
     "messagePlaceholder": "A few words about yourself, when you can start…",
     "submit": "Apply",
@@ -606,7 +606,6 @@
     "appliedOn": "Applied on {date}",
     "seeAll": "All my applications",
     "employerNote": "A job seeker account is needed to apply.",
-    "card": "Apply",
     "errors": {
       "messageLong": "The message is too long (1000 characters at most).",
       "jobUnavailable": "This job is no longer active.",
@@ -614,7 +613,8 @@
       "resumeRequired": "A CV is required to apply for a full-time job.",
       "resumeType": "The file must be a PDF, DOC or DOCX.",
       "resumeTooLarge": "The file is too large (5 MB at most)."
-    }
+    },
+    "sentStatus": "Applied · See the status"
   },
   "applications": {
     "titleSeeker": "My applications",
@@ -740,7 +740,7 @@
     "availability": "Which days can you work",
     "weekdays": "Weekdays",
     "weekends": "Weekends",
-    "expectedPay": "Expected pay, AZN (optional)",
+    "expectedPay": "Expected pay, ₼ (optional)",
     "payNegotiableNote": "Pay will be agreed with the employer.",
     "workplace": "Workplace",
     "workplaceOptions": {
@@ -795,7 +795,6 @@
     "availableNow": "Available now",
     "availableFrom": "From {date}",
     "completedJobs": "{count} completed jobs",
-    "viewProfile": "View profile",
     "hiddenNote": "Your profile is hidden and not listed on the “Job seekers” page.",
     "noProfileYet": "You have not filled in a work profile yet.",
     "fillProfile": "Fill in profile",
