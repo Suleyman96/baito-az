@@ -41,7 +41,7 @@ export function AccountMenu({ label, trigger, children }: { label: string; trigg
         {trigger}
         <ChevronDown className="size-4 text-muted transition group-open:rotate-180" aria-hidden />
       </summary>
-      <div onClick={closeOnNavigate} className="absolute right-0 top-full z-40 mt-2 w-64 rounded-2xl border border-line bg-surface p-2 shadow-xl">
+      <div onClick={closeOnNavigate} className="absolute right-0 top-full z-40 mt-2 w-64 rounded-card border border-line bg-surface p-2 shadow-md">
         {children}
       </div>
     </details>

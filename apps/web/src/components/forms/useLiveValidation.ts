@@ -11,6 +11,7 @@ import { EMAIL, isCompanyName, isJobTitle, isPersonName, normalizePhone, parseAm
 // Fields use the HTML rules (required, type="email", minLength, maxLength, min, max) plus:
 // - data-check: a rule of validation-rules.ts, the same one the server uses (see CHECKS)
 // - data-error: the message for an invalid value
+// - data-error-long: the message for a password that is too long, which "at least 8 characters" would not explain
 // - data-required: the message for an empty required field, when the general "fill in this field" does not fit
 //   (e.g. the terms checkbox)
 // - data-allow: the characters that may be typed, as a regex class; anything else is dropped as it is typed
@@ -40,6 +41,7 @@ function problem(el: Control, required: string): string | null {
   if (check) el.setCustomValidity(check(el.value) ? "" : "invalid");
   if (el.validity.valid) return null;
   if (el.validity.valueMissing) return el.dataset.required ?? required;
+  if (el.dataset.errorLong && passwordProblem(el.value) === "passwordLong") return el.dataset.errorLong;
   return el.dataset.error ?? required;
 }
 

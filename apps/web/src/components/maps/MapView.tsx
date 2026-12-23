@@ -18,5 +18,5 @@ export function MapView({ latitude, longitude, approximate, label }: { latitude:
   }, [latitude, longitude, approximate]);
 
   if (!MAPS_API_KEY || failed) return null;
-  return <div ref={box} role="img" aria-label={label} className="h-56 w-full overflow-hidden rounded-xl border border-line bg-surface-2" />;
+  return <div ref={box} role="img" aria-label={label} className="h-56 w-full overflow-hidden rounded-card border border-line bg-surface-2" />;
 }

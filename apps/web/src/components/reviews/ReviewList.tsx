@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { Avatar } from "../Avatar";
+import { EmptyState } from "../ui";
 import { Stars } from "./Stars";
 
 type Person = { id: string; name: string; avatarId: string | null; role: string; company: { id: string; name: string } | null };
@@ -16,38 +17,38 @@ export function profileHref(lang: Locale, person: Person) {
 
 /** Reviews with the other person (who wrote it, or who it is about), stars, date, job and comment. */
 export function ReviewList({ reviews, lang, dict, empty }: { reviews: Review[]; lang: Locale; dict: Dictionary; empty: string }) {
-  if (reviews.length === 0) return <p className="rounded-2xl border border-dashed border-line-strong p-8 text-center text-muted">{empty}</p>;
+  if (reviews.length === 0) return <EmptyState text={empty} />;
   const date = new Intl.DateTimeFormat(lang, { timeZone: "Asia/Baku", dateStyle: "medium" });
 
   return (
-    <ul className="space-y-3">
+    <ul className="divide-y divide-line border-y border-line">
       {reviews.map((r) => {
         const href = profileHref(lang, r.person);
         const name = r.person.role === "EMPLOYER" && r.person.company ? r.person.company.name : r.person.name;
         return (
-          <li key={r.id} className="space-y-2 rounded-2xl border border-line bg-surface p-4">
+          <li key={r.id} className="space-y-2.5 py-5">
             <div className="flex flex-wrap items-center gap-3">
-              <Avatar name={name} imageId={r.person.avatarId} size="sm" />
+              <Avatar name={name} imageId={r.person.avatarId} size="md" />
               <div className="min-w-0 flex-1">
                 {href ? (
-                  <Link href={href} className="font-semibold hover:text-accent">
+                  <Link href={href} className="font-bold hover:text-brand hover:underline">
                     {name}
                   </Link>
                 ) : (
-                  <span className="font-semibold">{name}</span>
+                  <span className="font-bold">{name}</span>
                 )}
-                <p className="truncate text-xs text-muted">
+                <p className="truncate text-small text-muted">
                   {r.person.role === "EMPLOYER" ? dict.reviews.employer : dict.reviews.worker} · {r.job.title}
                 </p>
               </div>
               <div className="text-right">
                 <Stars rating={r.rating} />
-                <p className="text-xs text-muted">
+                <p className="text-small text-muted">
                   <time dateTime={r.createdAt.toISOString()}>{date.format(r.createdAt)}</time>
                 </p>
               </div>
             </div>
-            <p className="whitespace-pre-line leading-relaxed">{r.comment}</p>
+            <p className="max-w-prose whitespace-pre-line break-words leading-relaxed">{r.comment}</p>
           </li>
         );
       })}

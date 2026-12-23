@@ -1,11 +1,11 @@
 import { imageUrl } from "@/lib/images";
 
 const SIZES = {
-  xs: "size-6 rounded-md text-[10px]",
-  sm: "size-8 rounded-lg text-xs",
-  md: "size-12 rounded-xl text-lg",
-  lg: "size-16 rounded-2xl text-2xl",
-  xl: "size-24 rounded-3xl text-3xl",
+  xs: "size-6 rounded-full text-[10px]",
+  sm: "size-8 rounded-full text-xs",
+  md: "size-13 rounded-small text-lg",
+  lg: "size-16 rounded-tile text-2xl",
+  xl: "size-24 rounded-sheet text-3xl",
 } as const;
 
 /** Initials of a name: "Dağ Restoranı" → "DR". */
@@ -29,7 +29,7 @@ export function Avatar({ name, imageId, size = "md" }: { name: string; imageId?:
     return <img src={imageUrl(imageId)} alt="" loading="lazy" className={`${box} bg-surface-2 object-cover`} />;
   }
   return (
-    <span aria-hidden className={`${box} flex items-center justify-center bg-brand-soft font-heading font-extrabold text-brand-strong`}>
+    <span aria-hidden className={`${box} flex items-center justify-center bg-token-action-quiet font-extrabold text-token-on-action-quiet`}>
       {initials(name)}
     </span>
   );

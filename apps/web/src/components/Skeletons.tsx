@@ -2,40 +2,33 @@
 
 const block = "animate-pulse rounded-lg bg-surface-2";
 
-export function JobCardSkeleton() {
-  return (
-    <li aria-hidden className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5">
-      <span className={`${block} size-11 rounded-xl`} />
-      <span className={`${block} h-5 w-3/4`} />
-      <span className={`${block} h-4 w-1/2`} />
-      <span className="mt-2 flex justify-between border-t border-dashed border-line pt-3">
-        <span className={`${block} h-5 w-28`} />
-        <span className={`${block} h-5 w-16 rounded-full`} />
-      </span>
-    </li>
-  );
-}
-
-export function JobGridSkeleton({ count = 6, label }: { count?: number; label: string }) {
+/** Bordered cards in a grid: companies, workers, categories. */
+export function CardGridSkeleton({ count = 6, label }: { count?: number; label: string }) {
   return (
     <div role="status" aria-label={label}>
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul aria-hidden className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
         {Array.from({ length: count }, (_, i) => (
-          <JobCardSkeleton key={i} />
+          <li key={i} className="flex items-center gap-4 rounded-card border border-line p-5">
+            <span className={`${block} size-13 shrink-0`} />
+            <span className="flex flex-1 flex-col gap-2">
+              <span className={`${block} h-5 w-3/4`} />
+              <span className={`${block} h-4 w-1/2`} />
+            </span>
+          </li>
         ))}
       </ul>
     </div>
   );
 }
 
-export function SearchSkeleton({ label }: { label: string }) {
+/** A page's heading and a few panels under it, for pages that wait for the logged-in user or one record. */
+export function PanelsSkeleton({ label, heading = true }: { label: string; heading?: boolean }) {
   return (
-    <div role="status" aria-label={label} className="rounded-[22px] bg-surface p-2.5 shadow-[0_12px_32px_rgba(23,32,51,0.12)] ring-1 ring-line">
-      <div className="flex flex-wrap gap-2">
-        <span className={`${block} h-[52px] flex-[2_1_240px] rounded-xl`} />
-        <span className={`${block} h-[52px] flex-[2_1_300px] rounded-xl`} />
-        <span className={`${block} h-[52px] flex-[1_0_110px] rounded-xl`} />
-      </div>
+    <div role="status" aria-label={label} className="space-y-6">
+      {heading && <span className={`${block} block h-9 w-56 lg:h-11 lg:w-80`} />}
+      <span className={`${block} block h-36`} />
+      <span className={`${block} block h-24`} />
+      <span className={`${block} block h-24`} />
     </div>
   );
 }
@@ -80,7 +73,7 @@ export function JobRowsSkeleton({ label }: { label: string }) {
   );
 }
 
-/** Matches the jobs page's search field and filter button. */
+/** Matches the search field and filter button of the jobs and workers pages. */
 export function JobSearchSkeleton({ label }: { label: string }) {
   return (
     <div role="status" aria-label={label} className="flex gap-2 lg:gap-3">
