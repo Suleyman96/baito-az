@@ -8,6 +8,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { MainNav, NavList, type NavItem } from "@/components/MainNav";
 import { Logo } from "@/components/Logo";
 import { MobileMenu } from "@/components/MobileMenu";
+import { Notice } from "@/components/Notice";
 import { SiteFooter } from "@/components/SiteFooter";
 import { TabBar } from "@/components/TabBar";
 import { THEME_SCRIPT, ThemeToggle } from "@/components/ThemeToggle";
@@ -101,6 +102,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           </ErrorTextsProvider>
         </main>
         <SiteFooter lang={lang} dict={dict} />
+        <Notice closeLabel={dict.offers.close} />
         <Suspense>
           <SeekerTabBar lang={lang} dict={dict} />
         </Suspense>
@@ -113,6 +115,6 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
 async function SeekerTabBar({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const user = await getCurrentUser();
   if (user && user.role !== "SEEKER") return null;
-  const { tabs, tabDiscover, tabApplications, tabProfile } = dict.nav;
-  return <TabBar lang={lang} label={tabs} labels={{ discover: tabDiscover, applications: tabApplications, profile: tabProfile }} />;
+  const { tabs, tabDiscover, tabSaved, tabApplications, tabProfile } = dict.nav;
+  return <TabBar lang={lang} label={tabs} labels={{ discover: tabDiscover, saved: tabSaved, applications: tabApplications, profile: tabProfile }} />;
 }

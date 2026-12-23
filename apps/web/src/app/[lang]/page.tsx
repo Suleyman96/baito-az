@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { CategoryTiles } from "@/components/home/CategoryTiles";
 import { HomeSearch } from "@/components/home/HomeSearch";
 import { JobCard, JobList } from "@/components/JobCard";
+import { getSaved } from "@/components/SaveJob";
 import { JobCardsSkeleton, JobRowsSkeleton } from "@/components/Skeletons";
 import { buttonClass } from "@/components/ui";
 import { hasLocale, type Locale } from "@/i18n/config";
@@ -83,11 +84,12 @@ async function OneDayJobs({ lang, dict }: { lang: Locale; dict: Dictionary }) {
       </div>
     );
   }
+  const saved = getSaved(oneDay.map((job) => job.id));
   return (
     <ul className={ONE_DAY_STRIP}>
       {oneDay.map((job) => (
         <li key={job.id} className="w-65.5 shrink-0 lg:w-auto lg:min-w-0 lg:nth-[n+5]:hidden">
-          <JobCard job={job} lang={lang} dict={dict} />
+          <JobCard job={job} lang={lang} dict={dict} saved={saved} next={`/${lang}`} />
         </li>
       ))}
     </ul>
@@ -98,5 +100,6 @@ async function LatestJobs({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   // One-day jobs have their own section above, so the latest list shows the other kinds
   const { jobs } = await searchJobs(parseJobFilters({}), { excludeOneDay: true });
   if (jobs.length === 0) return <p className="rounded-card bg-token-surface-subtle p-5 text-muted">{dict.home.latestEmpty}</p>;
-  return <JobList jobs={jobs.slice(0, LATEST_COUNT)} lang={lang} dict={dict} />;
+  const latest = jobs.slice(0, LATEST_COUNT);
+  return <JobList jobs={latest} lang={lang} dict={dict} saved={getSaved(latest.map((job) => job.id))} next={`/${lang}`} />;
 }

@@ -26,6 +26,7 @@
     "offersSent": "Göndərilmiş təkliflər",
     "tabs": "Alt menyu",
     "tabDiscover": "Kəşf",
+    "tabSaved": "Seçilmiş",
     "tabApplications": "Müraciət",
     "tabProfile": "Profil"
   },
@@ -662,6 +663,16 @@
     "sentStatus": "Müraciət göndərilib · Statusa bax",
     "withdrawn": "Bu müraciəti {date} tarixində geri götürmüsünüz. İstəsəniz, yenidən müraciət edə bilərsiniz."
   },
+  "saved": {
+    "title": "Seçilmişlər",
+    "count": "{count} elan saxlanılıb",
+    "empty": "Hələ seçilmiş elan yoxdur",
+    "emptyHint": "Bəyəndiyiniz elanın yanındakı ürəyə basın, elan burada qalacaq.",
+    "closed": "Bağlanıb",
+    "save": "Seçilmişlərə əlavə et: {title}",
+    "unsave": "Seçilmişlərdən çıxar: {title}",
+    "failed": "Alınmadı. İnternet bağlantısını yoxlayıb yenidən cəhd edin."
+  },
   "applications": {
     "titleSeeker": "Müraciətlərim",
     "titleEmployer": "Müraciətlər",
@@ -912,7 +923,7 @@
     }
   },
   "offers": {
-    "button": "Müraciət et",
+    "button": "Təklif göndər",
     "dialogTitle": "{name} ilə əlaqə",
     "close": "Bağla",
     "siteTitle": "Sayt üzərindən iş təklifi",

@@ -59,9 +59,9 @@ export function ResumeForm({ lang, dict, resume }: { lang: Locale; dict: Diction
           <span className="flex size-11 shrink-0 items-center justify-center rounded-small bg-brand-soft text-brand">
             <FileText className="size-5" aria-hidden />
           </span>
-          <span className="min-w-0 flex-1">
+          <span className="min-w-0 flex-1 basis-40">
             <span className="block truncate font-semibold">{resume.fileName}</span>
-            <span className="text-sm text-muted">
+            <span className="text-small text-muted">
               {formatFileSize(resume.size)} · {t(r.uploaded, { date: resume.uploadedOn })}
             </span>
           </span>

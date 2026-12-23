@@ -14,7 +14,7 @@ import { useLiveValidation } from "../forms/useLiveValidation";
 type Viewer = "guest" | "employer" | "other";
 
 /**
- * "Müraciət et" on a job seeker's public profile: a dialog with the two ways to reach them —
+ * "Təklif göndər" on a job seeker's public profile: a dialog with the two ways to reach them —
  * an offer sent through the site (employers only) and the social links the seeker made public.
  */
 export function ContactWorker({

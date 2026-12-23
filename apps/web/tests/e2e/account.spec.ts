@@ -61,10 +61,16 @@ test("sign-up says that a password is too long, not too short", async ({ page })
   await form.getByRole("textbox", { name: en.auth.email }).fill(newPerson().email);
   // 40 letters, but 2 bytes each: more than the 72 bytes that can be kept
   await password.fill(`${"ə".repeat(39)}1`);
-  // Shown when the field is left
-  await password.blur();
+  // Shown when the field is left. The message moves the checkbox down, and the click that made it appear still counts
+  await form.getByRole("checkbox").scrollIntoViewIfNeeded();
+  const box = (await form.getByRole("checkbox").boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  // A real press takes a moment
+  await page.waitForTimeout(150);
+  await page.mouse.up();
   await expect(password).toHaveAccessibleDescription(en.auth.errors.passwordLong);
-  await form.getByRole("checkbox").check();
+  await expect(form.getByRole("checkbox")).toBeChecked();
   await form.getByRole("button", { name: en.auth.submitRegister }).click();
   await expect(password).toHaveAttribute("aria-invalid", "true");
   await expect(page).toHaveURL("/en/register");

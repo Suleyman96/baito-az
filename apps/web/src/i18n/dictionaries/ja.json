@@ -26,6 +26,7 @@
     "offersSent": "送信したオファー",
     "tabs": "下部メニュー",
     "tabDiscover": "さがす",
+    "tabSaved": "保存済み",
     "tabApplications": "応募",
     "tabProfile": "マイページ"
   },
@@ -662,6 +663,16 @@
     "sentStatus": "応募済み・状況を見る",
     "withdrawn": "{date}に応募を取り下げました。もう一度応募することもできます。"
   },
+  "saved": {
+    "title": "保存した求人",
+    "count": "保存した求人：{count}件",
+    "empty": "保存した求人はまだありません",
+    "emptyHint": "気になる求人のハートを押すと、ここに保存されます。",
+    "closed": "募集終了",
+    "save": "求人を保存：{title}",
+    "unsave": "保存を取り消す：{title}",
+    "failed": "うまくいきませんでした。接続を確認して、もう一度お試しください。"
+  },
   "applications": {
     "titleSeeker": "応募履歴",
     "titleEmployer": "応募一覧",
@@ -912,7 +923,7 @@
     }
   },
   "offers": {
-    "button": "連絡する",
+    "button": "仕事をオファーする",
     "dialogTitle": "{name} さんに連絡",
     "close": "閉じる",
     "siteTitle": "サイトから仕事のオファーを送る",
