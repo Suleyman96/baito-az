@@ -1,14 +1,9 @@
-import { Manrope_500Medium } from "@expo-google-fonts/manrope/500Medium";
-import { Manrope_600SemiBold } from "@expo-google-fonts/manrope/600SemiBold";
-import { Manrope_700Bold } from "@expo-google-fonts/manrope/700Bold";
-import { Manrope_800ExtraBold } from "@expo-google-fonts/manrope/800ExtraBold";
-import { Platform } from "react-native";
-
+/** Manrope with the Ə and ₼ it lacks, made by scripts/build-fonts.py */
 export const fontFiles = {
-  Manrope_500Medium,
-  Manrope_600SemiBold,
-  Manrope_700Bold,
-  Manrope_800ExtraBold,
+  Manrope_500Medium: require("../../assets/fonts/Manrope_500Medium.ttf"),
+  Manrope_600SemiBold: require("../../assets/fonts/Manrope_600SemiBold.ttf"),
+  Manrope_700Bold: require("../../assets/fonts/Manrope_700Bold.ttf"),
+  Manrope_800ExtraBold: require("../../assets/fonts/Manrope_800ExtraBold.ttf"),
 };
 
 export type FontWeight = "500" | "600" | "700" | "800";
@@ -20,6 +15,3 @@ export const fontByWeight: Record<FontWeight, keyof typeof fontFiles> = {
   "700": "Manrope_700Bold",
   "800": "Manrope_800ExtraBold",
 };
-
-/** The phone's own font, which has a real bold for the signs Manrope lacks */
-export const systemFont = Platform.select({ ios: "System", android: "sans-serif", default: "system-ui" });
