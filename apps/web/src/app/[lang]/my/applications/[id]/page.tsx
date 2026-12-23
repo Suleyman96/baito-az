@@ -14,7 +14,7 @@ import { updateApplicationStatus } from "@/lib/application-actions";
 import { RatingSummary } from "@/components/reviews/RatingSummary";
 import { getEmployerApplication, markApplicationSeen } from "@/lib/application-queries";
 import { getRatingSummary } from "@/lib/review-queries";
-import { APPLICATION_STATUSES } from "@/lib/applications";
+import { EMPLOYER_STATUSES } from "@/lib/applications";
 import { getCurrentUser } from "@/lib/auth/session";
 import { formatFileSize, t } from "@/lib/format";
 import { resumeUrl } from "@/lib/resumes";
@@ -39,6 +39,8 @@ export default async function ApplicationPage({ params }: PageProps<"/[lang]/my/
 
 const date = (lang: Locale, d: Date) => new Intl.DateTimeFormat(lang, { timeZone: "Asia/Baku", dateStyle: "medium", timeStyle: "short" }).format(d);
 
+const day = (lang: Locale, d: Date) => new Intl.DateTimeFormat(lang, { timeZone: "Asia/Baku", dateStyle: "medium" }).format(d);
+
 async function Application({ lang, dict, params }: { lang: Locale; dict: Dictionary; params: PageProps<"/[lang]/my/applications/[id]">["params"] }) {
   const { id } = await params;
   const user = await getCurrentUser();
@@ -49,6 +51,7 @@ async function Application({ lang, dict, params }: { lang: Locale; dict: Diction
   const [summary] = await Promise.all([getRatingSummary(app.user.id), markApplicationSeen(user.id, app.id)]);
 
   const a = dict.applications;
+  const withdrawn = app.status === "WITHDRAWN";
   const isPdf = app.resume?.mimeType === "application/pdf";
 
   return (
@@ -71,42 +74,48 @@ async function Application({ lang, dict, params }: { lang: Locale; dict: Diction
           <ApplicationStatusBadge status={app.status} label={a.status[app.status]} />
         </section>
 
-        <section className="space-y-2">
-          <h2 className="text-title">{a.message}</h2>
-          <p className="max-w-prose whitespace-pre-line break-words leading-relaxed">{app.message ?? <span className="text-muted">{a.noMessage}</span>}</p>
-        </section>
+        {withdrawn ? (
+          <p className={noticeClass.info}>{t(a.withdrawnNotice, { date: day(lang, app.updatedAt) })}</p>
+        ) : (
+          <>
+            <section className="space-y-2">
+              <h2 className="text-title">{a.message}</h2>
+              <p className="max-w-prose whitespace-pre-line break-words leading-relaxed">{app.message ?? <span className="text-muted">{a.noMessage}</span>}</p>
+            </section>
 
-        {/* CV: shown only here, behind the same check as the file itself */}
-        <section className="space-y-3">
-          <h2 className="text-title">{a.resume}</h2>
-          {app.resume ? (
-            <>
-              <div className="flex flex-wrap items-center gap-3 rounded-control bg-token-surface-subtle p-3.5">
-                <FileText className="size-5 text-brand" aria-hidden />
-                <span className="min-w-0 flex-1 basis-40 truncate font-bold">
-                  {app.resume.fileName} <span className="font-medium text-muted">· {formatFileSize(app.resume.size)}</span>
-                </span>
-                {isPdf && (
-                  <a href={resumeUrl(app.resume.id)} target="_blank" rel="noreferrer" className={buttonClass.secondary}>
-                    <Eye className="size-4" aria-hidden />
-                    {a.preview}
-                  </a>
-                )}
-                <a href={resumeUrl(app.resume.id, true)} className={buttonClass.primary}>
-                  <Download className="size-4" aria-hidden />
-                  {a.download}
-                </a>
-              </div>
-              {isPdf ? (
-                <iframe src={resumeUrl(app.resume.id)} title={app.resume.fileName} className="h-[70vh] w-full rounded-control border border-line bg-surface-2" />
+            {/* CV: shown only here, behind the same check as the file itself */}
+            <section className="space-y-3">
+              <h2 className="text-title">{a.resume}</h2>
+              {app.resume ? (
+                <>
+                  <div className="flex flex-wrap items-center gap-3 rounded-control bg-token-surface-subtle p-3.5">
+                    <FileText className="size-5 text-brand" aria-hidden />
+                    <span className="min-w-0 flex-1 basis-40 truncate font-bold">
+                      {app.resume.fileName} <span className="font-medium text-muted">· {formatFileSize(app.resume.size)}</span>
+                    </span>
+                    {isPdf && (
+                      <a href={resumeUrl(app.resume.id)} target="_blank" rel="noreferrer" className={buttonClass.secondary}>
+                        <Eye className="size-4" aria-hidden />
+                        {a.preview}
+                      </a>
+                    )}
+                    <a href={resumeUrl(app.resume.id, true)} className={buttonClass.primary}>
+                      <Download className="size-4" aria-hidden />
+                      {a.download}
+                    </a>
+                  </div>
+                  {isPdf ? (
+                    <iframe src={resumeUrl(app.resume.id)} title={app.resume.fileName} className="h-[70vh] w-full rounded-control border border-line bg-surface-2" />
+                  ) : (
+                    <p className="text-small text-muted">{a.wordNote}</p>
+                  )}
+                </>
               ) : (
-                <p className="text-small text-muted">{a.wordNote}</p>
+                <p className={noticeClass.info}>{a.noResume}</p>
               )}
-            </>
-          ) : (
-            <p className={noticeClass.info}>{a.noResume}</p>
-          )}
-        </section>
+            </section>
+          </>
+        )}
       </div>
 
       <aside className={`${cardClass} ${cardPadding} h-fit space-y-4 lg:sticky lg:top-24`}>
@@ -118,22 +127,24 @@ async function Application({ lang, dict, params }: { lang: Locale; dict: Diction
           <p className="text-small text-muted">{t(a.appliedOn, { date: date(lang, app.createdAt) })}</p>
         </div>
         {/* Contact details are shown to the employer this person applied to */}
-        <div>
-          <p className="text-small text-muted">{a.contacts}</p>
-          {app.user.phone && (
-            <a href={`tel:${app.user.phone}`} className={`${linkClass} flex!`}>
-              <Phone className="size-4.5 shrink-0" aria-hidden />
-              {app.user.phone}
-            </a>
-          )}
-          {app.user.email && (
-            <a href={`mailto:${app.user.email}`} className={`${linkClass} flex! break-all`}>
-              <Mail className="size-4.5 shrink-0" aria-hidden />
-              {app.user.email}
-            </a>
-          )}
-        </div>
-        {app.status === "ACCEPTED" && app.job.status === "COMPLETED" ? (
+        {!withdrawn && (
+          <div>
+            <p className="text-small text-muted">{a.contacts}</p>
+            {app.user.phone && (
+              <a href={`tel:${app.user.phone}`} className={`${linkClass} flex!`}>
+                <Phone className="size-4.5 shrink-0" aria-hidden />
+                {app.user.phone}
+              </a>
+            )}
+            {app.user.email && (
+              <a href={`mailto:${app.user.email}`} className={`${linkClass} flex! break-all`}>
+                <Mail className="size-4.5 shrink-0" aria-hidden />
+                {app.user.email}
+              </a>
+            )}
+          </div>
+        )}
+        {withdrawn ? null : app.status === "ACCEPTED" && app.job.status === "COMPLETED" ? (
           <p className="border-t border-line pt-4 text-small text-muted">{a.statusLocked}</p>
         ) : (
           <form action={updateApplicationStatus} className="space-y-3 border-t border-line pt-4">
@@ -141,7 +152,7 @@ async function Application({ lang, dict, params }: { lang: Locale; dict: Diction
             <input type="hidden" name="id" value={app.id} />
             <Field label={a.changeStatus}>
               <select name="status" defaultValue={app.status} className={inputClass}>
-                {APPLICATION_STATUSES.map((s) => (
+                {EMPLOYER_STATUSES.map((s) => (
                   <option key={s} value={s}>
                     {a.status[s]}
                   </option>

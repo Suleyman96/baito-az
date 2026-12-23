@@ -272,7 +272,10 @@
     "titleLabel": "Title",
     "titlePlaceholder": "For example: Yard cleaning",
     "description": "About the job",
-    "descriptionPlaceholder": "What needs to be done, requirements, conditions…",
+    "descriptionPlaceholder": "What needs to be done, working conditions…",
+    "requirements": "Requirements (optional)",
+    "requirementsHint": "Write each requirement on a new line.",
+    "requirementsPlaceholder": "Fluent Azerbaijani\nDriving licence",
     "category": "Category",
     "chooseCategory": "Choose a category",
     "location": "District and village",
@@ -313,7 +316,8 @@
       "endDateInvalid": "The end date is not valid.",
       "endDateInPast": "The end date cannot be in the past.",
       "endDateBeforeWork": "The end date cannot be before the work date.",
-      "endDateTooFar": "The end date can be at most 30 days after the work date."
+      "endDateTooFar": "The end date can be at most 30 days after the work date.",
+      "requirementsLong": "The requirements are too long (up to 2000 characters)."
     },
     "monthlyNote": "Your job will be active for 1 month from the date it is posted. When that ends, it is archived automatically.",
     "endDate": "Listing end date (optional)",
@@ -615,9 +619,11 @@
       "seekersOnly": "A job seeker account is needed to apply.",
       "resumeRequired": "A CV is required to apply for a full-time job.",
       "resumeType": "The file must be a PDF, DOC or DOCX.",
-      "resumeTooLarge": "The file is too large (5 MB at most)."
+      "resumeTooLarge": "The file is too large (5 MB at most).",
+      "tooManyRequests": "You have applied to this job too many times today. Try again tomorrow."
     },
-    "sentStatus": "Applied · See the status"
+    "sentStatus": "Applied · See the status",
+    "withdrawn": "You withdrew your application on {date}. You can apply again if you like."
   },
   "applications": {
     "titleSeeker": "My applications",
@@ -634,14 +640,16 @@
       "NEW": "New",
       "REVIEWED": "Reviewed",
       "ACCEPTED": "Accepted",
-      "REJECTED": "Rejected"
+      "REJECTED": "Rejected",
+      "WITHDRAWN": "Withdrawn"
     },
     "workAddress": "Address: {address}",
     "seekerStatus": {
       "NEW": "Sent",
       "REVIEWED": "Reviewed",
       "ACCEPTED": "Accepted",
-      "REJECTED": "Rejected"
+      "REJECTED": "Rejected",
+      "WITHDRAWN": "Withdrawn"
     },
     "back": "All applications",
     "applicant": "Candidate",
@@ -667,7 +675,11 @@
     "jobClosed": "The job is no longer active",
     "writeReview": "Write a review",
     "jobCompleted": "Job completed",
-    "viewProfile": "View profile"
+    "viewProfile": "View profile",
+    "withdraw": "Withdraw application",
+    "withdrawNote": "The employer will see that you withdrew, and will no longer see your CV, message or contact details. You can apply again while the job is open.",
+    "withdrawConfirm": "Yes, withdraw",
+    "withdrawnNotice": "The candidate withdrew this application on {date}. Their CV, message and contact details are no longer shown."
   },
   "reviews": {
     "title": "Reviews",

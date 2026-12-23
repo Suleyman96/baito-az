@@ -8,9 +8,11 @@ import { Avatar } from "@/components/Avatar";
 import { PageHeader } from "@/components/PageHeader";
 import { PanelsSkeleton } from "@/components/Skeletons";
 import { buttonClass, EmptyState, Field, inputClass, linkClass, noticeClass, pageClass, titleLinkClass } from "@/components/ui";
+import { WithdrawApplication } from "@/components/WithdrawApplication";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { getEmployerApplications, getSeekerApplications } from "@/lib/application-queries";
+import { canWithdraw } from "@/lib/applications";
 import { getCurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { mailer } from "@/lib/mailer";
@@ -95,6 +97,11 @@ async function SeekerApplications({ lang, dict, userId }: { lang: Locale; dict: 
                 )}
                 <ApplicationStatusBadge status={app.status} label={a.seekerStatus[app.status]} />
               </div>
+              {canWithdraw(app.status, app.job.status) && (
+                <div className="basis-full">
+                  <WithdrawApplication lang={lang} dict={dict} id={app.id} jobTitle={app.job.title} />
+                </div>
+              )}
             </li>
           ))}
         </ul>
@@ -145,7 +152,7 @@ async function EmployerApplications({ lang, dict, userId, searchParams }: { lang
       ) : (
         <ul className="divide-y divide-line border-y border-line">
           {applications.map((app) => {
-            const unseen = !app.notifications[0]?.readAt;
+            const unseen = app.notifications.length === 0 || app.notifications.some(({ readAt }) => !readAt);
             return (
               <li key={app.id}>
                 <Link href={`/${lang}/my/applications/${app.id}`} className={`group -mx-3 flex flex-wrap items-center gap-x-3.5 gap-y-2 rounded-control px-3 py-4 transition hover:bg-token-surface-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${unseen ? "bg-accent-tint" : ""}`}>
