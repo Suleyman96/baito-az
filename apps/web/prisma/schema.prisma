@@ -244,7 +244,8 @@ model Location {
   code       String?  @unique
   /// Order in the village picker: the city or town first, then settlements, then villages, alphabetically
   position   Int      @default(0)
-  /// Approximate centre; empty for most villages until their points are checked. Both set or both empty
+  /// Approximate centre, from Wikidata; empty for places it does not name clearly ("unresolved" in
+  /// prisma/data/place-points.json). Both set or both empty
   latitude   Float?
   longitude  Float?
   district   District @relation(fields: [districtId], references: [id])
@@ -314,6 +315,8 @@ model Job {
 
   @@index([status, createdAt])
   @@index([status, expiresAt])
+  // One-day jobs that have not started, soonest first (home page, API)
+  @@index([status, workStart])
   @@index([companyId])
   @@index([categoryId])
   @@index([locationId])
