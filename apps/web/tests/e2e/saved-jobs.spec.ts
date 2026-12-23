@@ -7,8 +7,11 @@ const save = (page: Page, title = JOB) => main(page).getByRole("button", { name:
 const unsave = (page: Page, title = JOB) => main(page).getByRole("button", { name: en.saved.unsave.replace("{title}", title), exact: true });
 const count = (n: number) => en.saved.count.replace("{count}", String(n));
 
-/** The action's answer, so that a reload afterwards shows what was stored and not what the page assumed */
-const stored = (page: Page) => page.waitForResponse((response) => response.request().method() === "POST" && response.ok());
+/**
+ * The action's answer, so that a reload afterwards shows what was stored and not what the page assumed.
+ * A click before the scripts have started sends the plain form, which is answered with a redirect.
+ */
+const stored = (page: Page) => page.waitForResponse((response) => response.request().method() === "POST" && response.status() < 400);
 
 test("a job is saved from a list, shown on the job page and among the saved jobs, and taken off again", async ({ page }) => {
   const person = newPerson();
