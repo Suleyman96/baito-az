@@ -1,12 +1,13 @@
 import "server-only";
 import type { Application, ApplicationsPage } from "@baito/contracts";
 import { Prisma } from "@/generated/prisma/client";
-import { applyProblem, type ApplicationStatusValue, type ApplyErrorKey } from "@/lib/applications";
+import { applyProblem, canWithdraw, type ApplicationStatusValue, type ApplyErrorKey, type EmployerStatus } from "@/lib/applications";
 import { db } from "@/lib/db";
 import { visible } from "@/lib/jobs";
 import { addressForApplicant } from "./company-address";
 import { getListedIds, jobSummarySelect, toJobSummary } from "./job-view";
 import { readCursor, toPage, type PageQuery } from "./pages";
+import { checkLimits } from "./rate-limit";
 import { fail, failForm, ok, type Result, type Viewer } from "./result";
 
 /** The part of the viewer that these rules need, so the website's CurrentUser fits too */
@@ -15,6 +16,7 @@ type Person = Pick<Viewer, "id" | "role">;
 /**
  * A job seeker applies to a listed job with their current CV and an optional message (already checked).
  * created: false when they had applied before (a double click or a retried request); nothing new is made then.
+ * An application they withdrew is used again, as if it were new.
  * When it is true, the caller runs notifyNewApplication after its answer.
  */
 export async function applyToJob(viewer: Person, jobId: string, message: string | null): Promise<Result<{ id: string; created: boolean }, ApplyErrorKey>> {
@@ -27,6 +29,9 @@ export async function applyToJob(viewer: Person, jobId: string, message: string 
   const problem = applyProblem(job, !!resumeId);
   if (problem) return failForm("VALIDATION", problem);
 
+  const earlier = await db.application.findUnique({ where: { jobId_userId: { jobId, userId: viewer.id } }, select: { id: true, status: true } });
+  if (earlier?.status === "WITHDRAWN") return applyAgain(earlier.id, { message, resumeId });
+
   try {
     const { id } = await db.application.create({ data: { jobId, userId: viewer.id, message, resumeId }, select: { id: true } });
     return ok({ id, created: true });
@@ -36,6 +41,19 @@ export async function applyToJob(viewer: Person, jobId: string, message: string 
     const { id } = await db.application.findUniqueOrThrow({ where: { jobId_userId: { jobId, userId: viewer.id } }, select: { id: true } });
     return ok({ id, created: false });
   }
+}
+
+/** Two requests at once: the second finds the application no longer withdrawn and changes nothing. */
+async function applyAgain(id: string, data: { message: string | null; resumeId: string | null }): Promise<Result<{ id: string; created: boolean }, "tooManyRequests">> {
+  const limited = await checkLimits([["applyAgain", id]], "tooManyRequests");
+  if (limited) return limited;
+  const created = await db.$transaction(async (tx) => {
+    const { count } = await tx.application.updateMany({ where: { id, status: "WITHDRAWN" }, data: { ...data, status: "NEW", createdAt: new Date() } });
+    // They were about the withdrawn one, and each event is only notified once per application
+    if (count > 0) await tx.notification.deleteMany({ where: { applicationId: id } });
+    return count > 0;
+  });
+  return ok({ id, created });
 }
 
 const applicationSelect = {
@@ -62,22 +80,22 @@ const toApplication = (row: ApplicationRow, listed: Set<string>): Application =>
   updatedAt: row.updatedAt.toISOString(),
 });
 
-async function findOwnApplication(viewer: Person, jobId: string): Promise<Application | null> {
-  const row = await db.application.findUnique({ where: { jobId_userId: { jobId, userId: viewer.id } }, select: applicationSelect });
-  return row && toApplication(row, await getListedIds([jobId]));
+async function findOwnApplication(viewer: Person, where: { jobId: string } | { id: string }): Promise<Application | null> {
+  const row = await db.application.findFirst({ where: { ...where, userId: viewer.id }, select: applicationSelect });
+  return row && toApplication(row, await getListedIds([row.job.id]));
 }
 
 /**
  * applyToJob for the app, which may repeat a request whose answer was lost: an application that exists is the
- * answer, even if the job closed or the CV was removed since.
+ * answer, even if the job closed or the CV was removed since. Not one that was withdrawn: that is applying again.
  */
 export async function applyOnce(viewer: Person, jobId: string, message: string | null): Promise<Result<{ application: Application; created: boolean }, ApplyErrorKey>> {
-  const earlier = await findOwnApplication(viewer, jobId);
-  if (earlier) return ok({ application: earlier, created: false });
+  const earlier = await findOwnApplication(viewer, { jobId });
+  if (earlier && earlier.status !== "WITHDRAWN") return ok({ application: earlier, created: false });
 
   const result = await applyToJob(viewer, jobId, message);
   if (!result.ok) return result;
-  const application = await findOwnApplication(viewer, jobId);
+  const application = await findOwnApplication(viewer, { jobId });
   // null: the job was deleted in this moment, and the application with it
   return application ? ok({ application, created: result.data.created }) : failForm("NOT_FOUND", "jobUnavailable");
 }
@@ -98,12 +116,46 @@ export async function listOwnApplications(viewer: Person, query: PageQuery): Pro
   return ok(toPage(rows, query.limit, (row) => row, (row) => toApplication(row, listed)));
 }
 
+/**
+ * The job seeker takes back their application (rules: canWithdraw). The employer loses what was sent with it: the CV is
+ * detached here, message and contacts are left out where employers read applications. A private person's address
+ * goes with the status "accepted".
+ * changed: false when it was withdrawn before. When it is true, the caller runs notifyWithdrawal and
+ * deleteQueuedFiles after its answer.
+ */
+export async function withdrawApplication(viewer: Person, applicationId: string): Promise<Result<{ application: Application; changed: boolean }, "seekersOnly" | "notWithdrawable">> {
+  if (viewer.role !== "SEEKER") return failForm("FORBIDDEN", "seekersOnly");
+
+  const outcome = await db.$transaction(async (tx) => {
+    // Locked, so an answer of the employer or the completion of the job happens wholly before this or wholly after
+    const [row] = await tx.$queryRaw<{ status: ApplicationStatusValue; jobStatus: string; resumeId: string | null }[]>`
+      SELECT a."status", j."status" AS "jobStatus", a."resumeId"
+      FROM "Application" a JOIN "Job" j ON j."id" = a."jobId"
+      WHERE a."id" = ${applicationId} AND a."userId" = ${viewer.id}
+      FOR UPDATE OF a FOR SHARE OF j`;
+    if (!row) return "missing";
+    if (row.status === "WITHDRAWN") return "unchanged";
+    if (!canWithdraw(row.status, row.jobStatus)) return "refused";
+
+    await tx.application.update({ where: { id: applicationId }, data: { status: "WITHDRAWN", resumeId: null } });
+    // Replaced since it was sent, and kept only for this employer
+    if (row.resumeId) await tx.resume.deleteMany({ where: { id: row.resumeId, currentOf: null, applications: { none: {} } } });
+    // The message about the withdrawal takes its place
+    await tx.notification.updateMany({ where: { applicationId, type: "NEW_APPLICATION", readAt: null }, data: { readAt: new Date() } });
+    return "withdrawn";
+  });
+
+  if (outcome === "refused") return failForm("CONFLICT", "notWithdrawable");
+  const application = outcome === "missing" ? null : await findOwnApplication(viewer, { id: applicationId });
+  return application ? ok({ application, changed: outcome === "withdrawn" }) : fail("NOT_FOUND");
+}
+
 /** The employer of the job sets an application's status. Someone else's application looks like one that does not exist. */
-export async function setApplicationStatus(viewer: Person, applicationId: string, status: ApplicationStatusValue): Promise<Result<null>> {
+export async function setApplicationStatus(viewer: Person, applicationId: string, status: EmployerStatus): Promise<Result<null>> {
   if (viewer.role !== "EMPLOYER") return fail("FORBIDDEN");
-  // Once the job is completed, a hired worker stays hired: un-hiring them would take away their review of the employer
+  // A withdrawn application has no answer any more. Once the job is completed, a hired worker stays hired: un-hiring them would take away their review of the employer
   const { count } = await db.application.updateMany({
-    where: { id: applicationId, job: { company: { ownerId: viewer.id } }, NOT: { status: "ACCEPTED", job: { status: "COMPLETED" } } },
+    where: { id: applicationId, status: { not: "WITHDRAWN" }, job: { company: { ownerId: viewer.id } }, NOT: { status: "ACCEPTED", job: { status: "COMPLETED" } } },
     data: { status },
   });
   return count > 0 ? ok(null) : fail("NOT_FOUND");

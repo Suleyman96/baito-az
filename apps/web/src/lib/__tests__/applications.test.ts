@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyProblem, applySchema, canViewResume } from "../applications";
+import { applyProblem, applySchema, canViewResume, canWithdraw } from "../applications";
 
 describe("applyProblem", () => {
   it("requires a CV for full-time jobs only", () => {
@@ -32,5 +32,19 @@ describe("canViewResume", () => {
     expect(canViewResume({ id: "otherSeeker", role: "SEEKER" }, resume)).toBe(false);
     // An employer id in sentTo only counts for employer accounts
     expect(canViewResume({ id: "employerA", role: "SEEKER" }, resume)).toBe(false);
+  });
+});
+
+describe("canWithdraw", () => {
+  it("is possible until the job is completed, also after being accepted", () => {
+    for (const status of ["NEW", "REVIEWED", "ACCEPTED"] as const) {
+      for (const job of ["PENDING", "ACTIVE", "CLOSED", "REJECTED", "ARCHIVED"]) expect(canWithdraw(status, job)).toBe(true);
+      expect(canWithdraw(status, "COMPLETED")).toBe(false);
+    }
+  });
+
+  it("is not possible twice, or after a rejection", () => {
+    expect(canWithdraw("WITHDRAWN", "ACTIVE")).toBe(false);
+    expect(canWithdraw("REJECTED", "ACTIVE")).toBe(false);
   });
 });
