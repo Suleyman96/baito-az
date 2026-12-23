@@ -30,8 +30,8 @@ export function loadGoogleMaps(): Promise<void> {
   return loading;
 }
 
-/** A map with one marker in `element`. */
-export async function createMap(element: HTMLElement, position: google.maps.LatLngLiteral | null, options: { interactive: boolean }) {
+/** A map with one marker in `element`; an approximate position is shown from farther away and without a marker. */
+export async function createMap(element: HTMLElement, position: google.maps.LatLngLiteral | null, options: { interactive: boolean; approximate?: boolean }) {
   await loadGoogleMaps();
   const [{ Map }, { AdvancedMarkerElement }] = await Promise.all([
     google.maps.importLibrary("maps") as Promise<google.maps.MapsLibrary>,
@@ -39,13 +39,13 @@ export async function createMap(element: HTMLElement, position: google.maps.LatL
   ]);
   const map = new Map(element, {
     center: position ?? REGION_CENTER,
-    zoom: position ? 15 : 9,
+    zoom: position ? (options.approximate ? 13 : 15) : 9,
     mapId: MAP_ID,
     disableDefaultUI: !options.interactive,
     gestureHandling: options.interactive ? "greedy" : "cooperative",
     clickableIcons: false,
   });
-  const marker = new AdvancedMarkerElement({ map: position ? map : null, position, gmpDraggable: options.interactive });
+  const marker = new AdvancedMarkerElement({ map: position && !options.approximate ? map : null, position, gmpDraggable: options.interactive });
   return { map, marker };
 }
 

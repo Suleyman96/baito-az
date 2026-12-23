@@ -416,7 +416,8 @@
     "notFound": "企業が見つかりません。",
     "location": "住所",
     "openInMaps": "Google マップで開く",
-    "mapOf": "{name} の地図"
+    "mapOf": "{name} の地図",
+    "approximateLocation": "≈ おおよその場所です。正確な住所は雇用主にご確認ください。"
   },
   "categoriesPage": {
     "title": "カテゴリー",

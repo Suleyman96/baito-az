@@ -33,6 +33,11 @@ export function approximatePoint({ latitude, longitude }: Point): Point {
   return { latitude: Math.round(latitude * factor) / factor, longitude: Math.round(longitude * factor) / factor };
 }
 
+/** The employer's own point as it may be stored: rounded for a private person, whose work may be at home. */
+export function storedPoint(point: Point, privatePerson: boolean): Point {
+  return privatePerson ? approximatePoint(point) : point;
+}
+
 /**
  * The position to save for a job: its own pin, else the company's point (only when the employer confirmed
  * the work is there), else the centre of the village or town, else of the district.
@@ -48,7 +53,7 @@ export function pickJobPosition(input: {
   district?: MaybePoint;
 }): JobPosition {
   const own = (point: Point, geoSource: GeoSource): JobPosition => ({
-    ...(input.privatePerson ? approximatePoint(point) : point),
+    ...storedPoint(point, input.privatePerson),
     geoSource,
     geoExact: !input.privatePerson,
   });

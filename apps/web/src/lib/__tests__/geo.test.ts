@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { approximatePoint, boundingBox, distanceKm, NO_POSITION, pickJobPosition, type Point } from "../geo";
+import { approximatePoint, boundingBox, distanceKm, NO_POSITION, pickJobPosition, storedPoint, type Point } from "../geo";
 
 const baku = { latitude: 40.4093, longitude: 49.8671 };
 const ganja = { latitude: 40.6828, longitude: 46.3606 };
@@ -18,6 +18,20 @@ describe("approximatePoint", () => {
     for (let i = 0; i < 200; i++) {
       const point = { latitude: 38.4 + i * 0.01737, longitude: 44.8 + i * 0.02931 };
       expect(distanceKm(point, approximatePoint(point))).toBeLessThan(0.75);
+    }
+  });
+});
+
+describe("storedPoint", () => {
+  it("rounds a private person's point and keeps a company's exact", () => {
+    expect(storedPoint(pin, true)).toEqual({ latitude: 41.63, longitude: 46.64 });
+    expect(storedPoint(pin, false)).toEqual(pin);
+  });
+
+  it("gives values the database accepts as rounded: at most 2 decimals", () => {
+    for (let i = -18000; i <= 18000; i += 7) {
+      const { latitude, longitude } = storedPoint({ latitude: i / 200.3, longitude: i / 100.7 }, true);
+      expect(`${latitude} ${longitude}`).toMatch(/^-?\d+(\.\d{1,2})? -?\d+(\.\d{1,2})?$/);
     }
   });
 });

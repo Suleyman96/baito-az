@@ -204,7 +204,8 @@ model Company {
   nameKey     String?  @unique
   description String?  @db.Text
   phone       String?
-  /// Optional business location: a written address and/or a point picked on the map
+  /// Optional business location: a written address and/or a point picked on the map. A private person's
+  /// point is stored rounded (src/lib/geo.ts; also a CHECK constraint in the migration)
   address     String?
   latitude    Float?
   longitude   Float?

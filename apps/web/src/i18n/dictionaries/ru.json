@@ -416,7 +416,8 @@
     "notFound": "Компания не найдена.",
     "location": "Адрес",
     "openInMaps": "Открыть в Google Maps",
-    "mapOf": "{name} на карте"
+    "mapOf": "{name} на карте",
+    "approximateLocation": "≈ Примерное место. Точный адрес уточните у работодателя."
   },
   "categoriesPage": {
     "title": "Категории",
