@@ -18,7 +18,7 @@ DATABASE_URL="postgresql://USER@localhost:5432/baito_e2e?schema=public"
 
 **The end-to-end tests delete everything in it** and load the demo data again. So both kinds refuse to start unless the database is on this computer and its name ends in `_e2e` or `_test`. They create the tables themselves.
 
-No email is sent: the tests always run with an empty `RESEND_API_KEY`. Uploaded files go to a temporary folder of this computer, never to a real store.
+No email or push message is sent: the tests always run with an empty `RESEND_API_KEY` and `EXPO_ACCESS_TOKEN`. Uploaded files go to a temporary folder of this computer, never to a real store.
 
 ## End-to-end tests
 

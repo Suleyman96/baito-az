@@ -166,9 +166,23 @@ model DevicePushToken {
   createdAt DateTime       @default(now())
   updatedAt DateTime       @updatedAt
 
+  tickets   PushTicket[]
+
   // One address per login, so a renewed token replaces the old one
   @@unique([sessionId, userId])
   @@index([userId])
+}
+
+/// A message the push service took. Its receipt, ready some minutes later, tells whether the phone still exists
+model PushTicket {
+  /// The push service's id of the message
+  id        String          @id
+  pushToken DevicePushToken @relation(fields: [token], references: [token], onDelete: Cascade)
+  token     String
+  createdAt DateTime        @default(now())
+
+  @@index([token])
+  @@index([createdAt])
 }
 
 /// A one-time password reset link. The id is the SHA-256 hash of the token in the link, so a leaked
@@ -291,6 +305,7 @@ model Job {
   /// When the listing period ended and the job was archived
   archivedAt     DateTime?
   archiveNotices JobArchiveNotice[]
+  notifications  Notification[]
   reviews        Review[]
   company        Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
   companyId      String
@@ -426,6 +441,8 @@ enum NotificationType {
   NEW_OFFER
   /// To the employer: the job seeker answered their offer
   OFFER_REPLY
+  /// To the employer: the listing period of their job ended
+  JOB_ARCHIVED
 }
 
 /// A message about something that happened, for one user. Shown on the site; emailed when an email
@@ -442,7 +459,12 @@ model Notification {
   applicationId String?
   offer         JobOffer?        @relation(fields: [offerId], references: [id], onDelete: Cascade)
   offerId       String?
+  job           Job?             @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  jobId         String?
   readAt        DateTime?
+  /// When it was handed to the push service, at most once. Empty when push is off
+  pushedAt      DateTime?
+  /// Stays PENDING for the types that send no email: only NEW_APPLICATION and APPLICATION_WITHDRAWN do
   emailStatus   EmailStatus      @default(PENDING)
   emailError    String?
   emailedAt     DateTime?
@@ -452,6 +474,7 @@ model Notification {
   @@index([userId, createdAt])
   @@index([applicationId])
   @@index([offerId])
+  @@index([jobId])
 }
 
 /// An uploaded picture (see src/server/services/files.ts): a user's profile photo, one of a job's images, or a

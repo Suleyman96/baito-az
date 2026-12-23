@@ -2,6 +2,7 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { addressForApplicant, addressRuleSelect } from "@/server/services/company-address";
+import { markRead } from "@/server/services/notifications";
 
 // Every employer query filters by the job's owner, so an employer only ever reads applications to their own jobs
 
@@ -76,7 +77,7 @@ export async function getEmployerApplication(employerId: string, applicationId: 
 
 /** The employer opened this application: its notifications no longer count as new. */
 export async function markApplicationSeen(employerId: string, applicationId: string) {
-  await db.notification.updateMany({ where: { ...toEmployer, applicationId, userId: employerId, readAt: null }, data: { readAt: new Date() } });
+  await markRead({ id: employerId }, { ...toEmployer, applicationId });
 }
 
 /** Number of applications that are new or withdrawn since the employer last looked (header badge). */
@@ -90,3 +91,6 @@ export function getCurrentResume(userId: string) {
     .findUniqueOrThrow({ where: { id: userId }, select: { resume: { select: { id: true, fileName: true, mimeType: true, size: true, createdAt: true } } } })
     .then((u) => u.resume);
 }
+
+/** The job seeker opened their list of applications, which shows every answer. */
+export const markAnswersSeen = (seekerId: string) => markRead({ id: seekerId }, { type: "APPLICATION_STATUS" });

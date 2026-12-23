@@ -17,6 +17,7 @@ import { closeOwnJob, completeOwnJob, reopenOwnJob } from "@/lib/job-actions";
 import { bakuDate, lastListedDay } from "@/lib/job-expiry";
 import { jobToFormValues } from "@/lib/job-form";
 import { getJobsByOwner } from "@/lib/jobs";
+import { markRead } from "@/server/services/notifications";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: getDictionary(await getLocale()).myJobs.title };
@@ -54,6 +55,8 @@ async function MyJobs({
   const user = await getCurrentUser();
   if (!user) redirect(`/${lang}/login?next=${encodeURIComponent(`/${lang}/my/jobs`)}`);
   const [{ created, updated }, jobs] = await Promise.all([searchParams, getJobsByOwner(user.id)]);
+  // Archived jobs say so in this list
+  await markRead(user, { type: "JOB_ARCHIVED" });
   const now = new Date();
   const today = bakuDate(now);
   const longDate = new Intl.DateTimeFormat(lang, { timeZone: "Asia/Baku", dateStyle: "long" });

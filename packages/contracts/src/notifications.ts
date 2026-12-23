@@ -11,7 +11,7 @@ export const notificationSchema = z.object({
   type: z.enum([...NOTIFICATION_TYPES, "UNKNOWN"]).catch("UNKNOWN"),
   read: z.boolean(),
   createdAt: dateTimeSchema,
-  /** Who did it: the applicant's name, or the company's */
+  /** Who did it: the applicant's name, or the company's. null when nobody did: JOB_ARCHIVED, the listing period of `job` ended */
   actorName: z.string().nullable(),
   job: z.object({ id: idSchema, title: z.string() }).nullable(),
   /** With their status now, which can be newer than the notification */

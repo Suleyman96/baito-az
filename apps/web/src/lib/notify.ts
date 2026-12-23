@@ -4,6 +4,8 @@ import { db } from "@/lib/db";
 import { mailer } from "@/lib/mailer";
 import { notificationKey } from "@/lib/notification-key";
 import { appUrl, buildApplicationEmail, buildWithdrawalEmail, deliver } from "@/lib/notification-email";
+import { describeError } from "@/server/log";
+import { sendPush } from "@/server/services/push";
 
 const forEmail = {
   status: true, createdAt: true, updatedAt: true,
@@ -17,7 +19,7 @@ const linkTo = (applicationId: string) => `${appUrl()}/${EMAIL_LANG}/my/applicat
 
 /**
  * Notifies the employer about a saved application: one notification row per application
- * (a retry finds the existing one), then an email attempt. Errors are logged, never thrown.
+ * (a retry finds the existing one), then a push message and an email attempt. Errors are logged, never thrown.
  */
 export async function notifyNewApplication(applicationId: string) {
   try {
@@ -33,6 +35,7 @@ export async function notifyNewApplication(applicationId: string) {
       create: { type: "NEW_APPLICATION", sendKey: notificationKey.newApplication(applicationId), applicationId, userId: employer.id },
       update: {},
     });
+    await sendPush({ sendKey: notification.sendKey });
 
     const email = employer.email
       ? buildApplicationEmail({
@@ -46,7 +49,7 @@ export async function notifyNewApplication(applicationId: string) {
     const result = await deliver(notification.emailStatus, email, mailer);
     if (result) await db.notification.update({ where: { id: notification.id }, data: result });
   } catch (e) {
-    console.error("Could not record the notification for application", applicationId, e);
+    console.error("Could not record the notification for application", applicationId, describeError(e));
   }
 }
 
@@ -63,6 +66,7 @@ export async function notifyWithdrawal(applicationId: string) {
       create: { type: "APPLICATION_WITHDRAWN", sendKey, applicationId, userId: employer.id },
       update: {},
     });
+    await sendPush({ sendKey: notification.sendKey });
 
     const email = employer.email
       ? buildWithdrawalEmail({
@@ -77,6 +81,6 @@ export async function notifyWithdrawal(applicationId: string) {
     const result = await deliver(notification.emailStatus, email, mailer);
     if (result) await db.notification.update({ where: { id: notification.id }, data: result });
   } catch (e) {
-    console.error("Could not record the notification for the withdrawal of application", applicationId, e);
+    console.error("Could not record the notification for the withdrawal of application", applicationId, describeError(e));
   }
 }

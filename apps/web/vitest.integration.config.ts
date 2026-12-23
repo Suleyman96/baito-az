@@ -10,7 +10,7 @@ export default defineConfig({
     // One file at a time: the tests of the request limits count and clear the whole RateLimit table
     fileParallelism: false,
     setupFiles: "tests/integration/setup.ts",
-    // No email may leave the tests and no file may reach a real store, even if a developer's .env has the keys
-    env: { RESEND_API_KEY: "", FILE_STORAGE: "local", LOCAL_FILES_DIR: join(tmpdir(), "baito-integration-files") },
+    // No email or push message may leave the tests and no file may reach a real store, even if a developer's .env has the keys
+    env: { RESEND_API_KEY: "", EXPO_ACCESS_TOKEN: "", FILE_STORAGE: "local", LOCAL_FILES_DIR: join(tmpdir(), "baito-integration-files") },
   },
 });

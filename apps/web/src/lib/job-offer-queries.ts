@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { markRead } from "@/server/services/notifications";
 
 const employerSelect = { id: true, name: true, avatarId: true, company: { select: { id: true, name: true } } } as const;
 const jobSelect = { id: true, title: true, status: true } as const;
@@ -47,6 +48,7 @@ export async function markOffersSeen(userId: string, role: "SEEKER" | "EMPLOYER"
   const now = new Date();
   if (role === "SEEKER") await db.jobOffer.updateMany({ where: { workerId: userId, seenAt: null }, data: { seenAt: now } });
   else await db.jobOffer.updateMany({ where: { employerId: userId, respondedAt: { not: null }, replySeenAt: null }, data: { replySeenAt: now } });
+  await markRead({ id: userId }, { type: role === "SEEKER" ? "NEW_OFFER" : "OFFER_REPLY" });
 }
 
 /** New offers (job seeker) or new answers (employer) not yet seen. */
