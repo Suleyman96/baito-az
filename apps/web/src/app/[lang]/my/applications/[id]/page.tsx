@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import { ActionForm } from "@/components/forms/ActionForm";
 import { ApplicationStatusBadge } from "@/components/ApplicationStatusBadge";
 import { Avatar } from "@/components/Avatar";
 import { BackLink } from "@/components/BackLink";
@@ -147,7 +148,7 @@ async function Application({ lang, dict, params }: { lang: Locale; dict: Diction
         {withdrawn ? null : app.status === "ACCEPTED" && app.job.status === "COMPLETED" ? (
           <p className="border-t border-line pt-4 text-small text-muted">{a.statusLocked}</p>
         ) : (
-          <form action={updateApplicationStatus} className="space-y-3 border-t border-line pt-4">
+          <ActionForm action={updateApplicationStatus} className="space-y-3 border-t border-line pt-4">
             <input type="hidden" name="lang" value={lang} />
             <input type="hidden" name="id" value={app.id} />
             <Field label={a.changeStatus}>
@@ -162,7 +163,7 @@ async function Application({ lang, dict, params }: { lang: Locale; dict: Diction
             <button type="submit" className={`${buttonClass.primary} w-full`}>
               {a.save}
             </button>
-          </form>
+          </ActionForm>
         )}
       </aside>
     </div>

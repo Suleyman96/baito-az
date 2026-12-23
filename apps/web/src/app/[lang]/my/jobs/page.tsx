@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { ActionForm } from "@/components/forms/ActionForm";
 import { CategoryIcon, categoryTint } from "@/components/CategoryIcon";
 import { JobPay, WorkTime } from "@/components/JobPay";
 import { PageHeader } from "@/components/PageHeader";
@@ -155,30 +156,30 @@ async function MyJobs({
                     {dict.manageJob.duplicate}
                   </Link>
                   {live && (
-                    <form action={closeOwnJob}>
+                    <ActionForm action={closeOwnJob}>
                       <input type="hidden" name="lang" value={lang} />
                       <input type="hidden" name="id" value={job.id} />
                       <button className={buttonClass.small}>{dict.manageJob.close}</button>
-                    </form>
+                    </ActionForm>
                   )}
                   {job.status === "CLOSED" && (
-                    <form action={reopenOwnJob}>
+                    <ActionForm action={reopenOwnJob}>
                       <input type="hidden" name="lang" value={lang} />
                       <input type="hidden" name="id" value={job.id} />
                       <button className={buttonClass.small} title={dict.manageJob.reopenNote}>
                         {dict.manageJob.reopen}
                       </button>
-                    </form>
+                    </ActionForm>
                   )}
                   {/* The work is done: opens reviews between the employer and the accepted workers */}
                   {(job.status === "ACTIVE" || job.status === "CLOSED" || job.status === "ARCHIVED") && (
-                    <form action={completeOwnJob}>
+                    <ActionForm action={completeOwnJob}>
                       <input type="hidden" name="lang" value={lang} />
                       <input type="hidden" name="id" value={job.id} />
                       <button className={buttonClass.small} title={dict.manageJob.completeNote}>
                         {dict.manageJob.complete}
                       </button>
-                    </form>
+                    </ActionForm>
                   )}
                   {completed && (
                     <Link href={`/${lang}/my/reviews`} className={`${buttonClass.small} bg-brand-soft! text-brand-strong!`}>

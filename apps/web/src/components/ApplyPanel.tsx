@@ -2,12 +2,13 @@
 
 import { CheckCircle2, FileText, Upload } from "lucide-react";
 import Link from "next/link";
-import { useActionState } from "react";
+
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { applyToJob, type ApplyState } from "@/lib/application-actions";
+import { applyToJob } from "@/lib/application-actions";
 import { t } from "@/lib/format";
 import { buttonClass, Field, inputClass, linkClass, noticeClass } from "./ui";
+import { useFormAction } from "./forms/useFormAction";
 
 /** Apply form on a job page for a logged-in job seeker who has not applied yet. */
 export function ApplyPanel({
@@ -24,7 +25,7 @@ export function ApplyPanel({
   resumeFile: string | null;
   resumeRequired: boolean;
 }) {
-  const [state, action, pending] = useActionState<ApplyState, FormData>(applyToJob.bind(null, jobId), undefined);
+  const [state, action, pending] = useFormAction(applyToJob.bind(null, jobId));
   const a = dict.apply;
 
   // After a successful apply the page refreshes into the "already applied" card; this covers the moment between

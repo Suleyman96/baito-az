@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { ActionForm } from "@/components/forms/ActionForm";
 import { PageHeader } from "@/components/PageHeader";
 import { PanelsSkeleton } from "@/components/Skeletons";
 import { Badge, buttonClass, dangerHover, EmptyState, inputClass } from "@/components/ui";
@@ -91,7 +92,7 @@ async function AdminUsers({
               )}
               {/* Admins cannot be blocked (also enforced in the action) */}
               {u.role !== "ADMIN" && (
-                <form action={setUserBlocked}>
+                <ActionForm action={setUserBlocked}>
                   <input type="hidden" name="lang" value={lang} />
                   <input type="hidden" name="id" value={u.id} />
                   <input type="hidden" name="block" value={u.blockedAt ? "0" : "1"} />
@@ -100,7 +101,7 @@ async function AdminUsers({
                   >
                     {u.blockedAt ? a.unblock : a.block}
                   </button>
-                </form>
+                </ActionForm>
               )}
             </li>
           ))}

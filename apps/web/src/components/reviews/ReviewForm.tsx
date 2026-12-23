@@ -1,11 +1,12 @@
 "use client";
 
 import { CheckCircle2, Star } from "lucide-react";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { t } from "@/lib/format";
-import { submitReview, type ReviewFormState } from "@/lib/review-actions";
+import { submitReview } from "@/lib/review-actions";
+import { useFormAction } from "../forms/useFormAction";
 import { useLiveValidation } from "../forms/useLiveValidation";
 import { buttonClass, Field, FieldGroup, inputClass, noticeClass } from "../ui";
 
@@ -14,7 +15,7 @@ import { buttonClass, Field, FieldGroup, inputClass, noticeClass } from "../ui";
  * so they work with the keyboard (arrow keys) and without JavaScript.
  */
 export function ReviewForm({ lang, dict, jobId, subjectId }: { lang: Locale; dict: Dictionary; jobId: string; subjectId: string }) {
-  const [state, action, pending] = useActionState<ReviewFormState, FormData>(submitReview.bind(null, jobId, subjectId), undefined);
+  const [state, action, pending] = useFormAction(submitReview.bind(null, jobId, subjectId));
   const [hover, setHover] = useState(0);
   const [rating, setRating] = useState(Number(state?.values?.rating) || 0);
   const r = dict.reviews;

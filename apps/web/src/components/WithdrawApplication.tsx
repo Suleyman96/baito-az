@@ -1,3 +1,4 @@
+import { ActionForm } from "@/components/forms/ActionForm";
 import { buttonClass, dangerHover } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -12,14 +13,14 @@ export function WithdrawApplication({ lang, dict, id, jobTitle }: { lang: Locale
         {a.withdraw}
         {jobTitle && <span className="sr-only">: {jobTitle}</span>}
       </summary>
-      <form action={withdrawApplication} className="mt-3 max-w-prose space-y-3 rounded-control bg-token-surface-subtle p-4">
+      <ActionForm action={withdrawApplication} className="mt-3 max-w-prose space-y-3 rounded-control bg-token-surface-subtle p-4">
         <input type="hidden" name="lang" value={lang} />
         <input type="hidden" name="id" value={id} />
         <p className="text-small">{a.withdrawNote}</p>
         <button type="submit" className={buttonClass.primary}>
           {a.withdrawConfirm}
         </button>
-      </form>
+      </ActionForm>
     </details>
   );
 }
