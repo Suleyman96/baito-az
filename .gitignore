@@ -10,6 +10,9 @@ node_modules/
 !.yarn/releases
 !.yarn/versions
 
+# files uploaded while developing (src/server/storage/local.ts)
+.local-files/
+
 # testing
 coverage/
 playwright-report/
