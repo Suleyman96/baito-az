@@ -193,6 +193,7 @@ const application = {
   message: "Salam! İki il xidmət sahəsində işləmişəm, dərhal başlaya bilərəm.",
   resume: { id: resume.id, fileName: resume.fileName },
   job: summary(salesJob),
+  address: null,
   createdAt: "2026-12-23T15:20:00.000Z",
   updatedAt: "2026-12-24T08:00:00.000Z",
 };
@@ -330,6 +331,18 @@ export const examples = {
     items: [
       application,
       { ...application, id: "cmapplication00000002", status: "ACCEPTED", message: null, resume: null, job: harvestJob, createdAt: "2026-12-01T10:00:00.000Z", updatedAt: "2026-12-02T07:45:00.000Z" },
+      // Accepted by a private person, who found their worker and closed the job: now the address is shown
+      {
+        ...application,
+        id: "cmapplication00000004",
+        status: "ACCEPTED",
+        message: null,
+        resume: null,
+        job: summary({ ...yardJob, id: "cmjob00000000odun0007", title: "Odun doğranması" }, { status: "CLOSED", open: false }),
+        address: "Nizami küçəsi 5, Car",
+        createdAt: "2026-11-30T09:00:00.000Z",
+        updatedAt: "2026-11-30T12:10:00.000Z",
+      },
     ],
     nextCursor: null,
   },

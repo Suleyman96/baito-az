@@ -115,7 +115,7 @@ export const jobDetailSchema = jobCardSchema.extend({
   images: z.array(imageSchema),
   /** The job's own phone, or else the company's */
   phone: z.string().nullable(),
-  /** The company's written address */
+  /** The company's written address. A private person's only for themselves, admins and the job seeker they accepted for this job */
   address: z.string().nullable(),
   /** Applying needs a CV (full-time jobs) */
   resumeRequired: z.boolean(),

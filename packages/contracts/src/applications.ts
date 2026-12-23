@@ -15,6 +15,11 @@ export const applicationSchema = z.object({
   /** The CV as it was sent; null if none was, or it was deleted */
   resume: z.object({ id: idSchema, fileName: z.string() }).nullable(),
   job: jobSummarySchema,
+  /**
+   * Where to go: the written address of a private person who accepted this application, until the job is completed.
+   * null in every other case; a company's address is on its own page
+   */
+  address: z.string().nullable(),
   createdAt: dateTimeSchema,
   updatedAt: dateTimeSchema,
 });

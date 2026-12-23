@@ -34,6 +34,7 @@ The position is a header because web addresses are written to server logs, and t
 - **Pay:** numbers in AZN with a `period`. Both amounts `null` means by agreement.
 - **Lists in a query:** separated by commas, `districts=zaqatala,qax`. Values of one filter are joined with "or", different filters with "and".
 - **Positions:** `approximate: true` means show "≈", also with the distance. Private persons' jobs are always approximate.
+- **Addresses:** a private person's written address is never public. A job seeker gets it as `address` of their own application, and of that job, once they are accepted and until the job is completed.
 - **Names of categories, districts and professions:** the API sends codes. The app translates them, with names from `getConfig` for what it does not know.
 
 ## Pages
@@ -85,7 +86,7 @@ Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `s
 | `saveJob` | `PUT /me/saved-jobs/{jobId}` | user | Repeating it changes nothing |
 | `unsaveJob` | `DELETE /me/saved-jobs/{jobId}` | user | Repeating it changes nothing |
 | `apply` | `POST /jobs/{id}/applications` | seeker | Sends the current CV. Applying again returns the first application with 200. 404 `jobUnavailable`, 422 `resumeRequired` (in `form`). |
-| `getMyApplications` | `GET /me/applications` | seeker | |
+| `getMyApplications` | `GET /me/applications` | seeker | `address` is set only when a private person accepted the application |
 | `getMe` | `GET /me` | user | Account, CV, work profile, unread counts |
 | `updateMe` | `PATCH /me` | user | Changes only the fields sent |
 | `deleteMe` | `DELETE /me` | user | JSON body with `confirm` and `password`. 403 `deleteNotAllowed` for admins. |
