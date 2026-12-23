@@ -111,7 +111,7 @@ function JobDetails({ job }: { job: JobDetail }) {
           { borderTopColor: colors.borderSubtle, paddingBottom: Math.max(insets.bottom, spacing.md) },
         ]}
       >
-        <Text variant="small" color="textSecondary" style={styles.footerNote}>
+        <Text variant="small" color="textSecondary" maxFontSizeMultiplier={1.4} style={styles.footerNote}>
           {strings.job.applySoon}
         </Text>
         <Button label={strings.job.apply} disabled />

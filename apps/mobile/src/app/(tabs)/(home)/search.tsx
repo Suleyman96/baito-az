@@ -276,7 +276,7 @@ function TypeTabs({ types, onChange }: { types: EmploymentType[]; onChange: (typ
           onPress={() => onChange(tab.types)}
           style={[styles.tab, { borderBottomColor: tab.selected ? colors.textLink : colors.background }]}
         >
-          <Text variant="label" weight="600" color={tab.selected ? "textPrimary" : "textPlaceholder"}>
+          <Text variant="label" weight="600" maxFontSizeMultiplier={1.5} color={tab.selected ? "textPrimary" : "textPlaceholder"}>
             {tab.label}
           </Text>
         </Pressable>

@@ -15,6 +15,8 @@ export type TextProps = NativeTextProps & {
 
 /** Large type is already easy to read, and growing it without limit pushes the content off the screen */
 const maxScale: Partial<Record<TextVariant, number>> = { hero: 1.2, display: 1.3, heading: 1.5, title: 1.6 };
+/** For the rest: twice the size, as accessibility rules ask. The iPhone's largest setting is three times */
+export const maxTextScale = 2;
 
 export function useTextStyle(variant: TextVariant, weight?: FontWeight): TextStyle {
   const language = useLanguage();
@@ -30,7 +32,7 @@ export function Text({ variant = "body", color = "textPrimary", weight, style, .
   const textStyle = useTextStyle(variant, weight);
   return (
     <NativeText
-      maxFontSizeMultiplier={maxScale[variant]}
+      maxFontSizeMultiplier={maxScale[variant] ?? maxTextScale}
       style={[textStyle, { color: colors[color] }, style]}
       {...props}
     />

@@ -50,6 +50,7 @@ export function Button({ label, variant = "primary", disabled, busy = false, ...
         <Text
           variant={variant === "link" ? "label" : "bodyStrong"}
           color={disabled ? "textSecondary" : textColors[variant]}
+          maxFontSizeMultiplier={1.6}
           style={styles.label}
         >
           {label}

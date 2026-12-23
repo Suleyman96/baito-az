@@ -7,7 +7,7 @@ import { useTheme } from "@/theme/theme";
 import { Icon } from "./icon";
 import { IconButton } from "./icon-button";
 import type { IconName } from "./icon-paths";
-import { useTextStyle } from "./text";
+import { maxTextScale, useTextStyle } from "./text";
 
 export type InputProps = Omit<TextInputProps, "ref" | "style" | "value" | "onChangeText"> & {
   /** Read by screen readers: a placeholder disappears once there is text */
@@ -43,6 +43,7 @@ export function Input({ label, icon, clearLabel, invalid = false, trailing, valu
         accessibilityLabel={label}
         value={value}
         onChangeText={onChangeText}
+        maxFontSizeMultiplier={maxTextScale}
         placeholderTextColor={colors.textPlaceholder}
         selectionColor={colors.actionPrimary}
         keyboardAppearance={mode}
