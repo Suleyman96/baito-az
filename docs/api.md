@@ -2,7 +2,7 @@
 
 The API for the mobile app, under `/api/v1`. The exact fields are in `packages/contracts`; this page explains the rules around them. Background: `architecture-plan.md`, sections 3 to 6.
 
-The server is built except for `setPushToken`, `getNotifications` and `readNotifications`. These answer 404; until then the app uses their example answers.
+The server is built: every endpoint of the contract answers.
 
 ## Using the contract
 
@@ -101,8 +101,8 @@ Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `s
 | `createReview` | `POST /reviews` | user | 403 `notParticipant` or `selfReview`, 409 `notCompleted` or `alreadyReviewed` |
 | `getSessions` | `GET /me/sessions` | user | Devices where the user is logged in |
 | `deleteSession` | `DELETE /me/sessions/{id}` | user | 404 for a session that is not the user's own |
-| `setPushToken` | `PUT /me/push-token` | user | Send after login and whenever the token or language changes |
-| `getNotifications` | `GET /me/notifications` | user | The app writes the texts from `type` |
+| `setPushToken` | `PUT /me/push-token` | user | Send after login and whenever the token or language changes. A login has one token and a token belongs to one login: the newest wins |
+| `getNotifications` | `GET /me/notifications` | user | The app writes the texts from `type`. Newest first. Reading the list marks nothing as read |
 | `readNotifications` | `POST /me/notifications/read` | user | `{ "ids": [...] }` or `{ "all": true }` |
 | `createUpload` | `POST /uploads` | user | See below. 403 `employersOnly` (`JOB_IMAGE`) or `seekersOnly` (`PORTFOLIO`, `RESUME`), 413 if too large, 429 `tooManyRequests` |
 | `completeUpload` | `POST /uploads/{id}/complete` | user | Checks the real file: 422 `form: imageType` or `resumeType`, 413 if too large; then start again with a new upload. 422 `uploadInvalid` if the file has not arrived or it is too late. Can be repeated |
@@ -117,6 +117,20 @@ Employer endpoints come in a later version. Admin stays on the website.
 - Send the file within 15 minutes, call `completeUpload` within an hour and use the id within a day. An id works once.
 - If sending fails, ask for a new address. The answer of storage has its own format; look only at the status (2xx is good).
 - A picture can come back smaller or as another type: the server draws it anew, without place and time. Convert HEIC to JPEG first.
+
+**Notifications and push:**
+
+| `type` | To | Pushed when |
+|---|---|---|
+| `NEW_APPLICATION`, `APPLICATION_WITHDRAWN` | employer | someone applied, or took it back |
+| `APPLICATION_STATUS` | job seeker | the employer set the application to reviewed, accepted or rejected. Only the newest answer is kept, and none after a withdrawal |
+| `NEW_OFFER` | job seeker | an employer sent an offer |
+| `OFFER_REPLY` | employer | the job seeker accepted or declined |
+| `JOB_ARCHIVED` | employer | the listing period of their job ended |
+
+- A push message has a title and a text in the token's `locale`, and `data` with `notificationId`, `type` and, when there is one, `jobId`, `applicationId` or `offerId`. It names the job, never a person. Read the rest from the API.
+- Notifications also become read when the user sees the matter elsewhere: `getOffers` for the offers it returns, and the website's pages for applications, offers and own jobs.
+- Push is best effort: a message can be missing or come late. The list is what counts, so load it when the app opens.
 
 ## On the server
 
