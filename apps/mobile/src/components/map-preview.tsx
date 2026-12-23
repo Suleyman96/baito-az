@@ -1,7 +1,7 @@
 import type { JobCard } from "@baito/contracts";
 import { radius, size, spacing } from "@baito/tokens";
 import { Pressable, StyleSheet, View } from "react-native";
-import Svg, { Circle, Defs, Path, Pattern, Rect } from "react-native-svg";
+import Svg, { Defs, Path, Pattern, Rect } from "react-native-svg";
 
 import { useStrings } from "@/i18n";
 import { useTheme } from "@/theme/theme";
@@ -20,7 +20,7 @@ type MapPreviewProps = {
   onPress: () => void;
 };
 
-/** A drawing, not a real map: the pins only show pay until the map itself is built */
+/** A drawing, not a real map: it only invites to the map, and costs no map request */
 export function MapPreview({ jobs, onPress }: MapPreviewProps) {
   const strings = useStrings();
   const { colors } = useTheme();
@@ -51,8 +51,6 @@ export function MapPreview({ jobs, onPress }: MapPreviewProps) {
           strokeWidth={10}
           fill="none"
         />
-        <Circle cx={165} cy={385} r={17} fill={colors.actionPrimary} fillOpacity={0.18} />
-        <Circle cx={165} cy={385} r={7} fill={colors.actionPrimary} stroke="#FFFFFF" strokeWidth={3} />
       </Svg>
       {pinPositions.map((position, index) => {
         const job = jobs[index];

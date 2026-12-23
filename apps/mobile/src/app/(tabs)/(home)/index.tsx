@@ -1,5 +1,6 @@
 import type { JobCard as Job } from "@baito/contracts";
 import { radius, size, spacing } from "@baito/tokens";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, RefreshControl, StyleSheet, View } from "react-native";
@@ -13,8 +14,8 @@ import { IconButton } from "@/components/icon-button";
 import { JobCard } from "@/components/job-card";
 import { JobRow } from "@/components/job-row";
 import { Logo } from "@/components/logo";
-import { MapPreview } from "@/components/map-preview";
 import { JobCardPlaceholders, JobRowPlaceholders } from "@/components/placeholders";
+import { NearbySection } from "@/components/nearby-section";
 import { LoadProblem, OfflineNotice } from "@/components/problem";
 import { Screen } from "@/components/screen";
 import { SectionHeader } from "@/components/section-header";
@@ -38,6 +39,7 @@ export default function DiscoverScreen() {
   const { colors } = useTheme();
   const online = useIsOnline();
   const area = useStore(savedArea);
+  const queryClient = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
 
   const districts = area ? [area] : undefined;
@@ -47,7 +49,8 @@ export default function DiscoverScreen() {
   const openJob = (job: Job) => router.push({ pathname: "/job/[id]", params: { id: job.id } });
   const search = (params: SearchParams & { focus?: string } = {}) =>
     router.push({ pathname: "/search", params: { ...params, ...(area ? { districts: area } : {}) } });
-  const refetch = () => Promise.all([oneDay.refetch(), recent.refetch()]);
+  const refetch = () =>
+    Promise.all([oneDay.refetch(), recent.refetch(), queryClient.invalidateQueries({ queryKey: ["jobs", "nearby"] })]);
 
   async function refresh() {
     setRefreshing(true);
@@ -185,12 +188,7 @@ function Sections({ oneDayJobs, recentJobs, onOpenJob, onSearch, onOpenMap }: Se
           </SidewaysList>
         </>
       )}
-      {onMap.length > 0 && (
-        <>
-          <SectionHeader title={discover.nearby} action={{ label: discover.openMap, onPress: onOpenMap }} />
-          <MapPreview jobs={onMap} onPress={onOpenMap} />
-        </>
-      )}
+      <NearbySection samples={onMap} onOpenJob={onOpenJob} onOpenMap={onOpenMap} />
       {recentJobs?.length !== 0 && (
         <>
           <SectionHeader title={discover.newJobs} action={{ label: discover.seeAll, onPress: () => onSearch() }} />

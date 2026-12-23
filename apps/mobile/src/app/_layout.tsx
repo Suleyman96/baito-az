@@ -13,6 +13,7 @@ import { LanguageProvider } from "@/i18n";
 import { savedArea } from "@/jobs/area";
 import { savedConfig } from "@/jobs/queries";
 import { recentSearches } from "@/jobs/recent-searches";
+import { useLocationRefresh } from "@/location/use-location-refresh";
 import { fontFiles } from "@/theme/fonts";
 import { useTheme } from "@/theme/theme";
 
@@ -53,6 +54,7 @@ export default function RootLayout() {
 
 function Navigation() {
   useQueryLifecycle();
+  useLocationRefresh();
   const updateRequired = useUpdateRequired();
   const { mode, colors } = useTheme();
   const navigationTheme = useMemo(() => {

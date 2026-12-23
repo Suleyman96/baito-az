@@ -9,9 +9,11 @@ type ChipProps = {
   label: string;
   selected: boolean;
   onPress: () => void;
+  /** On top of a map */
+  raised?: boolean;
 };
 
-export function Chip({ label, selected, onPress }: ChipProps) {
+export function Chip({ label, selected, onPress, raised = false }: ChipProps) {
   const { colors } = useTheme();
   return (
     <Pressable
@@ -21,7 +23,8 @@ export function Chip({ label, selected, onPress }: ChipProps) {
       onPress={onPress}
       style={({ pressed }) => [
         styles.chip,
-        { backgroundColor: selected ? colors.actionStrong : colors.actionQuiet },
+        { backgroundColor: selected ? colors.actionStrong : raised ? colors.surface : colors.actionQuiet },
+        raised && styles.raised,
         pressed && styles.pressed,
       ]}
     >
@@ -40,5 +43,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.small,
     justifyContent: "center",
   },
+  raised: { borderRadius: radius.full, boxShadow: "0 2px 6px rgba(11, 27, 51, 0.16)" },
   pressed: { opacity: 0.7 },
 });

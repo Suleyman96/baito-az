@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useIsOnline } from "@/api/query-client";
 import { Button } from "@/components/button";
+import { Chip } from "@/components/chip";
 import { EmptyState } from "@/components/empty-state";
 import { FilterSheet } from "@/components/filter-sheet";
 import { Icon } from "@/components/icon";
@@ -29,6 +30,8 @@ import {
 } from "@/jobs/job-filters";
 import { useJobs } from "@/jobs/queries";
 import { forgetSearch, recentSearches, rememberSearch } from "@/jobs/recent-searches";
+import { useUserPosition } from "@/location/position";
+import { useFindMe } from "@/location/use-find-me";
 import { useStore } from "@/storage/store";
 import { useTheme } from "@/theme/theme";
 
@@ -59,7 +62,11 @@ export default function SearchScreen() {
   const settledText = useSettled(filters.text, typingPauseMs);
   // An emptied field and a chosen recent search need no pause
   const text = filters.text === "" ? "" : settledText;
-  const results = useJobs(toJobsQuery({ ...filters, text }));
+  const position = useUserPosition();
+  const { findMe, finding, locationSheet } = useFindMe();
+  const [nearestFirst, setNearestFirst] = useState(false);
+  const byDistance = nearestFirst && position !== null;
+  const results = useJobs({ ...toJobsQuery({ ...filters, text }), ...(byDistance ? { sort: "distance" } : {}) });
   const { jobs = [], complete = false } = results.data ?? {};
 
   const change = (changed: Partial<JobFilters>) => setFilters((current) => changeFilters(current, changed));
@@ -138,15 +145,26 @@ export default function SearchScreen() {
             )}
             {results.data && <OfflineNotice />}
             {jobs.length > 0 && (
-              <Text
-                variant="label"
-                weight="500"
-                color="textSecondary"
-                accessibilityLiveRegion="polite"
-                style={[styles.count, results.isPlaceholderData && styles.outdated]}
-              >
-                {describeCount(strings.search.results, strings.search.moreResults)}
-              </Text>
+              <View style={styles.summary}>
+                <Text
+                  variant="label"
+                  weight="500"
+                  color="textSecondary"
+                  accessibilityLiveRegion="polite"
+                  style={[styles.count, results.isPlaceholderData && styles.outdated]}
+                >
+                  {describeCount(strings.search.results, strings.search.moreResults)}
+                </Text>
+                {finding ? (
+                  <ActivityIndicator accessibilityLabel={strings.map.finding} color={colors.actionPrimary} />
+                ) : (
+                  <Chip
+                    label={strings.search.nearestFirst}
+                    selected={byDistance}
+                    onPress={() => (byDistance ? setNearestFirst(false) : findMe(() => setNearestFirst(true)))}
+                  />
+                )}
+              </View>
             )}
           </>
         }
@@ -176,7 +194,7 @@ export default function SearchScreen() {
               <Text color="textSecondary" style={styles.centered}>
                 {strings.search.loadMoreFailed}
               </Text>
-              <Button variant="quiet" label={strings.errors.retry} onPress={() => results.fetchNextPage()} />
+              <Button variant="quiet" label={strings.errors.retry} onPress={results.retryNextPage} />
             </View>
           ) : undefined
         }
@@ -188,6 +206,7 @@ export default function SearchScreen() {
         onChange={setFilters}
         resultLabel={resultLabel}
       />
+      {locationSheet}
     </View>
   );
 }
@@ -360,7 +379,15 @@ const styles = StyleSheet.create({
   tabs: { gap: spacing.lg, paddingHorizontal: spacing.lg, marginTop: spacing.xs },
   tab: { minHeight: size.touchTarget, minWidth: size.touchTarget, justifyContent: "center", borderBottomWidth: 2 },
   results: { ...pageWidth, flexGrow: 1, paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl },
-  count: { marginTop: spacing.md },
+  summary: {
+    minHeight: size.touchTarget,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: spacing.sm,
+    marginTop: spacing.sm,
+  },
+  count: { flexShrink: 1 },
   outdated: { opacity: 0.5 },
   more: { gap: spacing.sm, paddingVertical: spacing.xl },
   centered: { textAlign: "center" },
