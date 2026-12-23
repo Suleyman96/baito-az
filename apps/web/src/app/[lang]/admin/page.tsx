@@ -9,6 +9,7 @@ import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { getAdminStats } from "@/lib/admin";
 import { requireAdminPage } from "@/lib/admin-guard";
 import { t } from "@/lib/format";
+import { getOpenReportCount } from "@/server/services/reports";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: getDictionary(await getLocale()).admin.nav.overview };
@@ -48,7 +49,7 @@ function Stat({ label, value, children, href }: { label: string; value: number; 
 
 async function Overview({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   await requireAdminPage();
-  const s = await getAdminStats();
+  const [s, openReports] = await Promise.all([getAdminStats(), getOpenReportCount()]);
   const o = dict.admin.overview;
 
   return (
@@ -62,6 +63,17 @@ async function Overview({ lang, dict }: { lang: Locale; dict: Dictionary }) {
             {o.pending}: {s.pending}
           </span>
           <span>{o.review} →</span>
+        </Link>
+      )}
+      {openReports > 0 && (
+        <Link
+          href={`/${lang}/admin/reports`}
+          className={`${noticeClass.warning} flex min-h-13 items-center justify-between gap-3 hover:underline`}
+        >
+          <span>
+            {o.openReports}: {openReports}
+          </span>
+          <span>{o.toReports} →</span>
         </Link>
       )}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

@@ -370,7 +370,8 @@
     "nav": {
       "overview": "Overview",
       "jobs": "Jobs",
-      "users": "Users"
+      "users": "Users",
+      "reports": "Reports"
     },
     "overview": {
       "pending": "Waiting for review",
@@ -381,7 +382,9 @@
       "newEmployers": "{count} employers",
       "totalUsers": "Total users",
       "blockedUsers": "{count} blocked",
-      "review": "Go to review"
+      "review": "Go to review",
+      "openReports": "Open reports",
+      "toReports": "Go to reports"
     },
     "tabs": {
       "PENDING": "Pending",
@@ -420,6 +423,40 @@
       "copied": "Copied",
       "hint": "Give the link only to the account owner, after checking who they are (e.g. by calling the account's number). The link is valid for {hours} hours, works once and will not be shown again. A new link cancels the previous admin link.",
       "notAllowed": "A link cannot be made for this account."
+    },
+    "reports": {
+      "tabs": {
+        "OPEN": "Open",
+        "HANDLED": "Handled"
+      },
+      "hint": "The reported person is not told about the report or who sent it. To take down a job or block a user, use the “Jobs” and “Users” pages.",
+      "empty": "No open reports.",
+      "emptyHandled": "No reports have been handled yet.",
+      "targets": {
+        "JOB": "Job",
+        "USER": "User",
+        "REVIEW": "Review",
+        "OFFER": "Job offer"
+      },
+      "reasons": {
+        "SPAM": "Spam",
+        "SCAM": "Scam",
+        "MISLEADING": "Misleading information",
+        "OFFENSIVE": "Offensive content",
+        "OTHER": "Another reason"
+      },
+      "about": "Reported person",
+      "reportedBy": "Reported by",
+      "details": "Details of the report",
+      "removed": "The reported content has since been deleted.",
+      "resolve": "Action taken",
+      "dismiss": "No violation",
+      "status": {
+        "RESOLVED": "Action taken",
+        "DISMISSED": "No violation found"
+      },
+      "handledAt": "Handled: {date}",
+      "limitNote": "Showing at most 100 reports."
     }
   },
   "jobsPage": {

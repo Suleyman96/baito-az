@@ -14,6 +14,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/[lang]/adm
           { href: `/${lang}/admin`, label: nav.overview },
           { href: `/${lang}/admin/jobs`, label: nav.jobs },
           { href: `/${lang}/admin/users`, label: nav.users },
+          { href: `/${lang}/admin/reports`, label: nav.reports },
         ]}
       />
       {children}
