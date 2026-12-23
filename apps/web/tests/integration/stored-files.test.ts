@@ -212,11 +212,13 @@ describe("moving the old files out of the database", () => {
     expect(await db.fileDeletion.findUnique({ where: { storageKey: key! } })).toBeNull();
     expect(await show()).toEqual(photo);
 
+    // The database can hold other files, whose storage was a folder that is gone
+    const problems = async () => (await checkStoredFiles()).problems.filter((line) => line.includes(image.id));
     // A damaged or lost copy is found, and the page still has the database's
     await getStorage().write(key!, new Uint8Array(photo.byteLength), "image/jpeg", { overwrite: true });
-    expect((await checkStoredFiles()).problems).toEqual([`image ${image.id}: different content in storage`]);
+    expect(await problems()).toEqual([`image ${image.id}: different content in storage`]);
     await getStorage().remove([key!]);
-    expect((await checkStoredFiles()).problems).toEqual([`image ${image.id}: missing in storage`]);
+    expect(await problems()).toEqual([`image ${image.id}: missing in storage`]);
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(await show()).toEqual(photo);
     log.mockRestore();

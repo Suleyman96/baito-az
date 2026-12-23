@@ -164,6 +164,8 @@ Our 4,598 places have no coordinates today. They can come from GeoNames or OpenS
 - A daily task deletes unused uploads. Account deletion must also delete stored files.
 - There is no live data, so we need no file migration.
 
+**Built** as described in [files.md](files.md), with a script for old files in case there are any. Not tried yet with a real store and a real phone.
+
 ## 7. Mobile stack
 
 | Part | Choice | Why |
@@ -290,5 +292,5 @@ L1 can start during phase 1. Push delivery inside B5 can move after the website 
 - `apps/web/prisma/schema.prisma` (now `prisma/schema.prisma`)
 - `apps/web/src/lib/auth/session.ts` (now `src/lib/auth/session.ts`)
 - `apps/web/src/lib/jobs.ts` (now `src/lib/jobs.ts`)
-- `apps/web/src/lib/storage.ts` (now `src/lib/storage.ts`)
+- `apps/web/src/server/services/files.ts`, `apps/web/src/server/storage`
 - `apps/web/src/lib/job-actions.ts` (now `src/lib/job-actions.ts`)
