@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildApplicationEmail, buildArchiveEmail, deliver, type Mailer } from "../notification-email";
+import { locales } from "@/i18n/config";
+import { buildApplicationEmail, buildArchiveEmail, buildWithdrawalEmail, deliver, type Mailer } from "../notification-email";
 
 const email = buildApplicationEmail({
   to: "employer@example.az",
@@ -65,4 +66,18 @@ describe("buildArchiveEmail", () => {
     expect(archive.text).toContain("https://baito.az/az/my/jobs");
     expect(archive.idempotencyKey).toBe("job-archive/n1");
   });
+});
+
+describe("buildWithdrawalEmail", () => {
+  const build = (lang: (typeof locales)[number]) =>
+    buildWithdrawalEmail({ to: "employer@example.az", applicantName: "Əli Məmmədov", jobTitle: "Ofisiant", withdrawnAt: new Date("2026-10-12T08:30:00Z"), link: "https://baito.az/az/my/applications/abc", lang });
+
+  it.each(locales)("names the job, the applicant and the Baku time, and links to the application (%s)", (lang) => {
+    const { subject, text } = build(lang);
+    expect(subject).toContain("Ofisiant");
+    for (const part of ["Ofisiant", "Əli Məmmədov", "12:30", "https://baito.az/az/my/applications/abc"]) expect(text).toContain(part);
+    expect(subject + text).not.toMatch(/[{}]/);
+  });
+
+  it("has its own texts in every language", () => expect(new Set(locales.map((lang) => build(lang).subject)).size).toBe(locales.length));
 });

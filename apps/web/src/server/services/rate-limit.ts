@@ -21,6 +21,8 @@ export const LIMITS = {
   resetIp: { max: 30, seconds: HOUR },
   /** Wrong current passwords of a logged-in user, by user id: a right one starts the count over */
   currentPassword: { max: 10, seconds: 15 * MINUTE },
+  /** Applying again after withdrawing, by application id: each time the employer gets a message */
+  applyAgain: { max: 5, seconds: 24 * HOUR },
   /** Files a user sends, by user id, used or not */
   uploadHour: { max: 60, seconds: HOUR },
   uploadDay: { max: 150, seconds: 24 * HOUR },

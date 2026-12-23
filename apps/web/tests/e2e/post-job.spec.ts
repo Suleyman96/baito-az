@@ -24,6 +24,7 @@ test("an employer posts a one-day job, an admin approves it, and it appears in t
   await form.getByRole("spinbutton", { name: en.postJob.workersNeeded }).fill("2");
   await form.getByRole("textbox", { name: en.postJob.payAmount }).fill("40");
   await form.getByRole("textbox", { name: en.postJob.description }).fill("Clear the leaves and branches from a large yard.");
+  await form.getByRole("textbox", { name: en.postJob.requirements }).fill("Own gloves\nPhysical strength");
   await form.getByRole("textbox", { name: en.postJob.contactPhone }).fill("050 123 45 67");
   await form.getByRole("button", { name: en.postJob.submit }).click();
 
@@ -38,6 +39,7 @@ test("an employer posts a one-day job, an admin approves it, and it appears in t
   await logIn(admin, demo.admin);
   await admin.goto("/en/admin/jobs");
   const waiting = admin.getByRole("main").getByRole("listitem").filter({ hasText: title });
+  await expect(waiting).toContainText("Own gloves");
   await waiting.getByRole("button", { name: en.admin.approve, exact: true }).click();
   await expect(waiting).toBeHidden();
 
@@ -46,6 +48,7 @@ test("an employer posts a one-day job, an admin approves it, and it appears in t
   await jobLink(visitor, title).click();
   await expect(visitor.getByRole("heading", { level: 1, name: title })).toBeVisible();
   await expect(visitor.getByRole("main")).toContainText("40");
+  await expect(visitor.getByRole("main").getByRole("listitem").filter({ hasText: "Own gloves" })).toBeVisible();
 
   await admin.context().close();
   await visitor.context().close();

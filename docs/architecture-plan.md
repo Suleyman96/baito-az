@@ -63,7 +63,7 @@ mobile app -> /api/v1 route  /
 | Jobs | `GET /jobs`, `GET /jobs/map`, `GET /jobs/{id}` |
 | Companies, workers | `GET /companies`, `/companies/{id}`, `/workers`, `/workers/{id}` |
 | Saved | `GET /me/saved-jobs`, `PUT` and `DELETE /me/saved-jobs/{jobId}` |
-| Applications | `POST /jobs/{id}/applications`, `GET /me/applications` |
+| Applications | `POST /jobs/{id}/applications`, `GET /me/applications`, `POST /me/applications/{id}/withdraw` |
 | Profile | `GET`, `PATCH`, `DELETE /me`; `PUT /me/worker-profile`, `/me/avatar`, `/me/resume`, `/me/password` |
 | Offers, reviews | `GET /me/offers`, `POST /me/offers/{id}/reply`, `GET /me/reviews`, `POST /reviews` |
 | Sessions, push | `GET /me/sessions`, `DELETE /me/sessions/{id}`, `PUT /me/push-token` |

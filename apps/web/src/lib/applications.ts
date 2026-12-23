@@ -4,10 +4,21 @@ import { cleanText } from "./validation-rules";
 
 // Rules for applying and for who may see a CV; kept free of the database so they are unit-tested
 
-export const APPLICATION_STATUSES = ["NEW", "REVIEWED", "ACCEPTED", "REJECTED"] as const;
-export type ApplicationStatusValue = (typeof APPLICATION_STATUSES)[number];
+/** The answers an employer can give */
+export const EMPLOYER_STATUSES = ["NEW", "REVIEWED", "ACCEPTED", "REJECTED"] as const;
+export type EmployerStatus = (typeof EMPLOYER_STATUSES)[number];
+/** WITHDRAWN: the job seeker took it back */
+export type ApplicationStatusValue = EmployerStatus | "WITHDRAWN";
 
-export type ApplyErrorKey = ResumeErrorKey | "messageLong" | "jobUnavailable" | "seekersOnly";
+/**
+ * May the job seeker take their application back? Not after a "no": withdrawing and applying again would be a way
+ * around it. Not once the job is completed: a hired worker and the employer can then review each other.
+ */
+export function canWithdraw(status: ApplicationStatusValue, jobStatus: string) {
+  return status !== "WITHDRAWN" && status !== "REJECTED" && jobStatus !== "COMPLETED";
+}
+
+export type ApplyErrorKey = ResumeErrorKey | "messageLong" | "jobUnavailable" | "seekersOnly" | "tooManyRequests";
 
 /** A CV is required for full-time jobs only; part-time and one-day applications may go without. */
 export function resumeRequired(employmentType: "FULL_TIME" | "PART_TIME" | "ONE_DAY") {

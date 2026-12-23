@@ -27,6 +27,9 @@ export function isCompanyName(value: string) {
   return name.length >= 2 && name.length <= 100 && COMPANY.test(name) && /[\p{L}\p{N}]/u.test(name);
 }
 
+/** What a job asks for: optional, one requirement per line */
+export const MAX_JOB_REQUIREMENTS = 2000;
+
 /** A job title: 3 to 100 characters with at least one letter */
 export function isJobTitle(value: string) {
   const title = squeezeSpaces(value);

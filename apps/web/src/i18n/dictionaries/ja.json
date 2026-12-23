@@ -272,7 +272,10 @@
     "titleLabel": "タイトル",
     "titlePlaceholder": "例：庭の清掃",
     "description": "仕事内容",
-    "descriptionPlaceholder": "作業内容、条件、待遇など…",
+    "descriptionPlaceholder": "作業内容、待遇など…",
+    "requirements": "応募条件（任意）",
+    "requirementsHint": "条件は1行に1つずつ入力してください。",
+    "requirementsPlaceholder": "アゼルバイジャン語が流暢な方\n運転免許をお持ちの方",
     "category": "カテゴリー",
     "chooseCategory": "カテゴリーを選択",
     "location": "地区・村",
@@ -313,7 +316,8 @@
       "endDateInvalid": "終了日が正しくありません。",
       "endDateInPast": "終了日に過去の日付は指定できません。",
       "endDateBeforeWork": "終了日は勤務日より前にできません。",
-      "endDateTooFar": "終了日は勤務日の30日後までです。"
+      "endDateTooFar": "終了日は勤務日の30日後までです。",
+      "requirementsLong": "応募条件が長すぎます（2000文字まで）。"
     },
     "monthlyNote": "求人は掲載日から1か月間公開されます。期間が終了すると自動的にアーカイブされます。",
     "endDate": "掲載終了日（任意）",
@@ -615,9 +619,11 @@
       "seekersOnly": "応募するには求職者アカウントが必要です。",
       "resumeRequired": "正社員の求人に応募するには履歴書が必要です。",
       "resumeType": "ファイルはPDF・DOC・DOCXのいずれかにしてください。",
-      "resumeTooLarge": "ファイルが大きすぎます（5MBまで）。"
+      "resumeTooLarge": "ファイルが大きすぎます（5MBまで）。",
+      "tooManyRequests": "本日はこの求人への応募回数が上限に達しました。明日もう一度お試しください。"
     },
-    "sentStatus": "応募済み・状況を見る"
+    "sentStatus": "応募済み・状況を見る",
+    "withdrawn": "{date}に応募を取り下げました。もう一度応募することもできます。"
   },
   "applications": {
     "titleSeeker": "応募履歴",
@@ -634,14 +640,16 @@
       "NEW": "新着",
       "REVIEWED": "確認済み",
       "ACCEPTED": "採用",
-      "REJECTED": "不採用"
+      "REJECTED": "不採用",
+      "WITHDRAWN": "取り下げ済み"
     },
     "workAddress": "住所：{address}",
     "seekerStatus": {
       "NEW": "送信済み",
       "REVIEWED": "確認済み",
       "ACCEPTED": "採用",
-      "REJECTED": "不採用"
+      "REJECTED": "不採用",
+      "WITHDRAWN": "取り下げ済み"
     },
     "back": "応募一覧へ",
     "applicant": "応募者",
@@ -667,7 +675,11 @@
     "jobClosed": "求人の掲載は終了しています",
     "writeReview": "レビューを書く",
     "jobCompleted": "仕事完了",
-    "viewProfile": "プロフィールを見る"
+    "viewProfile": "プロフィールを見る",
+    "withdraw": "応募を取り下げる",
+    "withdrawNote": "取り下げたことは雇用主に表示されます。履歴書、メッセージ、連絡先は雇用主に表示されなくなります。求人の掲載中は、もう一度応募できます。",
+    "withdrawConfirm": "はい、取り下げます",
+    "withdrawnNotice": "応募者は{date}にこの応募を取り下げました。履歴書、メッセージ、連絡先は表示されなくなりました。"
   },
   "reviews": {
     "title": "レビュー",
