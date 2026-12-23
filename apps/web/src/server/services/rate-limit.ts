@@ -19,6 +19,8 @@ export const LIMITS = {
   registerIp: { max: 30, seconds: HOUR },
   resetAccount: { max: 5, seconds: HOUR },
   resetIp: { max: 30, seconds: HOUR },
+  /** Wrong current passwords of a logged-in user, by user id: a right one starts the count over */
+  currentPassword: { max: 10, seconds: 15 * MINUTE },
 } as const;
 export type LimitName = keyof typeof LIMITS;
 

@@ -82,18 +82,18 @@ Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `s
 | `getCompany` | `GET /companies/{id}` | none | Its jobs: `GET /jobs?companyId=` |
 | `getWorkers` | `GET /workers` | none | Job seekers who show their profile |
 | `getWorker` | `GET /workers/{id}` | optional | `profile` is `null` when hidden, except for its owner |
-| `getSavedJobs` | `GET /me/saved-jobs` | user | Closed jobs stay, with `open: false` |
-| `saveJob` | `PUT /me/saved-jobs/{jobId}` | user | Repeating it changes nothing |
+| `getSavedJobs` | `GET /me/saved-jobs` | user | Closed jobs stay, with `open: false`. Jobs waiting for approval after a change and jobs of blocked employers are left out until they are back. No distance |
+| `saveJob` | `PUT /me/saved-jobs/{jobId}` | user | Repeating it changes nothing. 404 `jobUnavailable` for a job that is not listed |
 | `unsaveJob` | `DELETE /me/saved-jobs/{jobId}` | user | Repeating it changes nothing |
 | `apply` | `POST /jobs/{id}/applications` | seeker | Sends the current CV. Applying again returns the first application with 200. 404 `jobUnavailable`, 422 `resumeRequired` (in `form`). |
 | `getMyApplications` | `GET /me/applications` | seeker | `address` is set only when a private person accepted the application |
 | `getMe` | `GET /me` | user | Account, CV, work profile, unread counts |
-| `updateMe` | `PATCH /me` | user | Changes only the fields sent |
+| `updateMe` | `PATCH /me` | user | Changes only the fields sent. 409 `emailTaken` or `phoneTaken`. A link that cannot be read gives `socialInvalid` under its own name, for example `instagram` |
 | `deleteMe` | `DELETE /me` | user | JSON body with `confirm` and `password`. 403 `deleteNotAllowed` for admins. |
 | `saveWorkerProfile` | `PUT /me/worker-profile` | seeker | Replaces the whole profile, and saves name and phone |
 | `setAvatar` | `PUT /me/avatar` | user | `uploadId: null` removes it |
 | `setResume` | `PUT /me/resume` | seeker | `uploadId: null` removes it |
-| `changePassword` | `PUT /me/password` | user | Logs out every other device |
+| `changePassword` | `PUT /me/password` | user | Logs out every other device. 429 `tooManyAttempts` |
 | `getOffers` | `GET /me/offers` | seeker | Marks the returned offers as seen, so do not load it in advance |
 | `replyToOffer` | `POST /me/offers/{id}/reply` | seeker | 409 `offerClosed` when already answered |
 | `getMyReviews` | `GET /me/reviews` | user | Received, written, and still to write |
@@ -131,6 +131,7 @@ To add an endpoint that is in the contract:
    });
    ```
 
+   When a repeated request finds what an earlier one made, the route returns `okExisting(data)`: 200 instead of 201.
 3. If a website form does the same thing, let its server action call the service too.
 4. Add tests to `apps/web/tests/integration` (`npm run test:integration`; `DATABASE_URL` must be a local database for testing).
 
@@ -143,8 +144,9 @@ Answers are `no-store` unless the endpoint sets `publicCache`. An unexpected err
 | Failed logins | 10 in 15 minutes | 100 in 15 minutes |
 | Sign-ups | 10 per hour | 30 per hour |
 | Password resets | 5 per hour (and 3 emails) | 30 per hour |
+| Wrong current passwords (changing it, deleting the account) | 10 in 15 minutes | – |
 
-"Account" is the email or phone sent, registered or not. Only hashes are stored, and they are removed after the window.
+"Account" is the email or phone sent, registered or not; for the current password it is the logged-in user. Only hashes are stored, and they are removed after the window.
 
 **The IP address** comes from `x-vercel-forwarded-for`, which Vercel writes itself, and only when `VERCEL` is set. So on Vercel, keep "Automatically expose System Environment Variables" on and put no other proxy in front. On another host no header is trusted until `CLIENT_IP_HEADER` names the one its proxy always sets; without it only the limits per account work, and the log says so once.
 

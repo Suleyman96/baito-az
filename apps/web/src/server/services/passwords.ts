@@ -16,7 +16,7 @@ import { db } from "@/lib/db";
 import { mailer } from "@/lib/mailer";
 import { appUrl } from "@/lib/notification-email";
 import { describeError } from "@/server/log";
-import { checkLimits, limitKey } from "./rate-limit";
+import { checkLimits, clearLimit, limitKey } from "./rate-limit";
 import { fail, ok, type Client, type Result, type Viewer } from "./result";
 
 const resetLink = (token: string, lang: Locale) => `${appUrl()}/${lang}/reset-password?token=${token}`;
@@ -81,16 +81,30 @@ export async function resetPassword(token: unknown, password: string): Promise<R
     await tx.passwordResetToken.deleteMany({ where: { userId } });
     await tx.session.deleteMany({ where: { userId } });
     const accounts = [link.user.email, link.user.phone].filter((k): k is string => !!k);
-    await tx.rateLimit.deleteMany({ where: { key: { in: accounts.map((account) => limitKey("loginAccount", account)) } } });
+    const limits = [...accounts.map((account) => limitKey("loginAccount", account)), limitKey("currentPassword", userId)];
+    await tx.rateLimit.deleteMany({ where: { key: { in: limits } } });
     return true;
   });
   return used ? ok(null) : fail("NOT_FOUND");
 }
 
-/** Changes the viewer's own password. Every other device is logged out, and reset links sent before stop working. */
-export async function changePassword(viewer: Viewer, input: { currentPassword: string; newPassword: string }): Promise<Result<null, "currentPasswordWrong">> {
+/**
+ * Asks a logged-in user for their password again. Limited, so someone who got hold of an open session cannot
+ * guess it. `field`: where the form or request has the password.
+ */
+export async function checkCurrentPassword(viewer: Viewer, password: string, field: string): Promise<Result<null, "currentPasswordWrong" | "tooManyAttempts">> {
+  const limited = await checkLimits([["currentPassword", viewer.id]], "tooManyAttempts");
+  if (limited) return limited;
   const { passwordHash } = await db.user.findUniqueOrThrow({ where: { id: viewer.id }, select: { passwordHash: true } });
-  if (!(await bcrypt.compare(input.currentPassword, passwordHash))) return fail("VALIDATION", { currentPassword: "currentPasswordWrong" });
+  if (!(await bcrypt.compare(password, passwordHash))) return fail("VALIDATION", { [field]: "currentPasswordWrong" });
+  await clearLimit("currentPassword", viewer.id);
+  return ok(null);
+}
+
+/** Changes the viewer's own password. Every other device is logged out, and reset links sent before stop working. */
+export async function changePassword(viewer: Viewer, input: { currentPassword: string; newPassword: string }): Promise<Result<null, "currentPasswordWrong" | "tooManyAttempts">> {
+  const checked = await checkCurrentPassword(viewer, input.currentPassword, "currentPassword");
+  if (!checked.ok) return checked;
 
   const newHash = await bcrypt.hash(input.newPassword, 10);
   await db.$transaction([
