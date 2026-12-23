@@ -1,18 +1,14 @@
 "use client"; // Error boundaries must be Client Components
 
 import { Home, RotateCw, TriangleAlert } from "lucide-react";
-import { Montserrat, Noto_Sans } from "next/font/google";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { ErrorState } from "@/components/errors/ErrorState";
 import { THEME_SCRIPT } from "@/components/ThemeToggle";
 import { buttonClass } from "@/components/ui";
+import { fontVariables } from "@/fonts";
 import { globalErrorTexts, localeFromPath } from "@/i18n/global-error-texts";
 import "./[lang]/globals.css";
-
-// Same fonts as the root layout, which this page replaces
-const display = Montserrat({ subsets: ["latin", "latin-ext", "cyrillic"], weight: ["600", "700", "800"], variable: "--font-display" });
-const body = Noto_Sans({ subsets: ["latin", "latin-ext", "cyrillic"], variable: "--font-body" });
 
 /**
  * Shown when the root layout itself fails, so it brings its own <html>, <body>, styles, fonts and
@@ -27,7 +23,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
   }, [error]);
 
   return (
-    <html lang={lang} className={`h-full antialiased ${display.variable} ${body.variable}`} suppressHydrationWarning>
+    <html lang={lang} className={`h-full antialiased ${fontVariables}`} suppressHydrationWarning>
       <head>
         <title>{t.errorTitle}</title>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
