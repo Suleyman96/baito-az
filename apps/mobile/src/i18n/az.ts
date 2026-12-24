@@ -188,6 +188,8 @@ export const az = {
   account: {
     title: "Şəxsi məlumatlar",
     phoneHint: "Açıq profildə göstərilmir. Yalnız müraciət etdiyin işəgötürənlər görür.",
+    currentPassword: "Hazırkı şifrən",
+    currentPasswordHint: "Email və ya telefon dəyişəndə lazımdır.",
     social: "Sosial şəbəkələr",
     socialHint: "İstəyə bağlı. Yazdığın linklər profilində hamıya görünür. İstifadəçi adı və ya link yaz.",
     whatsappHint: "Bu nömrə profilində hamıya görünəcək. Ölkə kodu ilə yaz.",
@@ -397,6 +399,8 @@ export const az = {
     websiteOnlyTitle: "Hesabın saytda səni gözləyir",
     websiteOnlyText:
       "Bu tətbiq hələlik iş axtaranlar üçündür. Elan yerləşdirmək və müraciətlərə baxmaq üçün baito.az saytına daxil ol: telefonda da rahat işləyir.",
+    websiteOnlyAdminText:
+      "Admin hesabları yalnız saytda işləyir. baito.az saytına daxil ol: telefonda da rahat işləyir.",
     openWebsite: "Saytı aç",
     keepBrowsing: "Elanlara baxmağa davam et",
     employerHint: "İşçi axtarırsan? Elanı baito.az saytında yerləşdir.",
@@ -479,6 +483,7 @@ export const az = {
     imageType: "Bu fayl şəkil deyil və ya oxunmur. Başqasını seç.",
     imageTooLarge: "Şəkil çox böyükdür (ən çox 3 MB).",
     imagesTooMany: "Ən çox 5 şəkil əlavə etmək olar.",
+    currentPasswordRequired: "Email və ya telefonu dəyişmək üçün hazırkı şifrəni yaz.",
     currentPasswordWrong: "Şifrə yanlışdır.",
     confirmRequired: "Davam etmək üçün bunu təsdiqlə.",
     deleteNotAllowed: "Admin hesabı buradan silinə bilməz.",
