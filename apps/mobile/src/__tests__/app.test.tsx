@@ -401,7 +401,7 @@ describe("the map", () => {
   it("shows a job when its pay is pressed, and opens it", async () => {
     server["GET /jobs/map"] = () => ok({ items: [pin("cmjob000000satis00001", "Satış məsləhətçisi", 41.2)], truncated: false });
     await openApp("/map");
-    await press("Satış məsləhətçisi, 450–600\u00A0₼");
+    await press("Satış məsləhətçisi, 450–600\u00A0₼, Şəki yaxınlığında");
     expect(await screen.findByText("Bərəkət Market", {}, options)).toBeOnTheScreen();
     await press(/Bərəkət Market/);
     expect(screen).toHavePathname("/job/cmjob000000satis00001");
@@ -412,13 +412,13 @@ describe("the map", () => {
     const { animateToRegion } = Maps as unknown as { animateToRegion: jest.Mock };
     animateToRegion.mockClear();
     await openApp("/map");
-    await press("2 iş");
+    await press("2 iş, Şəki yaxınlığında");
     expect(animateToRegion).toHaveBeenCalledTimes(1);
     await cleanup();
 
     server["GET /jobs/map"] = () => ok({ items: [pin("a", "Kassir", 41.2), pin("b", "Satıcı", 41.2)], truncated: false });
     await openApp("/map");
-    await press("2 iş");
+    await press("2 iş, Şəki yaxınlığında");
     expect(await findHeading("Bu yerdə 2 iş")).toBeOnTheScreen();
     expect(button(/^Kassir/)).toBeOnTheScreen();
   });
@@ -430,6 +430,26 @@ describe("the map", () => {
     await moveMap(41.25, 0.2);
     expect(screen.getAllByTestId("circle")).toHaveLength(1);
     expect(screen.getByTestId("circle")).toHaveProp("radius", 1000);
+  });
+
+  it("says that a private person's place is approximate, on the pin and on its card", async () => {
+    server["GET /jobs/map"] = () => ok({ items: [pin("a", "Kassir", 41.2, true)], truncated: false });
+    // The rest of the job never arrives
+    server["GET /jobs/a"] = () => failure(500, "INTERNAL");
+    await openApp("/map");
+    expect(await screen.findByText("≈ 450–600\u00A0₼", {}, options)).toBeOnTheScreen();
+    await press("Kassir, 450–600\u00A0₼, Şəki yaxınlığında, Yer təxminidir");
+    expect(await screen.findByText("Yer təxminidir", {}, options)).toBeOnTheScreen();
+    expect(button("Tam ştat, Kassir, Yer təxminidir, 450–600\u00A0₼")).toBeOnTheScreen();
+  });
+
+  it("explains the location question, which can be closed without answering", async () => {
+    await openApp("/map");
+    await press("Yaxındakı işləri göstər");
+    expect(await findHeading("Yaxındakı işləri tapaq")).toBeOnTheScreen();
+    await press("Bağla");
+    expect(screen.queryByRole("header", { name: "Yaxındakı işləri tapaq" })).toBeNull();
+    expect(Location.requestForegroundPermissionsAsync).not.toHaveBeenCalled();
   });
 
   it("searches another area when asked to", async () => {
@@ -551,6 +571,30 @@ describe("applying", () => {
     expect(screen.getByText("Geri götürülüb")).toBeOnTheScreen();
   });
 
+  it("takes an application back after asking, and hides the private address again", async () => {
+    const yardJob = getSampleJob("cmjob000000heyet00002")!;
+    const { address: _hidden, ...job } = yardJob;
+    let status = "ACCEPTED";
+    const withdrawn = () => ({ ...examples.getMyApplications.items[0]!, id: "a", status });
+    server[`GET /jobs/${yardJob.id}`] = () =>
+      ok({ ...job, address: status === "ACCEPTED" ? "Nizami küçəsi 5, Car" : null, myApplication: { id: "a", status, createdAt: "2026-12-24T10:00:00.000Z" } });
+    server["POST /me/applications/a/withdraw"] = () => {
+      status = "WITHDRAWN";
+      return ok(withdrawn());
+    };
+    await openApp(`/job/${yardJob.id}`);
+    expect(await screen.findByText("Nizami küçəsi 5, Car", {}, options)).toBeOnTheScreen();
+    await press(/^Müraciəti geri götür: /);
+    await press("Ləğv et");
+    expect(status).toBe("ACCEPTED");
+    await press(/^Müraciəti geri götür: /);
+    await press("Bəli, geri götür");
+    expect(await findButton("Müraciət et")).toBeOnTheScreen();
+    expect(screen.getByText("Geri götürülüb")).toBeOnTheScreen();
+    expect(screen.queryByText("Nizami küçəsi 5, Car")).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Müraciəti geri götür/ })).toBeNull();
+  });
+
   it("shows a private person's address only where the API gives it", async () => {
     const yardJob = getSampleJob("cmjob000000heyet00002")!;
     await openApp(`/job/${yardJob.id}`);
@@ -576,6 +620,29 @@ describe("with an account", () => {
     expect(await screen.findByText("Baxılıb", {}, options)).toBeOnTheScreen();
     expect(screen.getByText("Geri götürülüb")).toBeOnTheScreen();
     expect(screen.getByText("Statusu saytda yoxla")).toBeOnTheScreen();
+  });
+
+  it("offers to withdraw only what can be withdrawn, and explains a refusal", async () => {
+    const [first, completed] = examples.getMyApplications.items;
+    const items = [first, completed, { ...first!, id: "b", status: "REJECTED" }, { ...first!, id: "c", status: "WITHDRAWN" }];
+    server["GET /me/applications"] = () => ok({ items, nextCursor: null });
+    server[`POST /me/applications/${first!.id}/withdraw`] = () => failure(409, "CONFLICT", { form: "notWithdrawable" });
+    await openApp("/applications");
+    await findButton(/^Müraciəti geri götür: /);
+    expect(screen.getAllByRole("button", { name: /^Müraciəti geri götür: / })).toHaveLength(1);
+    expect(screen.getByText("Bu müraciəti 24 dek tarixində geri götürmüsən. İstəsən, yenidən müraciət edə bilərsən.")).toBeOnTheScreen();
+    await press(/^Müraciəti geri götür: /);
+    await press("Bəli, geri götür");
+    expect(await screen.findByText(/^Bu müraciəti artıq geri götürmək olmaz/, {}, options)).toBeOnTheScreen();
+
+    server[`POST /me/applications/${first!.id}/withdraw`] = () => {
+      items[0] = { ...first!, status: "WITHDRAWN" as never };
+      return ok(items[0]);
+    };
+    await press("Bəli, geri götür");
+    await settle();
+    expect(screen.queryByRole("button", { name: /^Müraciəti geri götür: / })).toBeNull();
+    expect(screen.getAllByText("Geri götürülüb")).toHaveLength(2);
   });
 
   it("lists the saved jobs, and does not open a closed one", async () => {

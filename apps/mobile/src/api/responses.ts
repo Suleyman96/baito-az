@@ -20,6 +20,7 @@ export type Job = z.output<typeof jobSchema>;
 const tolerantSchemas = {
   getJob: jobSchema,
   apply: ownApplicationSchema,
+  withdrawApplication: ownApplicationSchema,
   getMyApplications: pageOf(ownApplicationSchema),
 };
 type TolerantKey = keyof typeof tolerantSchemas;

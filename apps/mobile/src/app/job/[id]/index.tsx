@@ -4,8 +4,9 @@ import type { ReactNode } from "react";
 import { Image, Linking, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { canApply } from "@/applications/status";
+import { canApply, canWithdraw } from "@/applications/status";
 import { StatusTag } from "@/applications/status-tag";
+import { WithdrawButton } from "@/applications/withdraw-button";
 import { useRequireLogin } from "@/auth/require-login";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
@@ -170,6 +171,11 @@ function Footer({ job }: { job: Job }) {
       ) : (
         <Button variant="quiet" label={strings.applications.title} onPress={() => router.navigate("/applications")} />
       )}
+      {myApplication && canWithdraw(myApplication.status) && (
+        <View style={styles.withdraw}>
+          <WithdrawButton applicationId={myApplication.id} job={job} />
+        </View>
+      )}
     </View>
   );
 }
@@ -252,6 +258,7 @@ const styles = StyleSheet.create({
   section: { marginTop: spacing.xl, gap: spacing.xs },
   footer: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, borderTopWidth: 1, gap: spacing.xs },
   applied: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: spacing.xs },
+  withdraw: { alignItems: "center", marginVertical: -spacing.xs },
   photo: { width: 220, height: 150, borderRadius: radius.tile },
   employer: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   logo: { width: 48, height: 48, borderRadius: radius.control },

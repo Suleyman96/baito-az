@@ -19,5 +19,9 @@ export const knownStatus = (status: string) =>
 
 export const statusLook = (status: string): StatusLook => looks[knownStatus(status)];
 
+/** The server's rule: also after being accepted, but not once the employer refused or the work is done */
+export const canWithdraw = (status: string, jobStatus?: string) =>
+  status !== "WITHDRAWN" && status !== "REJECTED" && jobStatus !== "COMPLETED";
+
 /** After withdrawing, the user can apply to the job again */
 export const canApply = (application: { status: string } | null) => application === null || application.status === "WITHDRAWN";
