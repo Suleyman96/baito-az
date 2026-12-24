@@ -15,7 +15,7 @@ import { buttonClass, Field, FieldGroup, inputClass, noticeClass } from "../ui";
  * so they work with the keyboard (arrow keys) and without JavaScript.
  */
 export function ReviewForm({ lang, dict, jobId, subjectId }: { lang: Locale; dict: Dictionary; jobId: string; subjectId: string }) {
-  const [state, action, pending] = useFormAction(submitReview.bind(null, jobId, subjectId));
+  const [state, action, pending, answers] = useFormAction(submitReview.bind(null, jobId, subjectId));
   const [hover, setHover] = useState(0);
   const [rating, setRating] = useState(Number(state?.values?.rating) || 0);
   const r = dict.reviews;
@@ -32,7 +32,8 @@ export function ReviewForm({ lang, dict, jobId, subjectId }: { lang: Locale; dic
 
   const shown = hover || rating;
   return (
-    <form action={action} className="space-y-4" {...live.formProps}>
+    // key: mounted anew after an answer, the fields take the returned values (useFormAction)
+    <form key={answers} action={action} className="space-y-4" {...live.formProps}>
       <input type="hidden" name="lang" value={lang} />
       <FieldGroup label={r.rateLabel} error={live.error("rating")} required>
         <div className="flex gap-1" onMouseLeave={() => setHover(0)}>

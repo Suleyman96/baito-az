@@ -1,6 +1,9 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import sharp from "sharp";
+import { forgetPostedJobs } from "./db";
 import { demo, en, logIn, newPerson, otherPerson, randomLetters, register, untilItWorks } from "./helpers";
+
+test.beforeEach(forgetPostedJobs);
 
 const photo = (color: string) => sharp({ create: { width: 1200, height: 900, channels: 3, background: color } }).jpeg().toBuffer();
 const STORAGE = /\/api\/local-files\//;

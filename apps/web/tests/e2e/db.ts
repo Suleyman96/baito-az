@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { Pool } from "pg";
 import { assertTestDatabase } from "../test-database";
@@ -20,12 +20,22 @@ export async function insert(table: string, row: Record<string, unknown>) {
 }
 
 /** Someone who can log in, with nothing of their own yet. Employers get a company. */
-export async function createUser(role: "SEEKER" | "EMPLOYER") {
+export async function createUser(role: "SEEKER" | "EMPLOYER", data: Record<string, unknown> = {}) {
   const person = newPerson();
   const { name, email, password } = person;
-  const id = await insert("User", { name, email, role, passwordHash: await bcrypt.hash(password, 4), updatedAt: new Date() });
+  const id = await insert("User", { name, email, role, passwordHash: await bcrypt.hash(password, 4), updatedAt: new Date(), ...data });
   const companyId = role === "EMPLOYER" ? await insert("Company", { name: `Company ${name}`, ownerId: id }) : undefined;
   return { ...person, id, companyId };
+}
+
+/** The demo employers post more jobs in a test run than anyone may in a day. Those of useUpLimit stay used up */
+export async function forgetPostedJobs() {
+  await pool.query(`DELETE FROM "RateLimit" WHERE "key" LIKE 'jobDay:%' AND "count" < 1000`);
+}
+
+export async function placeIn(district: string, name: string) {
+  const { rows } = await pool.query(`SELECT l.id FROM "Location" l JOIN "District" d ON d.id = l."districtId" WHERE d.slug = $1 AND l.name = $2`, [district, name]);
+  return rows[0] as { id: number };
 }
 
 /** A published part-time job of this employer with a month left, unless told otherwise. */
@@ -48,6 +58,13 @@ export async function createJob(employer: { companyId?: string }, data: Record<s
     ...data,
   });
   return { id, title };
+}
+
+/** As if this person had already done this as often as is allowed today (src/server/services/rate-limit.ts) */
+export async function useUpLimit(name: "jobDay" | "applicationDay", user: { id: string }) {
+  const key = `${name}:${createHash("sha256").update(user.id).digest("hex")}`;
+  const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+  await pool.query(`INSERT INTO "RateLimit" ("key", "count", "resetAt") VALUES ($1, 1000, $2)`, [key, tomorrow]);
 }
 
 export async function unreadNotifications(user: { id: string }) {

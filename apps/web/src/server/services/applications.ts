@@ -10,7 +10,7 @@ import { addressForApplicant } from "./company-address";
 import { unavailableReason } from "./job-search";
 import { getListedIds, jobSummarySelect, toJobSummary } from "./job-view";
 import { readCursor, toPage, type PageQuery } from "./pages";
-import { checkLimits } from "./rate-limit";
+import { checkLimits, giveBack } from "./rate-limit";
 import { fail, failForm, ok, type Result, type Viewer } from "./result";
 
 /** The part of the viewer that these rules need, so the website's CurrentUser fits too */
@@ -34,7 +34,11 @@ export async function applyToJob(viewer: Person, jobId: string, message: string 
   if (problem) return failForm("VALIDATION", problem);
 
   const earlier = await db.application.findUnique({ where: { jobId_userId: { jobId, userId: viewer.id } }, select: { id: true, status: true } });
-  if (earlier?.status === "WITHDRAWN") return applyAgain(earlier.id, { message, resumeId });
+  if (earlier?.status === "WITHDRAWN") return applyAgain(viewer, earlier.id, { message, resumeId });
+  if (earlier) return ok({ id: earlier.id, created: false });
+
+  const limited = await checkLimits([["applicationDay", viewer.id]], "tooManyRequests");
+  if (limited) return limited;
 
   try {
     const { id } = await db.application.create({ data: { jobId, userId: viewer.id, message, resumeId }, select: { id: true } });
@@ -42,14 +46,15 @@ export async function applyToJob(viewer: Person, jobId: string, message: string 
   } catch (e) {
     // Unique per job and person, which also decides between two requests at once
     if (!(e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002")) throw e;
+    await giveBack("applicationDay", viewer.id);
     const { id } = await db.application.findUniqueOrThrow({ where: { jobId_userId: { jobId, userId: viewer.id } }, select: { id: true } });
     return ok({ id, created: false });
   }
 }
 
 /** Two requests at once: the second finds the application no longer withdrawn and changes nothing. */
-async function applyAgain(id: string, data: { message: string | null; resumeId: string | null }): Promise<Result<{ id: string; created: boolean }, "tooManyRequests">> {
-  const limited = await checkLimits([["applyAgain", id]], "tooManyRequests");
+async function applyAgain(viewer: Person, id: string, data: { message: string | null; resumeId: string | null }): Promise<Result<{ id: string; created: boolean }, "tooManyRequests">> {
+  const limited = await checkLimits([["applyAgain", id], ["applicationDay", viewer.id]], "tooManyRequests");
   if (limited) return limited;
   const created = await db.$transaction(async (tx) => {
     const { count } = await tx.application.updateMany({ where: { id, status: "WITHDRAWN" }, data: { ...data, status: "NEW", createdAt: new Date() } });
@@ -57,6 +62,7 @@ async function applyAgain(id: string, data: { message: string | null; resumeId: 
     if (count > 0) await tx.notification.deleteMany({ where: { applicationId: id } });
     return count > 0;
   });
+  if (!created) await giveBack("applicationDay", viewer.id);
   return ok({ id, created });
 }
 

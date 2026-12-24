@@ -171,6 +171,8 @@ describe("error texts", () => {
     const limited = (retryAfterSeconds?: number) => new ApiError("RATE_LIMITED", { fields: { form: "tooManyRequests" }, retryAfterSeconds });
     expect(errorText(limited(130), az)).toContain("3 dəqiqə");
     expect(errorText(limited(), az)).toContain("60 dəqiqə");
+    expect(errorText(limited(120 * 60), az)).toContain("120 dəqiqə");
+    expect(errorText(limited(22.5 * 60 * 60), az)).toContain("23 saat");
     expect(errorText(new ApiError("RATE_LIMITED", { fields: { form: "tooManyAttempts" } }), en)).toContain("15 min");
   });
 

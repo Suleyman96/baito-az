@@ -85,7 +85,7 @@ Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `s
 | `getSavedJobs` | `GET /me/saved-jobs` | user | Closed jobs stay, with `open: false`. Jobs waiting for approval after a change and jobs of blocked employers are left out until they are back. No distance |
 | `saveJob` | `PUT /me/saved-jobs/{jobId}` | user | Repeating it changes nothing. 404 `jobUnavailable` for a job that is not listed |
 | `unsaveJob` | `DELETE /me/saved-jobs/{jobId}` | user | Repeating it changes nothing |
-| `apply` | `POST /jobs/{id}/applications` | seeker | Sends the current CV. Applying again returns the first application with 200. After withdrawing it makes that application new again (201, same id), at most 5 times a day (429 `tooManyRequests`). 404 `jobUnavailable`, or `jobStarted` for a one-day job that has just started, 422 `resumeRequired` (in `form`). |
+| `apply` | `POST /jobs/{id}/applications` | seeker | Sends the current CV. Applying again returns the first application with 200. After withdrawing it makes that application new again (201, same id), at most 5 times a day. At most 30 new applications a day in all (429 `tooManyRequests` for both). 404 `jobUnavailable`, or `jobStarted` for a one-day job that has just started, 422 `resumeRequired` (in `form`). |
 | `withdrawApplication` | `POST /me/applications/{id}/withdraw` | seeker | Until the job is completed, also after being accepted. The employer is told and loses the CV, message and contacts; the job seeker loses a private person's address. Repeating it changes nothing. 409 `notWithdrawable` once rejected or completed |
 | `getMyApplications` | `GET /me/applications` | seeker | `address` is set only when a private person accepted the application. `work` (date, hours, village or town, and `contact`, see below) is set for every accepted one, also when the job is closed or archived, until it is completed; not when the employer is blocked or deleted their account |
 | `getMe` | `GET /me` | user | Account, CV, work profile, unread counts |
@@ -181,6 +181,8 @@ Answers are `no-store` unless the endpoint sets `publicCache`. An unexpected err
 | Wrong current passwords (changing it, deleting the account) | 10 in 15 minutes | – |
 | New emails and phones of a logged-in user | 10 per hour | – |
 | Reports | 10 per hour, 30 per day | – |
+| New applications | 30 per day, and 5 per day for one job after withdrawing | – |
+| New jobs (website) | 10 per day | – |
 
 "Account" is the email or phone sent, registered or not; for the current password it is the logged-in user. Only hashes are stored, and they are removed after the window.
 

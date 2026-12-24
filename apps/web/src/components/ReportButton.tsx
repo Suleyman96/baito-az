@@ -66,7 +66,7 @@ type State = Omit<NonNullable<ReportFormState>, "errors"> & { errors: Partial<Re
 
 function ReportForm({ lang, targetType, targetId, texts, onClose }: Props & { onClose: () => void }) {
   const r = texts.report;
-  const [state, action, pending] = useFormAction<State>(async (_previous, formData) => {
+  const [state, action, pending, answers] = useFormAction<State>(async (_previous, formData) => {
     try {
       return await sendReport(targetType, targetId, undefined, formData);
     } catch {
@@ -100,7 +100,7 @@ function ReportForm({ lang, targetType, targetId, texts, onClose }: Props & { on
   }
 
   return (
-    <form key={JSON.stringify(state?.values ?? {})} action={action} className="space-y-5" {...live.formProps}>
+    <form key={answers} action={action} className="space-y-5" {...live.formProps}>
       <input type="hidden" name="lang" value={lang} />
       <p className="text-small text-muted">{r.note}</p>
       {error("form") && (

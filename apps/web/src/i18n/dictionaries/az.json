@@ -337,7 +337,8 @@
       "durationInvalid": "Müddəti 1–24 saat arasında yazın.",
       "workersInvalid": "Nəfər sayı 1–100 arasında olmalıdır.",
       "requirementsLong": "Tələblər çox uzundur (ən çox 2000 simvol).",
-      "pinRequired": "Nişanı xəritəyə qoyun və ya başqa variant seçin."
+      "pinRequired": "Nişanı xəritəyə qoyun və ya başqa variant seçin.",
+      "tooManyJobs": "Gündə ən çox {max} elan vermək olar. Sabah yenidən cəhd edin."
     },
     "monthlyNote": "Elanınız yerləşdirildiyi tarixdən etibarən 1 ay aktiv olacaq. Müddət bitdikdə avtomatik arxivə keçiriləcək.",
     "oneDayNote": "Elan iş başlayanda saytdan çıxacaq.",
@@ -754,7 +755,7 @@
       "resumeRequired": "Tam ştat işə müraciət üçün CV lazımdır.",
       "resumeType": "Fayl PDF, DOC və ya DOCX olmalıdır.",
       "resumeTooLarge": "Fayl çox böyükdür (ən çox 5 MB).",
-      "tooManyRequests": "Bu elana bu gün çox dəfə müraciət etmisiniz. Sabah yenidən cəhd edin."
+      "tooManyRequests": "Bu gün çox müraciət göndərmisiniz. Sabah yenidən cəhd edin."
     },
     "sentStatus": "Müraciət göndərilib · Statusa bax",
     "withdrawn": "Bu müraciəti {date} tarixində geri götürmüsünüz. İstəsəniz, yenidən müraciət edə bilərsiniz."

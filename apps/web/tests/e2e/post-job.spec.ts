@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { forgetPostedJobs } from "./db";
 import { demo, en, jobLink, logIn, otherPerson, randomLetters, searchFor, untilItWorks } from "./helpers";
+
+test.beforeEach(forgetPostedJobs);
 
 test("an employer posts a one-day job, an admin approves it, and it appears in the list until the work is completed", async ({ page, browser }) => {
   const title = `Yard cleaning ${randomLetters()}`;

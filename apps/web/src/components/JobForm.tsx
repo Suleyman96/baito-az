@@ -8,7 +8,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import type { JobFormState } from "@/lib/job-actions";
 import { MAX_JOB_IMAGES } from "@/lib/images";
 import { t as fill } from "@/lib/format";
-import { MAX_JOB_REQUIREMENTS, PHONE_CHARS } from "@/lib/validation-rules";
+import { MAX_JOB_REQUIREMENTS, MAX_JOBS_PER_DAY, PHONE_CHARS } from "@/lib/validation-rules";
 import { useFormAction } from "./forms/useFormAction";
 import { useLiveValidation } from "./forms/useLiveValidation";
 import { ImagesField, type NewImage } from "./ImagesField";
@@ -67,7 +67,7 @@ export function JobForm({
   /** Ids of images the job already has (edit) */
   existingImages?: string[];
 }) {
-  const [state, action, pending] = useFormAction(submit);
+  const [state, action, pending, answers] = useFormAction(submit);
   const t = dict.postJob;
   const v = state?.values ?? initial ?? {};
   const live = useLiveValidation(state, dict.validation.required);
@@ -99,7 +99,7 @@ export function JobForm({
     // key: React resets uncontrolled fields after an action; remounting with the returned values keeps them
     <form
       ref={form}
-      key={JSON.stringify(v)}
+      key={answers}
       action={action}
       className="group grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14"
       {...live.formProps}
@@ -334,7 +334,7 @@ export function JobForm({
         </button>
         {hasErrors ? (
           <p role="alert" className={noticeClass.error}>
-            {t.formHasErrors}
+            {state.errors.form ? fill(t.errors.tooManyJobs, { max: MAX_JOBS_PER_DAY }) : t.formHasErrors}
           </p>
         ) : (
           <p className="text-small text-muted">{t.moderationNote}</p>

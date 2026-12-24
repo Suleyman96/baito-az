@@ -17,11 +17,12 @@ import type { UploadErrorKey } from "@/lib/uploads";
 import { cleanText } from "@/lib/validation-rules";
 import { deleteQueuedFiles } from "@/server/services/files";
 import { workStarted } from "@/server/services/job-search";
+import { checkLimits, giveBack } from "@/server/services/rate-limit";
 import { isOldPin, positionOfEditedJob, positionOfJob } from "@/server/services/job-positions";
 import { withUploads } from "@/server/services/uploads";
 
 export type JobFormState = {
-  errors: Partial<Record<string, JobFormErrorKey | WorkplaceErrorKey | ImageErrorKey | UploadErrorKey>>;
+  errors: Partial<Record<string, JobFormErrorKey | WorkplaceErrorKey | ImageErrorKey | UploadErrorKey | "tooManyJobs">>;
   // Echoed back so the form keeps what the user typed
   values: Record<string, string>;
 } | undefined;
@@ -79,6 +80,10 @@ export async function createJob(_prev: JobFormState, formData: FormData): Promis
   const images = await readImages(user, "JOB_IMAGE", formData, MAX_JOB_IMAGES);
   if ("error" in images) return imageProblem(formData, images.error);
 
+  // Only a job that would be saved counts, not each try with a mistake in the form
+  const limited = await checkLimits([["jobDay", user.id]], "tooManyRequests");
+  if (limited) return { errors: { form: "tooManyJobs" }, values: textValues(formData) };
+
   // Job and images are written together, so a job never ends up with half its images
   const position = await positionOfJob(company, form.data.locationId, form.workplace);
   const saved = await withUploads(user, "JOB_IMAGE", images.ids, (tx, files) =>
@@ -93,7 +98,10 @@ export async function createJob(_prev: JobFormState, formData: FormData): Promis
       select: { id: true },
     }),
   );
-  if (!saved.ok) return imageProblem(formData, "uploadInvalid");
+  if (!saved.ok) {
+    await giveBack("jobDay", user.id);
+    return imageProblem(formData, "uploadInvalid");
+  }
   redirect(`/${lang}/my/jobs?created=1`);
 }
 

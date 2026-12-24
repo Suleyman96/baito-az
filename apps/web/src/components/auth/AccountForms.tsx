@@ -37,7 +37,7 @@ function Section({
   savedText: string;
   children: (state: AccountFormState, err: (field: string) => string | undefined) => ReactNode;
 }) {
-  const [state, formAction, pending] = useFormAction(action);
+  const [state, formAction, pending, answers] = useFormAction(action);
   const live = useLiveValidation(state, dict.validation.required);
   const err = (field: string) => {
     const key = state?.errors[field];
@@ -49,7 +49,7 @@ function Section({
       <h2 className="text-title">{title}</h2>
       {hint && <p className="mt-1 text-small text-muted">{hint}</p>}
       {/* key: React resets uncontrolled fields after an action; remounting with the returned values keeps them */}
-      <form key={JSON.stringify(state?.values ?? {})} action={formAction} className="mt-5 space-y-5" {...live.formProps}>
+      <form key={answers} action={formAction} className="mt-5 space-y-5" {...live.formProps}>
         <input type="hidden" name="lang" value={lang} />
         {children(state, err)}
         <div className="flex flex-wrap items-center gap-3">

@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
-import { createJob, createUser, insert } from "./db";
+import { createJob, createUser, forgetPostedJobs, insert } from "./db";
 import { demo, en, jobLink, logIn, newPerson, openAccountMenu, otherPerson, randomLetters, register, untilItWorks } from "./helpers";
+
+test.beforeEach(forgetPostedJobs);
 
 const main = (page: Page) => page.getByRole("main");
 const oneNew = en.applications.newAnswers.replace("{count}", "1");
