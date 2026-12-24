@@ -101,6 +101,9 @@ const placesOf = (slug: string, includeId?: number) =>
     orderBy: [{ position: "asc" }, { name: "asc" }],
   }) satisfies Prisma.LocationFindManyArgs;
 
+/** What an employer is told about an admin's decision */
+export const reviewed = { type: { in: ["JOB_APPROVED", "JOB_REJECTED"] } } satisfies Prisma.NotificationWhereInput;
+
 /** All jobs of one employer, any status, for their "My jobs" page. */
 export function getJobsByOwner(userId: string) {
   return db.job.findMany({
@@ -113,6 +116,8 @@ export function getJobsByOwner(userId: string) {
       applications: { select: { status: true } },
       // The email about its latest archiving, so the employer sees whether it was sent
       archiveNotices: { select: { emailStatus: true }, orderBy: { archivedAt: "desc" }, take: 1 },
+      // Whether they have seen the admin's decision
+      notifications: { where: reviewed, select: { readAt: true } },
     },
   });
 }

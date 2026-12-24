@@ -29,6 +29,8 @@ const TEXTS: Record<Locale, Texts> = {
     OFFER_REPLY: { title: "İş təklifinizə cavab var", body: "«{job}» elanı üzrə iş təklifinizə cavab gəldi." },
     OFFER_REPLY_GENERAL: { title: "İş təklifinizə cavab var", body: "Göndərdiyiniz iş təklifinə cavab gəldi." },
     JOB_ARCHIVED: { title: "Elan arxivə keçirildi", body: "«{job}» elanınızın müddəti bitdi. Onu yenidən aktivləşdirə bilərsiniz." },
+    JOB_APPROVED: { title: "Elanınız təsdiqləndi", body: "«{job}» elanınız təsdiqləndi və saytda görünür." },
+    JOB_REJECTED: { title: "Elanınız təsdiqlənmədi", body: "«{job}» elanınız təsdiqlənmədi. Ətraflı məlumat saytda, «Elanlarım» səhifəsindədir." },
   },
   en: {
     NEW_APPLICATION: { title: "New application", body: "Someone applied for your job “{job}”." },
@@ -41,6 +43,8 @@ const TEXTS: Record<Locale, Texts> = {
     OFFER_REPLY: { title: "Answer to your offer", body: "Your offer for the job “{job}” was answered." },
     OFFER_REPLY_GENERAL: { title: "Answer to your offer", body: "The job offer you sent was answered." },
     JOB_ARCHIVED: { title: "Job archived", body: "The listing period of your job “{job}” ended. You can reactivate it." },
+    JOB_APPROVED: { title: "Job approved", body: "Your job “{job}” was approved and is now on the site." },
+    JOB_REJECTED: { title: "Job not approved", body: "Your job “{job}” was not approved. See “My jobs” on the site." },
   },
   ru: {
     NEW_APPLICATION: { title: "Новый отклик", body: "На ваше объявление «{job}» пришёл новый отклик." },
@@ -53,6 +57,8 @@ const TEXTS: Record<Locale, Texts> = {
     OFFER_REPLY: { title: "Есть ответ на ваше предложение", body: "На ваше предложение по объявлению «{job}» пришёл ответ." },
     OFFER_REPLY_GENERAL: { title: "Есть ответ на ваше предложение", body: "На отправленное вами предложение работы пришёл ответ." },
     JOB_ARCHIVED: { title: "Объявление в архиве", body: "Срок объявления «{job}» истёк. Его можно активировать снова." },
+    JOB_APPROVED: { title: "Объявление одобрено", body: "Ваше объявление «{job}» одобрено и опубликовано на сайте." },
+    JOB_REJECTED: { title: "Объявление не одобрено", body: "Ваше объявление «{job}» не одобрено. Подробнее — в ваших объявлениях на сайте." },
   },
   ja: {
     NEW_APPLICATION: { title: "新しい応募", body: "求人「{job}」に新しい応募がありました。" },
@@ -65,6 +71,8 @@ const TEXTS: Record<Locale, Texts> = {
     OFFER_REPLY: { title: "オファーへの返答", body: "求人「{job}」のオファーに返答がありました。" },
     OFFER_REPLY_GENERAL: { title: "オファーへの返答", body: "送信した仕事のオファーに返答がありました。" },
     JOB_ARCHIVED: { title: "求人の掲載終了", body: "求人「{job}」の掲載期間が終了しました。もう一度掲載できます。" },
+    JOB_APPROVED: { title: "求人が承認されました", body: "求人「{job}」が承認され、サイトに掲載されました。" },
+    JOB_REJECTED: { title: "求人が承認されませんでした", body: "求人「{job}」は承認されませんでした。詳しくはサイトの求人一覧をご覧ください。" },
   },
 };
 

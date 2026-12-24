@@ -40,7 +40,7 @@ export type SessionKind = (typeof SESSION_KINDS)[number];
 export const DEVICE_PLATFORMS = ["IOS", "ANDROID"] as const;
 export type DevicePlatform = (typeof DEVICE_PLATFORMS)[number];
 
-export const NOTIFICATION_TYPES = ["NEW_APPLICATION", "APPLICATION_STATUS", "APPLICATION_WITHDRAWN", "NEW_OFFER", "OFFER_REPLY", "JOB_ARCHIVED"] as const;
+export const NOTIFICATION_TYPES = ["NEW_APPLICATION", "APPLICATION_STATUS", "APPLICATION_WITHDRAWN", "NEW_OFFER", "OFFER_REPLY", "JOB_ARCHIVED", "JOB_APPROVED", "JOB_REJECTED"] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
 export const UPLOAD_PURPOSES = ["AVATAR", "JOB_IMAGE", "PORTFOLIO", "RESUME"] as const;

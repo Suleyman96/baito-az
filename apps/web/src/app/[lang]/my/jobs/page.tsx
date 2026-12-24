@@ -6,8 +6,10 @@ import { ActionForm } from "@/components/forms/ActionForm";
 import { CategoryIcon, categoryTint } from "@/components/CategoryIcon";
 import { CompleteJob } from "@/components/CompleteJob";
 import { JobPay, WorkTime } from "@/components/JobPay";
+import { NewBadge } from "@/components/NewBadge";
 import { PageHeader } from "@/components/PageHeader";
 import { ReactivateJob } from "@/components/ReactivateJob";
+import { RefreshOnce } from "@/components/RefreshOnce";
 import { PanelsSkeleton } from "@/components/Skeletons";
 import { Badge, buttonClass, EmptyState, linkClass, noticeClass, pageClass, titleLinkClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
@@ -18,7 +20,9 @@ import { imageUrl } from "@/lib/images";
 import { closeOwnJob, reopenOwnJob } from "@/lib/job-actions";
 import { bakuDate, lastListedDay } from "@/lib/job-expiry";
 import { jobToFormValues } from "@/lib/job-form";
+import { markReviewsSeen } from "@/lib/job-review-queries";
 import { getJobsByOwner } from "@/lib/jobs";
+import { isNew } from "@/lib/seen";
 import { markRead } from "@/server/services/notifications";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -57,6 +61,7 @@ async function MyJobs({
   const user = await getCurrentUser();
   if (!user) redirect(`/${lang}/login?next=${encodeURIComponent(`/${lang}/my/jobs`)}`);
   const [{ created, updated }, jobs] = await Promise.all([searchParams, getJobsByOwner(user.id)]);
+  const newReviews = await markReviewsSeen(user.id);
   // Archived jobs say so in this list
   await markRead(user, { type: "JOB_ARCHIVED" });
   const now = new Date();
@@ -67,6 +72,7 @@ async function MyJobs({
 
   return (
     <>
+      {newReviews > 0 && <RefreshOnce />}
       {(created || updated) && (
         <p role="status" className={noticeClass.success}>
           ✓ {created ? dict.myJobs.created : dict.manageJob.updated}
@@ -81,6 +87,8 @@ async function MyJobs({
             const canComplete = job.status === "ACTIVE" || job.status === "CLOSED" || job.status === "ARCHIVED";
             // Past its listing period: archived, or due for the next archive run (already off the site)
             const archived = job.status === "ARCHIVED" || (job.status === "ACTIVE" && job.expiresAt !== null && job.expiresAt <= now);
+            // After an edit the decision is no longer about this text
+            const newReview = job.status !== "PENDING" && job.notifications.some(({ readAt }) => isNew(readAt, now));
             const live = job.status === "ACTIVE" && !archived;
             const emailStatus = job.archiveNotices[0]?.emailStatus;
             const title = <h2 id={`job-${job.id}`} className="break-words text-body-strong lg:text-title">{job.title}</h2>;
@@ -105,7 +113,10 @@ async function MyJobs({
                   ) : (
                     title
                   )}
-                  <Badge result tone={STATUS_TONE[archived ? "ARCHIVED" : job.status]}>{dict.myJobs.status[archived ? "ARCHIVED" : job.status]}</Badge>
+                  <div className="flex items-center gap-2">
+                    {newReview && <NewBadge dict={dict} />}
+                    <Badge result tone={STATUS_TONE[archived ? "ARCHIVED" : job.status]}>{dict.myJobs.status[archived ? "ARCHIVED" : job.status]}</Badge>
+                  </div>
                 </div>
                 <p className="mt-1 text-small text-muted">
                   {dict.jobType[job.employmentType]} · {formatPlace(job.location, dict)} · {formatRelativeDate(job.createdAt, lang, now)}

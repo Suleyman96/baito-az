@@ -16,5 +16,7 @@ export const notificationKey = {
   newOffer: (offerId: string) => `NEW_OFFER:${offerId}`,
   /** A reactivated job can be archived again, so not the job's own id */
   jobArchived: (archiveNoticeId: string) => `JOB_ARCHIVED:${archiveNoticeId}`,
+  /** Only the newest review of a job keeps its notification, so the next one can use the key again */
+  jobReviewed: (jobId: string) => `JOB_REVIEWED:${jobId}`,
   offerReply: (offerId: string) => `OFFER_REPLY:${offerId}`,
 };

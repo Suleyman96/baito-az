@@ -1,0 +1,185 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import * as notificationsRoute from "@/app/api/v1/me/notifications/route";
+import { updateApplicationStatus, withdrawApplication } from "@/lib/application-actions";
+import { markAnswersSeen } from "@/lib/application-queries";
+import { db } from "@/lib/db";
+import { reviewJob } from "@/lib/job-actions";
+import { getUnseenReviewCount, markReviewsSeen } from "@/lib/job-review-queries";
+import type { Email } from "@/lib/notification-email";
+import { callApi, tokenOf } from "./api";
+import { createAdmin, createApplication, createEmployer, createJob, createSeeker } from "./data";
+import { actAs, afterResponse, form } from "./request";
+
+// Never Resend: this one only remembers what it was given
+const fake = vi.hoisted(() => ({ configured: true, failing: false, sent: [] as Email[] }));
+vi.mock("@/lib/mailer", () => ({
+  mailer: {
+    get configured() { return fake.configured; },
+    send: async (email: Email) => {
+      if (fake.failing) throw new Error("No connection");
+      fake.sent.push(email);
+    },
+  },
+}));
+
+beforeEach(() => void Object.assign(fake, { configured: true, failing: false, sent: [] }));
+
+const done = async () => void (await Promise.all(afterResponse));
+const emailsTo = (user: { email: string | null }) => fake.sent.filter(({ to }) => to === user.email);
+
+describe("the job seeker's email about an answer", () => {
+  let seeker: Awaited<ReturnType<typeof createSeeker>>;
+  let employer: Awaited<ReturnType<typeof createEmployer>>;
+  let job: Awaited<ReturnType<typeof createJob>>;
+  let application: Awaited<ReturnType<typeof createApplication>>;
+
+  beforeEach(async () => {
+    [seeker, employer] = await Promise.all([createSeeker(), createEmployer()]);
+    job = await createJob(employer);
+    application = await createApplication(job, seeker);
+  });
+
+  async function answer(...statuses: string[]) {
+    await actAs(employer);
+    for (const status of statuses) {
+      await updateApplicationStatus(form({ id: application.id, status }));
+      await done();
+    }
+  }
+  const notification = () => db.notification.findFirstOrThrow({ where: { applicationId: application.id, type: "APPLICATION_STATUS" } });
+
+  it.each(["ACCEPTED", "REJECTED"])("%s: names the job and links to the list, and says no more", async (status) => {
+    await answer(status);
+    const [email, ...more] = emailsTo(seeker);
+    expect(more).toEqual([]);
+    expect(email.subject).toBe(`«${job.title}» elanına müraciətinizə cavab var`);
+    expect(email.text).toMatch(/\/az\/my\/applications$/m);
+    const company = await db.company.findUniqueOrThrow({ where: { id: employer.companyId } });
+    for (const secret of [company.name, employer.name, employer.email!, "qəbul", "rədd"]) expect(email.text).not.toContain(secret);
+    expect(await notification()).toMatchObject({ emailStatus: "SENT", emailedAt: expect.any(Date) });
+  });
+
+  it("is not sent for a look at the application", async () => {
+    await answer("REVIEWED");
+    expect(fake.sent).toEqual([]);
+  });
+
+  it("comes once while the job seeker has not looked, however often the answer changes", async () => {
+    await answer("ACCEPTED", "REJECTED", "ACCEPTED", "NEW", "REJECTED", "REVIEWED", "ACCEPTED", "ACCEPTED");
+    expect(emailsTo(seeker)).toHaveLength(1);
+    // The next one is due a day later
+    await db.application.update({ where: { id: application.id }, data: { answerEmailedAt: new Date(Date.now() - 25 * 60 * 60 * 1000) } });
+    await answer("REJECTED");
+    expect(emailsTo(seeker)).toHaveLength(2);
+  });
+
+  it("comes again for a changed answer after they saw the one before", async () => {
+    await answer("REJECTED");
+    await markAnswersSeen(seeker.id);
+    await answer("REJECTED");
+    expect(emailsTo(seeker)).toHaveLength(1);
+    await answer("ACCEPTED");
+    expect(emailsTo(seeker)).toHaveLength(2);
+    expect(new Set(fake.sent.map(({ idempotencyKey }) => idempotencyKey)).size).toBe(2);
+  });
+
+  it("comes once when two changes happen at the same time", async () => {
+    await actAs(employer);
+    await Promise.all(["ACCEPTED", "REJECTED", "ACCEPTED", "REJECTED"].map((status) => updateApplicationStatus(form({ id: application.id, status }))));
+    await done();
+    expect(emailsTo(seeker)).toHaveLength(1);
+  });
+
+  it("leaves the date of the answer alone", async () => {
+    await answer("ACCEPTED");
+    const { updatedAt, answerEmailedAt } = await db.application.findUniqueOrThrow({ where: { id: application.id } });
+    expect(answerEmailedAt!.getTime()).toBeGreaterThan(updatedAt.getTime());
+  });
+
+  it("is tried again with the next answer when it failed", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    fake.failing = true;
+    await answer("ACCEPTED");
+    expect(await notification()).toMatchObject({ emailStatus: "FAILED", emailError: "No connection" });
+    fake.failing = false;
+    await answer("REJECTED");
+    expect(emailsTo(seeker)).toHaveLength(1);
+  });
+
+  it("is not sent without an address or an email service; the answer is saved all the same", async () => {
+    fake.configured = false;
+    await answer("ACCEPTED");
+    expect(await notification()).toMatchObject({ emailStatus: "NOT_CONFIGURED" });
+    fake.configured = true;
+    await db.user.update({ where: { id: seeker.id }, data: { email: null, phone: `+99450${Math.random().toString().slice(2, 9)}` } });
+    await answer("REJECTED");
+    expect(await notification()).toMatchObject({ emailStatus: "NO_ADDRESS" });
+    expect(fake.sent).toEqual([]);
+  });
+
+  it("does not go to someone who withdrew", async () => {
+    await answer("REVIEWED");
+    await actAs(seeker);
+    await withdrawApplication(form({ id: application.id }));
+    await done();
+    await answer("ACCEPTED");
+    expect(emailsTo(seeker)).toEqual([]);
+  });
+});
+
+describe("what an employer hears about a reviewed job", () => {
+  let employer: Awaited<ReturnType<typeof createEmployer>>;
+  let job: Awaited<ReturnType<typeof createJob>>;
+
+  beforeEach(async () => {
+    employer = await createEmployer();
+    job = await createJob(employer, { status: "PENDING" });
+  });
+
+  async function review(decision: "approve" | "reject", reason = "") {
+    await actAs(await createAdmin());
+    await reviewJob(form({ id: job.id, decision, reason }));
+    await done();
+  }
+  const list = async () => (await callApi("getNotifications", notificationsRoute, { token: await tokenOf(employer), query: "" })).json.items;
+
+  it("an approved job: one notification and one email", async () => {
+    await review("approve");
+    await review("reject", "Too late, it is decided");
+    expect(await list()).toMatchObject([{ type: "JOB_APPROVED", read: false, actorName: null, job: { id: job.id, title: job.title }, rejectReason: null, application: null, offer: null }]);
+    expect(emailsTo(employer)).toMatchObject([{ subject: `Elanınız təsdiqləndi: ${job.title}` }]);
+    expect(await getUnseenReviewCount(employer.id)).toBe(1);
+    expect(await markReviewsSeen(employer.id)).toBe(1);
+    expect(await getUnseenReviewCount(employer.id)).toBe(0);
+  });
+
+  it("a rejected job with its reason, and a new notice after the next review", async () => {
+    await review("reject", "Maaş yazılmayıb");
+    expect(await list()).toMatchObject([{ type: "JOB_REJECTED", rejectReason: "Maaş yazılmayıb" }]);
+    expect(emailsTo(employer)[0].text).toContain("Səbəb: Maaş yazılmayıb");
+    await markReviewsSeen(employer.id);
+
+    // Edited, as updateJob does it
+    await db.job.update({ where: { id: job.id }, data: { status: "PENDING", rejectReason: null } });
+    expect(await list()).toMatchObject([{ type: "JOB_REJECTED", rejectReason: null }]);
+    await review("reject");
+    expect(await list()).toMatchObject([{ type: "JOB_REJECTED", read: false, rejectReason: null }]);
+    expect(emailsTo(employer)).toHaveLength(2);
+    expect(new Set(fake.sent.map(({ idempotencyKey }) => idempotencyKey)).size).toBe(2);
+  });
+
+  it("a double click tells it once", async () => {
+    await actAs(await createAdmin());
+    await Promise.all([1, 2, 3].map(() => reviewJob(form({ id: job.id, decision: "approve" }))));
+    await done();
+    expect(await list()).toHaveLength(1);
+    expect(emailsTo(employer)).toHaveLength(1);
+  });
+
+  it("a failing email leaves the decision as it is", async () => {
+    fake.failing = true;
+    await review("approve");
+    expect((await db.job.findUniqueOrThrow({ where: { id: job.id } })).status).toBe("ACTIVE");
+    expect(await db.notification.findFirstOrThrow({ where: { jobId: job.id } })).toMatchObject({ emailStatus: "FAILED" });
+  });
+});

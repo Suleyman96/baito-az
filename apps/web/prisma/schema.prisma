@@ -378,6 +378,9 @@ model Application {
   resume    Resume?           @relation(fields: [resumeId], references: [id], onDelete: SetNull)
   resumeId  String?
   notifications Notification[]
+  /// When the job seeker was last emailed that there is an answer. Emptied once they have seen it, so the next one is
+  /// emailed again (src/lib/notify.ts)
+  answerEmailedAt DateTime?
   createdAt DateTime          @default(now())
   updatedAt DateTime          @default(now()) @updatedAt
 
@@ -453,6 +456,10 @@ enum NotificationType {
   OFFER_REPLY
   /// To the employer: the listing period of their job ended
   JOB_ARCHIVED
+  /// To the employer: an admin approved their job
+  JOB_APPROVED
+  /// To the employer: an admin rejected their job. The reason is Job.rejectReason
+  JOB_REJECTED
 }
 
 /// A message about something that happened, for one user. Shown on the site; emailed when an email
@@ -474,7 +481,8 @@ model Notification {
   readAt        DateTime?
   /// When it was handed to the push service, at most once. Empty when push is off
   pushedAt      DateTime?
-  /// Stays PENDING for the types that send no email: only NEW_APPLICATION and APPLICATION_WITHDRAWN do
+  /// Stays PENDING when no email belongs to it: offers and replies, archived jobs (JobArchiveNotice has theirs), an
+  /// answer that only says "reviewed", and one that an earlier email already covers (notifyAnswer in src/lib/notify.ts)
   emailStatus   EmailStatus      @default(PENDING)
   emailError    String?
   emailedAt     DateTime?

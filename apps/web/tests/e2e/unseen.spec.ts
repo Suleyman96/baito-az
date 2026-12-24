@@ -101,7 +101,7 @@ test("an application stays new until the employer opens it, not only the list", 
   expect(await unread(employer)).toBe(0);
 });
 
-// Only the app counts it: the site's menu has no number next to "My jobs"
+// Only the app counts it: the number next to "My jobs" is for reviewed jobs
 test("the notice of an archived job stays unread until the employer opens their jobs", async ({ page }) => {
   const employer = await createUser("EMPLOYER");
   const job = await createJob(employer, { status: "ARCHIVED", archivedAt: new Date() });
@@ -155,4 +155,17 @@ test("so does opening answered offers", async ({ page }) => {
   await createOffer(employer, seeker, { status: "ACCEPTED", reply: "Yes, gladly", respondedAt: new Date() });
   await logIn(page, employer.email, employer.password);
   await openThroughMenu(page, employer, en.nav.offersSent);
+});
+
+test("a reviewed job is counted until the employer opens their jobs", async ({ page }) => {
+  const employer = await createUser("EMPLOYER");
+  const job = await createJob(employer, { status: "REJECTED", rejectReason: "The pay is missing" });
+  await notify(employer, "JOB_REJECTED", { jobId: job.id });
+  await logIn(page, employer.email, employer.password);
+  await onlyShowLink(page, employer, "/en/my/jobs");
+  await expect(await menuLink(page, employer, en.nav.myJobs)).toHaveText(`${en.nav.myJobs}1`);
+  await openThroughMenu(page, employer, en.nav.myJobs);
+  await expect(page.getByRole("main")).toContainText("The pay is missing");
+  await expect(await menuLink(page, employer, en.nav.myJobs)).toHaveText(en.nav.myJobs);
+  expect(await unread(employer)).toBe(0);
 });

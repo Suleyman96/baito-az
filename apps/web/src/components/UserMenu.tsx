@@ -4,6 +4,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { getPendingCount } from "@/lib/admin";
 import { getUnseenAnswerCount, getUnseenApplicationCount } from "@/lib/application-queries";
 import { getUnseenOfferCount } from "@/lib/job-offer-queries";
+import { getUnseenReviewCount } from "@/lib/job-review-queries";
 import { logout } from "@/lib/auth/actions";
 import { getCurrentUser } from "@/lib/auth/session";
 import { t } from "@/lib/format";
@@ -55,13 +56,15 @@ export async function UserMenu({ lang, dict, layout }: { lang: Locale; dict: Dic
     );
   }
 
-  // Admins see how many jobs wait for review; employers, how many applications they have not opened yet
+  // Admins see how many jobs wait for review; employers, how many applications they have not opened
+  // yet and how many of their jobs were approved or rejected since they last looked
   const pending = user.role === "ADMIN" ? await getPendingCount() : 0;
   const unseen = user.role === "EMPLOYER" ? await getUnseenApplicationCount(user.id) : 0;
+  const reviews = user.role === "EMPLOYER" ? await getUnseenReviewCount(user.id) : 0;
   const offers = await getUnseenOfferCount(user.id, user.role);
   // Job seekers see how many of their applications have a new answer
   const answers = user.role === "SEEKER" ? await getUnseenAnswerCount(user.id) : 0;
-  const waiting = pending + unseen + offers + answers;
+  const waiting = pending + unseen + reviews + offers + answers;
 
   const accountLinks = (
     <form action={logout} className="flex flex-col items-stretch gap-1">
@@ -84,6 +87,7 @@ export async function UserMenu({ lang, dict, layout }: { lang: Locale; dict: Dic
           </Link>
           <Link href={`/${lang}/my/jobs`} className={link}>
             {dict.nav.myJobs}
+            {badge(reviews)}
           </Link>
           <Link href={`/${lang}/my/offers`} className={link}>
             {dict.nav.offersSent}
