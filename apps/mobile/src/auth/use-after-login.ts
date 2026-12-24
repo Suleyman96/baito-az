@@ -11,9 +11,10 @@ export function useAfterLogin() {
 
   function finish(result: LoginResult) {
     if (result === "websiteOnly") return setWebsiteOnly(true);
-    continueAfterLogin();
+    // First, because what follows may open a screen of its own
     if (router.canGoBack()) router.back();
     else router.replace("/");
+    continueAfterLogin();
   }
   return { finish, websiteOnly };
 }
