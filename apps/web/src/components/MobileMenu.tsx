@@ -2,13 +2,15 @@
 
 import { Menu, X } from "lucide-react";
 import { useRef, type MouseEvent, type ReactNode } from "react";
+import { useClosingMenu } from "./useClosingMenu";
 
 /**
  * Phone menu behind a ☰ button. Built on <details>, so it also opens without JavaScript;
- * it closes itself when a link or button inside it is clicked.
+ * it closes itself when a link or button inside it is clicked, with Escape and when the focus leaves it.
  */
 export function MobileMenu({ label, children }: { label: string; children: ReactNode }) {
   const ref = useRef<HTMLDetailsElement>(null);
+  useClosingMenu(ref);
   const closeOnNavigate = (e: MouseEvent) => {
     // Buttons marked data-keep-open (e.g. logout, which first asks in a dialog) leave the menu open
     const el = (e.target as HTMLElement).closest("a, button");
