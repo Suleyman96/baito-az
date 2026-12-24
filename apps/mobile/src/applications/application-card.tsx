@@ -10,7 +10,9 @@ import { fill, useStrings } from "@/i18n";
 import { formatDate } from "@/jobs/format-job";
 import { useTheme } from "@/theme/theme";
 
+import { canWithdraw } from "./status";
 import { StatusTag } from "./status-tag";
+import { WithdrawButton } from "./withdraw-button";
 
 type ApplicationCardProps = { application: OwnApplication; onOpenJob: () => void };
 
@@ -18,7 +20,8 @@ export function ApplicationCard({ application, onOpenJob }: ApplicationCardProps
   const strings = useStrings();
   const { applications: texts } = strings;
   const { colors } = useTheme();
-  const { job, status, message, resume, address, createdAt } = application;
+  const { job, status, message, resume, address, createdAt, updatedAt } = application;
+  const withdrawable = canWithdraw(status, job.status);
 
   return (
     <View style={[styles.card, { borderBottomColor: colors.borderSubtle }]}>
@@ -32,6 +35,13 @@ export function ApplicationCard({ application, onOpenJob }: ApplicationCardProps
       <Text variant="small" color="textSecondary">
         {`${job.company.name} · ${fill(texts.sentOn, { date: formatDate(createdAt, strings).short })}`}
       </Text>
+      {status === "WITHDRAWN" && (
+        <Text variant="small">
+          {[fill(texts.withdrawnOn, { date: formatDate(updatedAt, strings).short }), job.open && texts.applyAgain]
+            .filter(Boolean)
+            .join(" ")}
+        </Text>
+      )}
       {address && (
         <View style={[styles.address, { backgroundColor: colors.surfaceSubtle }]}>
           <Icon name="pin" size={20} color={colors.textPlace} strokeWidth={2} />
@@ -58,10 +68,12 @@ export function ApplicationCard({ application, onOpenJob }: ApplicationCardProps
           </Text>
         </View>
       )}
-      {/* What can be done with this application. Withdrawing it will be a second button here */}
-      {job.open && (
+      {(job.open || withdrawable) && (
         <View style={styles.actions}>
-          <Button variant="link" label={texts.openJob} accessibilityLabel={`${texts.openJob}: ${job.title}`} onPress={onOpenJob} />
+          {job.open && (
+            <Button variant="link" label={texts.openJob} accessibilityLabel={`${texts.openJob}: ${job.title}`} onPress={onOpenJob} />
+          )}
+          {withdrawable && <WithdrawButton applicationId={application.id} job={job} />}
         </View>
       )}
     </View>
@@ -75,5 +87,5 @@ const styles = StyleSheet.create({
   addressText: { flex: 1, gap: 2 },
   file: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
   fileName: { flexShrink: 1 },
-  actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.lg },
+  actions: { flexDirection: "row", flexWrap: "wrap", columnGap: spacing.lg },
 });

@@ -1,21 +1,21 @@
 import { registerBodySchema } from "@baito/contracts";
-import { radius, size, spacing } from "@baito/tokens";
+import { spacing } from "@baito/tokens";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Linking, Pressable, StyleSheet, View } from "react-native";
+import { Linking, StyleSheet, View } from "react-native";
 
 import { websiteUrl } from "@/api/config";
 import { register } from "@/auth/actions";
-import { useAfterLogin, useAuthForm } from "@/auth/use-auth-form";
+import { useAfterLogin } from "@/auth/use-after-login";
 import { Button } from "@/components/button";
+import { Checkbox } from "@/components/checkbox";
 import { FormField, PasswordField } from "@/components/form-field";
 import { FormFooter } from "@/components/form-footer";
-import { Icon } from "@/components/icon";
 import { Screen } from "@/components/screen";
 import { Text } from "@/components/text";
 import { WebsiteOnly } from "@/components/website-only";
+import { useForm } from "@/forms/use-form";
 import { useLanguage, useStrings } from "@/i18n";
-import { useTheme } from "@/theme/theme";
 
 const fields = ["name", "email", "phone", "password", "acceptTerms"] as const;
 type TextFieldName = Exclude<(typeof fields)[number], "acceptTerms">;
@@ -27,7 +27,7 @@ export default function RegisterScreen() {
   const [values, setValues] = useState<Record<TextFieldName, string>>({ name: "", email: "", phone: "", password: "" });
   const [accepted, setAccepted] = useState(false);
   const { finish, websiteOnly } = useAfterLogin();
-  const form = useAuthForm({ schema: registerBodySchema, submit: register, fields });
+  const form = useForm({ schema: registerBodySchema, submit: register, fields });
 
   // The schema takes only true; without the tick it answers termsRequired before anything is sent
   const submit = () => form.send({ ...values, acceptTerms: accepted as true }, { onSuccess: finish });
@@ -48,7 +48,13 @@ export default function RegisterScreen() {
       <Text color="textSecondary" style={styles.intro}>
         {auth.registerText}
       </Text>
-      <FormField label={auth.name} {...field("name")} autoComplete="name" textContentType="name" autoCapitalize="words" />
+      <FormField
+        label={auth.name}
+        {...field("name")}
+        autoComplete="name"
+        textContentType="name"
+        autoCapitalize="words"
+      />
       <FormField
         label={auth.email}
         {...field("email")}
@@ -76,7 +82,7 @@ export default function RegisterScreen() {
         autoComplete="new-password"
         textContentType="newPassword"
       />
-      <TermsCheckbox
+      <Checkbox
         label={auth.acceptTerms}
         checked={accepted}
         error={form.fieldError("acceptTerms")}
@@ -101,48 +107,8 @@ export default function RegisterScreen() {
   );
 }
 
-type TermsCheckboxProps = { label: string; checked: boolean; error?: string; onPress: () => void };
-
-function TermsCheckbox({ label, checked, error, onPress }: TermsCheckboxProps) {
-  const { colors } = useTheme();
-  return (
-    <View style={styles.terms}>
-      <Pressable
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked }}
-        aria-checked={checked}
-        accessibilityLabel={label}
-        onPress={onPress}
-        style={({ pressed }) => [styles.checkbox, pressed && styles.pressed]}
-      >
-        <View
-          style={[
-            styles.box,
-            { borderColor: error ? colors.borderError : checked ? colors.actionPrimary : colors.borderControl },
-            checked && { backgroundColor: colors.actionPrimary },
-          ]}
-        >
-          {checked && <Icon name="check" size={18} color={colors.onActionPrimary} strokeWidth={3} />}
-        </View>
-        <Text variant="label" weight="500" style={styles.checkboxLabel}>
-          {label}
-        </Text>
-      </Pressable>
-      {error && (
-        <Text variant="small" color="textError" accessibilityRole="alert">
-          {error}
-        </Text>
-      )}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   intro: { marginTop: spacing.xs },
-  terms: { marginTop: spacing.md },
-  checkbox: { flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: size.touchTarget },
-  box: { width: 24, height: 24, borderRadius: radius.small / 2, borderWidth: 2, alignItems: "center", justifyContent: "center" },
-  checkboxLabel: { flex: 1 },
   links: { flexDirection: "row", flexWrap: "wrap", columnGap: spacing.lg, marginBottom: -spacing.sm },
   other: {
     flexDirection: "row",
@@ -153,5 +119,4 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   employers: { textAlign: "center", marginTop: spacing.xs },
-  pressed: { opacity: 0.7 },
 });

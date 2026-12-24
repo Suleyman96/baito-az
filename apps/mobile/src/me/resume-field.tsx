@@ -5,13 +5,14 @@ import { StyleSheet, View } from "react-native";
 
 import { errorText, fieldErrorText } from "@/api/errors";
 import { Button } from "@/components/button";
+import { ConfirmSheet } from "@/components/confirm-sheet";
 import { Icon } from "@/components/icon";
 import { Text } from "@/components/text";
 import { fill, useStrings } from "@/i18n";
 import { formatDate, formatFileSize } from "@/jobs/format-job";
 import { useTheme } from "@/theme/theme";
 
-import { useUploadResume } from "./queries";
+import { useSetResume } from "./queries";
 import { chooseResume } from "./resume-file";
 
 type ResumeFieldProps = {
@@ -19,17 +20,25 @@ type ResumeFieldProps = {
   hint: string;
   /** What the form around it says about the CV, for example that one is needed */
   error?: string;
+  /** Offers to remove the CV, not only to replace it */
+  removable?: boolean;
   onChange?: () => void;
 };
 
 /** The user's CV, and a button that sends a new one from the phone's files */
-export function ResumeField({ resume, hint, error, onChange }: ResumeFieldProps) {
+export function ResumeField({ resume, hint, error, removable = false, onChange }: ResumeFieldProps) {
   const strings = useStrings();
   const texts = strings.resume;
   const { colors } = useTheme();
-  const upload = useUploadResume();
+  const upload = useSetResume();
+  const removal = useSetResume();
+  const [asking, setAsking] = useState(false);
   const [problem, setProblem] = useState<FieldErrorKey | null>(null);
-  const shownError = problem ? fieldErrorText(problem, strings) : upload.error ? errorText(upload.error, strings) : error;
+  const shownError = problem
+    ? fieldErrorText(problem, strings)
+    : upload.error
+      ? errorText(upload.error, strings)
+      : error;
 
   async function choose() {
     setProblem(null);
@@ -38,6 +47,13 @@ export function ResumeField({ resume, hint, error, onChange }: ResumeFieldProps)
     if (!choice) return;
     if ("problem" in choice) return setProblem(choice.problem);
     upload.mutate(choice.file, { onSuccess: onChange });
+  }
+
+  function askToRemove() {
+    setProblem(null);
+    upload.reset();
+    removal.reset();
+    setAsking(true);
   }
 
   return (
@@ -64,6 +80,21 @@ export function ResumeField({ resume, hint, error, onChange }: ResumeFieldProps)
         busy={upload.isPending}
         onPress={choose}
       />
+      {removable && resume && (
+        <View style={styles.remove}>
+          <Button variant="link" label={texts.remove} disabled={upload.isPending} onPress={askToRemove} />
+        </View>
+      )}
+      <ConfirmSheet
+        visible={asking}
+        title={texts.removeTitle}
+        text={texts.removeText}
+        confirmLabel={texts.remove}
+        busy={removal.isPending}
+        error={removal.error && errorText(removal.error, strings)}
+        onConfirm={() => removal.mutate(null, { onSuccess: () => setAsking(false) })}
+        onClose={() => setAsking(false)}
+      />
     </View>
   );
 }
@@ -72,4 +103,5 @@ const styles = StyleSheet.create({
   field: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.tile, borderWidth: 1 },
   file: { flexDirection: "row", gap: spacing.sm },
   details: { flex: 1, gap: 2 },
+  remove: { alignItems: "center", marginVertical: -spacing.xs },
 });

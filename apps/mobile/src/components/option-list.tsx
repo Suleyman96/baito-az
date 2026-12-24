@@ -9,7 +9,12 @@ import { Icon } from "./icon";
 import { Input } from "./input";
 import { Text } from "./text";
 
-export type Option<Value> = { value: Value; label: string };
+export type Option<Value> = {
+  value: Value;
+  label: string;
+  /** Written above the first option of each group */
+  group?: string;
+};
 
 type OptionListProps<Value> = {
   options: Option<Value>[];
@@ -18,6 +23,8 @@ type OptionListProps<Value> = {
   searchLabel: string;
   /** Any number can be chosen, not just one */
   multiple?: boolean;
+  /** As many are chosen as may be: the others cannot be added */
+  full?: boolean;
 };
 
 const plainLetters: Record<string, string> = { ı: "i", ə: "e", ş: "s", ç: "c", ğ: "g", ö: "o", ü: "u" };
@@ -38,6 +45,7 @@ export function OptionList<Value extends string | number | null>({
   onPress,
   searchLabel,
   multiple = false,
+  full = false,
 }: OptionListProps<Value>) {
   const strings = useStrings();
   const { colors } = useTheme();
@@ -61,26 +69,46 @@ export function OptionList<Value extends string | number | null>({
         keyExtractor={({ value }) => String(value)}
         keyboardShouldPersistTaps="handled"
         style={styles.list}
-        renderItem={({ item }) => {
+        renderItem={({ item, index }) => {
           const selected = isSelected(item.value);
+          const disabled = full && !selected;
+          const startsGroup = item.group !== undefined && item.group !== shown[index - 1]?.group;
           return (
-            <Pressable
-              accessibilityRole={multiple ? "checkbox" : "radio"}
-              accessibilityState={{ checked: selected }}
-              aria-checked={selected}
-              accessibilityLabel={item.label}
-              onPress={() => onPress(item)}
-              style={({ pressed }) => [
-                styles.option,
-                { borderBottomColor: colors.borderSubtle },
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text weight={selected ? "700" : "500"} style={styles.label}>
-                {item.label}
-              </Text>
-              {selected && <Icon name="check" size={22} color={colors.textLink} strokeWidth={2.25} />}
-            </Pressable>
+            <>
+              {startsGroup && (
+                <Text
+                  variant="small"
+                  weight="700"
+                  color="textSecondary"
+                  accessibilityRole="header"
+                  style={styles.group}
+                >
+                  {item.group}
+                </Text>
+              )}
+              <Pressable
+                accessibilityRole={multiple ? "checkbox" : "radio"}
+                accessibilityState={{ checked: selected, disabled }}
+                disabled={disabled}
+                aria-checked={selected}
+                accessibilityLabel={item.label}
+                onPress={() => onPress(item)}
+                style={({ pressed }) => [
+                  styles.option,
+                  { borderBottomColor: colors.borderSubtle },
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Text
+                  weight={selected ? "700" : "500"}
+                  color={disabled ? "textSecondary" : "textPrimary"}
+                  style={styles.label}
+                >
+                  {item.label}
+                </Text>
+                {selected && <Icon name="check" size={22} color={colors.textLink} strokeWidth={2.25} />}
+              </Pressable>
+            </>
           );
         }}
         ListEmptyComponent={
@@ -105,6 +133,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
     borderBottomWidth: 1,
   },
+  group: { marginTop: spacing.md },
   label: { flex: 1 },
   empty: { paddingVertical: spacing.xl, textAlign: "center" },
   pressed: { opacity: 0.6 },

@@ -8,7 +8,7 @@ type Pay = JobCard["pay"];
 
 /** Azerbaijan is four hours ahead of UTC all year, and jobs are always shown in its time, wherever the phone is */
 const azerbaijanOffset = 4 * 60 * 60 * 1000;
-const toAzerbaijan = (moment: string | number) => new Date(new Date(moment).getTime() + azerbaijanOffset);
+export const toAzerbaijan = (moment: string | number) => new Date(new Date(moment).getTime() + azerbaijanOffset);
 const twoDigits = (value: number) => String(value).padStart(2, "0");
 
 /** "45", or "3,50" when it is not whole */
@@ -111,7 +111,9 @@ const longestWalkMetres = 2000;
 /** "≈ 12 dəq piyada" for a place close by. Along streets it is farther than the straight line, so it is only a guess */
 export function formatWalk({ distanceMeters }: Pick<JobCard, "distanceMeters">, strings: Strings): string | null {
   if (distanceMeters === null || distanceMeters > longestWalkMetres) return null;
-  return fill(strings.format.walk, { minutes: Math.max(1, Math.round((distanceMeters * 1.25) / walkingMetresPerMinute)) });
+  return fill(strings.format.walk, {
+    minutes: Math.max(1, Math.round((distanceMeters * 1.25) / walkingMetresPerMinute)),
+  });
 }
 
 /** "245 KB", "1,2 MB" */
