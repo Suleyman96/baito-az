@@ -80,6 +80,34 @@ describe("parseJobForm", () => {
   });
 });
 
+describe("how applicants reach the employer", () => {
+  const partTime = { ...base, employmentType: "PART_TIME" };
+  const contactOf = (input: Record<string, unknown>) => {
+    const result = parseJobForm({ ...partTime, ...input }, now);
+    return result.success ? [result.data.contactMethod, result.data.contactPhone] : result.errors;
+  };
+
+  it("is a phone unless chosen otherwise", () => {
+    for (const contactMethod of [undefined, "", "EMAIL", "PHONE"]) expect(contactOf({ contactMethod })).toEqual(["PHONE", "+994501234567"]);
+    expect(contactOf({ contactMethod: "WHATSAPP" })).toEqual(["WHATSAPP", "+994501234567"]);
+  });
+
+  it("needs a number, except for applications only, which ignores one", () => {
+    for (const contactMethod of ["PHONE", "WHATSAPP"]) {
+      for (const contactPhone of [undefined, null, "", "123"]) expect(contactOf({ contactMethod, contactPhone })).toEqual({ contactPhone: "phoneInvalid" });
+    }
+    for (const contactPhone of [undefined, "", "123", "050 123 45 67"]) expect(contactOf({ contactMethod: "SITE_ONLY", contactPhone })).toEqual(["SITE_ONLY", null]);
+  });
+
+  it("round-trips through the edit form, also in a copy", () => {
+    for (const contactMethod of ["PHONE", "WHATSAPP", "SITE_ONLY"]) {
+      const parsed = parseJobForm({ ...partTime, contactMethod }, now);
+      if (!parsed.success) throw new Error("fixture should be valid");
+      for (const copy of [false, true]) expect(parseJobForm(jobToFormValues({ ...parsed.data, location: { district: { slug: "qax" } } }, { copy }), now)).toEqual(parsed);
+    }
+  });
+});
+
 describe("jobToFormValues", () => {
   const oneDayInput = { ...base, employmentType: "ONE_DAY", workDate: "2026-10-15", startTime: "09:30", durationHours: "5", workersNeeded: "2", payAmount: "8", payPeriod: "HOUR" };
 

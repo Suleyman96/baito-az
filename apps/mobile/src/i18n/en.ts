@@ -519,6 +519,7 @@ export const en: Strings = {
     photo: "Photo {number}",
     privatePerson: "Private person",
     call: "Call {phone}",
+    whatsapp: "Write on WhatsApp: {phone}",
     notFound: "Job not found",
     notFoundHint: "It may have been removed or closed.",
   },

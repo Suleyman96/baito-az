@@ -132,13 +132,7 @@ function JobDetails({ job }: { job: Job }) {
               )}
             </View>
           </View>
-          {job.phone && (
-            <Button
-              variant="quiet"
-              label={fill(strings.job.call, { phone: job.phone })}
-              onPress={() => Linking.openURL(`tel:${job.phone}`)}
-            />
-          )}
+          <ContactButton contact={job.contact} />
         </Section>
         <View style={styles.report}>
           <ReportButton targetType="JOB" targetId={job.id} subject={job.title} />
@@ -147,6 +141,17 @@ function JobDetails({ job }: { job: Job }) {
       <Footer job={job} />
     </View>
   );
+}
+
+/** Nothing when the employer takes applications only */
+function ContactButton({ contact }: { contact: Job["contact"] }) {
+  const strings = useStrings();
+  if (contact.method === "SITE_ONLY") return null;
+  const { label, url } =
+    contact.method === "WHATSAPP"
+      ? { label: strings.job.whatsapp, url: contact.url }
+      : { label: strings.job.call, url: `tel:${contact.phone}` };
+  return <Button variant="quiet" label={fill(label, { phone: contact.phone })} onPress={() => Linking.openURL(url)} />;
 }
 
 /** Applying, or what became of the application */

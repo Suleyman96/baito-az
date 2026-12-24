@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { CONTACT_METHODS } from "@baito/contracts";
 import { buttonClass, choiceClass, Field, FieldGroup, inputClass, noticeClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -22,6 +23,7 @@ type Category = { id: number; slug: string; label: string };
 const TYPES = ["ONE_DAY", "PART_TIME", "FULL_TIME"] as const;
 // Radio ids used by the CSS rules below. No underscores: Tailwind reads "_" in arbitrary selectors as a space
 const typeId = (type: (typeof TYPES)[number]) => `type-${type.toLowerCase().replace("_", "-")}`;
+const contactId = (method: (typeof CONTACT_METHODS)[number]) => `contact-${method.toLowerCase().replace("_", "-")}`;
 
 function Section({ title, className = "", children }: { title: string; className?: string; children: ReactNode }) {
   return (
@@ -301,6 +303,19 @@ export function JobForm({
       </Section>
 
       <Section title={dict.applications.contacts}>
+      <FieldGroup label={t.contactMethod}>
+        <div className="grid gap-2.5 sm:grid-cols-3">
+          {CONTACT_METHODS.map((x) => (
+            <label key={x} className={choiceClass}>
+              <input type="radio" name="contactMethod" value={x} id={contactId(x)} defaultChecked={(v.contactMethod || "PHONE") === x} className="sr-only" />
+              <span className="text-label">{t.contactMethods[x]}</span>
+              <span className="text-small opacity-80">{t.contactMethodHints[x]}</span>
+            </label>
+          ))}
+        </div>
+      </FieldGroup>
+      {/* Hidden with CSS only, so also before the scripts have started; the server ignores a number sent all the same */}
+      <div className="group-has-[#contact-site-only:checked]:hidden">
       <Field label={t.contactPhone} hint={`${t.contactPhoneHint} ${dict.auth.phoneHint}`} error={err("contactPhone")} required>
         <input
           type="tel"
@@ -317,6 +332,7 @@ export function JobForm({
           className={inputClass}
         />
       </Field>
+      </div>
       </Section>
 
       {/* Full-time / part-time: listed for one month, which the employer cannot change */}

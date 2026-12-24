@@ -1,3 +1,4 @@
+import { CONTACT_METHODS, type ContactMethod } from "@baito/contracts";
 import { z } from "zod";
 import { normalizePhone } from "@/lib/auth/validation";
 import { checkEndDate, oneDayExpiry, type EndDateError } from "@/lib/job-expiry";
@@ -48,7 +49,10 @@ const schema = z
     requirements: z.string().default("").transform(cleanText).pipe(z.string().max(MAX_JOB_REQUIREMENTS, "requirementsLong")).transform((v) => v || null),
     categoryId: z.coerce.number({ message: "categoryRequired" }).int().positive("categoryRequired"),
     locationId: z.coerce.number({ message: "locationRequired" }).int().positive("locationRequired"),
-    contactPhone: z.string().transform((v, ctx) => {
+    contactMethod: z.enum(CONTACT_METHODS).catch("PHONE"),
+    /** null: applications only through the site */
+    contactPhone: z.string().nullable().transform((v, ctx) => {
+      if (v === null) return null;
       const phone = normalizePhone(v);
       if (!phone) {
         ctx.addIssue({ code: "custom", message: "phoneInvalid" });
@@ -77,7 +81,9 @@ export type JobFormData = {
   requirements: string | null;
   categoryId: number;
   locationId: number;
-  contactPhone: string;
+  contactMethod: ContactMethod;
+  /** Null exactly for SITE_ONLY */
+  contactPhone: string | null;
   salaryMin: number | null;
   salaryMax: number | null;
   payPeriod: "MONTH" | "DAY" | "HOUR" | "JOB";
@@ -124,7 +130,10 @@ export function parseJobForm(input: Record<string, unknown>, now = new Date()): 
   const type = schema.shape.employmentType.parse(input.employmentType);
   // Hidden fields of the other job type may still hold values; drop them before validating
   const ignored = type === "ONE_DAY" ? ["salaryMin", "salaryMax", "salaryPeriod"] : ["workDate", "startTime", "durationHours", "workersNeeded", "payAmount", "payPeriod", "endDate"];
-  const parsed = schema.safeParse(Object.fromEntries(Object.entries(input).filter(([k]) => !ignored.includes(k))));
+  // The same for the number of a job that takes applications only through the site: it is never saved
+  const siteOnly = schema.shape.contactMethod.parse(input.contactMethod) === "SITE_ONLY";
+  const contactPhone = siteOnly ? null : String(input.contactPhone ?? "");
+  const parsed = schema.safeParse({ ...Object.fromEntries(Object.entries(input).filter(([k]) => !ignored.includes(k))), contactPhone });
 
   const errors: Partial<Record<string, JobFormErrorKey>> = {};
   const add = (field: string, key: JobFormErrorKey) => (errors[field] ??= key);
@@ -163,6 +172,7 @@ export function parseJobForm(input: Record<string, unknown>, now = new Date()): 
       requirements: d.requirements,
       categoryId: d.categoryId,
       locationId: d.locationId,
+      contactMethod: d.contactMethod,
       contactPhone: d.contactPhone,
       salaryMin: (oneDay ? d.payAmount : d.salaryMin) ?? null,
       salaryMax: oneDay ? null : (d.salaryMax ?? null),
@@ -176,9 +186,7 @@ export function parseJobForm(input: Record<string, unknown>, now = new Date()): 
   };
 }
 
-// Older jobs may have no phone of their own (the form then offers the company phone)
-type StoredJob = Omit<JobFormData, "contactPhone" | "expiresAt"> & {
-  contactPhone: string | null;
+type StoredJob = Omit<JobFormData, "expiresAt"> & {
   location: { district: { slug: string } };
 } & Partial<{ latitude: number | null; longitude: number | null; geoSource: GeoSource | null; geoExact: boolean; company: { nameKey: string | null } }>;
 
@@ -208,6 +216,8 @@ export function jobToFormValues(job: StoredJob, { copy = false } = {}): Record<s
     locationId: String(job.locationId),
     workplace,
     ...(workplace === "PIN" ? { latitude: str(job.latitude), longitude: str(job.longitude) } : {}),
+    contactMethod: job.contactMethod,
+    // Older jobs may have no phone of their own, and SITE_ONLY has none (the form then offers the company phone)
     ...(job.contactPhone ? { contactPhone: job.contactPhone } : {}),
     ...(oneDay
       ? {

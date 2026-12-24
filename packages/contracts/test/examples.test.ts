@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { ZodType } from "zod";
-import { API_BASE_PATH, endpoints, ERROR_CODES, errorResponseSchema, type EndpointKey } from "../src";
-import { errorExamples, examples } from "../src/examples";
+import { API_BASE_PATH, endpoints, ERROR_CODES, CONTACT_METHODS, errorResponseSchema, jobContactSchema, type EndpointKey } from "../src";
+import { errorExamples, examples, jobContactExamples } from "../src/examples";
 
 const keys = Object.keys(endpoints) as EndpointKey[];
 
@@ -17,6 +17,15 @@ describe("examples", () => {
     expect(schema.parse(example)).toEqual(example);
     // Survives JSON: no Date, no undefined
     expect(JSON.parse(JSON.stringify(example))).toEqual(example);
+  });
+
+  it.each(CONTACT_METHODS)("a job's %s contact matches its schema exactly", (method) => {
+    expect(jobContactSchema.parse(jobContactExamples[method])).toEqual(jobContactExamples[method]);
+    expect(jobContactExamples[method].method).toBe(method);
+  });
+
+  it("SITE_ONLY with a number breaks the contract", () => {
+    expect(jobContactSchema.safeParse({ method: "SITE_ONLY", phone: "+994500000001" }).success).toBe(false);
   });
 
   it.each(ERROR_CODES)("%s error matches the error schema", (code) => {

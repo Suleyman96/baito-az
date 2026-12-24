@@ -517,6 +517,7 @@ export const az = {
     photo: "Şəkil {number}",
     privatePerson: "Fiziki şəxs",
     call: "Zəng et: {phone}",
+    whatsapp: "WhatsApp-da yaz: {phone}",
     notFound: "Bu elan tapılmadı",
     notFoundHint: "Elan silinmiş və ya bağlanmış ola bilər.",
   },
