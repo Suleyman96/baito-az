@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { createJob, createUser } from "./db";
 import { demo, en, fillLogin, jobLink, logIn, newPerson, otherPerson, randomLetters, register, searchFor } from "./helpers";
 
 const JOB = "Kassir (axşam növbəsi)";
@@ -76,4 +77,41 @@ test("a company can be reported, but not one's own company or job", async ({ pag
   await dialog.getByRole("button", { name: r.submit }).click();
   await expect(dialog.getByRole("status")).toHaveText(r.sent);
   await other.context().close();
+});
+
+test("an admin handles a report once, and reporting the same job again brings no second one", async ({ page, browser }) => {
+  const [employer, seeker] = await Promise.all([createUser("EMPLOYER"), createUser("SEEKER")]);
+  const job = await createJob(employer);
+  await logIn(page, seeker.email, seeker.password);
+  await page.goto(`/en/jobs/${job.id}`);
+  const dialog = page.getByRole("dialog", { name: r.titles.JOB });
+  const send = async (reason: string) => {
+    await reportButton(page, job.title).click();
+    await dialog.getByRole("radio", { name: reason }).check();
+    await dialog.getByRole("button", { name: r.submit }).dblclick();
+    await expect(dialog.getByRole("status")).toHaveText(r.sent);
+  };
+  await send(r.reasons.SCAM);
+  await page.reload();
+  await send(r.reasons.SPAM);
+
+  const a = en.admin.reports;
+  const admin = await otherPerson(browser, page);
+  await logIn(admin, demo.admin);
+  const secondTab = await admin.context().newPage();
+  const card = (tab: Page) => tab.getByRole("main").getByRole("listitem").filter({ hasText: job.title });
+  for (const tab of [admin, secondTab]) {
+    await tab.goto("/en/admin/reports");
+    await expect(card(tab)).toHaveCount(1);
+  }
+  await expect(card(admin)).toContainText(a.reasons.SCAM);
+  await card(admin).getByRole("button", { name: a.resolve }).click();
+  await expect(card(admin)).toHaveCount(0);
+  // The other tab still offers it: the first decision stays
+  await card(secondTab).getByRole("button", { name: a.dismiss }).click();
+  await expect(card(secondTab)).toHaveCount(0);
+  await secondTab.goto("/en/admin/reports?tab=HANDLED");
+  await expect(card(secondTab)).toContainText(a.status.RESOLVED);
+  await expect(card(secondTab).getByRole("button")).toHaveCount(0);
+  await admin.context().close();
 });
