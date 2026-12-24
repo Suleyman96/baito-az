@@ -70,6 +70,8 @@ export const ru: Strings = {
     noneNearby: "В радиусе {km} км работы пока нет.",
     unavailable: "На этом телефоне карты пока нет",
     unavailableText: "Вместо карты показываем работу рядом списком.",
+    near: "рядом: {place}",
+    approximate: "Место примерное",
   },
   location: {
     explain: {
@@ -107,6 +109,13 @@ export const ru: Strings = {
     sentOn: "Отправлен: {date}",
     openJob: "Открыть объявление",
     jobCompleted: "Работа завершена",
+    withdraw: "Отозвать отклик",
+    withdrawTitle: "Отозвать этот отклик?",
+    withdrawText: "Работодатель увидит, что отклик отозван, и больше не увидит твоё резюме, сообщение и контакты. Пока объявление активно, можно откликнуться снова.",
+    withdrawConfirm: "Да, отозвать",
+    withdrawnOn: "Отклик отозван {date}.",
+    applyAgain: "При желании можно откликнуться снова.",
+    withdrawn: "Отклик отозван.",
   },
   applicationStatus: {
     NEW: "Отправлен",
@@ -251,6 +260,7 @@ export const ru: Strings = {
     messageLong: "Сообщение слишком длинное (не более 1000 символов).",
     jobUnavailable: "Это объявление уже закрыто.",
     seekersOnly: "Для этого нужен аккаунт соискателя.",
+    notWithdrawable: "Этот отклик уже нельзя отозвать: работодатель отказал или работа завершена.",
   },
   job: {
     date: "Дата",

@@ -70,6 +70,8 @@ export const en: Strings = {
     noneNearby: "No jobs within {km} km yet.",
     unavailable: "No map on this phone yet",
     unavailableText: "Instead of the map, we list the jobs near you.",
+    near: "near {place}",
+    approximate: "Approximate place",
   },
   location: {
     explain: {
@@ -107,6 +109,13 @@ export const en: Strings = {
     sentOn: "Sent: {date}",
     openJob: "View job",
     jobCompleted: "Job completed",
+    withdraw: "Withdraw application",
+    withdrawTitle: "Withdraw this application?",
+    withdrawText: "The employer will see that you withdrew, and will no longer see your CV, message or contact details. You can apply again while the job is open.",
+    withdrawConfirm: "Yes, withdraw",
+    withdrawnOn: "You withdrew this application on {date}.",
+    applyAgain: "You can apply again if you like.",
+    withdrawn: "Your application was withdrawn.",
   },
   applicationStatus: {
     NEW: "Sent",
@@ -251,6 +260,7 @@ export const en: Strings = {
     messageLong: "The message is too long (1000 characters at most).",
     jobUnavailable: "This job is already closed.",
     seekersOnly: "You need a job seeker account for this.",
+    notWithdrawable: "This application can no longer be withdrawn: the employer rejected it or the job is completed.",
   },
   job: {
     date: "Date",

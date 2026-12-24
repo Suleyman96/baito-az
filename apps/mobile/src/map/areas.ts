@@ -90,6 +90,14 @@ export function regionOf(points: Point[]): Region {
   };
 }
 
+/** The one of these places that is closest to a point */
+export function nearestPlace<Place extends { center: Point | null }>({ latitude, longitude }: Point, places: Place[]): Place | null {
+  const narrowing = Math.cos((latitude * Math.PI) / 180);
+  const distance = ({ center }: Place) =>
+    center ? Math.hypot(center.latitude - latitude, (center.longitude - longitude) * narrowing) : Infinity;
+  return places.reduce<Place | null>((best, place) => (best && distance(best) <= distance(place) ? best : place), null);
+}
+
 export type PinGroup = Point & { id: string; pins: JobPin[] };
 
 /** The room a pin with its pay takes on the screen */

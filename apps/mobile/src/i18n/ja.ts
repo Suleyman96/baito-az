@@ -72,6 +72,8 @@ export const ja: Strings = {
     noneNearby: "{km} km以内に求人はまだありません。",
     unavailable: "この端末ではまだ地図を使えません",
     unavailableText: "地図の代わりに、近くの求人を一覧で表示します。",
+    near: "{place}付近",
+    approximate: "おおよその場所",
   },
   location: {
     explain: {
@@ -109,6 +111,13 @@ export const ja: Strings = {
     sentOn: "送信日：{date}",
     openJob: "求人を見る",
     jobCompleted: "仕事完了",
+    withdraw: "応募を取り下げる",
+    withdrawTitle: "応募を取り下げますか？",
+    withdrawText: "取り下げたことは雇用主に表示されます。履歴書、メッセージ、連絡先は雇用主に表示されなくなります。求人の掲載中は、もう一度応募できます。",
+    withdrawConfirm: "はい、取り下げます",
+    withdrawnOn: "{date}に応募を取り下げました。",
+    applyAgain: "もう一度応募することもできます。",
+    withdrawn: "応募を取り下げました。",
   },
   applicationStatus: {
     NEW: "送信済み",
@@ -253,6 +262,7 @@ export const ja: Strings = {
     messageLong: "メッセージが長すぎます（1000文字まで）。",
     jobUnavailable: "この求人は掲載が終了しています。",
     seekersOnly: "求職者アカウントが必要です。",
+    notWithdrawable: "この応募はもう取り下げられません。不採用になったか、仕事が完了しています。",
   },
   job: {
     date: "日付",

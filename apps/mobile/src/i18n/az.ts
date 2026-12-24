@@ -68,6 +68,8 @@ export const az = {
     noneNearby: "{km} km ətrafda hələ iş yoxdur.",
     unavailable: "Xəritə bu telefonda hələ yoxdur",
     unavailableText: "Xəritə əvəzinə yaxındakı işləri siyahıda göstəririk.",
+    near: "{place} yaxınlığında",
+    approximate: "Yer təxminidir",
   },
   location: {
     explain: {
@@ -105,6 +107,13 @@ export const az = {
     sentOn: "Göndərilib: {date}",
     openJob: "Elana bax",
     jobCompleted: "İş tamamlanıb",
+    withdraw: "Müraciəti geri götür",
+    withdrawTitle: "Müraciəti geri götürürsən?",
+    withdrawText: "İşəgötürən müraciəti geri götürdüyünü görəcək, CV-n, mesajın və əlaqə məlumatların isə ona daha göstərilməyəcək. Elan aktiv olduğu müddətdə yenidən müraciət edə bilərsən.",
+    withdrawConfirm: "Bəli, geri götür",
+    withdrawnOn: "Bu müraciəti {date} tarixində geri götürmüsən.",
+    applyAgain: "İstəsən, yenidən müraciət edə bilərsən.",
+    withdrawn: "Müraciətin geri götürüldü.",
   },
   applicationStatus: {
     NEW: "Göndərilib",
@@ -249,6 +258,7 @@ export const az = {
     messageLong: "Mesaj çox uzundur (ən çox 1000 simvol).",
     jobUnavailable: "Bu elan artıq bağlanıb.",
     seekersOnly: "Bunun üçün iş axtaran hesabı lazımdır.",
+    notWithdrawable: "Bu müraciəti artıq geri götürmək olmaz: işəgötürən imtina edib və ya iş tamamlanıb.",
   },
   job: {
     date: "Tarix",

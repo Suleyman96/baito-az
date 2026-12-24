@@ -22,7 +22,7 @@ type ConfirmSheetProps = {
 export function ConfirmSheet({ visible, title, text, confirmLabel, busy, error, onConfirm, onClose }: ConfirmSheetProps) {
   const strings = useStrings();
   return (
-    <BottomSheet visible={visible} onClose={onClose} title={title} closeLabel={strings.profile.cancel}>
+    <BottomSheet visible={visible} onClose={onClose} title={title} closeLabel={strings.filters.close}>
       <View style={styles.content}>
         <Text color="textSecondary">{text}</Text>
         {error && (
