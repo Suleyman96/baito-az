@@ -43,13 +43,16 @@ export function getSentOffers(employerId: string) {
   });
 }
 
-/** Opening the offers page marks what it shows as seen (the menu badge counts the rest). */
+/** Opening the offers page marks what it shows as seen (the menu badge counts the rest). Returns how much was new. */
 export async function markOffersSeen(userId: string, role: "SEEKER" | "EMPLOYER") {
   // First, because it keeps a page made in advance from marking anything
   await markRead({ id: userId }, { type: role === "SEEKER" ? "NEW_OFFER" : "OFFER_REPLY" });
   const now = new Date();
-  if (role === "SEEKER") await db.jobOffer.updateMany({ where: { workerId: userId, seenAt: null }, data: { seenAt: now } });
-  else await db.jobOffer.updateMany({ where: { employerId: userId, respondedAt: { not: null }, replySeenAt: null }, data: { replySeenAt: now } });
+  const { count } =
+    role === "SEEKER"
+      ? await db.jobOffer.updateMany({ where: { workerId: userId, seenAt: null }, data: { seenAt: now } })
+      : await db.jobOffer.updateMany({ where: { employerId: userId, respondedAt: { not: null }, replySeenAt: null }, data: { replySeenAt: now } });
+  return count;
 }
 
 /** New offers (job seeker) or new answers (employer) not yet seen. */

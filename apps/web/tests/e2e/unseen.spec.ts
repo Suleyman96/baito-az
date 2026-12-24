@@ -131,3 +131,28 @@ test("what the app loads or marks as read counts as seen", async ({ request }) =
   const read = await request.post("/api/v1/me/notifications/read", { headers, data: { all: true } });
   expect(await read.json()).toEqual({ unreadCount: 0 });
 });
+
+/** Opens a page through the account menu, without a new load: the header stays, and must lose its number by itself */
+async function openThroughMenu(page: Page, user: User, name: string) {
+  await (await menuLink(page, user, name)).click();
+  await expect(page.getByRole("main").getByText(en.offers.new, { exact: true })).toBeVisible();
+  // The number on the closed menu, and the one next to the link
+  await expect(page.getByRole("banner").getByText("1", { exact: true }).filter({ visible: true })).toHaveCount(0);
+  const menu = await openAccountMenu(page, user.name);
+  await expect(menu.getByRole("link", { name }).filter({ visible: true })).toHaveText(name);
+  await expect(page.getByRole("main").getByText(en.offers.new, { exact: true })).toBeVisible();
+}
+
+test("opening new offers takes the number away at once, and they are still marked as new", async ({ page }) => {
+  const [seeker, employer] = await Promise.all([createUser("SEEKER"), createUser("EMPLOYER")]);
+  await createOffer(employer, seeker);
+  await logIn(page, seeker.email, seeker.password);
+  await openThroughMenu(page, seeker, en.nav.offersReceived);
+});
+
+test("so does opening answered offers", async ({ page }) => {
+  const [seeker, employer] = await Promise.all([createUser("SEEKER"), createUser("EMPLOYER")]);
+  await createOffer(employer, seeker, { status: "ACCEPTED", reply: "Yes, gladly", respondedAt: new Date() });
+  await logIn(page, employer.email, employer.password);
+  await openThroughMenu(page, employer, en.nav.offersSent);
+});
