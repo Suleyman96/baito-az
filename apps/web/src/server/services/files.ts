@@ -98,6 +98,8 @@ async function open(storageKey: string | null, readOld: () => Promise<{ data: Ui
 
 /** Pictures are public: profile photos, job photos and work samples. */
 export async function openImage(id: string): Promise<OpenFile | null> {
+  // PostgreSQL text cannot hold a zero character, so nothing has such an id
+  if (id.includes("\0")) return null;
   const image = await db.image.findUnique({ where: { id }, select: { storageKey: true, mimeType: true } });
   const body = image && (await open(image.storageKey, () => db.image.findUnique({ where: { id }, select: { data: true } })));
   return body ? { body, mimeType: image.mimeType } : null;
@@ -105,6 +107,8 @@ export async function openImage(id: string): Promise<OpenFile | null> {
 
 /** null for everyone who may not read this CV, as for one that does not exist. */
 export async function openResume(viewer: Pick<Viewer, "id" | "role"> | null, id: string): Promise<(OpenFile & { fileName: string }) | null> {
+  // PostgreSQL text cannot hold a zero character, so nothing has such an id
+  if (id.includes("\0")) return null;
   const resume = await db.resume.findUnique({
     where: { id },
     select: { storageKey: true, mimeType: true, fileName: true, ownerId: true, applications: { select: { job: { select: { company: { select: { ownerId: true } } } } } } },

@@ -16,6 +16,12 @@ function preferredLocale(request: NextRequest): Locale {
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  // PostgreSQL text cannot hold a zero character, so nothing has such an address and no search finds anything
+  if (`${pathname}${request.nextUrl.search}`.includes("%00")) {
+    const lang = locales.find((l) => pathname.startsWith(`/${l}/`) || pathname === `/${l}`) ?? preferredLocale(request);
+    // No route has this address, so it shows the 404 page
+    return NextResponse.rewrite(new URL(`/${lang}/404`, request.url));
+  }
   const hasPrefix = locales.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`));
   if (hasPrefix) return;
 
@@ -24,6 +30,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip Next.js internals and static files
-  matcher: ["/((?!_next|api|.*\\..*).*)"],
+  // Skip Next.js internals and static files. Under a language a dot can also be part of an id
+  matcher: ["/((?!_next|api|.*\\..*).*)", "/(az|en|ja|ru)/(.*)"],
 };
