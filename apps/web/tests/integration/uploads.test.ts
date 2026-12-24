@@ -183,7 +183,7 @@ describe("sending a picture", () => {
     expect([seen.exif, seen.xmp, seen.iptc, seen.orientation]).toEqual([undefined, undefined, undefined, undefined]);
 
     const shown = await imagesRoute.GET(new Request("http://test"), { params: Promise.resolve({ id: json.avatar.id }) });
-    expect([shown.status, shown.headers.get("Content-Type"), shown.headers.get("Cache-Control")]).toEqual([200, "image/jpeg", "public, max-age=31536000, immutable"]);
+    expect([shown.status, shown.headers.get("Content-Type"), shown.headers.get("Cache-Control")]).toEqual([200, "image/jpeg", "private, max-age=604800, immutable"]);
     expect(new Uint8Array(await shown.arrayBuffer())).toEqual(file);
   });
 
