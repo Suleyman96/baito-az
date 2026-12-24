@@ -402,6 +402,8 @@
     "updated": "変更を保存しました。求人は再審査に送られました。",
     "complete": "完了にする",
     "completeNote": "仕事が終わりました。あなたと採用した働き手がお互いにレビューできます。",
+    "completeFinal": "この操作は取り消せません。",
+    "completeConfirm": "はい、完了にする",
     "completeAcceptFirst": "仕事をした応募者を先に採用してください。完了にした後は採用できません。"
   },
   "admin": {

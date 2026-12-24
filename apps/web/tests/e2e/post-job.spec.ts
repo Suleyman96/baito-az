@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { demo, en, jobLink, logIn, otherPerson, randomLetters, searchFor, untilItWorks } from "./helpers";
 
-test("an employer posts a one-day job, an admin approves it, and it appears in the list", async ({ page, browser }) => {
+test("an employer posts a one-day job, an admin approves it, and it appears in the list until the work is completed", async ({ page, browser }) => {
   const title = `Yard cleaning ${randomLetters()}`;
   // Three days from now, as a date in Baku
   const workDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Baku" }).format(Date.now() + 3 * 24 * 60 * 60 * 1000);
@@ -49,6 +49,17 @@ test("an employer posts a one-day job, an admin approves it, and it appears in t
   await expect(visitor.getByRole("heading", { level: 1, name: title })).toBeVisible();
   await expect(visitor.getByRole("main")).toContainText("40");
   await expect(visitor.getByRole("main").getByRole("listitem").filter({ hasText: "Own gloves" })).toBeVisible();
+
+  // Completing cannot be undone, so the first press only explains it
+  await page.goto("/en/my/jobs");
+  const own = page.getByRole("main").getByRole("listitem").filter({ hasText: title });
+  const confirm = own.getByRole("button", { name: en.manageJob.completeConfirm });
+  await expect(confirm).toBeHidden();
+  await own.locator("summary").filter({ hasText: en.manageJob.complete }).click();
+  await expect(own.getByText(en.manageJob.completeFinal)).toBeVisible();
+  await expect(own).toContainText(en.myJobs.status.ACTIVE);
+  await confirm.click();
+  await expect(own).toContainText(en.myJobs.status.COMPLETED);
 
   await admin.context().close();
   await visitor.context().close();
