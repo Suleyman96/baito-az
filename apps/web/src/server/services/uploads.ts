@@ -64,7 +64,7 @@ const uploadSelect = { id: true, purpose: true, status: true, fileName: true, mi
  * The client has sent the file: reads what really arrived, checks it and keeps a cleaned copy. Repeating it gives
  * the same answer. A refused file is deleted together with its upload; one that has not arrived can still be sent.
  */
-export async function completeUpload(viewer: Person, id: string): Promise<Result<Upload, FileErrorKey | "uploadInvalid">> {
+export async function completeUpload(viewer: Person, id: string): Promise<Result<Upload, FileErrorKey | LimitKey | "uploadInvalid">> {
   const upload = await db.upload.findFirst({ where: { id, userId: viewer.id }, select: { ...uploadSelect, storageKey: true, expiresAt: true } });
   if (!upload) return fail("NOT_FOUND");
   const { storageKey: incoming, expiresAt, ...answer } = upload;
@@ -73,6 +73,11 @@ export async function completeUpload(viewer: Person, id: string): Promise<Result
 
   const arrived = await getStorage().read(incoming, { fresh: true });
   if (!arrived) return failForm("VALIDATION", "uploadInvalid");
+  const limited = await checkLimits([["completeUpload", id]], "tooManyRequests");
+  if (limited) {
+    await arrived.body.cancel();
+    return limited;
+  }
   const data = await readAtMost(arrived.body, maxBytesOf(upload.purpose));
   const file = data ? await checkFile(upload.purpose, data, upload.fileName) : tooLarge(upload.purpose);
 

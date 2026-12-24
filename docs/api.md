@@ -105,7 +105,7 @@ Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `s
 | `getNotifications` | `GET /me/notifications` | user | The app writes the texts from `type`. Newest first. Reading the list marks nothing as read |
 | `readNotifications` | `POST /me/notifications/read` | user | `{ "ids": [...] }` or `{ "all": true }` |
 | `createUpload` | `POST /uploads` | user | See below. 403 `employersOnly` (`JOB_IMAGE`) or `seekersOnly` (`PORTFOLIO`, `RESUME`), 413 if too large, 429 `tooManyRequests` |
-| `completeUpload` | `POST /uploads/{id}/complete` | user | Checks the real file: 422 `form: imageType` or `resumeType`, 413 if too large; then start again with a new upload. 422 `uploadInvalid` if the file has not arrived or it is too late. Can be repeated |
+| `completeUpload` | `POST /uploads/{id}/complete` | user | Checks the real file: 422 `form: imageType` or `resumeType`, 413 if too large; then start again with a new upload. 422 `uploadInvalid` if the file has not arrived or it is too late. Can be repeated; 429 `tooManyRequests` when one file is sent for checking more than 5 times |
 | `getResumeFile` | `GET /resumes/{id}` | user | The file itself, not JSON. 404 for everyone it was not sent to. |
 | `createReport` | `POST /reports` | user | Repeating it changes nothing. 404 for what the user cannot see, 422 `targetId: invalid` for their own things, 429 `tooManyRequests`. Only admins see reports; the reported person is not told |
 

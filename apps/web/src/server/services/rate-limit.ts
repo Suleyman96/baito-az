@@ -29,6 +29,8 @@ export const LIMITS = {
   /** Files a user sends, by user id, used or not */
   uploadHour: { max: 60, seconds: HOUR },
   uploadDay: { max: 150, seconds: 24 * HOUR },
+  /** Opening one sent file, by upload id: drawing a large picture anew takes seconds and much memory */
+  completeUpload: { max: 5, seconds: HOUR },
 } as const;
 export type LimitName = keyof typeof LIMITS;
 
