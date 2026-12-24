@@ -27,7 +27,7 @@ A trigger writes the address of every deleted `Image` or `Resume` row into `File
 6. Check that `CRON_SECRET` is set, then deploy. All steps for a new site: `docs/deploy.md`.
 7. Try it on the site: a photo, a CV of almost 5 MB, opening that CV, deleting it.
 
-The free plan has 1 GB of storage and monthly limits on operations and traffic; above them Vercel stops the store until the period ends. See Vercel's pricing page for the current numbers.
+The free plan has 1 GB of storage and monthly limits on operations and traffic; above them the store stops for 30 days. The numbers are in `docs/deploy.md`, "Plans". Database backups do not hold these files ("Backups" there).
 
 ## Settings
 
