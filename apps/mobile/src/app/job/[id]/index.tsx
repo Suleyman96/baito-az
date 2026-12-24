@@ -1,7 +1,7 @@
 import { radius, spacing } from "@baito/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import type { ReactNode } from "react";
-import { Image, Linking, ScrollView, StyleSheet, View } from "react-native";
+import { Image, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { canApply, canWithdraw } from "@/applications/status";
@@ -9,6 +9,7 @@ import { StatusTag } from "@/applications/status-tag";
 import { WithdrawButton } from "@/applications/withdraw-button";
 import { useRequireLogin } from "@/auth/require-login";
 import { Button } from "@/components/button";
+import { ContactButton } from "@/components/contact-button";
 import { EmptyState } from "@/components/empty-state";
 import { Icon } from "@/components/icon";
 import { IconButton } from "@/components/icon-button";
@@ -141,17 +142,6 @@ function JobDetails({ job }: { job: Job }) {
       <Footer job={job} />
     </View>
   );
-}
-
-/** Nothing when the employer takes applications only */
-function ContactButton({ contact }: { contact: Job["contact"] }) {
-  const strings = useStrings();
-  if (contact.method === "SITE_ONLY") return null;
-  const { label, url } =
-    contact.method === "WHATSAPP"
-      ? { label: strings.job.whatsapp, url: contact.url }
-      : { label: strings.job.call, url: `tel:${contact.phone}` };
-  return <Button variant="quiet" label={fill(label, { phone: contact.phone })} onPress={() => Linking.openURL(url)} />;
 }
 
 /** Applying, or what became of the application */

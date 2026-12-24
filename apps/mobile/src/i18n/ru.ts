@@ -107,6 +107,8 @@ export const ru: Strings = {
     emptyTitle: "Откликов пока нет",
     emptyText: "Здесь появятся отправленные отклики и их статус.",
     sentOn: "Отправлен: {date}",
+    hired: "Тебя приняли на работу.",
+    employerWillContact: "Работодатель свяжется с тобой.",
     openJob: "Открыть объявление",
     jobCompleted: "Работа завершена",
     withdraw: "Отозвать отклик",

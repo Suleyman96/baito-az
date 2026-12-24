@@ -674,6 +674,50 @@ describe("with an account", () => {
     expect(screen.getByText("Statusu saytda yoxla")).toBeOnTheScreen();
   });
 
+  describe("an accepted application", () => {
+    const hired = examples.getMyApplications.items[2]!;
+    const list = (...items: object[]) => {
+      server["GET /me/applications"] = () => ok({ items, nextCursor: null });
+      return openApp("/applications");
+    };
+
+    it("says when and where to work after the job was closed, and calls the employer", async () => {
+      const openUrl = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+      await list(hired);
+      expect(await screen.findByText("Səni işə qəbul ediblər.", {}, options)).toBeOnTheScreen();
+      expect(screen.getByText(/26 dekabr.* · 09:00–14:00$/)).toBeOnTheScreen();
+      expect(screen.getByText("Car, Zaqatala")).toBeOnTheScreen();
+      expect(screen.getByText("Nizami küçəsi 5, Car")).toBeOnTheScreen();
+      expect(screen.queryByRole("button", { name: /^Elana bax/ })).toBeNull();
+      await press("Zəng et: +994500000001");
+      expect(openUrl).toHaveBeenLastCalledWith("tel:+994500000001");
+    });
+
+    it("opens the chat where the employer chose WhatsApp", async () => {
+      const openUrl = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+      await list({ ...hired, work: { ...hired.work, contact: jobContactExamples.WHATSAPP } });
+      await press("WhatsApp-da yaz: +994500000001");
+      expect(openUrl).toHaveBeenLastCalledWith("https://wa.me/994500000001");
+    });
+
+    it.each([
+      ["applications only", jobContactExamples.SITE_ONLY],
+      ["a way that this version does not know", { method: "PIGEON", phone: "+994500000001" }],
+    ])("has no number for %s, and no date for a job without one", async (_name, contact) => {
+      await list({ ...hired, address: null, work: { ...hired.work, workStart: null, durationHours: null, contact } });
+      expect(await screen.findByText("İşəgötürən səninlə əlaqə saxlayacaq.", {}, options)).toBeOnTheScreen();
+      expect(screen.getByText("Car, Zaqatala")).toBeOnTheScreen();
+      expect(screen.queryByText(/994|Zəng et|WhatsApp|Tarix|küçəsi/)).toBeNull();
+    });
+
+    it("says nothing of it for the others", async () => {
+      const [waiting, completed] = examples.getMyApplications.items;
+      await list(waiting!, completed!);
+      expect(await screen.findByText("Baxılıb", {}, options)).toBeOnTheScreen();
+      expect(screen.queryByText(/işə qəbul ediblər|əlaqə saxlayacaq|Zəng et/)).toBeNull();
+    });
+  });
+
   it("offers to withdraw only what can be withdrawn, and explains a refusal", async () => {
     const [first, completed] = examples.getMyApplications.items;
     const items = [first, completed, { ...first!, id: "b", status: "REJECTED" }, { ...first!, id: "c", status: "WITHDRAWN" }];

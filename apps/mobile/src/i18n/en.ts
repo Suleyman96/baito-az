@@ -107,6 +107,8 @@ export const en: Strings = {
     emptyTitle: "No applications yet",
     emptyText: "The applications you send and their status will show up here.",
     sentOn: "Sent: {date}",
+    hired: "You got the job.",
+    employerWillContact: "The employer will contact you.",
     openJob: "View job",
     jobCompleted: "Job completed",
     withdraw: "Withdraw application",

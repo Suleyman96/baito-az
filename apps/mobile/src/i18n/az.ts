@@ -105,6 +105,8 @@ export const az = {
     emptyTitle: "Hələ müraciət etməmisən",
     emptyText: "Göndərdiyin müraciətlər və onların statusu burada görünəcək.",
     sentOn: "Göndərilib: {date}",
+    hired: "Səni işə qəbul ediblər.",
+    employerWillContact: "İşəgötürən səninlə əlaqə saxlayacaq.",
     openJob: "Elana bax",
     jobCompleted: "İş tamamlanıb",
     withdraw: "Müraciəti geri götür",
