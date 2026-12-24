@@ -228,7 +228,7 @@ async function main() {
   };
   const oneDayJobs = [
     { title: "Həyət təmizləmə işi", description: "Böyük həyətin yarpaqlardan və budaqlardan təmizlənməsi. Alətlər verilir.", start: daysAhead(4, 10), hours: 5, workers: 2, pay: 40, period: "JOB" as const, district: "zaqatala" as const, village: "Car", status: "ACTIVE" as const, company: 1 },
-    { title: "Toy üçün ofisiant", description: "Şənbə günü toy məclisində xidmət. Ağ köynək, qara şalvar.", start: daysAhead(6, 17), hours: 7, workers: 4, pay: 6, period: "HOUR" as const, district: "sheki" as const, village: "Şəki şəhəri", status: "ACTIVE" as const, company: 1 },
+    { title: "Toy üçün ofisiant", description: "Toy məclisində xidmət. Ağ köynək, qara şalvar.", start: daysAhead(6, 17), hours: 7, workers: 4, pay: 6, period: "HOUR" as const, category: "service", district: "sheki" as const, village: "Şəki şəhəri", status: "ACTIVE" as const, company: 1 },
     // At a private person's home: the pin is saved rounded
     { title: "Bağda ağac budama", description: "Həyətyanı bağda meyvə ağaclarının budanması. Alətlər verilir.", start: daysAhead(5, 9), hours: 4, workers: 1, pay: 35, period: "JOB" as const, district: "zaqatala" as const, village: "Zaqatala şəhəri", status: "ACTIVE" as const, company: 2, pin: { latitude: 41.6274, longitude: 46.6368 } },
     // Waits in the admin review queue
@@ -251,7 +251,7 @@ async function main() {
         expiresAt: oneDayExpiry(job.start),
         ...(job.status === "ACTIVE" ? { publishedAt: new Date() } : {}),
         companyId: company.id,
-        categoryId: categories.find((c) => c.slug === "other")!.id,
+        categoryId: categories.find((c) => c.slug === (job.category ?? "other"))!.id,
         locationId: location.id,
         ...pickJobPosition({ privatePerson: company.nameKey === null, pin: job.pin, village: location, district: location.district }),
       },

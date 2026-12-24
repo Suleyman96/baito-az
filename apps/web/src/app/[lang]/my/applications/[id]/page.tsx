@@ -152,7 +152,8 @@ async function Application({ lang, dict, params }: { lang: Locale; dict: Diction
             <input type="hidden" name="lang" value={lang} />
             <input type="hidden" name="id" value={app.id} />
             <Field label={a.changeStatus}>
-              <select name="status" defaultValue={app.status} className={inputClass}>
+              {/* After an answer React puts a form back to how it was drawn first: the key draws the list again with the saved status */}
+              <select key={app.status} name="status" defaultValue={app.status} className={inputClass}>
                 {EMPLOYER_STATUSES.filter((s) => s !== "ACCEPTED" || app.job.status !== "COMPLETED").map((s) => (
                   <option key={s} value={s}>
                     {a.status[s]}

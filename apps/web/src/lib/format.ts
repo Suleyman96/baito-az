@@ -79,9 +79,29 @@ export function formatWorkStart(date: Date, locale: Locale) {
   return `${formatWorkDate(date, locale)}, ${formatWorkTime(date, locale)}`;
 }
 
+// Chrome has no Azerbaijani month and day names: it writes "M01 8, Fri". The server has them, so both use these instead
+const AZ_MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avqust", "sentyabr", "oktyabr", "noyabr", "dekabr"];
+const AZ_SHORT_MONTHS = ["yan", "fev", "mar", "apr", "may", "iyn", "iyl", "avq", "sen", "okt", "noy", "dek"];
+const AZ_WEEKDAYS = ["bazar", "bazar ertəsi", "çərşənbə axşamı", "çərşənbə", "cümə axşamı", "cümə", "şənbə"];
+
+/** The date in Azerbaijan (UTC+4, no daylight saving), to be read with the getUTC functions */
+const inBaku = (date: Date) => new Date(date.getTime() + 4 * 60 * 60 * 1000);
+
 /** "20 oktyabr, çərşənbə axşamı", in Azerbaijan time */
-export const formatWorkDate = (date: Date, locale: Locale) =>
-  new Intl.DateTimeFormat(locale, { timeZone: "Asia/Baku", weekday: "long", day: "numeric", month: "long" }).format(date);
+export function formatWorkDate(date: Date, locale: Locale) {
+  if (locale !== "az") return new Intl.DateTimeFormat(locale, { timeZone: "Asia/Baku", weekday: "long", day: "numeric", month: "long" }).format(date);
+  const day = inBaku(date);
+  return `${day.getUTCDate()} ${AZ_MONTHS[day.getUTCMonth()]}, ${AZ_WEEKDAYS[day.getUTCDay()]}`;
+}
+
+/** The two lines of a date tile, "20" and "okt", in Azerbaijan time */
+export function formatDateTile(date: Date, locale: Locale) {
+  const day = inBaku(date);
+  return {
+    day: String(day.getUTCDate()),
+    month: locale === "az" ? AZ_SHORT_MONTHS[day.getUTCMonth()] : new Intl.DateTimeFormat(locale, { timeZone: "Asia/Baku", month: "short" }).format(date).replace(".", ""),
+  };
+}
 
 /** "09:30", in Azerbaijan time */
 export const formatWorkTime = (date: Date, locale: Locale) =>

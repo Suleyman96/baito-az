@@ -22,6 +22,9 @@ test("an accepted job seeker withdraws, the employer sees it, and the job seeker
   await employer.getByRole("button", { name: en.applications.save, exact: true }).click();
   await expect(employer.getByText(en.applications.status.ACCEPTED, { exact: true }).filter({ visible: true }).first()).toBeVisible();
 
+  // The list keeps the saved answer: saving once more must not take it back
+  await expect(answer).toHaveValue("ACCEPTED");
+
   // On the job page: nothing happens before the second step
   await page.reload();
   const main = page.getByRole("main");

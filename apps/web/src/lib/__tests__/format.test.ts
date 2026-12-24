@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import az from "@/i18n/dictionaries/az.json";
 import ru from "@/i18n/dictionaries/ru.json";
-import { bakuMidnight, formatPlace, formatRelativeDate, formatSalary, formatWorkStart, t } from "../format";
+import { bakuMidnight, formatDateTile, formatPlace, formatRelativeDate, formatSalary, formatWorkDate, formatWorkStart, t } from "../format";
 
 const labels = { negotiable: "Negotiable", from: "From {min} {currency}", upTo: "Up to {max} {currency}" };
 
@@ -45,6 +45,26 @@ describe("formatWorkStart", () => {
     const start = new Date("2026-10-20T05:30:00Z");
     expect(formatWorkStart(start, "az")).toBe("20 oktyabr, çərşənbə axşamı, 09:30");
     expect(formatWorkStart(start, "en")).toBe("Tuesday, October 20, 09:30");
+  });
+});
+
+describe("the site's own Azerbaijani month and day names", () => {
+  // Node knows them, Chrome does not
+  const days = Array.from({ length: 366 }, (_, i) => new Date(Date.UTC(2027, 0, 1 + i, 20, 30)));
+
+  it("are the usual ones, all year", () => {
+    const usual = new Intl.DateTimeFormat("az", { timeZone: "Asia/Baku", weekday: "long", day: "numeric", month: "long" });
+    const month = new Intl.DateTimeFormat("az", { timeZone: "Asia/Baku", month: "short" });
+    for (const day of days) {
+      expect(formatWorkDate(day, "az")).toBe(usual.format(day));
+      expect(formatDateTile(day, "az").month).toBe(month.format(day).replace(".", ""));
+    }
+  });
+
+  it("follow the date in Azerbaijan, also where it is still the day before", () => {
+    expect(formatWorkDate(new Date("2027-01-07T20:30:00Z"), "az")).toBe("8 yanvar, cümə");
+    expect(formatDateTile(new Date("2027-01-07T20:30:00Z"), "az")).toEqual({ day: "8", month: "yan" });
+    expect(formatDateTile(new Date("2027-01-07T20:30:00Z"), "ja")).toEqual({ day: "8", month: "1月" });
   });
 });
 
