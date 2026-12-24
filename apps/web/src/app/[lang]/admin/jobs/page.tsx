@@ -88,11 +88,11 @@ async function AdminJobs({
               <li key={job.id} className={`${cardClass} ${cardPadding}`}>
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   {query.tab === "ACTIVE" ? (
-                    <Link href={`/${lang}/jobs/${job.id}`} className={`${titleLinkClass} break-words text-title`}>
+                    <Link href={`/${lang}/jobs/${job.id}`} id={`job-${job.id}`} className={`${titleLinkClass} break-words text-title`}>
                       {job.title}
                     </Link>
                   ) : (
-                    <h2 className="break-words text-title">{job.title}</h2>
+                    <h2 id={`job-${job.id}`} className="break-words text-title">{job.title}</h2>
                   )}
                   <Badge tone="info">{dict.jobType[job.employmentType]}</Badge>
                 </div>
@@ -141,10 +141,10 @@ async function AdminJobs({
                       <input name="reason" maxLength={300} placeholder={a.rejectReasonPlaceholder} className={inputClass} />
                     </Field>
                     <div className="flex gap-2">
-                      <button name="decision" value="approve" className={`${buttonClass.primary} flex-1 sm:flex-none sm:px-8`}>
+                      <button aria-describedby={`job-${job.id}`} name="decision" value="approve" className={`${buttonClass.primary} flex-1 sm:flex-none sm:px-8`}>
                         {a.approve}
                       </button>
-                      <button name="decision" value="reject" className={`${buttonClass.secondary} ${dangerHover} flex-1 sm:flex-none sm:px-8`}>
+                      <button aria-describedby={`job-${job.id}`} name="decision" value="reject" className={`${buttonClass.secondary} ${dangerHover} flex-1 sm:flex-none sm:px-8`}>
                         {a.reject}
                       </button>
                     </div>
@@ -154,7 +154,7 @@ async function AdminJobs({
                   <ActionForm action={closeJob} className="mt-3">
                     <input type="hidden" name="lang" value={lang} />
                     <input type="hidden" name="id" value={job.id} />
-                    <button className={`${buttonClass.small} ${dangerHover}`}>{a.close}</button>
+                    <button aria-describedby={`job-${job.id}`} className={`${buttonClass.small} ${dangerHover}`}>{a.close}</button>
                   </ActionForm>
                 )}
               </li>
