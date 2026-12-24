@@ -21,7 +21,7 @@ export default async function NewJobPage({ searchParams }: PageProps<"/[lang]/jo
   const dict = getDictionary(lang);
 
   return (
-    <div className={`${pageClass} mx-auto max-w-3xl`}>
+    <div className={pageClass}>
       <PageHeader title={dict.postJob.title} />
       <Suspense fallback={<PanelsSkeleton label={dict.home.loading} heading={false} />}>
         <NewJob lang={lang} dict={dict} searchParams={searchParams} />

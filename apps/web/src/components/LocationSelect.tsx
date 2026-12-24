@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 type District = { slug: string; label: string };
-type Place = { id: number; name: string };
+export type Place = { id: number; name: string; latitude?: number | null; longitude?: number | null };
 
 // Throws when the list could not be loaded, so a failure is not mistaken for a district without places
 async function fetchPlaces(district: string): Promise<Place[]> {
@@ -27,6 +27,8 @@ export function LocationSelect({
   villageName = "location",
   invalid = false,
   describedBy,
+  onPlace,
+  onInitialPlace,
 }: {
   districts: District[];
   district?: string;
@@ -41,6 +43,10 @@ export function LocationSelect({
   /** The village has an error; `describedBy` is the id of its message */
   invalid?: boolean;
   describedBy?: string;
+  /** The user picked another village, or a district (then without a village) */
+  onPlace?: (district: string, place: Place | undefined) => void;
+  /** The initial village (`location`), once its district's list has loaded; not called when `places` has it already */
+  onInitialPlace?: (place: Place) => void;
 }) {
   const [district, setDistrict] = useState(initialDistrict ?? "");
   const [village, setVillage] = useState(location ? String(location) : "");
@@ -78,20 +84,27 @@ export function LocationSelect({
     );
   }
 
+  const foundInitial = useEffectEvent((place: Place | undefined) => {
+    // Unless another one was picked meanwhile
+    if (place && village === String(place.id)) onInitialPlace?.(place);
+  });
+
   // A district chosen before (e.g. kept after a form error) whose places the server did not send
   useEffect(() => {
     if (initialDistrict && !initialPlaces) {
       fetchPlaces(initialDistrict).then(
         (list) => {
           cache.current.set(initialDistrict, list);
-          if (latest.current === initialDistrict) setPlaces(list);
+          if (latest.current !== initialDistrict) return;
+          setPlaces(list);
+          foundInitial(list.find((p) => p.id === location));
         },
         () => {
           if (latest.current === initialDistrict) setFailed(initialDistrict);
         },
       );
     }
-  }, [initialDistrict, initialPlaces]);
+  }, [initialDistrict, initialPlaces, location]);
 
   return (
     <>
@@ -102,6 +115,7 @@ export function LocationSelect({
           setDistrict(e.target.value);
           setVillage("");
           load(e.target.value);
+          onPlace?.(e.target.value, undefined);
         }}
         aria-label={labels.allDistricts}
         className={className}
@@ -116,7 +130,10 @@ export function LocationSelect({
       <select
         name={villageName}
         value={village}
-        onChange={(e) => setVillage(e.target.value)}
+        onChange={(e) => {
+          setVillage(e.target.value);
+          onPlace?.(district, places.find((p) => String(p.id) === e.target.value));
+        }}
         onFocus={() => failed && load(failed)}
         aria-label={labels.allVillages}
         aria-invalid={!!failed || invalid || undefined}

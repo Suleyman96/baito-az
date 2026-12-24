@@ -318,13 +318,43 @@
       "endDateInPast": "The end date cannot be in the past.",
       "endDateBeforeWork": "The end date cannot be before the work date.",
       "endDateTooFar": "The end date can be at most 30 days after the work date.",
-      "requirementsLong": "The requirements are too long (up to 2000 characters)."
+      "requirementsLong": "The requirements are too long (up to 2000 characters).",
+      "pinRequired": "Put the pin on the map, or choose another option."
     },
     "monthlyNote": "Your job will be active for 1 month from the date it is posted. When that ends, it is archived automatically.",
     "endDate": "Listing end date (optional)",
     "endDateNote": "If you don't pick an end date, the job is archived automatically 3 days after the work date.",
     "whenTitle": "When",
-    "payTitle": "Pay"
+    "payTitle": "Pay",
+    "previewTitle": "What candidates will see",
+    "workplace": {
+      "label": "Where should the job be on the map?",
+      "place": "In the middle of the village or town",
+      "placeHint": "Shown as approximate, with “≈”.",
+      "company": "At the company’s address",
+      "companyHint": "The place you picked on the map in your profile.",
+      "privatePoint": "At the place in my profile",
+      "pin": "I’ll put a pin",
+      "pinHint": "You put the pin where the work is.",
+      "pinKept": "At the pin I put before",
+      "pinKeptHint": "The pin stays as it is. The map is not available right now.",
+      "onlyPlace": "The job is shown in the middle of the village or town you choose, marked “≈”. You can describe the exact place in the text.",
+      "privateNote": "You are posting as a private person, and the work may be at your home. So we neither keep nor show the exact point: the place is approximate, up to 1 km off.",
+      "changed": "The village or town changed, so the job will be shown in the middle of it. Choose the place again if you need to.",
+      "mapLabel": "Pin on the map",
+      "mapHint": "Click where the work is, or drag the pin.",
+      "search": "Find on map",
+      "searchLabel": "Search for an address or place (optional)",
+      "searchPlaceholder": "For example: 12 Heydar Aliyev St",
+      "notFound": "This address was not found. Pick the place by clicking the map.",
+      "mapUnavailable": "The map is not available right now. Choose another option above."
+    }
+  },
+  "mapPicker": {
+    "centre": "Put the pin in the middle of the map",
+    "keyboard": "With the keyboard: move the map with the arrow keys, then press this button.",
+    "moved": "The map moved to this address. Now put the pin yourself: click the exact spot.",
+    "moveFirst": "First move the map to the exact spot, or click that spot."
   },
   "myJobs": {
     "title": "My jobs",
