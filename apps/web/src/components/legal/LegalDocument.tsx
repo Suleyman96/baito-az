@@ -50,8 +50,8 @@ export function LegalDocumentPage({ doc, dict, isAz }: { doc: LegalDocument; dic
   return (
     <div className="space-y-8 lg:space-y-10 lg:pb-10 lg:pt-3">
       <header className="space-y-2">
-        <h1 className="max-w-3xl text-heading lg:text-display">{doc.title}</h1>
-        <p className="max-w-2xl leading-relaxed text-muted lg:text-lg">{fill(doc.lead)}</p>
+        <h1 lang="az" className="max-w-3xl text-heading lg:text-display">{doc.title}</h1>
+        <p lang="az" className="max-w-2xl leading-relaxed text-muted lg:text-lg">{fill(doc.lead)}</p>
         <p className="text-small text-muted">
           {t.effective}: {formatDate(legal.effectiveDate)}
         </p>
@@ -61,10 +61,10 @@ export function LegalDocumentPage({ doc, dict, isAz }: { doc: LegalDocument; dic
         <p className={noticeClass.info}>{t.azOnly}</p>
       )}
 
-      <div lang="az" className="grid gap-8 lg:grid-cols-[16rem_1fr] lg:items-start">
+      <div className="grid gap-8 lg:grid-cols-[16rem_1fr] lg:items-start">
         <nav aria-label={t.contents} className="space-y-2 rounded-card bg-token-surface-subtle p-5 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
           <p className="text-label">{t.contents}</p>
-          <ol className="text-small">
+          <ol lang="az" className="text-small">
             {doc.sections.map((s, i) => (
               <li key={s.id}>
                 <a href={`#${s.id}`} className="flex min-h-11 items-center text-muted hover:text-foreground hover:underline lg:min-h-9">
@@ -75,7 +75,7 @@ export function LegalDocumentPage({ doc, dict, isAz }: { doc: LegalDocument; dic
           </ol>
         </nav>
 
-        <div className="min-w-0 space-y-8">
+        <div lang="az" className="min-w-0 space-y-8">
           {doc.sections.map((s, i) => (
             <section key={s.id} id={s.id} className="scroll-mt-24 space-y-3">
               <h2 className="text-title">
