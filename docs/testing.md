@@ -18,7 +18,7 @@ DATABASE_URL="postgresql://USER@localhost:5432/baito_e2e?schema=public"
 
 **The end-to-end tests delete everything in it** and load the demo data again. So both kinds refuse to start unless the database is on this computer and its name ends in `_e2e` or `_test`. They create the tables themselves.
 
-No test talks to Google: the site is built with a made-up Google Maps key and Google's addresses are blocked, so maps fail to load as they do offline. `map.spec.ts` puts `fake-google-maps.js` in the place of Google's script. It checks our side of the map only: after a change to `src/lib/map/google-canvas.ts`, look at `/map` with a real key too.
+No test talks to Google: its addresses are blocked, and the site is built without a Google Maps key. The job map has its own command, `npm run test:e2e:map`: it builds the site with a made-up key and runs the `*.map.spec.ts` files, where `fake-google-maps.js` stands in for Google's script. That checks our side of the map only: after a change to `src/lib/map/google-canvas.ts`, look at `/map` with a real key too.
 
 No email or push message is sent: the tests always run with an empty `RESEND_API_KEY` and `EXPO_ACCESS_TOKEN`. Uploaded files go to a temporary folder of this computer, never to a real store.
 

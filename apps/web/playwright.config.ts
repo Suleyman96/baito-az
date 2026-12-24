@@ -10,6 +10,8 @@ const port = 3984;
 const baseURL = `http://localhost:${port}`;
 const ci = !!process.env.CI;
 // On a developer's computer the installed Google Chrome is used; CI installs Playwright's Chromium
+// The site is built without a Google Maps key, except for `npm run test:e2e:map`, which runs only the *.map.spec.ts files
+const withMap = !!process.env.E2E_WITH_MAP;
 const channel = ci ? undefined : "chrome";
 
 export default defineConfig({
@@ -17,6 +19,7 @@ export default defineConfig({
   globalSetup: "./tests/e2e/global-setup.ts",
   fullyParallel: true,
   forbidOnly: ci,
+  testMatch: withMap ? /\.map\.spec\.ts$/ : /\.spec\.ts$/,
   workers: ci ? 2 : 4,
   // Generous, for slow CI machines: a passing test does not wait for these
   timeout: 60_000,
@@ -25,15 +28,14 @@ export default defineConfig({
   use: {
     baseURL,
     locale: "en",
-    // No test talks to Google: its address does not exist here, so maps fail to load, except where a test puts
-    // fake-google-maps.js in its place
+    // No test talks to Google: its addresses do not exist here
     launchOptions: { args: ["--host-resolver-rules=MAP *.googleapis.com ~NOTFOUND, MAP *.gstatic.com ~NOTFOUND"] },
     trace: "retain-on-failure", screenshot: "only-on-failure",
   },
   // Files named *.phone.spec.ts or *.desktop.spec.ts run at one size only, all others at both
   projects: [
-    { name: "desktop", testIgnore: /\.phone\.spec\.ts$/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel } },
-    { name: "phone", testIgnore: /\.desktop\.spec\.ts$/, use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 }, channel } },
+    { name: "desktop", testIgnore: withMap ? [] : [/\.phone\.spec\.ts$/, /\.map\.spec\.ts$/], use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel } },
+    { name: "phone", testIgnore: withMap ? [] : [/\.desktop\.spec\.ts$/, /\.map\.spec\.ts$/], use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 }, channel } },
   ],
   webServer: {
     // Needs a build first; `npm run test:e2e` makes one

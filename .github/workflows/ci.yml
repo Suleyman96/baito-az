@@ -73,6 +73,7 @@ jobs:
       - run: npx playwright install --with-deps --only-shell chromium
       # Builds the site, then runs the migrations and the seed before the tests
       - run: npm run test:e2e
+      - run: npm run test:e2e:map
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
