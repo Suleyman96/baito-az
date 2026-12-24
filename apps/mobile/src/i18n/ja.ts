@@ -521,6 +521,7 @@ export const ja: Strings = {
     photo: "写真{number}",
     privatePerson: "個人",
     call: "電話する：{phone}",
+    whatsapp: "WhatsAppで連絡する：{phone}",
     notFound: "求人が見つかりません",
     notFoundHint: "削除されたか、募集が終了した可能性があります。",
   },

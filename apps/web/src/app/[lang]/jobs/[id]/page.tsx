@@ -11,6 +11,7 @@ import { CompanyLocation } from "@/components/maps/CompanyLocation";
 import { Report } from "@/components/Report";
 import { RatingSummary } from "@/components/reviews/RatingSummary";
 import { getSaved, SaveJob } from "@/components/SaveJob";
+import { SocialIcon } from "@/components/SocialIcons";
 import { StickyApply } from "@/components/StickyApply";
 import { WithdrawApplication } from "@/components/WithdrawApplication";
 import { buttonClass, cardClass, cardPadding, EmptyState, linkClass, noticeClass, titleLinkClass } from "@/components/ui";
@@ -127,7 +128,6 @@ async function JobDetail({ lang, dict, params }: { lang: Locale; dict: Dictionar
     );
   }
   const category = dict.categories[job.category.slug as keyof Dictionary["categories"]];
-  const phone = job.contactPhone ?? job.company.phone;
   const rating = await getRatingSummary(job.company.ownerId);
   const requirements = job.requirements?.split("\n").filter((line) => line.trim()) ?? [];
 
@@ -196,23 +196,49 @@ async function JobDetail({ lang, dict, params }: { lang: Locale; dict: Dictionar
           <Report viewerId={user?.id} ownerId={job.company.ownerId} targetType="JOB" targetId={job.id} subject={job.title} back={`/${lang}/jobs/${job.id}`} lang={lang} dict={dict} />
         </div>
 
-        <aside className={`${cardClass} ${cardPadding} h-fit space-y-4 lg:sticky lg:top-24 ${user || phone ? "" : "max-lg:border-0 max-lg:p-0"}`}>
+        <aside className={`${cardClass} ${cardPadding} h-fit space-y-4 lg:sticky lg:top-24 ${user || job.contact.method !== "SITE_ONLY" ? "" : "max-lg:border-0 max-lg:p-0"}`}>
           {/* Applying needs an account; after logging in the user comes back to this job */}
           <Suspense>
             <ApplySection lang={lang} dict={dict} job={job} user={user} />
           </Suspense>
-          {phone && (
+          {job.contact.method !== "SITE_ONLY" && (
             <div className={`border-line ${user ? "border-t pt-3" : "lg:border-t lg:pt-3"}`}>
-              <p className="text-small text-muted">{dict.job.phone}</p>
-              <a href={`tel:${phone.replace(/\s/g, "")}`} className={linkClass}>
-                <Phone className="size-4.5" aria-hidden />
-                {phone}
-              </a>
+              <Contact contact={job.contact} dict={dict} />
             </div>
           )}
         </aside>
       </div>
     </article>
+  );
+}
+
+/** The number to call, or a button that opens a WhatsApp chat. */
+function Contact({ contact, dict }: { contact: Exclude<Job["contact"], { method: "SITE_ONLY" }>; dict: Dictionary }) {
+  if (contact.method === "WHATSAPP") {
+    const network = dict.social.names.whatsapp;
+    return (
+      <a
+        href={contact.url}
+        // As in SocialLinksList: a new tab that learns nothing about this page
+        target="_blank"
+        rel="noopener noreferrer nofollow"
+        referrerPolicy="no-referrer"
+        aria-label={t(dict.social.open, { network, name: contact.phone })}
+        className={`${buttonClass.secondary} w-full`}
+      >
+        <SocialIcon kind="whatsapp" className="size-4.5 shrink-0" />
+        {network}: {contact.phone}
+      </a>
+    );
+  }
+  return (
+    <>
+      <p className="text-small text-muted">{dict.job.phone}</p>
+      <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className={linkClass}>
+        <Phone className="size-4.5" aria-hidden />
+        {contact.phone}
+      </a>
+    </>
   );
 }
 

@@ -519,6 +519,7 @@ export const ru: Strings = {
     photo: "Фото {number}",
     privatePerson: "Частное лицо",
     call: "Позвонить: {phone}",
+    whatsapp: "Написать в WhatsApp: {phone}",
     notFound: "Вакансия не найдена",
     notFoundHint: "Возможно, её удалили или закрыли.",
   },

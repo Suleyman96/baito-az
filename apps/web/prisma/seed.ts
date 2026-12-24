@@ -1,7 +1,7 @@
 import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient, type EmploymentType } from "../src/generated/prisma/client";
+import { PrismaClient, type ContactMethod, type EmploymentType } from "../src/generated/prisma/client";
 import { site, type DistrictSlug } from "../src/config/site";
 import { companyNameKey } from "../src/lib/company-name";
 import { pickJobPosition, type Point } from "../src/lib/geo";
@@ -25,12 +25,14 @@ const jobs: {
   /** The employer placed a pin, or confirmed the work is at the company; otherwise the town or district is used */
   pin?: Point;
   atCompany?: boolean;
+  /** Otherwise the company's phone is shown */
+  contact?: { contactMethod: ContactMethod; contactPhone?: string };
 }[] = [
-  { title: "Satış məsləhətçisi", description: "Mağazada müştərilərə xidmət, kassa ilə iş. Təcrübə tələb olunmur, təlim veriləcək.", type: "FULL_TIME", salary: [450, 600], category: "sales", location: ["zaqatala", "Zaqatala şəhəri"], company: 0, atCompany: true },
-  { title: "Kassir (axşam növbəsi)", description: "Həftədə 4 gün, 18:00–23:00. Tələbələr üçün uyğundur.", type: "PART_TIME", salary: [300, 350], category: "sales", location: ["zaqatala", "Zaqatala şəhəri"], company: 0, pin: { latitude: 41.6298, longitude: 46.6447 } },
+  { title: "Satış məsləhətçisi", description: "Mağazada müştərilərə xidmət, kassa ilə iş. Təcrübə tələb olunmur, təlim veriləcək.", type: "FULL_TIME", salary: [450, 600], category: "sales", location: ["zaqatala", "Zaqatala şəhəri"], company: 0, atCompany: true, contact: { contactMethod: "PHONE", contactPhone: "+994500000011" } },
+  { title: "Kassir (axşam növbəsi)", description: "Həftədə 4 gün, 18:00–23:00. Tələbələr üçün uyğundur.", type: "PART_TIME", salary: [300, 350], category: "sales", location: ["zaqatala", "Zaqatala şəhəri"], company: 0, pin: { latitude: 41.6298, longitude: 46.6447 }, contact: { contactMethod: "WHATSAPP", contactPhone: "+994500000012" } },
   { title: "Anbar işçisi", description: "Malların qəbulu və yerləşdirilməsi. Fiziki cəhətdən sağlam olmaq.", type: "FULL_TIME", salary: [500, null], category: "other", location: ["zaqatala", "Əliabad qəsəbəsi"], company: 0 },
   { title: "Ofisiant", description: "Restoranda ofisiant. Nəzakətli ünsiyyət, komanda işi.", type: "PART_TIME", salary: [250, 400], category: "service", location: ["sheki", "Şəki şəhəri"], company: 1 },
-  { title: "Aşpaz köməkçisi", description: "Mətbəxdə hazırlıq işləri. Yemək və iş geyimi təmin olunur.", type: "FULL_TIME", salary: [450, 550], category: "service", location: ["sheki", "Şəki şəhəri"], company: 1 },
+  { title: "Aşpaz köməkçisi", description: "Mətbəxdə hazırlıq işləri. Yemək və iş geyimi təmin olunur.", type: "FULL_TIME", salary: [450, 550], category: "service", location: ["sheki", "Şəki şəhəri"], company: 1, contact: { contactMethod: "SITE_ONLY" } },
   { title: "Fındıq bağında mövsümi işçi", description: "Avqust–sentyabr ayları fındıq yığımı. Nəqliyyat təmin olunur.", type: "PART_TIME", salary: [null, null], category: "agriculture", location: ["qax", "İlisu"], company: 1 },
   { title: "Sürücü (B kateqoriya)", description: "Məhsulların kəndlərə çatdırılması. Ən azı 2 il sürücülük təcrübəsi.", type: "FULL_TIME", salary: [600, 700], category: "transport", location: ["balaken", "Katex"], company: 0 },
   { title: "İngilis dili müəllimi", description: "Uşaqlar üçün kurs, həftədə 3 gün.", type: "PART_TIME", salary: [400, null], category: "education", location: ["balaken", "Balakən şəhəri"], company: 1 },
@@ -109,6 +111,7 @@ async function main() {
         employmentType: job.type,
         salaryMin: job.salary[0],
         salaryMax: job.salary[1],
+        ...job.contact,
         status: "ACTIVE",
         companyId: company.id,
         categoryId: categories.find((c) => c.slug === job.category)!.id,

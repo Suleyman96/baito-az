@@ -289,8 +289,8 @@ describe("a single job", () => {
   it("has its details, the company's phone when it has none, and the company's address", async () => {
     await db.company.update({ where: { id: employer.companyId }, data: { phone: "+994500000009", address: "Nizami 1" } });
     const [own, without] = await Promise.all([titled("own", { contactPhone: "+994501234567", employmentType: "FULL_TIME", requirements: "Təcrübə" }), titled("without")]);
-    expect((await detail(own.id)).json).toMatchObject({ phone: "+994501234567", address: "Nizami 1", resumeRequired: true, requirements: "Təcrübə", saved: false, myApplication: null });
-    expect((await detail(without.id)).json).toMatchObject({ phone: "+994500000009", resumeRequired: false });
+    expect((await detail(own.id)).json).toMatchObject({ contact: { method: "PHONE", phone: "+994501234567" }, address: "Nizami 1", resumeRequired: true, requirements: "Təcrübə", saved: false, myApplication: null });
+    expect((await detail(without.id)).json).toMatchObject({ contact: { method: "PHONE", phone: "+994500000009" }, resumeRequired: false });
     for (const id of ["nothing", "a\0b"]) expect((await detail(id)).status).toBe(404);
   });
 

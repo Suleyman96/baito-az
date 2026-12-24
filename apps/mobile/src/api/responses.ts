@@ -1,6 +1,7 @@
 import {
   applicationSchema,
   endpoints,
+  jobContactSchema,
   jobDetailSchema,
   notificationSchema,
   notificationsPageSchema,
@@ -22,6 +23,8 @@ const ownApplicationSchema = applicationSchema.extend({ status });
 export type OwnApplication = z.output<typeof ownApplicationSchema>;
 
 const jobSchema = jobDetailSchema.extend({
+  // The same for a way of contact that was added later: applying still works
+  contact: jobContactSchema.catch({ method: "SITE_ONLY", phone: null }),
   myApplication: jobDetailSchema.shape.myApplication.unwrap().extend({ status }).nullable(),
 });
 export type Job = z.output<typeof jobSchema>;

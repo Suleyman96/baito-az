@@ -1,4 +1,4 @@
-import { examples } from "@baito/contracts/examples";
+import { examples, jobContactExamples } from "@baito/contracts/examples";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { onlineManager } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, screen } from "@testing-library/react-native";
@@ -163,6 +163,27 @@ describe("without an account", () => {
     expect(await findHeading("Satış məsləhətçisi")).toBeOnTheScreen();
     await press("Geri");
     expect(screen).toHavePathname("/");
+  });
+
+  it.each([
+    ["a phone", jobContactExamples.PHONE, "Zəng et: +994500000001", "tel:+994500000001"],
+    ["WhatsApp", jobContactExamples.WHATSAPP, "WhatsApp-da yaz: +994500000001", "https://wa.me/994500000001"],
+  ])("reaches the employer by %s", async (_name, contact, label, address) => {
+    const openUrl = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+    server["GET /jobs/cmjob000000satis00001"] = () => ok({ ...examples.getJob, contact });
+    await openApp("/job/cmjob000000satis00001");
+    await press(label);
+    expect(openUrl).toHaveBeenLastCalledWith(address);
+  });
+
+  it.each([
+    ["applications only", jobContactExamples.SITE_ONLY],
+    ["a way that this version does not know", { method: "PIGEON", phone: "+994500000001" }],
+  ])("shows no number for %s, and still lets the user apply", async (_name, contact) => {
+    server["GET /jobs/cmjob000000satis00001"] = () => ok({ ...examples.getJob, contact, myApplication: null });
+    await openApp("/job/cmjob000000satis00001");
+    expect(await findButton("Müraciət et")).toBeOnTheScreen();
+    expect(screen.queryByText(/994|Zəng et|WhatsApp/)).toBeNull();
   });
 
   it("explains a job that does not exist, with back leading home", async () => {

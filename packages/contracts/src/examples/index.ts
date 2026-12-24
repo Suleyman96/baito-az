@@ -4,7 +4,8 @@
 import type { EndpointKey, ResponseOf } from "../endpoints";
 import type { ErrorCode, ErrorResponse } from "../errors";
 import type { JobSummary } from "../common";
-import type { JobCard, JobDetail } from "../jobs";
+import type { ContactMethod } from "../enums";
+import type { JobCard, JobContact, JobDetail } from "../jobs";
 import type { Me } from "../me";
 import type { OwnWorkerProfile } from "../workers";
 
@@ -97,12 +98,19 @@ const orchardJob: JobCard = {
   saved: false,
 };
 
+/** `contact` of a job, one per choice of the employer */
+export const jobContactExamples = {
+  PHONE: { method: "PHONE", phone: "+994500000001" },
+  WHATSAPP: { method: "WHATSAPP", phone: "+994500000001", url: "https://wa.me/994500000001" },
+  SITE_ONLY: { method: "SITE_ONLY", phone: null },
+} satisfies { [Method in ContactMethod]: Extract<JobContact, { method: Method }> };
+
 const salesJobDetail: JobDetail = {
   ...salesJob,
   description: "Mağazada müştərilərə xidmət və kassa ilə iş. İş vaxtı 09:00–18:00, bazar günü istirahət.\nTəcrübə tələb olunmur, təlim veriləcək.",
   requirements: "Azərbaycan dilini sərbəst bilmək\nNəzakətli ünsiyyət",
   images: [image("cmimage0000satis00101"), image("cmimage0000satis00102")],
-  phone: "+994500000001",
+  contact: jobContactExamples.PHONE,
   address: "Heydər Əliyev prospekti 42, Zaqatala",
   resumeRequired: true,
   myApplication: { id: "cmapplication00000001", status: "REVIEWED", createdAt: "2026-12-23T15:20:00.000Z" },
