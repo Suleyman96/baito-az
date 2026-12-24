@@ -28,9 +28,9 @@ beforeEach(async () => {
   await actAs(employer);
 });
 
-async function jobForm(locationId: number) {
+async function jobForm(locationId: number, where: Record<string, string> = {}) {
   const { id } = await db.category.findUniqueOrThrow({ where: { slug: "other" } });
-  return form({ employmentType: "PART_TIME", title: "Bağban", description: "Bağda işləmək", categoryId: String(id), locationId: String(locationId), contactPhone: "050 123 45 67" });
+  return form({ employmentType: "PART_TIME", title: "Bağban", description: "Bağda işləmək", categoryId: String(id), locationId: String(locationId), contactPhone: "050 123 45 67", ...where });
 }
 const saveCompany = async (fields: Record<string, string>) => expect(await updateCompany(undefined, form(fields))).toMatchObject({ saved: true });
 const nameOf = async ({ companyId }: Employer) => (await db.company.findUniqueOrThrow({ where: { id: companyId } })).name;
@@ -56,6 +56,70 @@ describe("the position of a job", () => {
       await redirectOf(updateJob(job.id, undefined, await jobForm(dagli.id)));
       expect(await jobNow(job)).toMatchObject({ latitude: dagli.district.latitude, geoSource: "PLACE", geoExact: false });
     }
+  });
+});
+
+describe("where the employer says the work is", () => {
+  const PIN = { workplace: "PIN", ...asFields(pin) };
+  const posted = () => db.job.findFirstOrThrow({ where: { companyId: employer.companyId }, orderBy: { createdAt: "desc" } });
+  const setPoint = async () => saveCompany({ companyName: await nameOf(employer), ...asFields(shop) });
+
+  it("is the pin, the company's point or the village of a new job", async () => {
+    await setPoint();
+    for (const [where, expected] of [
+      [PIN, pin],
+      [{ workplace: "COMPANY" }, atCompany],
+      [{ workplace: "PLACE", ...asFields(pin) }, { latitude: car.latitude, geoSource: "PLACE", geoExact: false }],
+    ] as const) {
+      await redirectOf(postJob(undefined, await jobForm(car.id, where)));
+      expect(await posted()).toMatchObject(expected);
+      await db.job.deleteMany({ where: { companyId: employer.companyId } });
+    }
+  });
+
+  it("asks for the pin when there is none, and saves nothing", async () => {
+    const answer = await postJob(undefined, await jobForm(car.id, { workplace: "PIN", latitude: "", longitude: "" }));
+    expect(answer).toMatchObject({ errors: { workplace: "pinRequired" }, values: { title: "Bağban", workplace: "PIN" } });
+    expect(await db.job.count({ where: { companyId: employer.companyId } })).toBe(0);
+  });
+
+  it("a company without a point cannot be the place: the village is used", async () => {
+    await redirectOf(postJob(undefined, await jobForm(car.id, { workplace: "COMPANY" })));
+    expect(await posted()).toMatchObject({ latitude: car.latitude, geoSource: "PLACE" });
+  });
+
+  it("changes when a job is edited", async () => {
+    await setPoint();
+    const job = await createJob(employer, { locationId: car.id });
+    const save = async (where: Record<string, string>, place = car) => redirectOf(updateJob(job.id, undefined, await jobForm(place.id, where)));
+    await save(PIN);
+    expect(await jobNow(job)).toMatchObject(pin);
+    await save({ workplace: "COMPANY" });
+    expect(await jobNow(job)).toMatchObject(atCompany);
+    await save({ workplace: "PLACE" });
+    expect(await jobNow(job)).toMatchObject({ latitude: car.latitude, geoSource: "PLACE" });
+    // A new pin in another village at the same time
+    await save(PIN, dagli);
+    expect(await jobNow(job)).toMatchObject(pin);
+  });
+
+  it("the pin of the old village is refused in another one", async () => {
+    const job = await createJob(employer, { ...pin, locationId: car.id });
+    expect(await updateJob(job.id, undefined, await jobForm(dagli.id, PIN))).toMatchObject({ errors: { workplace: "pinRequired" }, values: { latitude: "", longitude: "" } });
+    expect(await jobNow(job)).toMatchObject({ ...pin, locationId: car.id });
+  });
+
+  it("a private person's pin is rounded, new or edited, and stays approximate for the company they become", async () => {
+    await saveCompany({});
+    await redirectOf(postJob(undefined, await jobForm(car.id, PIN)));
+    const job = await posted();
+    expect(job).toMatchObject({ ...rounded, geoSource: "PIN" });
+    await redirectOf(updateJob(job.id, undefined, await jobForm(car.id, PIN)));
+    expect(await jobNow(job)).toMatchObject({ ...rounded, geoSource: "PIN" });
+
+    await saveCompany({ companyName: `Bağ ${Date.now()}` });
+    await redirectOf(updateJob(job.id, undefined, await jobForm(car.id, { workplace: "PIN", ...asFields(rounded) })));
+    expect(await jobNow(job)).toMatchObject({ ...rounded, geoSource: "PIN" });
   });
 });
 

@@ -279,7 +279,6 @@
     "requirementsHint": "Hər tələbi yeni sətirdən yazın.",
     "requirementsPlaceholder": "Azərbaycan dilini sərbəst bilmək\nSürücülük vəsiqəsi",
     "category": "Kateqoriya",
-    "chooseCategory": "Kateqoriya seçin",
     "location": "Rayon və kənd",
     "chooseDistrict": "Rayon seçin",
     "chooseVillage": "Kənd və ya şəhər seçin",
@@ -319,13 +318,43 @@
       "endDateInPast": "Bitmə tarixi keçmişdə ola bilməz.",
       "endDateBeforeWork": "Bitmə tarixi iş tarixindən əvvəl ola bilməz.",
       "endDateTooFar": "Bitmə tarixi iş tarixindən ən çox 30 gün sonra ola bilər.",
-      "requirementsLong": "Tələblər çox uzundur (ən çox 2000 simvol)."
+      "requirementsLong": "Tələblər çox uzundur (ən çox 2000 simvol).",
+      "pinRequired": "Nişanı xəritəyə qoyun və ya başqa variant seçin."
     },
     "monthlyNote": "Elanınız yerləşdirildiyi tarixdən etibarən 1 ay aktiv olacaq. Müddət bitdikdə avtomatik arxivə keçiriləcək.",
     "endDate": "Elanın bitmə tarixi (istəyə bağlı)",
     "endDateNote": "Bitmə tarixi seçməsəniz, elan iş tarixindən 3 gün sonra avtomatik arxivə keçiriləcək.",
     "whenTitle": "Nə vaxt",
-    "payTitle": "Ödəniş"
+    "payTitle": "Ödəniş",
+    "previewTitle": "Namizədlər belə görəcək",
+    "workplace": {
+      "label": "İş xəritədə harada göstərilsin?",
+      "place": "Kəndin və ya şəhərin mərkəzində",
+      "placeHint": "Yer «≈» işarəsi ilə, təxmini göstərilir.",
+      "company": "Şirkətin ünvanında",
+      "companyHint": "Profilinizdə xəritədə seçdiyiniz yer.",
+      "privatePoint": "Profilimdəki yerdə",
+      "pin": "Nişanla göstərirəm",
+      "pinHint": "Nişanı işin olduğu yerə özünüz qoyursunuz.",
+      "pinKept": "Əvvəl qoyduğum nişanda",
+      "pinKeptHint": "Nişan olduğu kimi qalır. Xəritə hazırda əlçatan deyil.",
+      "onlyPlace": "Elan xəritədə seçdiyiniz kəndin və ya şəhərin mərkəzində, «≈» işarəsi ilə göstərilir. Dəqiq yeri təsvirdə yaza bilərsiniz.",
+      "privateNote": "Siz fərdi şəxs kimi elan verirsiniz, iş isə evinizdə ola bilər. Ona görə dəqiq nöqtəni nə saxlayırıq, nə də göstəririk: yer təxmini olur, fərq 1 km-ə qədərdir.",
+      "changed": "Kənd və ya şəhər dəyişdi, ona görə iş onun mərkəzində göstəriləcək. Lazımdırsa, yeri yenidən seçin.",
+      "mapLabel": "Xəritədə nişan",
+      "mapHint": "İşin olduğu yerə basın və ya nişanı sürüşdürün.",
+      "search": "Xəritədə tap",
+      "searchLabel": "Ünvan və ya yer axtarın (istəyə bağlı)",
+      "searchPlaceholder": "Məsələn: Heydər Əliyev küç. 12",
+      "notFound": "Bu ünvan tapılmadı. Yeri xəritəyə basaraq seçin.",
+      "mapUnavailable": "Xəritə hazırda əlçatan deyil. Yuxarıda başqa variant seçin."
+    }
+  },
+  "mapPicker": {
+    "centre": "Nişanı xəritənin mərkəzinə qoy",
+    "keyboard": "Klaviatura ilə: xəritəni ox düymələri ilə sürüşdürün, sonra bu düyməni basın.",
+    "moved": "Xəritə bu ünvana keçdi. İndi nişanı özünüz qoyun: dəqiq yerə basın.",
+    "moveFirst": "Əvvəl xəritəni dəqiq yerə sürüşdürün və ya həmin yerə basın."
   },
   "myJobs": {
     "title": "Elanlarım",

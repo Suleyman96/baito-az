@@ -17,7 +17,7 @@ test("an employer posts a one-day job, an admin approves it, and it appears in t
   // The radio button itself is hidden behind its card
   await form.getByRole("radio", { name: en.jobType.ONE_DAY }).check({ force: true });
   await form.getByRole("textbox", { name: en.postJob.titleLabel }).fill(title);
-  await form.getByRole("combobox", { name: en.postJob.category }).selectOption({ label: en.categories.other });
+  await form.getByRole("radio", { name: en.categories.other }).check({ force: true });
   await form.getByLabel(en.postJob.workDate).and(form.locator("[type=date]")).first().fill(workDate);
   await form.getByLabel(en.postJob.startTime).fill("10:00");
   await form.getByRole("spinbutton", { name: en.postJob.durationHours }).fill("5");

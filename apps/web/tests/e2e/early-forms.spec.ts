@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { demo, en, fillLogin, jobLink, logIn, newPerson, register, searchFor } from "./helpers";
+import sharp from "sharp";
+import { demo, en, fillLogin, jobLink, logIn, newPerson, randomLetters, register, searchFor } from "./helpers";
 
 // A slow connection: the page is there, its scripts are not yet. A form sent now has to wait for them, once
 
@@ -87,14 +88,59 @@ test("a job posted before the scripts arrive says what is missing and keeps the 
   const form = page.getByRole("main");
   await open(page, "/en/jobs/new");
   await form.getByRole("textbox", { name: en.postJob.titleLabel }).fill("Early gardener");
-  await form.getByRole("combobox", { name: en.postJob.category }).selectOption({ label: en.categories.other });
+  await form.getByRole("radio", { name: en.categories.other }).check({ force: true });
   await form.getByRole("textbox", { name: en.postJob.description }).fill("Water the plants every morning.");
   await pressEarly(page, en.postJob.submit, posts);
   arrive();
   await expect(form.getByText(en.postJob.errors.locationRequired)).toBeVisible();
   await expect(form.getByRole("textbox", { name: en.postJob.titleLabel })).toHaveValue("Early gardener");
   await expect(form.getByRole("textbox", { name: en.postJob.description })).toHaveValue("Water the plants every morning.");
-  await expect(form.getByRole("combobox", { name: en.postJob.category }).locator("option:checked")).toHaveText(en.categories.other);
+  await expect(form.getByRole("radio", { name: en.categories.other })).toBeChecked();
   await expect(page).toHaveURL("/en/jobs/new");
   expect(posts).toHaveLength(1);
+});
+
+const inDays = (days: number) => new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+test("photos chosen before the scripts arrive are in the job that is sent early", async ({ page }) => {
+  const title = `Early photos ${randomLetters()}`;
+  await logIn(page, demo.restaurant);
+  // A copy, so that every other field is filled in
+  await page.goto("/en/my/jobs");
+  const copy = await page.getByRole("main").getByRole("listitem").filter({ hasText: "Ofisiant" }).first().getByRole("link", { name: en.manageJob.duplicate }).getAttribute("href");
+  const { arrive, posts } = await holdScripts(page);
+  const form = page.getByRole("main");
+  await open(page, copy!);
+  // The only field that a copy leaves empty
+  await form.locator("[name=workDate]").fill(inDays(7));
+  await form.getByRole("textbox", { name: en.postJob.titleLabel }).fill(title);
+  const photo = (color: string) => sharp({ create: { width: 1200, height: 900, channels: 3, background: color } }).jpeg().toBuffer();
+  await form.getByLabel(en.upload.addImages).setInputFiles([
+    { name: "one.jpg", mimeType: "image/jpeg", buffer: await photo("#c33") },
+    { name: "two.jpg", mimeType: "image/jpeg", buffer: await photo("#3c3") },
+  ]);
+  await pressEarly(page, en.postJob.submit, posts);
+  arrive();
+  await expect(page.getByRole("status").filter({ hasText: en.myJobs.created })).toBeVisible();
+  const jobs = page.getByRole("main").getByRole("listitem").filter({ hasText: title });
+  await expect(jobs).toHaveCount(1);
+  await jobs.getByRole("link", { name: en.manageJob.edit }).click();
+  await expect(page.getByRole("group", { name: en.upload.imagesTitle }).locator('img[src^="/api/images/"]')).toHaveCount(2);
+});
+
+test("a form sent early with a photo that is refused stays open and says so", async ({ page }) => {
+  await logIn(page, demo.restaurant);
+  await page.goto("/en/my/jobs");
+  const copy = await page.getByRole("main").getByRole("listitem").filter({ hasText: "Ofisiant" }).first().getByRole("link", { name: en.manageJob.duplicate }).getAttribute("href");
+  const { arrive, posts } = await holdScripts(page);
+  const form = page.getByRole("main");
+  await open(page, copy!);
+  // The only field that a copy leaves empty
+  await form.locator("[name=workDate]").fill(inDays(7));
+  await form.getByLabel(en.upload.addImages).setInputFiles({ name: "photo.jpg", mimeType: "image/jpeg", buffer: Buffer.from("not a picture") });
+  await pressEarly(page, en.postJob.submit, posts);
+  arrive();
+  await expect(form.getByText(en.upload.imageType)).toBeVisible();
+  await expect(page.locator('form[aria-busy="true"]')).toHaveCount(0);
+  expect(new URL(page.url()).pathname).toBe("/en/jobs/new");
 });
