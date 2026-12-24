@@ -17,7 +17,9 @@
     "test:e2e": "npm run test:e2e -w @baito/web",
     "test:e2e:map": "npm run test:e2e:map -w @baito/web",
     "db:migrate": "npm run db:migrate -w @baito/web",
-    "db:seed": "npm run db:seed -w @baito/web"
+    "db:deploy": "npm run db:deploy -w @baito/web",
+    "db:seed": "npm run db:seed -w @baito/web",
+    "db:setup": "npm run db:setup -w @baito/web"
   },
   "overrides": {
     "@prisma/config": {
