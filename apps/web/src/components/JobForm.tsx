@@ -67,7 +67,7 @@ export function JobForm({
   /** Ids of images the job already has (edit) */
   existingImages?: string[];
 }) {
-  const [state, action, pending] = useFormAction(submit);
+  const [state, action, pending, answers] = useFormAction(submit);
   const t = dict.postJob;
   const v = state?.values ?? initial ?? {};
   const live = useLiveValidation(state, dict.validation.required);
@@ -99,7 +99,7 @@ export function JobForm({
     // key: React resets uncontrolled fields after an action; remounting with the returned values keeps them
     <form
       ref={form}
-      key={JSON.stringify(v)}
+      key={answers}
       action={action}
       className="group grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14"
       {...live.formProps}

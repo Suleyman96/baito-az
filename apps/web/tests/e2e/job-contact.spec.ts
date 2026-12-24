@@ -1,5 +1,8 @@
 import { expect, test, type Browser, type Locator, type Page } from "@playwright/test";
+import { forgetPostedJobs } from "./db";
 import { demo, en, jobLink, logIn, newPerson, otherPerson, randomLetters, register, searchFor, untilItWorks } from "./helpers";
+
+test.beforeEach(forgetPostedJobs);
 
 // How applicants reach the employer: by phone, on WhatsApp, or only by applying on the site
 

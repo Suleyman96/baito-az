@@ -102,7 +102,7 @@ export function ContactWorker({
 
 function OfferForm({ lang, dict, workerId, jobs }: { lang: Locale; dict: Dictionary; workerId: string; jobs: { id: string; title: string }[] }) {
   const o = dict.offers;
-  const [state, action, pending] = useFormAction<NonNullable<OfferFormState>>(async (prev, formData) => {
+  const [state, action, pending, answers] = useFormAction<NonNullable<OfferFormState>>(async (prev, formData) => {
     try {
       return await sendJobOffer(workerId, prev, formData);
     } catch {
@@ -132,7 +132,7 @@ function OfferForm({ lang, dict, workerId, jobs }: { lang: Locale; dict: Diction
 
   const v = state?.values ?? {};
   return (
-    <form key={JSON.stringify(v)} action={action} className="space-y-4" {...live.formProps}>
+    <form key={answers} action={action} className="space-y-4" {...live.formProps}>
       <p className="text-sm text-muted">{o.siteHint}</p>
       {error("form") && (
         <p role="alert" className={noticeClass.error}>

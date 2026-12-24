@@ -28,6 +28,11 @@ export async function createUser(role: "SEEKER" | "EMPLOYER", data: Record<strin
   return { ...person, id, companyId };
 }
 
+/** The demo employers post more jobs in a test run than anyone may in a day. Those of useUpLimit stay used up */
+export async function forgetPostedJobs() {
+  await pool.query(`DELETE FROM "RateLimit" WHERE "key" LIKE 'jobDay:%' AND "count" < 1000`);
+}
+
 export async function placeIn(district: string, name: string) {
   const { rows } = await pool.query(`SELECT l.id FROM "Location" l JOIN "District" d ON d.id = l."districtId" WHERE d.slug = $1 AND l.name = $2`, [district, name]);
   return rows[0] as { id: number };

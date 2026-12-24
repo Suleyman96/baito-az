@@ -27,6 +27,8 @@ test("a work profile that is saved twice keeps its place and pay", async ({ page
     await answered;
     await expect(save).toBeEnabled();
     await expect(main.getByText(en.workerProfile.saved)).toBeVisible();
+    // The fields are emptied only a moment after the answer
+    await page.waitForTimeout(500);
     await chosen();
   }
 });
@@ -51,11 +53,12 @@ test("an employer who posted too many jobs today reads why, and keeps what they 
   await main.getByRole("textbox", { name: en.postJob.contactPhone }).fill("050 123 45 67");
 
   const send = main.getByRole("button", { name: en.postJob.submit });
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < 3; i++) {
     const answered = page.waitForResponse((r) => r.request().method() === "POST" && r.url().endsWith("/jobs/new"));
     await send.click();
     await answered;
     await expect(send).toBeEnabled();
+    await page.waitForTimeout(500);
     await expect(main.getByRole("alert").filter({ hasText: en.postJob.errors.tooManyJobs.replace("{max}", "10") })).toBeVisible();
     await expect(main.getByRole("textbox", { name: en.postJob.titleLabel })).toHaveValue("Evening helper");
     await expect(main.getByRole("radio", { name: en.jobType.PART_TIME })).toBeChecked();

@@ -107,7 +107,7 @@ export function WorkerProfileForm({
   portfolio: string[];
   today: string;
 }) {
-  const [state, action, pending] = useFormAction(saveWorkerProfile);
+  const [state, action, pending, answers] = useFormAction(saveWorkerProfile);
   // Portfolio files live outside the <form> (which remounts after an error), as in the job form
   const [files, setFiles] = useState<NewImage[]>([]);
   const [removed, setRemoved] = useState<string[]>([]);
@@ -139,7 +139,7 @@ export function WorkerProfileForm({
   const checked = (k: string, fallback = false) => (k in v ? one(k) === "on" || one(k) === "true" : fallback);
 
   return (
-    <form key={JSON.stringify(state?.values ?? {})} action={action} className="space-y-4" {...live.formProps}>
+    <form key={answers} action={action} className="space-y-4" {...live.formProps}>
       <input type="hidden" name="lang" value={lang} />
 
       <Section title={p.personal}>

@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
+import { forgetPostedJobs } from "./db";
 import { demo, en, logIn, randomLetters, untilItWorks } from "./helpers";
+
+test.beforeEach(forgetPostedJobs);
 
 // The tests have no Google Maps key, like a site that is set up without one
 const w = en.postJob.workplace;

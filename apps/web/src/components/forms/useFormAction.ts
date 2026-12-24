@@ -12,20 +12,23 @@ import { keepFocus } from "@/lib/keep-focus";
  * action redirects (https://github.com/vercel/next.js/issues/99756).
  *
  * The keyboard's focus goes to the answer, see keepFocus.
+ *
+ * The last part of the result is the number of answers so far, for the form's `key` where the answer brings back the
+ * values: React empties the fields after every action, selects with a value of their own included. A form mounted anew
+ * takes the returned values, also when they are the same as the time before.
  */
-export function useFormAction<State>(action: (previous: State | undefined, formData: FormData) => Promise<State | undefined>) {
+export function useFormAction<State>(submit: (previous: State | undefined, formData: FormData) => Promise<State | undefined>) {
   const focus = useRef<ReturnType<typeof keepFocus>>(undefined);
-  const result = useActionState<State | undefined, FormData>(async (previous, formData) => {
+  const [{ state, answers }, action, pending] = useActionState<{ state: State | undefined; answers: number }, FormData>(async (previous, formData) => {
     const keeper = keepFocus();
     focus.current = keeper;
     try {
-      return await action(previous as State | undefined, formData);
+      return { state: await submit(previous.state as State | undefined, formData), answers: previous.answers + 1 };
     } finally {
       keeper.done();
     }
-  }, undefined);
+  }, { state: undefined, answers: 0 });
 
-  const [state] = result;
   useEffect(() => {
     if (state === undefined) return;
     focus.current?.answered();
@@ -33,5 +36,5 @@ export function useFormAction<State>(action: (previous: State | undefined, formD
     focus.current = undefined;
   }, [state]);
 
-  return result;
+  return [state, action, pending, answers] as const;
 }

@@ -11,7 +11,7 @@ import { useFormAction } from "../forms/useFormAction";
 /** The job seeker's answer to an open offer: an optional message, then accept or decline. */
 export function OfferReplyForm({ lang, dict, offerId }: { lang: Locale; dict: Dictionary; offerId: string }) {
   const o = dict.offers;
-  const [state, action, pending] = useFormAction<NonNullable<OfferFormState>>(async (prev, formData) => {
+  const [state, action, pending, answers] = useFormAction<NonNullable<OfferFormState>>(async (prev, formData) => {
     try {
       return await respondToOffer(offerId, prev, formData);
     } catch {
@@ -32,7 +32,7 @@ export function OfferReplyForm({ lang, dict, offerId }: { lang: Locale; dict: Di
   }
 
   return (
-    <form key={JSON.stringify(state?.values ?? {})} action={action} className="space-y-4 border-t border-line pt-4" noValidate>
+    <form key={answers} action={action} className="space-y-4 border-t border-line pt-4" noValidate>
       <input type="hidden" name="lang" value={lang} />
       {(error("form") || error("decision")) && (
         <p role="alert" className={noticeClass.error}>
