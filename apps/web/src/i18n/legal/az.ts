@@ -13,7 +13,7 @@ export const privacyPolicy: LegalDocument = {
       id: "operator",
       title: "Ümumi müddəalar və məlumatların operatoru",
       blocks: [
-        "{site} iş axtaranlarla işəgötürənləri bir araya gətirən onlayn elan platformasıdır. Şəxsi məlumatlarınızın emalına görə məsul operator: {operatorName}, VÖEN: {operatorTaxId}, ünvan: {operatorAddress}.",
+        "{site} iş axtaranlarla işəgötürənləri bir araya gətirən onlayn elan platformasıdır. Şəxsi məlumatlarınızın emalına görə məsul operator: {operatorName}, ünvan: {operatorAddress}.",
         "Məlumatlarınızı «Fərdi məlumatlar haqqında» Azərbaycan Respublikasının Qanunu və tətbiq olunan digər qanunvericilik əsasında emal edirik. Qeydiyyatdan keçərkən bu siyasəti və İstifadə qaydalarını oxuyub qəbul etdiyinizi təsdiq edirsiniz; razılığın tarixi və sənədlərin versiyası hesabınızla birlikdə saxlanılır.",
         "Elanlara, şirkətlərə və açıq işçi profillərinə hesab olmadan baxmaq mümkündür. Bu zaman sizdən heç bir şəxsi məlumat istənilmir.",
       ],
@@ -195,7 +195,7 @@ export const privacyPolicy: LegalDocument = {
     {
       id: "contact",
       title: "Əlaqə",
-      blocks: ["Məxfiliklə bağlı suallar və sorğular üçün: {operatorName}, {operatorAddress}, e-poçt: {operatorEmail}, telefon: {operatorPhone}."],
+      blocks: ["Məxfiliklə bağlı suallar və sorğular üçün: {operatorName}, {operatorAddress}, e-poçt: {operatorEmail}."],
     },
   ],
 };
@@ -208,7 +208,7 @@ export const termsOfUse: LegalDocument = {
       id: "general",
       title: "Ümumi müddəalar",
       blocks: [
-        "{site} saytını {operatorName} (VÖEN: {operatorTaxId}, ünvan: {operatorAddress}) idarə edir (bundan sonra «biz»). Şəxsi məlumatlarınızın necə emal edildiyi Məxfilik siyasətində izah olunur və bu qaydaların ayrılmaz hissəsidir.",
+        "{site} saytını {operatorName} (ünvan: {operatorAddress}) idarə edir (bundan sonra «biz»). Şəxsi məlumatlarınızın necə emal edildiyi Məxfilik siyasətində izah olunur və bu qaydaların ayrılmaz hissəsidir.",
         "Hazırda saytdan istifadə pulsuzdur. Saytdan yalnız 18 yaşı tamam olmuş şəxslər qeydiyyatdan keçə bilər.",
       ],
     },
@@ -341,7 +341,7 @@ export const termsOfUse: LegalDocument = {
     {
       id: "contact",
       title: "Əlaqə",
-      blocks: ["Qaydalarla bağlı suallar və şikayətlər üçün: {operatorName}, {operatorAddress}, e-poçt: {operatorEmail}, telefon: {operatorPhone}."],
+      blocks: ["Qaydalarla bağlı suallar və şikayətlər üçün: {operatorName}, {operatorAddress}, e-poçt: {operatorEmail}."],
     },
   ],
 };
