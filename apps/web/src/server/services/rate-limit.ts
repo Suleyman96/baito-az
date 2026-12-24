@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { db } from "@/lib/db";
+import { MAX_JOBS_PER_DAY } from "@/lib/validation-rules";
 import type { Failure } from "./result";
 
 const MINUTE = 60;
@@ -25,6 +26,10 @@ export const LIMITS = {
   contactChange: { max: 10, seconds: HOUR },
   /** Applying again after withdrawing, by application id: each time the employer gets a message */
   applyAgain: { max: 5, seconds: 24 * HOUR },
+  /** New applications by one user, by user id, also for applying again */
+  applicationDay: { max: 30, seconds: 24 * HOUR },
+  /** New jobs of one employer, by user id: each one waits for an admin to read it */
+  jobDay: { max: MAX_JOBS_PER_DAY, seconds: 24 * HOUR },
   /** Reports by one user, by user id: enough for a bad day, too few to flood the admins */
   reportHour: { max: 10, seconds: HOUR },
   reportDay: { max: 30, seconds: 24 * HOUR },

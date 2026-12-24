@@ -32,7 +32,8 @@ export function ReviewForm({ lang, dict, jobId, subjectId }: { lang: Locale; dic
 
   const shown = hover || rating;
   return (
-    <form action={action} className="space-y-4" {...live.formProps}>
+    // key: React puts the fields back to their first values after an action; mounted anew with the returned ones, they keep them
+    <form key={JSON.stringify(state?.values ?? {})} action={action} className="space-y-4" {...live.formProps}>
       <input type="hidden" name="lang" value={lang} />
       <FieldGroup label={r.rateLabel} error={live.error("rating")} required>
         <div className="flex gap-1" onMouseLeave={() => setHover(0)}>

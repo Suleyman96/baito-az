@@ -53,6 +53,8 @@ const usualWaitMinutes: Partial<Record<FieldErrorKey, number>> = { tooManyAttemp
 export function fieldErrorText(key: FieldErrorKey, strings: Strings, retryAfterSeconds?: number): string {
   const texts: Partial<Record<FieldErrorKey, string>> = strings.fieldErrors;
   const minutes = retryAfterSeconds ? Math.ceil(retryAfterSeconds / 60) : (usualWaitMinutes[key] ?? 1);
+  // Limits per day: "in 1380 min." tells nobody anything
+  if (key === "tooManyRequests" && minutes > 120) return fill(strings.errors.waitHours, { hours: Math.ceil(minutes / 60) });
   return fill(texts[key] ?? strings.fieldErrors.invalid, { minutes });
 }
 

@@ -435,6 +435,7 @@ export const az = {
     retry: "Yenidən yoxla",
     loading: "Yüklənir",
     requestId: "Xəta kodu: {id}",
+    waitHours: "Çox sayda sorğu göndərildi. {hours} saat sonra yenidən yoxla.",
     NETWORK: "Serverə qoşulmaq olmadı. İnterneti yoxla və yenidən cəhd et.",
     TIMEOUT: "Server vaxtında cavab vermədi. Yenidən cəhd et.",
     BAD_RESPONSE: "Serverin cavabını oxumaq olmadı. Bir az sonra yenidən cəhd et.",

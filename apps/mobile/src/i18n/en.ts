@@ -437,6 +437,7 @@ export const en: Strings = {
     retry: "Try again",
     loading: "Loading",
     requestId: "Error code: {id}",
+    waitHours: "Too many requests. Try again in {hours} h.",
     NETWORK: "Could not reach the server. Check your internet and try again.",
     TIMEOUT: "The server took too long to answer. Try again.",
     BAD_RESPONSE: "Could not read the server's answer. Try again in a moment.",

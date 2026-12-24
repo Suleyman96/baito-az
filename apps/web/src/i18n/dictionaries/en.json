@@ -337,7 +337,8 @@
       "durationInvalid": "Enter a duration of 1–24 hours.",
       "workersInvalid": "Workers needed must be 1–100.",
       "requirementsLong": "The requirements are too long (up to 2000 characters).",
-      "pinRequired": "Put the pin on the map, or choose another option."
+      "pinRequired": "Put the pin on the map, or choose another option.",
+      "tooManyJobs": "You can post up to {max} jobs a day. Try again tomorrow."
     },
     "monthlyNote": "Your job will be active for 1 month from the date it is posted. When that ends, it is archived automatically.",
     "oneDayNote": "The job leaves the site when the work starts.",
@@ -754,7 +755,7 @@
       "resumeRequired": "A CV is required to apply for a full-time job.",
       "resumeType": "The file must be a PDF, DOC or DOCX.",
       "resumeTooLarge": "The file is too large (5 MB at most).",
-      "tooManyRequests": "You have applied to this job too many times today. Try again tomorrow."
+      "tooManyRequests": "You have sent too many applications today. Try again tomorrow."
     },
     "sentStatus": "Applied · See the status",
     "withdrawn": "You withdrew your application on {date}. You can apply again if you like."
