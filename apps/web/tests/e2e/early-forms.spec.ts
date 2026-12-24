@@ -100,6 +100,8 @@ test("a job posted before the scripts arrive says what is missing and keeps the 
   expect(posts).toHaveLength(1);
 });
 
+const inDays = (days: number) => new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
 test("photos chosen before the scripts arrive are in the job that is sent early", async ({ page }) => {
   const title = `Early photos ${randomLetters()}`;
   await logIn(page, demo.restaurant);
@@ -109,6 +111,8 @@ test("photos chosen before the scripts arrive are in the job that is sent early"
   const { arrive, posts } = await holdScripts(page);
   const form = page.getByRole("main");
   await open(page, copy!);
+  // The only field that a copy leaves empty
+  await form.locator("[name=workDate]").fill(inDays(7));
   await form.getByRole("textbox", { name: en.postJob.titleLabel }).fill(title);
   const photo = (color: string) => sharp({ create: { width: 1200, height: 900, channels: 3, background: color } }).jpeg().toBuffer();
   await form.getByLabel(en.upload.addImages).setInputFiles([
@@ -131,6 +135,8 @@ test("a form sent early with a photo that is refused stays open and says so", as
   const { arrive, posts } = await holdScripts(page);
   const form = page.getByRole("main");
   await open(page, copy!);
+  // The only field that a copy leaves empty
+  await form.locator("[name=workDate]").fill(inDays(7));
   await form.getByLabel(en.upload.addImages).setInputFiles({ name: "photo.jpg", mimeType: "image/jpeg", buffer: Buffer.from("not a picture") });
   await pressEarly(page, en.postJob.submit, posts);
   arrive();
