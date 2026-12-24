@@ -11,17 +11,32 @@ const placeSelect = { ...point, district: { select: point } } as const satisfies
 
 type Company = { nameKey: string | null; latitude: number | null; longitude: number | null };
 
+/** Where the employer says the work is. Neither: somewhere in the job's village or town. */
+export type Workplace = { pin?: Point; workIsAtCompany?: boolean };
+type SavedPosition = { locationId: number; latitude: number | null; longitude: number | null; geoSource: GeoSource | null };
+
 /** The position of a new job, or of one that moved to another place. */
-export async function positionOfJob(company: Company, locationId: number, { pin, workIsAtCompany }: { pin?: Point; workIsAtCompany?: boolean } = {}): Promise<JobPosition> {
+export async function positionOfJob(company: Company, locationId: number, { pin, workIsAtCompany }: Workplace = {}): Promise<JobPosition> {
   const village = await db.location.findUniqueOrThrow({ where: { id: locationId }, select: placeSelect });
   return pickJobPosition({ privatePerson: company.nameKey === null, pin, company, workIsAtCompany, village, district: village.district });
 }
 
+// The form sends 6 decimals, about 10 cm
+const samePoint = (job: SavedPosition, pin: Point) => Math.abs((job.latitude ?? NaN) - pin.latitude) < 1e-6 && Math.abs((job.longitude ?? NaN) - pin.longitude) < 1e-6;
+
+/** The employer moved the job to another village but sent the pin of the old one, for example before the page's scripts had loaded. */
+export const isOldPin = (job: SavedPosition, locationId: number, { pin }: Workplace) => pin !== undefined && job.geoSource === "PIN" && job.locationId !== locationId && samePoint(job, pin);
+
 /**
- * The position of an edited job. In the same place, the employer's own pin or company point stays; in another place
- * it would be wrong.
+ * The position of an edited job; null: it stays as it is. Without a choice of the employer (`workplace`), their own pin
+ * or company point stays in the same place; in another place it would be wrong.
  */
-export async function positionOfEditedJob(company: Company, job: { locationId: number; geoSource: GeoSource | null }, locationId: number): Promise<JobPosition | null> {
+export async function positionOfEditedJob(company: Company, job: SavedPosition, locationId: number, workplace?: Workplace): Promise<JobPosition | null> {
+  if (workplace) {
+    // A pin that was not moved stays, and so does its "≈": it may have been rounded for a private person before
+    const unmoved = workplace.pin && job.geoSource === "PIN" && job.locationId === locationId && samePoint(job, workplace.pin);
+    return unmoved ? null : positionOfJob(company, locationId, workplace);
+  }
   const keepsPoint = job.locationId === locationId && (job.geoSource === "PIN" || job.geoSource === "COMPANY");
   return keepsPoint ? null : positionOfJob(company, locationId);
 }

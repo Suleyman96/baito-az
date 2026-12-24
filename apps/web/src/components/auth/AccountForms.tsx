@@ -190,7 +190,7 @@ export function AccountForms({
                 <Field label={t.address} hint={t.addressHint} error={err("address")}>
                   <input name="address" defaultValue={v.address} maxLength={200} autoComplete="street-address" placeholder={t.addressPlaceholder} aria-invalid={!!err("address")} className={inputClass} />
                 </Field>
-                <MapPicker latitude={v.latitude} longitude={v.longitude} texts={t} describedBy={err("latitude") ? "latitude-error" : undefined} />
+                <MapPicker latitude={v.latitude} longitude={v.longitude} texts={{ ...t, ...dict.mapPicker }} describedBy={err("latitude") ? "latitude-error" : undefined} />
                 <FieldNote id="latitude-error" error={err("latitude")} />
                 <h3 className="pt-2 text-body-strong">{dict.social.title}</h3>
                 <SocialLinksFields dict={dict} values={v} errors={state?.errors} />

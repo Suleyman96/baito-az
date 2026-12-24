@@ -21,7 +21,7 @@ export default async function EditJobPage({ params }: PageProps<"/[lang]/jobs/[i
   const dict = getDictionary(lang);
 
   return (
-    <div className={`${pageClass} mx-auto max-w-3xl`}>
+    <div className={pageClass}>
       <PageHeader title={dict.manageJob.editTitle} subtitle={dict.manageJob.editNote} />
       <Suspense fallback={<PanelsSkeleton label={dict.home.loading} heading={false} />}>
         <EditJob lang={lang} dict={dict} params={params} />

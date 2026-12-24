@@ -66,7 +66,7 @@ export function getFilterOptions() {
     // Every city and district, in Azerbaijani alphabetical order. Their places are loaded per district
     // (getDistrictPlaces / the locations API), not all ~4,600 at once
     db.district
-      .findMany({ select: { id: true, slug: true } })
+      .findMany({ select: { id: true, slug: true, latitude: true, longitude: true } })
       .then((ds) => ds.filter((d) => DISTRICT_SLUGS.includes(d.slug)).sort((a, b) => DISTRICT_SLUGS.indexOf(a.slug) - DISTRICT_SLUGS.indexOf(b.slug))),
   ]);
 }
@@ -77,12 +77,19 @@ export function getFilterOptions() {
  * (one already chosen on a job or profile, so editing it keeps working).
  */
 export function getDistrictPlaces(slug: string, includeId?: number) {
-  return db.location.findMany({
+  return db.location.findMany({ ...placesOf(slug, includeId), select: { id: true, name: true } });
+}
+
+/** The same places with their points, where the map of the job form starts. */
+export function getDistrictPlacesOnMap(slug: string, includeId?: number) {
+  return db.location.findMany({ ...placesOf(slug, includeId), select: { id: true, name: true, latitude: true, longitude: true } });
+}
+
+const placesOf = (slug: string, includeId?: number) =>
+  ({
     where: { district: { slug }, OR: [{ code: { not: null } }, ...(includeId ? [{ id: includeId }] : [])] },
     orderBy: [{ position: "asc" }, { name: "asc" }],
-    select: { id: true, name: true },
-  });
-}
+  }) satisfies Prisma.LocationFindManyArgs;
 
 /** All jobs of one employer, any status, for their "My jobs" page. */
 export function getJobsByOwner(userId: string) {
@@ -105,7 +112,7 @@ export function getJobsByOwner(userId: string) {
 export function getOwnedJob(userId: string, id: string) {
   return db.job.findFirst({
     where: { id, company: { ownerId: userId } },
-    include: { location: { include: { district: true } }, images: { select: { id: true }, orderBy: { position: "asc" } } },
+    include: { location: { include: { district: true } }, company: { select: { nameKey: true } }, images: { select: { id: true }, orderBy: { position: "asc" } } },
   });
 }
 

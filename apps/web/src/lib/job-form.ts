@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { normalizePhone } from "@/lib/auth/validation";
 import { checkEndDate, oneDayExpiry, type EndDateError } from "@/lib/job-expiry";
+import type { GeoSource, Point } from "@/lib/geo";
 import { cleanText, isJobTitle, MAX_JOB_REQUIREMENTS, parseAmount, squeezeSpaces } from "@/lib/validation-rules";
 
 // Error messages are dictionary keys (postJob.errors.*), translated in the form
@@ -101,6 +102,21 @@ export function parseWorkStart(date: string, time: string, now: Date): { workSta
   return { workStart };
 }
 
+/** PIN was chosen, but there is no (valid) pin */
+export type WorkplaceErrorKey = "pinRequired";
+
+/**
+ * Where on the map the work is, from the form's `workplace`: the village or town (PLACE), the company's own point
+ * (COMPANY) or a pin (PIN, with `latitude` and `longitude`). Undefined when the form did not ask.
+ */
+export function parseWorkplace(input: Record<string, unknown>): { workplace?: { pin?: Point; workIsAtCompany?: boolean } } | { error: WorkplaceErrorKey } {
+  if (input.workplace === "PLACE") return { workplace: {} };
+  if (input.workplace === "COMPANY") return { workplace: { workIsAtCompany: true } };
+  if (input.workplace !== "PIN") return {};
+  const [latitude, longitude] = [input.latitude, input.longitude].map((v) => (typeof v === "string" && v.trim() ? Number(v) : NaN));
+  return Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180 ? { workplace: { pin: { latitude, longitude } } } : { error: "pinRequired" };
+}
+
 type Result = { success: true; data: JobFormData } | { success: false; errors: Partial<Record<string, JobFormErrorKey>> };
 
 /** Validates the "post a job" form. Fields of the other job type are ignored. */
@@ -161,19 +177,26 @@ export function parseJobForm(input: Record<string, unknown>, now = new Date()): 
 }
 
 // Older jobs may have no phone of their own (the form then offers the company phone)
-type StoredJob = Omit<JobFormData, "contactPhone" | "expiresAt"> & { contactPhone: string | null; location: { district: { slug: string } } };
+type StoredJob = Omit<JobFormData, "contactPhone" | "expiresAt"> & {
+  contactPhone: string | null;
+  location: { district: { slug: string } };
+} & Partial<{ latitude: number | null; longitude: number | null; geoSource: GeoSource | null; geoExact: boolean; company: { nameKey: string | null } }>;
 
 /**
  * The form values of a saved job, the inverse of parseJobForm. Used to edit a job,
  * or to copy it as a new one (`copy`), which leaves a one-day job's date empty so a new one is picked.
  */
 export function jobToFormValues(job: StoredJob, { copy = false } = {}): Record<string, string> {
-  const str = (v: number | null) => (v === null ? "" : String(v));
+  const str = (v: number | null | undefined) => (v == null ? "" : String(v));
   const oneDay = job.employmentType === "ONE_DAY";
   // Shown in Baku time, the same zone the form reads it in
   const [date, time] = job.workStart
     ? new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Baku", dateStyle: "short", timeStyle: "short" }).format(job.workStart).split(" ")
     : ["", ""];
+
+  // A copy cannot take over a company's pin that was rounded while the employer was a private person: it would pass for exact
+  const roundedPin = copy && job.geoSource === "PIN" && !job.geoExact && job.company?.nameKey !== null;
+  const workplace = roundedPin ? "PLACE" : (job.geoSource ?? "PLACE");
 
   return {
     employmentType: job.employmentType,
@@ -183,6 +206,8 @@ export function jobToFormValues(job: StoredJob, { copy = false } = {}): Record<s
     categoryId: String(job.categoryId),
     district: job.location.district.slug,
     locationId: String(job.locationId),
+    workplace,
+    ...(workplace === "PIN" ? { latitude: str(job.latitude), longitude: str(job.longitude) } : {}),
     ...(job.contactPhone ? { contactPhone: job.contactPhone } : {}),
     ...(oneDay
       ? {
