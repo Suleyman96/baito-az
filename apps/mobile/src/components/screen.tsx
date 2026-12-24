@@ -9,6 +9,7 @@ import { useTheme } from "@/theme/theme";
 
 import { IconButton } from "./icon-button";
 import { Text } from "./text";
+import { useFieldAboveKeyboard } from "./use-field-above-keyboard";
 
 type ScreenProps = {
   title?: string;
@@ -31,12 +32,14 @@ export function Screen({ title, back = false, refreshControl, children }: Screen
   const strings = useStrings();
   const goBack = useGoBack();
   const { colors } = useTheme();
+  const { onFocus, ...scrolling } = useFieldAboveKeyboard(insets.top);
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : undefined}
       style={[styles.page, { backgroundColor: colors.background }]}
     >
       <ScrollView
+        {...scrolling}
         contentContainerStyle={[
           styles.content,
           { paddingTop: insets.top + spacing.sm, paddingBottom: insets.bottom + spacing.xxl },
@@ -45,7 +48,7 @@ export function Screen({ title, back = false, refreshControl, children }: Screen
         keyboardDismissMode="on-drag"
         refreshControl={refreshControl}
       >
-        <View style={styles.column}>
+        <View style={styles.column} onFocus={onFocus}>
           {back && (
             <View style={styles.back}>
               <IconButton icon="back" label={strings.back} color={colors.textPrimary} onPress={goBack} />
