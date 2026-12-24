@@ -177,10 +177,13 @@ function MapWithList({ filters, start, tabs, position, onPosition, onBroken, chi
 
   // ---- Choosing
 
-  // The card takes the keyboard focus, which also scrolls to it, and gives it back to its pin
+  // The card takes the keyboard focus and gives it back to its pin
   const chosenKey = chosen.map(({ id }) => id).join();
   useEffect(() => {
-    if (chosenKey) chosenBox.current?.focus();
+    if (!chosenKey) return;
+    chosenBox.current?.focus({ preventScroll: true });
+    // Only as far as needed: focus() alone would move the pin out of sight
+    chosenBox.current?.scrollIntoView({ block: "nearest" });
   }, [chosenKey]);
 
   function closeChosen() {
