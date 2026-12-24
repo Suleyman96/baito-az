@@ -83,7 +83,7 @@ test("a job's photos are sent while the form is filled in, and wait for a slow c
   ]);
   await expect(form.getByText(en.upload.uploading, { exact: true })).toBeVisible();
   await form.getByRole("textbox", { name: en.postJob.titleLabel }).fill(title);
-  await form.getByRole("combobox", { name: en.postJob.category }).selectOption({ label: en.categories.other });
+  await form.getByRole("radio", { name: en.categories.other }).check({ force: true });
   await form.getByRole("textbox", { name: en.postJob.description }).fill("Clear the leaves and branches from a large yard.");
   await form.getByRole("textbox", { name: en.postJob.contactPhone }).fill("050 123 45 67");
   await form.getByRole("button", { name: en.postJob.submit }).click();
