@@ -4,7 +4,9 @@ import * as meRoute from "@/app/api/v1/me/route";
 import * as profileRoute from "@/app/api/v1/me/worker-profile/route";
 import * as resumeRoute from "@/app/api/v1/me/resume/route";
 import { DELETED_USER_NAME } from "@/lib/auth/deleted-user";
+import { getSeekerApplications } from "@/lib/application-queries";
 import { db } from "@/lib/db";
+import { getReceivedOffers } from "@/lib/job-offer-queries";
 import { deleteQueuedFiles } from "@/server/services/files";
 import { callApi, tokenOf } from "./api";
 import { createAdmin, createApplication, createEmployer, createJob, createSeeker, jobNow, PASSWORD } from "./data";
@@ -52,5 +54,15 @@ describe("DELETE /me", () => {
     const job = await createJob(employer, { contactPhone: "+994501112233" });
     expect(await remove(await tokenOf(employer))).toMatchObject({ status: 204 });
     expect(await jobNow(job)).toMatchObject({ status: "CLOSED", contactPhone: null, latitude: null });
+  });
+
+  it("leaves no name of a private employer for the people they worked with", async () => {
+    const [employer, seeker] = await Promise.all([createEmployer({ privatePerson: true }), createSeeker()]);
+    await createApplication(await createJob(employer), seeker);
+    await db.jobOffer.create({ data: { employerId: employer.id, workerId: seeker.id, message: "Come and work", status: "ACCEPTED", respondedAt: new Date() } });
+    expect(await remove(await tokenOf(employer))).toMatchObject({ status: 204 });
+    const [applications, offers] = [await getSeekerApplications(seeker.id), await getReceivedOffers(seeker.id)];
+    expect(applications[0].job.company.name).toBe(DELETED_USER_NAME);
+    expect(offers[0].employer.company?.name).toBe(DELETED_USER_NAME);
   });
 });
