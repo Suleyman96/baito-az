@@ -2,7 +2,9 @@ import type { AuthSession, BodyOf } from "@baito/contracts";
 import { modelName } from "expo-device";
 
 import { api } from "@/api";
+import { savedArea } from "@/jobs/area";
 import { recentSearches } from "@/jobs/recent-searches";
+import { forgetPosition } from "@/location/position";
 
 import { clearSession, startSession } from "./session";
 
@@ -26,7 +28,9 @@ export async function logIn(body: Omit<BodyOf<"login">, "deviceName">): Promise<
   return open(await api("login", { body: { ...body, deviceName } }));
 }
 
-export async function register(body: Omit<BodyOf<"register">, "deviceName" | "role" | "companyName">): Promise<LoginResult> {
+export async function register(
+  body: Omit<BodyOf<"register">, "deviceName" | "role" | "companyName">,
+): Promise<LoginResult> {
   return open(await api("register", { body: { ...body, role: "SEEKER", deviceName } }));
 }
 
@@ -35,4 +39,18 @@ export async function logOut(): Promise<void> {
   await api("logout").catch(() => undefined);
   await clearSession();
   recentSearches.set([]);
+}
+
+/**
+ * Deletes the account on the server, then everything the phone has kept about this person. Push messages stop with
+ * the login (src/push)
+ */
+export async function deleteAccount(body: BodyOf<"deleteMe">, onDeleted: () => void): Promise<void> {
+  await api("deleteMe", { body });
+  // Before the login ends, so that no screen asks someone to log in again who has just left
+  onDeleted();
+  await clearSession();
+  recentSearches.set([]);
+  savedArea.set(null);
+  forgetPosition();
 }
