@@ -20,7 +20,7 @@ test("the page of a one-day job that has started says so and takes no applicatio
   };
   await page.goto(`/en/jobs/${job.id}`);
   await expectNoWayIn();
-  await logIn(page, seeker.email);
+  await logIn(page, seeker.email, seeker.password);
   await page.goto(`/en/jobs/${job.id}`);
   await expectNoWayIn();
   await page.goto(`/en/jobs?q=${encodeURIComponent(job.title)}`);
@@ -28,7 +28,7 @@ test("the page of a one-day job that has started says so and takes no applicatio
   await expect(jobLink(page, job.title)).toHaveCount(0);
 
   const hired = await otherPerson(browser, page);
-  await logIn(hired, applicant.email);
+  await logIn(hired, applicant.email, applicant.password);
   await hired.goto(`/en/jobs/${job.id}`);
   await expect(hired.getByText(en.apply.errors.jobStarted)).toBeVisible();
   await expect(hired.getByText(en.apply.already)).toBeVisible();
@@ -39,7 +39,7 @@ test("someone who had the page open is told when they apply too late", async ({ 
   const [employer, seeker] = [await createUser("EMPLOYER"), await createUser("SEEKER")];
   const start = new Date(Date.now() + 15_000);
   const job = await createJob(employer, oneDay(start));
-  await logIn(page, seeker.email);
+  await logIn(page, seeker.email, seeker.password);
   await page.goto(`/en/jobs/${job.id}`);
   const apply = page.getByRole("button", { name: en.apply.submit, exact: true });
   await expect(apply).toBeVisible();
@@ -52,7 +52,7 @@ test("the employer gives a started job a new date, and has no end date to choose
   const employer = await createUser("EMPLOYER");
   const job = await createJob(employer, oneDay(past()));
   const closed = await createJob(employer, { ...oneDay(past()), status: "CLOSED" });
-  await logIn(page, employer.email);
+  await logIn(page, employer.email, employer.password);
   await page.goto("/en/my/jobs");
   const item = (title: string) => page.getByRole("main").getByRole("listitem").filter({ hasText: title });
   await expect(item(closed.title)).toContainText(en.manageJob.reopenStarted);
