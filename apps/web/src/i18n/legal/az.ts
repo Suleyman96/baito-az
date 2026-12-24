@@ -15,7 +15,7 @@ export const privacyPolicy: LegalDocument = {
       blocks: [
         "{site} iş axtaranlarla işəgötürənləri bir araya gətirən onlayn elan platformasıdır. Şəxsi məlumatlarınızın emalına görə məsul operator: {operatorName}, VÖEN: {operatorTaxId}, ünvan: {operatorAddress}.",
         "Məlumatlarınızı «Fərdi məlumatlar haqqında» Azərbaycan Respublikasının Qanunu və tətbiq olunan digər qanunvericilik əsasında emal edirik. Qeydiyyatdan keçərkən bu siyasəti və İstifadə qaydalarını oxuyub qəbul etdiyinizi təsdiq edirsiniz; razılığın tarixi və sənədlərin versiyası hesabınızla birlikdə saxlanılır.",
-        "Vakansiyalara, şirkətlərə və açıq işçi profillərinə hesab olmadan baxmaq mümkündür. Bu zaman sizdən heç bir şəxsi məlumat istənilmir.",
+        "Elanlara, şirkətlərə və açıq işçi profillərinə hesab olmadan baxmaq mümkündür. Bu zaman sizdən heç bir şəxsi məlumat istənilmir.",
       ],
     },
     {
@@ -29,10 +29,11 @@ export const privacyPolicy: LegalDocument = {
             "Profil şəkli (istəyə bağlı). İşəgötürənlərdə profil şəkli şirkətin loqosu kimi də göstərilir.",
             "Sosial şəbəkə linkləri (istəyə bağlı): Instagram, Facebook, TikTok, WhatsApp, Telegram.",
             "İşçi profili (iş axtaranlar üçün, istəyə bağlı): peşələr, bacarıqlar, təcrübə ili, iş tarixçəsi, sertifikatlar, özünüz haqqında mətn, yaş aralığı, yaşadığınız rayon və kənd, işləmək istədiyiniz rayonlar, gediş məsafəsi, köçməyə hazır olub-olmamağınız, iş növləri, işə başlama tarixi, iş günləri, gözlənilən əmək haqqı, iş yeri forması və 5-ə qədər portfolio şəkli.",
-            "CV (iş axtaranlar üçün, istəyə bağlı; tam ştat vakansiyaya müraciət üçün tələb olunur): PDF, DOC və ya DOCX faylı, ən çox 5 MB.",
+            "CV (iş axtaranlar üçün, istəyə bağlı; tam ştat iş elanına müraciət üçün tələb olunur): PDF, DOC və ya DOCX faylı, ən çox 5 MB.",
             "Şirkət məlumatları (işəgötürənlər üçün): şirkət adı (fərdi işəgötürənlər üçün boş qala bilər), təsvir, telefon, ünvan və xəritədə seçilmiş yer (koordinatlar).",
-            "Elanlar: vakansiyanın mətni, əmək haqqı, iş yeri, əlaqə telefonu və 5-ə qədər şəkil.",
+            "Elanlar: elanın mətni, əmək haqqı, iş yeri, əlaqə telefonu və 5-ə qədər şəkil.",
             "Saytdakı əlaqələr: müraciətlər və onlara əlavə etdiyiniz mesajlar, müraciətin statusu, yeni və geri götürülmüş müraciətlər və elanın arxivə keçirilməsi barədə bildirişlər və onların e-poçtla göndərilib-göndərilmədiyi, işəgötürənlərin göndərdiyi iş təklifləri və onlara cavablarınız, tamamlanmış iş üzrə yazdığınız və aldığınız rəylər (qiymət və şərh), saytdaxili bildirişlər.",
+            "Hesabınızda bildirişlər saxlanılır: yeni və geri götürülmüş müraciətlər, işəgötürənin müraciətinizə cavabı, iş təklifləri və onlara cavablar, elanın arxivə keçirilməsi. Hesabınızı sildikdə bildirişləriniz də silinir.",
             "Texniki məlumatlar: giriş sessiyası (aşağıdakı «Cookie və brauzer yaddaşı» bölməsinə baxın) və şifrə bərpası linkləri (linkin yalnız şifrələnmiş forması (hash), göndərildiyi e-poçt və ya linki yaradan administrator, yaradılma və bitmə vaxtı).",
           ],
         },
@@ -48,7 +49,7 @@ export const privacyPolicy: LegalDocument = {
             "Hesab yaratmaq, sizi tanımaq və hesabınıza girişi təmin etmək.",
             "Elanları dərc etmək, axtarmaq və filtrləmək; elanları dərcdən əvvəl moderasiya etmək.",
             "Müraciət göndərməyiniz, CV-nizin seçdiyiniz işəgötürənə çatdırılması və müraciətin statusunu izləməyiniz üçün.",
-            "İşəgötürənə onun vakansiyasına gələn yeni müraciət və müraciətin geri götürülməsi barədə saytda və e-poçtla bildiriş göndərmək.",
+            "İşəgötürənə onun elanına gələn yeni müraciət və müraciətin geri götürülməsi barədə saytda və e-poçtla bildiriş göndərmək.",
             "Şifrənizi unutduqda, hesabınızın e-poçtuna şifrəni yeniləmək üçün link göndərmək; hesabınızda e-poçt yoxdursa, sizə e-poçtu hesaba əlavə etməyi xatırlatmaq.",
             "İşəgötürənlərin açıq profili olan namizədlərə sayt vasitəsilə iş təklifi göndərməsi üçün.",
             "Tamamlanmış iş üzrə qarşılıqlı rəyləri göstərmək.",
@@ -56,7 +57,7 @@ export const privacyPolicy: LegalDocument = {
             "Qanunvericilikdən irəli gələn öhdəlikləri yerinə yetirmək.",
           ],
         },
-        "Məlumatlarınızı satmırıq, reklam məqsədilə istifadə etmirik və reklam şəbəkələrinə ötürmürük. Sayt reklam və ya marketinq məktubları və SMS göndərmir. Yalnız dörd növ xidməti məktub göndərilir. Birincisi, hesabında e-poçt ünvanı olan işəgötürənə onun vakansiyasına yeni müraciət gələndə: məktubda vakansiyanın adı, namizədin adı, müraciətin tarixi və müraciətə keçid olur; namizədin CV-si, telefonu və e-poçtu məktuba əlavə edilmir – onlara yalnız hesaba daxil olduqdan sonra saytda baxmaq olar. İkincisi, şifrənin bərpası istənildikdə, hesabın e-poçtuna: məktubda hesab sahibinin adı və şifrəni yeniləmək üçün birdəfəlik link olur. Üçüncüsü, elanın müddəti bitib o, arxivə keçirildikdə, onu yerləşdirən işəgötürənin e-poçtuna: məktubda elanın adı, növü, arxivə keçirilmə tarixi və «Elanlarım» səhifəsinə keçid olur. Dördüncüsü, namizəd müraciətini geri götürdükdə, həmin elanı yerləşdirən işəgötürənin e-poçtuna: məktubda vakansiyanın adı, namizədin adı, müraciətin geri götürülmə tarixi və müraciətə keçid olur. Yeni növ məktublar göndərilməzdən əvvəl bu siyasət yenilənəcək.",
+        "Məlumatlarınızı satmırıq, reklam məqsədilə istifadə etmirik və reklam şəbəkələrinə ötürmürük. Sayt reklam və ya marketinq məktubları və SMS göndərmir. Yalnız dörd növ xidməti məktub göndərilir. Birincisi, hesabında e-poçt ünvanı olan işəgötürənə onun elanına yeni müraciət gələndə: məktubda elanın adı, namizədin adı, müraciətin tarixi və müraciətə keçid olur; namizədin CV-si, telefonu və e-poçtu məktuba əlavə edilmir – onlara yalnız hesaba daxil olduqdan sonra saytda baxmaq olar. İkincisi, şifrənin bərpası istənildikdə, hesabın e-poçtuna: məktubda hesab sahibinin adı və şifrəni yeniləmək üçün birdəfəlik link olur. Üçüncüsü, elanın müddəti bitib o, arxivə keçirildikdə, onu yerləşdirən işəgötürənin e-poçtuna: məktubda elanın adı, növü, arxivə keçirilmə tarixi və «Elanlarım» səhifəsinə keçid olur. Dördüncüsü, namizəd müraciətini geri götürdükdə, həmin elanı yerləşdirən işəgötürənin e-poçtuna: məktubda elanın adı, namizədin adı, müraciətin geri götürülmə tarixi və müraciətə keçid olur. Yeni növ məktublar göndərilməzdən əvvəl bu siyasət yenilənəcək.",
       ],
     },
     {
@@ -236,7 +237,7 @@ export const termsOfUse: LegalDocument = {
         {
           list: [
             "Profildə, CV-də və müraciətlərdə yalnız doğru və aktual məlumat göstərin; təcrübənizi, bacarıqlarınızı və sənədlərinizi təhrif etməyin.",
-            "Yalnız həqiqətən maraqlandığınız vakansiyalara müraciət edin.",
+            "Yalnız həqiqətən maraqlandığınız elanlara müraciət edin.",
             "CV-yə və profilə başqa şəxslərin şəxsi məlumatlarını onların razılığı olmadan əlavə etməyin.",
           ],
         },
@@ -252,10 +253,10 @@ export const termsOfUse: LegalDocument = {
             "Elanda və şirkət profilində sizə məxsus və ya istifadəsinə icazəniz olan əlaqə məlumatlarını göstərin.",
             "İş axtaranlardan işə qəbul müqabilində, sənəd, təlim, forma və ya hər hansı başqa ad altında ödəniş tələb etməyin.",
             "Namizədlərin müraciət, CV və əlaqə məlumatlarından yalnız həmin işə qəbul məqsədilə istifadə edin, onları üçüncü şəxslərə ötürməyin və işə qəbul başa çatdıqdan sonra lazımsız yerə saxlamayın.",
-            "İş təkliflərini yalnız real vakansiyalar üçün göndərin. Sayt bir işəgötürənin bir gündə göndərə biləcəyi təkliflərin sayını məhdudlaşdırır.",
+            "İş təkliflərini yalnız real elanlar üçün göndərin. Sayt bir işəgötürənin bir gündə göndərə biləcəyi təkliflərin sayını məhdudlaşdırır.",
           ],
         },
-        "Yeni və redaktə edilmiş elanlar administrator yoxlanışından sonra dərc olunur. Full-time və part-time elanlar dərc edildiyi tarixdən 1 ay, bir günlük işlər isə işəgötürənin seçdiyi bitmə tarixinədək (seçilməyibsə, iş tarixindən 3 gün sonrayadək) saytda qalır; müddət bitdikdə elan avtomatik arxivə keçirilir və yeni müraciət qəbul etmir. Arxivdəki elanı işəgötürən yenidən aktivləşdirə bilər; əvvəlki müraciətlər silinmir. Elan dərc edildikdən sonra onun məzmununa görə məsuliyyəti elanı yerləşdirən işəgötürən daşıyır.",
+        "Yeni və redaktə edilmiş elanlar administrator yoxlanışından sonra dərc olunur. Tam ştat və yarım ştat elanlar dərc edildiyi tarixdən 1 ay, bir günlük işlər isə işəgötürənin seçdiyi bitmə tarixinədək (seçilməyibsə, iş tarixindən 3 gün sonrayadək) saytda qalır; müddət bitdikdə elan avtomatik arxivə keçirilir və yeni müraciət qəbul etmir. Arxivdəki elanı işəgötürən yenidən aktivləşdirə bilər; əvvəlki müraciətlər silinmir. Elan dərc edildikdən sonra onun məzmununa görə məsuliyyəti elanı yerləşdirən işəgötürən daşıyır.",
       ],
     },
     {

@@ -128,3 +128,13 @@ export async function handleReport(viewer: Person, id: string, status: "RESOLVED
   const { count } = await db.report.updateMany({ where: { id, status: "OPEN" }, data: { status, handledAt: new Date() } });
   return count > 0 ? ok(null) : fail("NOT_FOUND");
 }
+
+const KEEP_HANDLED_MONTHS = 12;
+
+/** Handled reports are kept for 12 months, long enough to notice people who are reported again. Open ones stay. */
+export async function deleteOldReports(now = new Date()): Promise<number> {
+  const before = new Date(now);
+  before.setUTCMonth(before.getUTCMonth() - KEEP_HANDLED_MONTHS);
+  const { count } = await db.report.deleteMany({ where: { status: { not: "OPEN" }, handledAt: { lt: before } } });
+  return count;
+}
