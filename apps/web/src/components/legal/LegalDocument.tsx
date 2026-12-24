@@ -13,10 +13,8 @@ export type LegalDocument = { title: string; lead: string; sections: LegalSectio
 const TOKENS: Record<string, { value: string; missing: string }> = {
   site: { value: site.name, missing: "saytın adı" },
   operatorName: { value: legal.operator.name, missing: "operatorun tam hüquqi adı" },
-  operatorTaxId: { value: legal.operator.taxId, missing: "VÖEN" },
   operatorAddress: { value: legal.operator.address, missing: "hüquqi ünvan" },
   operatorEmail: { value: legal.operator.email, missing: "məxfilik sorğuları üçün e-poçt" },
-  operatorPhone: { value: legal.operator.phone, missing: "əlaqə telefonu" },
   hosting: { value: legal.hosting, missing: "hostinq provayderi və ölkə" },
   responseDays: { value: legal.responseDays, missing: "cavab müddəti (gün)" },
   backupRetention: { value: legal.backupRetention, missing: "ehtiyat nüsxələrin saxlanma müddəti" },

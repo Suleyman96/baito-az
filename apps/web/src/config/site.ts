@@ -19,7 +19,7 @@ export const site = {
   ],
   // Contact details on the About page. Empty values are not shown.
   contact: {
-    email: "",
+    email: "info@baito.work",
     phone: "",
     whatsapp: "",
   },
