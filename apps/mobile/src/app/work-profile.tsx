@@ -38,6 +38,7 @@ import { addDays, today } from "@/jobs/calendar";
 import { formatDate } from "@/jobs/format-job";
 import { toggle } from "@/jobs/job-filters";
 import { useConfig, useDistrictName, useLocations } from "@/jobs/queries";
+import { ContactPasswordField, useContactPassword } from "@/me/contact-password";
 import { PhotosField } from "@/me/photos-field";
 import { useKeepMe, useMe } from "@/me/queries";
 import { useAddPhotos } from "@/me/use-add-photos";
@@ -84,6 +85,7 @@ const namesOf = (slugs: string[], options: Option<string>[]) =>
 
 const fields = [
   "phone",
+  "currentPassword",
   "primaryProfession",
   "additionalProfessions",
   "skills",
@@ -109,9 +111,10 @@ function WorkProfileForm({ me, config }: { me: Me; config: Config }) {
   const [initial] = useState(() => toFormValues(me, format.decimalSeparator));
   const [values, setValues] = useState(initial);
   const { leave, leaveSheet } = useUnsavedChanges(values !== initial);
+  const contactPassword = useContactPassword(values, me);
   const form = useForm({
-    schema: workerProfileBodySchema,
-    submit: (body: ReturnType<typeof toBody>) => api("saveWorkerProfile", { body }),
+    schema: contactPassword.withPassword(workerProfileBodySchema),
+    submit: (body: ReturnType<typeof toBody>) => contactPassword.watch(api("saveWorkerProfile", { body })),
     fields,
   });
 
@@ -136,7 +139,7 @@ function WorkProfileForm({ me, config }: { me: Me; config: Config }) {
   const districts = config.districts.map(({ slug }) => ({ value: slug, label: districtName(slug) }));
 
   function save() {
-    form.send(toBody(values, me), {
+    form.send({ ...toBody(values, me), currentPassword: contactPassword.currentPassword }, {
       onSuccess: (saved) => {
         void keepMe(saved);
         leave();
@@ -149,7 +152,8 @@ function WorkProfileForm({ me, config }: { me: Me; config: Config }) {
       <Text color="textSecondary" style={styles.intro}>
         {texts.intro}
       </Text>
-      {!me.phone && (
+      {/* Also when the number was changed elsewhere meanwhile: then this form would bring the old one back */}
+      {(!me.phone || contactPassword.asked) && (
         <FormField
           label={strings.auth.phone}
           hint={strings.account.phoneHint}
@@ -157,6 +161,16 @@ function WorkProfileForm({ me, config }: { me: Me; config: Config }) {
           autoComplete="tel"
           textContentType="telephoneNumber"
           keyboardType="phone-pad"
+        />
+      )}
+      {contactPassword.asked && (
+        <ContactPasswordField
+          value={contactPassword.password}
+          onChangeText={(password) => {
+            contactPassword.setPassword(password);
+            form.clearFieldError("currentPassword");
+          }}
+          error={form.fieldError("currentPassword")}
         />
       )}
       <FormSection title={texts.profession}>

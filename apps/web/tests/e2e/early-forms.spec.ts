@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
-import { demo, en, fillLogin, jobLink, logIn, newPerson, randomLetters, register, searchFor } from "./helpers";
+import { accountDetails, demo, en, fillLogin, jobLink, logIn, newPerson, newPhone, randomLetters, register, searchFor } from "./helpers";
 
 // A slow connection: the page is there, its scripts are not yet. A form sent now has to wait for them, once
 
@@ -67,6 +67,27 @@ test("a sign-up sent before the scripts arrive keeps what was typed", async ({ p
   await expect(form.getByLabel(en.auth.password)).toHaveValue("");
   await expect(page).toHaveURL("/en/register");
   expect(posts).toHaveLength(1);
+});
+
+test("a new phone sent before the scripts arrive is kept, and then the password is asked for", async ({ page }) => {
+  const person = newPerson();
+  await register(page, person);
+  const { arrive, posts } = await holdScripts(page);
+  const form = accountDetails(page);
+  const number = newPhone();
+  await open(page, "/en/account");
+  await form.getByRole("textbox", { name: en.auth.phone }).fill(number);
+  const submit = form.getByRole("button", { name: en.account.save });
+  await submit.click();
+  await expect(page.locator('form[aria-busy="true"]')).toBeVisible();
+  expect(posts).toEqual([]);
+  arrive();
+  const password = form.getByLabel(en.account.currentPassword);
+  await expect(password).toHaveAccessibleDescription(en.auth.errors.currentPasswordRequired);
+  await expect(form.getByRole("textbox", { name: en.auth.phone })).toHaveValue(number);
+  await password.fill(person.password);
+  await submit.click();
+  await expect(form.getByRole("status")).toContainText(en.account.saved);
 });
 
 test("an application sent before the scripts arrive is sent once", async ({ page }) => {

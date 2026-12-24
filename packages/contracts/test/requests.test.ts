@@ -86,9 +86,14 @@ describe("register and login", () => {
 
 describe("account", () => {
   it("changes only what is sent", () => {
-    expect(updateMeBodySchema.parse({ email: "" })).toEqual({ email: null });
-    expect(updateMeBodySchema.parse({ socialLinks: { instagram: "@ali", tiktok: null } })).toEqual({ socialLinks: { instagram: "@ali", tiktok: null } });
+    expect(updateMeBodySchema.parse({ email: "" })).toEqual({ email: null, locale: "az" });
+    expect(updateMeBodySchema.parse({ socialLinks: { instagram: "@ali", tiktok: null } })).toEqual({ socialLinks: { instagram: "@ali", tiktok: null }, locale: "az" });
     expect(errorsOf(updateMeBodySchema, { email: null, phone: null })).toEqual({ email: "contactRequired" });
+  });
+  it("takes the current password for new contacts. Whether it is needed is up to the server", () => {
+    expect(updateMeBodySchema.parse({ email: "Yeni@example.az", currentPassword: " parol 1 ", locale: "ja" })).toEqual({ email: "yeni@example.az", currentPassword: " parol 1 ", locale: "ja" });
+    expect(updateMeBodySchema.parse({ phone: "" })).toEqual({ phone: null, locale: "az" });
+    expect(errorsOf(updateMeBodySchema, { currentPassword: 1 })).toEqual({ currentPassword: "invalid" });
   });
   it("needs a tick and the password to delete", () => expect(errorsOf(deleteMeBodySchema, {})).toEqual({ confirm: "confirmRequired", password: "currentPasswordWrong" }));
 });

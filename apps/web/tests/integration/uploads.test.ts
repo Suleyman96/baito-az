@@ -9,11 +9,13 @@ import { PUT as localUpload } from "@/app/api/local-files/[...key]/route";
 import { db } from "@/lib/db";
 import { MAX_IMAGE_BYTES } from "@/lib/images";
 import { MAX_RESUME_BYTES } from "@/lib/resumes";
+import { startUpload } from "@/lib/upload-actions";
 import { deleteQueuedFiles } from "@/server/services/files";
+import { createUpload } from "@/server/services/uploads";
 import { LIMITS, limitKey } from "@/server/services/rate-limit";
 import { callApi, tokenOf } from "./api";
 import { createAdmin, createEmployer, createSeeker, pdf } from "./data";
-import { afterResponse } from "./request";
+import { actAs, afterResponse } from "./request";
 import { askUpload, complete, isStored, keyOf, PHOTO, phonePhoto, send, sent, stored, uploaded } from "./upload";
 
 vi.setConfig({ testTimeout: 30_000 });
@@ -152,7 +154,11 @@ describe("an upload belongs to one person, one purpose and one use", () => {
     expect(await forbidden(seeker, "JOB_IMAGE")).toEqual({ form: "employersOnly" });
     expect(await forbidden(employer, "PORTFOLIO")).toEqual({ form: "seekersOnly" });
     expect(await forbidden(employer, "RESUME")).toEqual({ form: "seekersOnly" });
-    expect(await forbidden(admin, "RESUME")).toEqual({ form: "seekersOnly" });
+    // Admins have the website only, and no CV there either
+    expect((await askUpload(admin, {})).status).toBe(401);
+    await actAs(admin);
+    expect(await startUpload({ purpose: "RESUME", fileName: "cv.pdf", mimeType: "application/pdf", size: 1000 })).toMatchObject({ ok: false });
+    expect(await createUpload(admin, { purpose: "RESUME", fileName: "cv.pdf", mimeType: "application/pdf", size: 1000 })).toMatchObject({ code: "FORBIDDEN", fields: { form: "seekersOnly" } });
     expect((await setResume(employer, null)).status).toBe(403);
     expect((await callApi("createUpload", uploadsRoute, { body: {} })).status).toBe(401);
   });

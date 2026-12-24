@@ -75,7 +75,9 @@ describe("withdrawing an application", () => {
     expect(await withdraw(await tokenOf(other), application.id)).toMatchObject({ status: 404, code: "NOT_FOUND" });
     expect(await withdraw(token, "missing")).toMatchObject({ status: 404 });
     expect(await withdraw(undefined, application.id)).toMatchObject({ status: 401 });
-    for (const user of [employer, admin]) expect(await withdraw(await tokenOf(user), application.id)).toMatchObject({ status: 403, fields: { form: "seekersOnly" } });
+    expect(await withdraw(await tokenOf(employer), application.id)).toMatchObject({ status: 403, fields: { form: "seekersOnly" } });
+    // An admin's token does not work in the app at all
+    expect(await withdraw(await tokenOf(admin), application.id)).toMatchObject({ status: 401 });
 
     await actAs(other);
     await withdrawApplication(form({ id: application.id }));

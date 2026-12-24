@@ -3,6 +3,7 @@ import * as avatarRoute from "@/app/api/v1/me/avatar/route";
 import * as meRoute from "@/app/api/v1/me/route";
 import * as profileRoute from "@/app/api/v1/me/worker-profile/route";
 import * as resumeRoute from "@/app/api/v1/me/resume/route";
+import { deleteAccount } from "@/lib/auth/account-actions";
 import { DELETED_USER_NAME } from "@/lib/auth/deleted-user";
 import { getSeekerApplications } from "@/lib/application-queries";
 import { db } from "@/lib/db";
@@ -10,7 +11,7 @@ import { getReceivedOffers } from "@/lib/job-offer-queries";
 import { deleteQueuedFiles } from "@/server/services/files";
 import { callApi, tokenOf } from "./api";
 import { createAdmin, createApplication, createEmployer, createJob, createSeeker, jobNow, PASSWORD } from "./data";
-import { afterResponse } from "./request";
+import { actAs, afterResponse, form } from "./request";
 import { isStored, keyOf, PHOTO, phonePhoto, uploaded } from "./upload";
 
 const remove = (token: string | undefined, body: object = { confirm: true, password: PASSWORD }) => callApi("deleteMe", meRoute, { token, body });
@@ -22,7 +23,10 @@ describe("DELETE /me", () => {
     expect(await remove(undefined)).toMatchObject({ status: 401 });
     expect(await remove(token, { confirm: false, password: PASSWORD })).toMatchObject({ status: 422 });
     expect(await remove(token, { confirm: true, password: "wrong-password1" })).toMatchObject({ fields: { password: "currentPasswordWrong" } });
-    expect(await remove(await tokenOf(admin))).toMatchObject({ status: 403, fields: { form: "deleteNotAllowed" } });
+    // Not in the app, which admins cannot use, and not on the website
+    expect(await remove(await tokenOf(admin))).toMatchObject({ status: 401 });
+    await actAs(admin);
+    expect(await deleteAccount(undefined, form({ confirm: "on", password: PASSWORD }))).toMatchObject({ errors: { form: "deleteNotAllowed" } });
     const people = await db.user.findMany({ where: { id: { in: [seeker.id, admin.id] } }, select: { deletedAt: true } });
     expect(people).toEqual([{ deletedAt: null }, { deletedAt: null }]);
   });
@@ -33,7 +37,7 @@ describe("DELETE /me", () => {
     await callApi("setAvatar", avatarRoute, { token, body: { uploadId: await uploaded(seeker, await phonePhoto(), { purpose: "AVATAR", ...PHOTO }) } });
     await callApi("setResume", resumeRoute, { token, body: { uploadId: await uploaded(seeker) } });
     const work = await uploaded(seeker, await phonePhoto(), { purpose: "PORTFOLIO", ...PHOTO });
-    await callApi("saveWorkerProfile", profileRoute, { token, body: { name: "Test Person", phone: `+99470${Math.floor(1_000_000 + Math.random() * 8_999_999)}`, primaryProfession: "waiter", district: "zaqatala", workTypes: ["PART_TIME"], visible: true, portfolioUploadIds: [work] } });
+    await callApi("saveWorkerProfile", profileRoute, { token, body: { name: "Test Person", phone: `+99470${Math.floor(1_000_000 + Math.random() * 8_999_999)}`, primaryProfession: "waiter", district: "zaqatala", workTypes: ["PART_TIME"], visible: true, portfolioUploadIds: [work], currentPassword: PASSWORD } });
     const unused = await uploaded(seeker);
     const { avatarId, resumeId, workerProfile } = await db.user.findUniqueOrThrow({ where: { id: seeker.id }, include: { workerProfile: { include: { portfolio: true } } } });
     const application = await createApplication(await createJob(await createEmployer()), seeker, { resumeId });

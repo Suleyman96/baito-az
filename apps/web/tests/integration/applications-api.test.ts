@@ -61,9 +61,14 @@ describe("applying in the app", () => {
   });
 
   it("is only for job seekers who are logged in", async () => {
-    for (const user of [employer, await createEmployer(), await createAdmin()]) {
+    const [other, admin] = [await createEmployer(), await createAdmin()];
+    // An admin's token does not work in the app at all
+    expect([(await apply(await tokenOf(admin), job.id)).status, (await list(await tokenOf(admin))).status]).toEqual([401, 401]);
+    for (const user of [employer, other]) {
       expect(await apply(await tokenOf(user), job.id)).toMatchObject({ status: 403, code: "FORBIDDEN", fields: { form: "seekersOnly" } });
       expect(await list(await tokenOf(user))).toMatchObject({ status: 403 });
+    }
+    for (const user of [employer, other, admin]) {
       await actAs(user);
       expect(await applyToJob(job.id, undefined, form({}))).toEqual({ error: "seekersOnly" });
     }

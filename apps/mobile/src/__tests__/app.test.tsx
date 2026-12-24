@@ -289,9 +289,9 @@ describe("login", () => {
     expect(await screen.findByText(/15 dəqiqə sonra/, {}, options)).toBeOnTheScreen();
   });
 
-  it.each(["EMPLOYER", "ADMIN"] as const)("sends an account of the role %s to the website, and keeps no login", async (role) => {
+  it("sends an employer to the website, and keeps no login", async () => {
     const used: (string | undefined)[] = [];
-    server["POST /auth/login"] = () => ok({ ...examples.login, user: { ...examples.login.user, role } });
+    server["POST /auth/login"] = () => ok({ ...examples.login, user: { ...examples.login.user, role: "EMPLOYER" } });
     server["POST /auth/logout"] = ({ headers }) => {
       used.push(headers.Authorization);
       return { status: 204 };
@@ -303,6 +303,17 @@ describe("login", () => {
     expect(used).toEqual([`Bearer ${examples.login.token}`]);
     await press("Saytı aç");
     expect(openUrl).toHaveBeenCalledWith("https://baito.az/az/login");
+    await press("Elanlara baxmağa davam et");
+    await press("Profil");
+    expect(heading("Hesabına daxil ol")).toBeOnTheScreen();
+  });
+
+  it("tells an admin to use the website, which the server says after the right password", async () => {
+    server["POST /auth/login"] = () => failure(403, "FORBIDDEN", { form: "adminsUseWebsite" });
+    await openApp("/login");
+    await logIn();
+    expect(await screen.findByText(/^Admin hesabları yalnız saytda işləyir/, {}, options)).toBeOnTheScreen();
+    expect(button("Saytı aç")).toBeOnTheScreen();
     await press("Elanlara baxmağa davam et");
     await press("Profil");
     expect(heading("Hesabına daxil ol")).toBeOnTheScreen();
@@ -816,6 +827,74 @@ describe("the profile", () => {
     restartSession();
     await openApp("/profile");
     expect(await findHeading("Əli Məmmədli")).toBeOnTheScreen();
+  });
+
+  it("asks for the password only when the email or phone changes, and keeps what was typed", async () => {
+    const sent: Record<string, unknown>[] = [];
+    server["PATCH /me"] = ({ body }) => {
+      sent.push(body as Record<string, unknown>);
+      return failure(422, "VALIDATION", { currentPassword: "currentPasswordWrong" });
+    };
+    await openApp("/account");
+    await screen.findByLabelText("Mobil nömrə", {}, options);
+    expect(screen.queryByLabelText("Hazırkı şifrən")).toBeNull();
+    // The same number written differently
+    await type("Mobil nömrə", me.phone!.replace("+994", "0"));
+    expect(screen.queryByLabelText("Hazırkı şifrən")).toBeNull();
+
+    await type("Mobil nömrə", "055 765 43 21");
+    await press("Yadda saxla");
+    expect(await screen.findByText("Email və ya telefonu dəyişmək üçün hazırkı şifrəni yaz.", {}, options)).toBeOnTheScreen();
+    expect(sent).toEqual([]);
+
+    await type("Hazırkı şifrən", "wrong-1234");
+    await press("Yadda saxla");
+    expect(await screen.findByText("Şifrə yanlışdır.", {}, options)).toBeOnTheScreen();
+    expect(screen.getByLabelText("Mobil nömrə")).toHaveProp("value", "055 765 43 21");
+    expect(sent).toMatchObject([{ phone: "055 765 43 21", currentPassword: "wrong-1234", locale: "az" }]);
+
+    server["PATCH /me"] = ({ body }) => {
+      sent.push(body as Record<string, unknown>);
+      return ok({ ...me, phone: "+994557654321" });
+    };
+    await type("Hazırkı şifrən", "right-1234");
+    await press("Yadda saxla");
+    await settle();
+    expect(sent[1]).toMatchObject({ currentPassword: "right-1234" });
+    expect(screen).not.toHavePathname("/account");
+  });
+
+  it("asks for the password with the first phone of a work profile", async () => {
+    server["GET /me"] = () => ok({ ...me, phone: null });
+    let sent: unknown;
+    server["PUT /me/worker-profile"] = ({ body }) => {
+      sent = body;
+      return ok(me);
+    };
+    await openApp("/work-profile");
+    await screen.findByLabelText("Mobil nömrə", {}, options);
+    expect(screen.queryByLabelText("Hazırkı şifrən")).toBeNull();
+    await type("Mobil nömrə", "055 765 43 21");
+    await press("Yadda saxla");
+    expect(await screen.findByText("Email və ya telefonu dəyişmək üçün hazırkı şifrəni yaz.", {}, options)).toBeOnTheScreen();
+    expect(sent).toBeUndefined();
+    await type("Hazırkı şifrən", "right-1234");
+    await press("Yadda saxla");
+    await settle();
+    expect(sent).toMatchObject({ phone: "055 765 43 21", currentPassword: "right-1234" });
+  });
+
+  it("shows the phone and the password in the work profile when the number was changed elsewhere", async () => {
+    server["PUT /me/worker-profile"] = () => failure(422, "VALIDATION", { currentPassword: "currentPasswordRequired" });
+    await openApp("/work-profile");
+    await screen.findByLabelText("Qısa məlumat (istəyə bağlı)", {}, options);
+    expect(screen.queryByLabelText("Mobil nömrə")).toBeNull();
+    await press("Yadda saxla");
+    expect(await screen.findByLabelText("Hazırkı şifrən", {}, options)).toBeOnTheScreen();
+    expect(screen.getByLabelText("Mobil nömrə")).toHaveProp("value", me.phone);
+    await type("Hazırkı şifrən", "a");
+    await type("Hazırkı şifrən", "");
+    expect(screen.getByLabelText("Hazırkı şifrən")).toBeOnTheScreen();
   });
 
   it("sends a photo smaller, as a JPEG and without its name, and forgets it", async () => {

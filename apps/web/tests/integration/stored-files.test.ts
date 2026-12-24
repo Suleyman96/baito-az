@@ -34,7 +34,7 @@ async function storedResume(seeker: { id: string }, text = "Stored CV") {
 }
 
 describe("GET /resumes/{id}", () => {
-  it("gives a CV to its owner, an admin and the employer it was sent to, and 404 to everyone else", async () => {
+  it("gives a CV to its owner and the employer it was sent to, to an admin on the website only, and 404 to everyone else", async () => {
     const [seeker, employer, other, stranger, admin] = await Promise.all([createSeeker(), createEmployer(), createEmployer(), createSeeker(), createAdmin()]);
     const inStorage = await storedResume(seeker);
     const inDatabase = await createResume(seeker, "Stored CV");
@@ -42,13 +42,15 @@ describe("GET /resumes/{id}", () => {
     for (const { id } of [inStorage, inDatabase]) {
       expect((await readApi(employer, id)).status).toBe(404);
       const application = await createApplication(job, seeker, { resumeId: id });
-      for (const user of [seeker, employer, admin]) {
-        const response = await readApi(user, id);
+      await actAs(admin);
+      const onWebsite = () => webResume.GET(new Request(`http://test/api/resumes/${id}`), { params: Promise.resolve({ id }) });
+      for (const read of [() => readApi(seeker, id), () => readApi(employer, id), onWebsite]) {
+        const response = await read();
         expect([response.status, new Uint8Array(await response.arrayBuffer())]).toEqual([200, pdf("Stored CV")]);
       }
       const refused = await Promise.all([other, stranger].map((user) => readApi(user, id)));
       expect(refused.map(({ status }) => status)).toEqual([404, 404]);
-      expect((await readApi(null, id)).status).toBe(401);
+      expect([(await readApi(null, id)).status, (await readApi(admin, id)).status]).toEqual([401, 401]);
       await db.application.delete({ where: { id: application.id } });
     }
   });

@@ -192,6 +192,8 @@ export const ja: Strings = {
   account: {
     title: "基本情報",
     phoneHint: "公開プロフィールには表示されません。応募先の雇用主だけが見られます。",
+    currentPassword: "現在のパスワード",
+    currentPasswordHint: "メールアドレスまたは電話番号を変更する場合に必要です。",
     social: "SNS",
     socialHint: "任意です。リンクはプロフィールで公開されます。ユーザー名またはリンクを入力してください。",
     whatsappHint: "この番号はプロフィールで公開されます。国番号から入力してください。",
@@ -401,6 +403,8 @@ export const ja: Strings = {
     websiteOnlyTitle: "ウェブサイトをご利用ください",
     websiteOnlyText:
       "このアプリは今のところ仕事を探す方向けです。求人の掲載や応募の確認は baito.az にログインしてご利用ください。スマートフォンでも快適に使えます。",
+    websiteOnlyAdminText:
+      "管理者アカウントはウェブサイトでのみご利用いただけます。baito.az にログインしてください。スマートフォンでも快適に使えます。",
     openWebsite: "ウェブサイトを開く",
     keepBrowsing: "求人を見続ける",
     employerHint: "人を募集していますか？ 求人は baito.az で掲載できます。",
@@ -483,6 +487,7 @@ export const ja: Strings = {
     imageType: "画像ではないか、読み込めません。別のファイルを選んでください。",
     imageTooLarge: "画像が大きすぎます（3MBまで）。",
     imagesTooMany: "画像は5枚までです。",
+    currentPasswordRequired: "メールアドレスまたは電話番号を変更するには、現在のパスワードを入力してください。",
     currentPasswordWrong: "パスワードが違います。",
     confirmRequired: "続けるには確認にチェックしてください。",
     deleteNotAllowed: "管理者アカウントはここから削除できません。",

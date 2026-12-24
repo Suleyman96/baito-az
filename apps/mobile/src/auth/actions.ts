@@ -1,15 +1,16 @@
-import type { AuthSession, BodyOf } from "@baito/contracts";
+import { FORM_FIELD, type AuthSession, type BodyOf } from "@baito/contracts";
 import { modelName } from "expo-device";
 
 import { api } from "@/api";
+import { ApiError } from "@/api/errors";
 import { savedArea } from "@/jobs/area";
 import { recentSearches } from "@/jobs/recent-searches";
 import { forgetPosition } from "@/location/position";
 
 import { clearSession, startSession } from "./session";
 
-/** websiteOnly: an employer's or administrator's account, which this version of the app has no screens for */
-export type LoginResult = "loggedIn" | "websiteOnly";
+/** employer: this version of the app has no screens for them. admin: the server lets them in on the website only */
+export type LoginResult = "loggedIn" | "employer" | "admin";
 
 /** The model, such as "iPhone 15": the name the owner gave the phone often contains their own name */
 const deviceName = modelName;
@@ -21,11 +22,16 @@ async function open(session: AuthSession): Promise<LoginResult> {
   }
   // The login is not kept, so it should not stay in the user's device list either
   await api("logout", { token: session.token }).catch(() => undefined);
-  return "websiteOnly";
+  return "employer";
 }
 
 export async function logIn(body: Omit<BodyOf<"login">, "deviceName">): Promise<LoginResult> {
-  return open(await api("login", { body: { ...body, deviceName } }));
+  try {
+    return await open(await api("login", { body: { ...body, deviceName } }));
+  } catch (error) {
+    if (error instanceof ApiError && error.fields[FORM_FIELD] === "adminsUseWebsite") return "admin";
+    throw error;
+  }
 }
 
 export async function register(

@@ -220,7 +220,8 @@ describe("the list", () => {
     const second = (await list(token, `?limit=2&cursor=${first.nextCursor}`)).json;
     expect(second).toMatchObject({ items: [{ id: mine[2].id }], nextCursor: null, unreadCount: 3 });
     expect((await list(token, "?cursor=wrong")).status).toBe(422);
-    expect((await list(await tokenOf(await createAdmin()))).json).toEqual({ items: [], nextCursor: null, unreadCount: 0 });
+    expect((await list(await tokenOf(await createAdmin()))).status).toBe(401);
+    expect((await list(await tokenOf(await createEmployer()))).json).toEqual({ items: [], nextCursor: null, unreadCount: 0 });
   });
 
   it("marks some or all as read, never someone else's", async () => {
@@ -301,7 +302,7 @@ describe("push tokens", () => {
     expect(await pushTokensOf(employer)).toEqual([]);
   });
 
-  it("of an ended login or a blocked user get nothing even while they still exist", async () => {
+  it("of an ended login, a blocked user or an admin get nothing even while they still exist", async () => {
     const application = await createApplication(job, seeker);
     await phoneOf(seeker);
     await db.session.updateMany({ where: { userId: seeker.id }, data: { expiresAt: new Date(Date.now() - 1000) } });
@@ -309,6 +310,9 @@ describe("push tokens", () => {
     await db.session.updateMany({ where: { userId: seeker.id }, data: { expiresAt: new Date(Date.now() + 100_000) } });
     await db.user.update({ where: { id: seeker.id }, data: { blockedAt: new Date() } });
     await answer(employer, application.id, "ACCEPTED");
+    // Admins have no app: a phone from before they became one stays silent
+    await db.user.update({ where: { id: seeker.id }, data: { blockedAt: null, role: "ADMIN" } });
+    await answer(employer, application.id, "REJECTED");
     expect(fake.sent).toEqual([]);
   });
 });

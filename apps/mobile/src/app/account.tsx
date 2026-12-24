@@ -13,8 +13,9 @@ import { Screen } from "@/components/screen";
 import { Text } from "@/components/text";
 import { useForm } from "@/forms/use-form";
 import { useUnsavedChanges } from "@/forms/use-unsaved-changes";
-import { useStrings } from "@/i18n";
+import { useLanguage, useStrings } from "@/i18n";
 import { AvatarField } from "@/me/avatar-field";
+import { ContactPasswordField, useContactPassword } from "@/me/contact-password";
 import { useKeepMe, useMe } from "@/me/queries";
 import { linksBody, socialNames, typedLinks } from "@/me/social-links";
 
@@ -49,15 +50,21 @@ const toValues = ({ name, email, phone, socialLinks }: Me): Values => ({
 
 function AccountForm({ me }: { me: Me }) {
   const { account: texts, auth, form: formTexts } = useStrings();
+  const language = useLanguage();
   const keepMe = useKeepMe();
   const [initial] = useState(() => toValues(me));
   const [values, setValues] = useState(initial);
   const { leave, leaveSheet } = useUnsavedChanges(fields.some((name) => values[name] !== initial[name]));
+  const contactPassword = useContactPassword(values, me);
   const form = useForm({
-    schema: updateMeBodySchema,
-    submit: ({ name, email, phone, ...links }: Values) =>
-      api("updateMe", { body: { name, email, phone, socialLinks: linksBody(links) } }),
-    fields,
+    schema: contactPassword.withPassword(updateMeBodySchema),
+    submit: ({ name, email, phone, currentPassword, ...links }: Values & { currentPassword?: string }) =>
+      contactPassword.watch(
+        api("updateMe", {
+          body: { name, email, phone, currentPassword, locale: language, socialLinks: linksBody(links) },
+        }),
+      ),
+    fields: [...fields, "currentPassword"],
   });
 
   const field = (name: keyof Values) => ({
@@ -70,7 +77,7 @@ function AccountForm({ me }: { me: Me }) {
   });
 
   function save() {
-    form.send(values, {
+    form.send({ ...values, currentPassword: contactPassword.currentPassword }, {
       onSuccess: (saved) => {
         void keepMe(saved);
         leave();
@@ -105,6 +112,16 @@ function AccountForm({ me }: { me: Me }) {
         textContentType="telephoneNumber"
         keyboardType="phone-pad"
       />
+      {contactPassword.asked && (
+        <ContactPasswordField
+          value={contactPassword.password}
+          onChangeText={(password) => {
+            contactPassword.setPassword(password);
+            form.clearFieldError("currentPassword");
+          }}
+          error={form.fieldError("currentPassword")}
+        />
+      )}
       <FormSection title={texts.social}>
         <Text variant="small" color="textSecondary">
           {texts.socialHint}

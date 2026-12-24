@@ -190,6 +190,8 @@ export const en: Strings = {
   account: {
     title: "Personal details",
     phoneHint: "Not shown on your public profile. Only employers you apply to can see it.",
+    currentPassword: "Your current password",
+    currentPasswordHint: "Needed when the email or phone changes.",
     social: "Social media",
     socialHint: "Optional. The links are public on your profile. Enter a username or a link.",
     whatsappHint: "This number will be visible to everyone on your profile. Include the country code.",
@@ -399,6 +401,8 @@ export const en: Strings = {
     websiteOnlyTitle: "Your account is ready on the website",
     websiteOnlyText:
       "For now this app is for job seekers. To post jobs and read applications, log in at baito.az. It works well on a phone too.",
+    websiteOnlyAdminText:
+      "Admin accounts work only on the website. Log in at baito.az. It works well on a phone too.",
     openWebsite: "Open the website",
     keepBrowsing: "Keep browsing jobs",
     employerHint: "Hiring? Post your job at baito.az.",
@@ -481,6 +485,7 @@ export const en: Strings = {
     imageType: "This file is not an image or cannot be read. Choose another one.",
     imageTooLarge: "The image is too large (3 MB at most).",
     imagesTooMany: "You can add at most 5 images.",
+    currentPasswordRequired: "Enter your current password to change the email or phone.",
     currentPasswordWrong: "The password is wrong.",
     confirmRequired: "Confirm this to continue.",
     deleteNotAllowed: "An admin account can’t be deleted here.",

@@ -9,6 +9,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { changePassword, updateAccount, updateCompany, type AccountFormState } from "@/lib/auth/account-actions";
 import type { SocialKind } from "@/lib/social-links";
 import { MAX_EMAIL_LENGTH, NAME_CHARS, PHONE_CHARS } from "@/lib/validation-rules";
+import { ContactPasswordField } from "../forms/ContactPasswordField";
 import { useFormAction } from "../forms/useFormAction";
 import { useLiveValidation } from "../forms/useLiveValidation";
 
@@ -135,6 +136,7 @@ export function AccountForms({
                   />
                 </Field>
               </div>
+              <ContactPasswordField dict={dict} saved={user} error={err("currentPassword")} />
             </>
           );
         }}

@@ -11,7 +11,7 @@ import { Screen, useGoBack } from "./screen";
 import { Text } from "./text";
 
 /** For employers and administrators, whose screens are only on the website for now */
-export function WebsiteOnly() {
+export function WebsiteOnly({ role }: { role: "employer" | "admin" }) {
   const { auth } = useStrings();
   const language = useLanguage();
   const { colors } = useTheme();
@@ -24,7 +24,7 @@ export function WebsiteOnly() {
           {auth.websiteOnlyTitle}
         </Text>
         <Text color="textSecondary" style={styles.centered}>
-          {auth.websiteOnlyText}
+          {role === "admin" ? auth.websiteOnlyAdminText : auth.websiteOnlyText}
         </Text>
       </View>
       <View style={styles.actions}>

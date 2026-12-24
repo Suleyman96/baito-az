@@ -49,6 +49,12 @@ export async function register(page: Page, person: ReturnType<typeof newPerson>)
   await expect(page).toHaveURL("/en");
 }
 
+/** A mobile number of its own for every run and screen size. */
+export const newPhone = () => `055 ${String(Math.floor(2_000_000 + Math.random() * 7_999_999)).replace(/(...)(..)(..)/, "$1 $2 $3")}`;
+
+/** The account page's form with the name, email and phone. The password form below has fields of the same names. */
+export const accountDetails = (page: Page) => main(page).locator("#account-details");
+
 /** A page of someone else, with its own cookies and the same screen size. */
 export async function otherPerson(browser: Browser, page: Page) {
   const context = await browser.newContext({ viewport: page.viewportSize() });

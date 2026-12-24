@@ -41,7 +41,7 @@ export default function RegisterScreen() {
   });
   const openPage = (page: string) => Linking.openURL(`${websiteUrl}/${language}/${page}`);
 
-  if (websiteOnly) return <WebsiteOnly />;
+  if (websiteOnly) return <WebsiteOnly role={websiteOnly} />;
 
   return (
     <Screen back title={auth.registerTitle}>

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { demo, en, fillLogin, newPerson, openAccountMenu, register } from "./helpers";
+import { accountDetails, demo, en, fillLogin, newPerson, newPhone, openAccountMenu, register } from "./helpers";
 
 test("a job seeker registers, logs out and logs in again", async ({ page }) => {
   const person = newPerson();
@@ -96,4 +96,54 @@ test("too many sign-ups are refused with a message for the whole form, not for t
   await expect(refused).toBeVisible();
   await expect(email).not.toHaveAttribute("aria-invalid", "true");
   await expect(email).toHaveValue(demo.restaurant);
+});
+
+test("a new phone needs the current password, other changes do not", async ({ page }) => {
+  const person = newPerson();
+  await register(page, person);
+  await page.goto("/en/account");
+  const form = accountDetails(page);
+  const phone = form.getByRole("textbox", { name: en.auth.phone });
+  const password = form.getByLabel(en.account.currentPassword);
+  const save = form.getByRole("button", { name: en.account.save });
+  await form.getByRole("textbox", { name: en.auth.name }).fill(`${person.name} Changed`);
+  await expect(password).toBeHidden();
+  await save.click();
+  await expect(form.getByRole("status")).toContainText(en.account.saved);
+
+  const number = newPhone();
+  await phone.fill(number);
+  await expect(password).toBeVisible();
+  await save.click();
+  await expect(password).toHaveAccessibleDescription(en.auth.errors.currentPasswordRequired);
+  await password.fill("wrong-password-1");
+  await save.click();
+  await expect(password).toHaveAccessibleDescription(en.auth.errors.currentPasswordWrong);
+  await expect(password).toHaveValue("");
+  await expect(phone).toHaveValue(number);
+  await password.fill(person.password);
+  await save.click();
+  await expect(form.getByRole("status")).toContainText(en.account.saved);
+  await expect(password).toBeHidden();
+
+  // The same number written differently is no change; removing it is one
+  await phone.fill(number.replaceAll(" ", ""));
+  await expect(password).toBeHidden();
+  await phone.fill("");
+  await expect(password).toBeVisible();
+});
+
+test("the work profile asks for the password with a new phone, and keeps what was typed", async ({ page }) => {
+  const person = newPerson();
+  await register(page, person);
+  await page.goto("/en/my/profile");
+  const form = page.getByRole("main");
+  const password = form.getByLabel(en.account.currentPassword);
+  await form.locator("[name=bio]").fill("Hard-working");
+  await expect(password).toBeHidden();
+  await form.getByRole("textbox", { name: en.workerProfile.phone }).fill(newPhone());
+  await expect(password).toBeVisible();
+  await form.getByRole("button", { name: en.workerProfile.save }).click();
+  await expect(password).toHaveAccessibleDescription(en.auth.errors.currentPasswordRequired);
+  await expect(form.locator("[name=bio]")).toHaveValue("Hard-working");
 });
