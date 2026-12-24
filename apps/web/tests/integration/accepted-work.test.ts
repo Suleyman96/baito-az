@@ -10,6 +10,8 @@ import { createApplication, createEmployer, createJob, createSeeker } from "./da
 
 const COMPANY_PHONE = "+994507654321";
 const JOB_PHONE = "+994501234567";
+/** Any of the numbers here. Whole ones only: "994" and a digit is also found in random ids */
+const ANY_NUMBER = /994\d{9}/;
 const START = new Date("2026-12-27T06:00:00.000Z");
 const APPLICATION_STATUSES = ["NEW", "REVIEWED", "ACCEPTED", "REJECTED", "WITHDRAWN"] as const;
 const JOB_STATUSES = ["PENDING", "ACTIVE", "CLOSED", "REJECTED", "ARCHIVED", "COMPLETED"] as const;
@@ -117,7 +119,7 @@ describe.each([
     await db.job.update({ where: { id: job.id }, data: { contactMethod: "SITE_ONLY" } });
     await createApplication(job, seeker, { status: "ACCEPTED" });
     expect(await workOf()).toMatchObject([{ contact: { method: "SITE_ONLY" } }]);
-    expect(await everythingAbout(seeker, token)).not.toMatch(/\+?994\d/);
+    expect(await everythingAbout(seeker, token)).not.toMatch(ANY_NUMBER);
   });
 
   it("says no number to anyone who is not accepted", async () => {
@@ -128,7 +130,7 @@ describe.each([
     const otherToken = await tokenOf(other);
     for (const status of APPLICATION_STATUSES.filter((status) => status !== "ACCEPTED")) {
       await db.application.update({ where: { id: application.id }, data: { status } });
-      expect(await everythingAbout(other, otherToken), status).not.toMatch(/\+?994\d/);
+      expect(await everythingAbout(other, otherToken), status).not.toMatch(ANY_NUMBER);
     }
     // The check itself sees a number where there is one
     expect(await everythingAbout(seeker, token)).toContain(JOB_PHONE);
