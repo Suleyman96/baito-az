@@ -73,6 +73,10 @@ function findReplacement(place: Place[]): HTMLElement | undefined {
 
 const messageIn = (el: Element) => first(el, ANSWERS[1])?.textContent?.trim();
 
+let keeping = 0;
+/** Whether an action is being sent or was just answered. Whoever finds the focus lost then leaves it to that action */
+export const isKeepingFocus = () => keeping > 0;
+
 /** Call it when an action starts, while its button still has the focus. */
 export function keepFocus() {
   let place = placeOf(document.activeElement);
@@ -83,7 +87,11 @@ export function keepFocus() {
   let left = false;
   const leave = () => (left = true);
   document.addEventListener("pointerdown", leave, true);
-  const stop = () => document.removeEventListener("pointerdown", leave, true);
+  const stop = () => {
+    document.removeEventListener("pointerdown", leave, true);
+    keeping--;
+  };
+  keeping++;
 
   return {
     /** The form shows its answer now. An error is brought to someone who is still in the form, wherever in it they are. */

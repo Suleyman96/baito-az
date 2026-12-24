@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { isKeepingFocus } from "@/lib/keep-focus";
 import { hideNotice } from "@/lib/notice";
 
 /** The page shown last. Kept outside the component, which starts anew with another language */
@@ -24,7 +25,8 @@ export function PageStart() {
     // The old page is hidden a moment after the address changes
     let tries = 20;
     const timer = setInterval(() => {
-      if (document.activeElement === document.body) document.getElementById("main")?.focus({ preventScroll: true });
+      // Someone quick may already have pressed a button of the new page, which drops the focus while it is being sent
+      if (document.activeElement === document.body && !isKeepingFocus()) document.getElementById("main")?.focus({ preventScroll: true });
       else if (--tries > 0) return;
       clearInterval(timer);
     }, 50);
