@@ -247,6 +247,7 @@ Items in brackets are what each PR needs. Mobile can start before the backend is
 | L1 | Production hosting, database, backups, domain, email, monitoring | DevOps |
 | L2 | Full test, security review, accessibility | QA + Reviewer |
 | **Website launch** | **After B1-B6, W1-W6, L1, L2** | Owner approves |
+| V1 | Phone verification over WhatsApp, [section 12](#12-phone-verification-over-whatsapp). Starts with a trial; doesn't hold up the website launch | Backend + Web |
 | L3 | Links that open the app, store pages, beta test | Mobile + DevOps |
 | **App launch** | **After M1-M6, L3 and store approval** | Owner approves |
 
@@ -287,6 +288,40 @@ L1 can start during phase 1. Push delivery inside B5 can move after the website 
 | 12 | Exact position for private persons' jobs | Approximate by default | none |
 
 **To start, we need decisions 1, 4, 5, 6 and 12.** Decisions 2, 3, 7 and 8 are needed during phase 1. The store accounts (9) can take time to approve, so open them early.
+
+## 12. Phone verification over WhatsApp
+
+Today nobody checks that a phone number typed at sign-up belongs to the person. The owner decided on 2026-12-25 to add a check over WhatsApp and to try the free way first. "Checked" below means read in Meta's documentation on that day; nothing has been tried yet.
+
+**Free way: the user writes to us**
+1. The user types a phone number at sign-up. The site shows a button that opens WhatsApp with a ready message and a one-time code. On a computer it shows a QR code.
+2. The user sends the message to our number.
+3. Meta calls our webhook with the message. If the code is right and the sender's number equals the typed one, the number is marked as verified and the open page continues.
+
+We send no reply, so there is nothing to pay: Meta doesn't charge for messages from users to businesses (checked).
+
+**Weak point: the number can be missing.** For people who use a WhatsApp username, Meta may leave the phone number out of the webhook (checked). Then we can't compare, and the user needs the fallback.
+
+**Fallback: we send the code.** An authentication message costs about $0.02 for Azerbaijan (from price lists of other companies, not verified with Meta). It is built only if the trial shows that it is needed. Signing up with email always stays possible.
+
+**Rules**
+- Only for sign-up with a phone number and for changing the number, never at each login.
+- The code is random, stored as a hash, tied to the browser that asked for it, works once and expires after 10 minutes.
+- The message says in plain words that the sender is confirming a Baito.az account, so nobody confirms a stranger's account unknowingly.
+- The webhook checks Meta's signature, and message texts and numbers are never logged.
+- Requests are limited per number and per IP address, like sign-up. The paid fallback also gets a daily spending limit.
+- Accounts that exist already keep working; they are asked to verify later.
+- The privacy policy must name WhatsApp (Meta) before this goes live.
+
+| Step | Item | Needs |
+|---|---|---|
+| V1.1 | Trial with Meta's test number: does the message arrive, is the number included, also for someone with a username? Read Meta's messaging policy for anything against this use | Meta developer account (owner) |
+| V1.2 | Decide: free way alone, or with the paid fallback | V1.1, owner |
+| V1.3 | Verified date on the user, one-time codes, webhook, limits | V1.2 |
+| V1.4 | Sign-up and settings pages in four languages, privacy text | V1.3 |
+| V1.5 | A separate phone number for the site, Meta business account, live test | Owner, V1.4 |
+
+**Not verified:** whether Meta's policy allows this use, whether the test number receives messages from any phone, and whether Meta asks for company documents.
 
 ### Critical Files for Implementation
 - `apps/web/prisma/schema.prisma` (now `prisma/schema.prisma`)
