@@ -45,7 +45,10 @@ test("another page starts at its content and says its own title", async ({ page 
   await jobLink(page, "Bağda ağac budama").press("Enter");
   await expect(page).toHaveURL(/\/en\/jobs\/.+/);
   await expect(page.getByRole("main")).toBeFocused();
-  await expect(announced(page)).toHaveText(/^Bağda ağac budama/);
+  // Once: by Next.js when the title is there in time, and by the site when it streams in later
+  const spoken = () =>
+    page.evaluate(() => [document.querySelector("next-route-announcer")?.shadowRoot, document.querySelector("[data-announcer]")].filter((each) => each?.textContent?.startsWith("Bağda ağac budama")).length);
+  await expect.poll(spoken).toBe(1);
 });
 
 test("Escape closes the account menu and returns to its button", async ({ page }) => {
