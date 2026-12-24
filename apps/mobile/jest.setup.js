@@ -54,12 +54,26 @@ jest.mock("react-native-maps", () => {
 
 jest.mock("expo-document-picker", () => ({ getDocumentAsync: jest.fn(async () => ({ canceled: true, assets: null })) }));
 
+jest.mock("expo-image-picker", () => ({ launchImageLibraryAsync: jest.fn(async () => ({ canceled: true, assets: null })) }));
+
+jest.mock("expo-image-manipulator", () => {
+  const resize = jest.fn();
+  let count = 0;
+  const saveAsync = async () => ({ uri: `file:///cache/small-${++count}.jpg`, width: 1, height: 1 });
+  return {
+    SaveFormat: { JPEG: "jpeg" },
+    ImageManipulator: { manipulate: () => ({ resize, renderAsync: async () => ({ saveAsync }) }) },
+    resize,
+  };
+});
+
 jest.mock("expo-file-system", () => {
   const upload = jest.fn(async () => ({ status: 200, body: "", headers: {} }));
   const deleteFile = jest.fn();
   class File {
     constructor(uri) {
       this.uri = uri;
+      this.size = 1000;
     }
     upload(...input) {
       return upload(this.uri, ...input);

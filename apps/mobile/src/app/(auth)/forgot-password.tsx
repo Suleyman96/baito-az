@@ -4,12 +4,12 @@ import { useState } from "react";
 import { StyleSheet } from "react-native";
 
 import { api } from "@/api";
-import { useAuthForm } from "@/auth/use-auth-form";
 import { EmptyState } from "@/components/empty-state";
 import { FormField } from "@/components/form-field";
 import { FormFooter } from "@/components/form-footer";
 import { Screen, useGoBack } from "@/components/screen";
 import { Text } from "@/components/text";
+import { useForm } from "@/forms/use-form";
 import { fill, useLanguage, useStrings } from "@/i18n";
 
 const requestReset = (body: BodyOf<"requestPasswordReset">) => api("requestPasswordReset", { body });
@@ -20,7 +20,7 @@ export default function ForgotPasswordScreen() {
   const goBack = useGoBack();
   const [email, setEmail] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
-  const form = useAuthForm({ schema: passwordResetBodySchema, submit: requestReset, fields: ["email"] });
+  const form = useForm({ schema: passwordResetBodySchema, submit: requestReset, fields: ["email"] });
   const submit = () => form.send({ email, locale: language }, { onSuccess: () => setSentTo(email.trim()) });
 
   if (sentTo) {

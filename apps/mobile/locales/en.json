@@ -1,5 +1,6 @@
 {
   "ios": {
-    "NSLocationWhenInUseUsageDescription": "Baito.az uses your location to show jobs near you and how far away they are. It is not stored."
+    "NSLocationWhenInUseUsageDescription": "Baito.az uses your location to show jobs near you and how far away they are. It is not stored.",
+    "NSPhotoLibraryUsageDescription": "Baito.az reads only the photos you choose, to add your profile photo and photos of your work."
   }
 }

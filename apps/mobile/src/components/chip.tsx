@@ -9,15 +9,18 @@ type ChipProps = {
   label: string;
   selected: boolean;
   onPress: () => void;
+  /** When the label is an abbreviation */
+  accessibilityLabel?: string;
   /** On top of a map */
   raised?: boolean;
 };
 
-export function Chip({ label, selected, onPress, raised = false }: ChipProps) {
+export function Chip({ label, selected, onPress, accessibilityLabel, raised = false }: ChipProps) {
   const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected }}
       aria-pressed={selected}
       onPress={onPress}

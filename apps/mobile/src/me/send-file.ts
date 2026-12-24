@@ -1,10 +1,14 @@
 import type { UploadTicket } from "@baito/contracts";
 import { File, UploadType } from "expo-file-system";
 
-import type { ResumeFile } from "./resume-file";
+import type { LocalFile } from "./local-file";
 
 /** Sends the file's bytes to the address the server gave for it. The answer is the HTTP status */
-export async function sendFile({ uri }: ResumeFile, { url, method, headers }: UploadTicket, signal: AbortSignal): Promise<number> {
+export async function sendFile(
+  { uri }: LocalFile,
+  { url, method, headers }: UploadTicket,
+  signal: AbortSignal,
+): Promise<number> {
   const { status } = await new File(uri).upload(url, {
     httpMethod: method,
     headers,
@@ -15,8 +19,12 @@ export async function sendFile({ uri }: ResumeFile, { url, method, headers }: Up
   return status;
 }
 
-/** A CV is personal: the copy the file chooser made does not stay in the app */
-export function forgetFile({ uri }: ResumeFile) {
+export const readFile = async (uri: string): Promise<Pick<LocalFile, "size" | "file">> => ({
+  size: new File(uri).size,
+});
+
+/** Files are personal: the copy that was made for the app does not stay in it */
+export function forgetFile({ uri }: Pick<LocalFile, "uri">) {
   try {
     new File(uri).delete();
   } catch {
