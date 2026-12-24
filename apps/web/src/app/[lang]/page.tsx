@@ -1,3 +1,4 @@
+import { Map } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -31,6 +32,11 @@ export default async function HomePage({ params, searchParams }: PageProps<"/[la
       <section className="space-y-4">
         <h1 className="text-display lg:mb-6 lg:text-hero">{dict.home.title}</h1>
         <HomeSearch lang={lang} dict={dict} />
+        {/* Phones have the map in the bar at the bottom */}
+        <Link href={`/${lang}/map`} className={`${buttonClass.small} max-md:hidden`}>
+          <Map className="size-5" aria-hidden />
+          {dict.map.open}
+        </Link>
         <CategoryTiles lang={lang} dict={dict} />
       </section>
 

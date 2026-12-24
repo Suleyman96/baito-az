@@ -14,7 +14,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.ts",
-    "test:e2e": "NEXT_PUBLIC_GOOGLE_MAPS_API_KEY= next build && playwright test"
+    "test:e2e": "NEXT_PUBLIC_GOOGLE_MAPS_API_KEY= next build && playwright test",
+    "test:e2e:map": "NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=e2e-not-a-key next build && E2E_WITH_MAP=1 playwright test"
   },
   "dependencies": {
     "@baito/contracts": "*",

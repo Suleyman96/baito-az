@@ -13,7 +13,8 @@ type SalaryLabels = { negotiable: string; from: string; upTo: string };
 /** An amount in the page's language: whole ones as they are ("450"), others with 2 decimals ("3,50" / "3.50") */
 export function formatAmount(amount: number, locale: Locale) {
   const decimals = Number.isInteger(amount) ? 0 : 2;
-  return new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: 2, useGrouping: false }).format(amount);
+  // Chrome writes Azerbaijani numbers the English way ("3.50"), the server does not; Turkish ones are the same everywhere
+  return new Intl.NumberFormat(locale === "az" ? "tr" : locale, { minimumFractionDigits: decimals, maximumFractionDigits: 2, useGrouping: false }).format(amount);
 }
 
 /** An amount with the currency sign: "450 ₼" */
@@ -60,6 +61,16 @@ export function formatPlace(location: { name: string; district: { slug: string }
   const inAzerbaijani = regions.find((r) => r.slug === location.district.slug)?.name;
   if (district !== inAzerbaijani && [inAzerbaijani, `${inAzerbaijani} şəhəri`].includes(location.name)) return district;
   return location.name.startsWith(district) ? location.name : `${location.name}, ${district}`;
+}
+
+/** "640 m" or "3,4 km" in a straight line, with "≈" when the place itself is not exact */
+export function formatDistance(meters: number, approximate: boolean, units: { metres: string; kilometres: string }, locale: Locale) {
+  const number = (value: number) => new Intl.NumberFormat(locale === "az" ? "tr" : locale, { maximumFractionDigits: 1, useGrouping: false }).format(value);
+  const text =
+    meters < 950
+      ? t(units.metres, { count: Math.max(10, Math.round(meters / 10) * 10) })
+      : t(units.kilometres, { count: number(meters < 9950 ? Math.round(meters / 100) / 10 : Math.round(meters / 1000)) });
+  return approximate ? `≈ ${text}` : text;
 }
 
 /** "20 oktyabr, çərşənbə axşamı, 09:30", always in Azerbaijan time regardless of the server or browser time zone. */

@@ -117,6 +117,6 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
 async function SeekerTabBar({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const user = await getCurrentUser();
   if (user && user.role !== "SEEKER") return null;
-  const { tabs, tabDiscover, tabSaved, tabApplications, tabProfile } = dict.nav;
-  return <TabBar lang={lang} label={tabs} labels={{ discover: tabDiscover, saved: tabSaved, applications: tabApplications, profile: tabProfile }} />;
+  const { tabs, tabDiscover, tabMap, tabSaved, tabApplications, tabProfile } = dict.nav;
+  return <TabBar lang={lang} label={tabs} labels={{ discover: tabDiscover, map: tabMap, saved: tabSaved, applications: tabApplications, profile: tabProfile }} />;
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { countPanelFilters, hasActiveFilters, type JobFilters as Filters } from "@/lib/filters";
+import { countPanelFilters, hasActiveFilters, type JobFilters as Filters, type SearchPage } from "@/lib/filters";
 import { districtName } from "@/lib/format";
 import { FilterPanel, filterFieldClass } from "./FilterPanel";
 import { LocationSelect } from "./LocationSelect";
@@ -20,6 +20,7 @@ export function JobFilters({
   categories,
   districts,
   places,
+  page = "jobs",
 }: {
   lang: Locale;
   dict: Dictionary;
@@ -28,6 +29,8 @@ export function JobFilters({
   districts: District[];
   /** Places of the chosen district (filters.district), if any */
   places?: Place[];
+  /** The page that shows the results */
+  page?: SearchPage;
 }) {
   const h = dict.home;
   const count = countPanelFilters(filters);
@@ -35,7 +38,7 @@ export function JobFilters({
   return (
     // key: navigating keeps this form mounted, and its fields only read defaultValue once.
     // Remounting when the filters change (e.g. "Clear filters", browser back) makes the fields match the URL
-    <form key={JSON.stringify({ ...filters, page: undefined })} action={`/${lang}/jobs`} role="search" className="relative">
+    <form key={JSON.stringify({ ...filters, page: undefined })} action={`/${lang}/${page}`} role="search" className="relative">
       {/* The filter button lies in the space on the right: it belongs to FilterPanel, which opens under this row */}
       <div className="flex pr-16.5 lg:pr-41">
         <SearchField dict={dict} defaultValue={filters.q} placeholder={h.searchExample} />
@@ -85,7 +88,7 @@ export function JobFilters({
               {h.showResults}
             </button>
             {hasActiveFilters(filters) && (
-              <Link href={`/${lang}/jobs`} className={buttonClass.secondary}>
+              <Link href={`/${lang}/${page}`} className={buttonClass.secondary}>
                 {h.clear}
               </Link>
             )}

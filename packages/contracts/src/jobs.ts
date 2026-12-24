@@ -95,11 +95,14 @@ export type JobCard = z.output<typeof jobCardSchema>;
 export const jobsPageSchema = pageOf(jobCardSchema);
 export type JobsPage = z.output<typeof jobsPageSchema>;
 
+/** The part of a job card that a pin and its small card show, so a job card with a position is a pin too */
 export const jobPinSchema = z.object({
   id: idSchema,
   title: z.string(),
   employmentType: z.enum(EMPLOYMENT_TYPES),
   category: slugSchema,
+  company: companySummarySchema,
+  place: placeSchema,
   position: positionSchema,
   pay: paySchema,
 });

@@ -35,18 +35,21 @@ export function parseJobFilters(
   return filters;
 }
 
+/** The pages that show the jobs of a search: as a list, and with a map */
+export type SearchPage = "jobs" | "map";
+
 /**
- * Link to the job list (/{lang}/jobs) with `filters` changed by `change` (undefined removes a filter).
+ * Link to the job list (/{lang}/jobs), or to the map with the same search, with `filters` changed by `change` (undefined removes a filter).
  * Changing any filter goes back to page 1; empty values are left out of the URL.
  */
-export function filtersHref(lang: string, filters: Partial<JobFilters>, change: Partial<Record<keyof JobFilters, string | number | undefined>> = {}) {
+export function filtersHref(lang: string, filters: Partial<JobFilters>, change: Partial<Record<keyof JobFilters, string | number | undefined>> = {}, page: SearchPage = "jobs") {
   const next: Record<string, unknown> = { ...filters, page: undefined, ...change };
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(next)) {
     if (value !== undefined && value !== "" && !(key === "page" && value === 1)) query.set(key, String(value));
   }
   const qs = query.toString();
-  return `/${lang}/jobs${qs ? `?${qs}` : ""}`;
+  return `/${lang}/${page}${qs ? `?${qs}` : ""}`;
 }
 
 /** How many filters are set in the filter panel: the search text has its own field; a pay type and its amounts count as one. */

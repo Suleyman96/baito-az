@@ -36,7 +36,7 @@ async function expectToFit(page: Page, addresses: string[]) {
 
 for (const lang of ["az", "en", "ja", "ru"]) {
   test(`public pages fit a phone in ${lang}`, async ({ page }) => {
-    await expectToFit(page, ["", "/jobs", "/companies", "/categories", "/workers", "/about", "/login", "/register", "/forgot-password", "/privacy-policy", "/terms"].map((path) => `/${lang}${path}`));
+    await expectToFit(page, ["", "/jobs", "/map", "/companies", "/categories", "/workers", "/about", "/login", "/register", "/forgot-password", "/privacy-policy", "/terms"].map((path) => `/${lang}${path}`));
   });
 }
 

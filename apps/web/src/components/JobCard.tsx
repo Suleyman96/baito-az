@@ -170,10 +170,10 @@ export function JobRow({ job, lang, dict, saved, next, now, closed = false, focu
   );
 }
 
-/** Job rows under each other, in two columns on wide screens. */
-export function JobList({ jobs, closed, ...row }: Omit<Parameters<typeof JobRow>[0], "job" | "closed"> & { jobs: Job[]; /** Ids of the jobs that are no longer listed */ closed?: Set<string> }) {
+/** Job rows under each other, in two columns on wide screens unless `columns` is 1. */
+export function JobList({ jobs, closed, columns = 2, ...row }: Omit<Parameters<typeof JobRow>[0], "job" | "closed"> & { jobs: Job[]; columns?: 1 | 2; /** Ids of the jobs that are no longer listed */ closed?: Set<string> }) {
   return (
-    <ul className="grid lg:grid-cols-2 lg:gap-x-7">
+    <ul className={columns === 2 ? "grid lg:grid-cols-2 lg:gap-x-7" : "grid"}>
       {jobs.map((job) => (
         <li key={job.id} className="min-w-0 border-b border-line">
           <JobRow {...row} job={job} closed={closed?.has(job.id)} />

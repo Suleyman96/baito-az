@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/auth/session";
+import { db } from "@/lib/db";
 import { t } from "@/lib/format";
 import { getJobFlags } from "@/server/services/job-flags";
 import { HeartButton } from "./HeartButton";
@@ -17,6 +18,15 @@ export async function getSaved(jobIds: string[]): SavedJobs {
   const flags = await getJobFlags(user, jobIds);
   return { guest: !user, ids: new Set(jobIds.filter((id) => flags.get(id)?.saved)) };
 }
+
+/** All jobs the visitor has saved, for a list that is put together in the browser. Not awaited either. */
+export async function getAllSaved(): Promise<AllSaved> {
+  const user = await getCurrentUser();
+  const saved = user ? await db.savedJob.findMany({ where: { userId: user.id }, select: { jobId: true } }) : [];
+  return { guest: !user, ids: saved.map(({ jobId }) => jobId) };
+}
+
+export type AllSaved = { guest: boolean; ids: string[] };
 
 const LOOK = {
   /** White circle on a category's color */
