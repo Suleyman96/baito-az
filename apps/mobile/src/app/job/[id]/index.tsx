@@ -1,3 +1,4 @@
+import { FORM_FIELD } from "@baito/contracts";
 import { radius, spacing } from "@baito/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import type { ReactNode } from "react";
@@ -39,12 +40,13 @@ export default function JobScreen() {
 
   if (job) return <JobDetails job={job} />;
   if (error instanceof ApiError && error.code === "NOT_FOUND") {
+    const started = error.fields[FORM_FIELD] === "jobStarted";
     return (
       <Screen back>
         <EmptyState
           icon="search"
-          title={strings.job.notFound}
-          text={strings.job.notFoundHint}
+          title={started ? strings.fieldErrors.jobStarted : strings.job.notFound}
+          text={started ? undefined : strings.job.notFoundHint}
           action={{ label: strings.browseJobs, onPress: () => router.replace("/") }}
         />
       </Screen>

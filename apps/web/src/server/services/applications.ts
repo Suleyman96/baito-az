@@ -7,6 +7,7 @@ import { visible } from "@/lib/jobs";
 import { notificationKey } from "@/lib/notification-key";
 import { acceptedWorkSelect, workForApplicant } from "./accepted-work";
 import { addressForApplicant } from "./company-address";
+import { unavailableReason } from "./job-search";
 import { getListedIds, jobSummarySelect, toJobSummary } from "./job-view";
 import { readCursor, toPage, type PageQuery } from "./pages";
 import { checkLimits } from "./rate-limit";
@@ -25,8 +26,9 @@ export async function applyToJob(viewer: Person, jobId: string, message: string 
   if (viewer.role !== "SEEKER") return failForm("FORBIDDEN", "seekersOnly");
 
   // Only jobs that are publicly listed right now accept applications
-  const job = await db.job.findFirst({ where: { id: jobId, ...visible(new Date()) }, select: { employmentType: true } });
-  if (!job) return failForm("NOT_FOUND", "jobUnavailable");
+  const now = new Date();
+  const job = await db.job.findFirst({ where: { id: jobId, ...visible(now) }, select: { employmentType: true } });
+  if (!job) return failForm("NOT_FOUND", await unavailableReason(jobId, now));
   const { resumeId } = await db.user.findUniqueOrThrow({ where: { id: viewer.id }, select: { resumeId: true } });
   const problem = applyProblem(job, !!resumeId);
   if (problem) return failForm("VALIDATION", problem);

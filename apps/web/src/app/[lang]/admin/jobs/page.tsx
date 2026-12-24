@@ -5,7 +5,7 @@ import { ActionForm } from "@/components/forms/ActionForm";
 import { JobPay, WorkTime } from "@/components/JobPay";
 import { PageHeader } from "@/components/PageHeader";
 import { PanelsSkeleton } from "@/components/Skeletons";
-import { Badge, buttonClass, cardClass, cardPadding, dangerHover, EmptyState, Field, inputClass, pillClass, titleLinkClass } from "@/components/ui";
+import { Badge, buttonClass, cardClass, cardPadding, dangerHover, EmptyState, Field, inputClass, noticeClass, pillClass, titleLinkClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { ADMIN_JOB_TABS, getAdminJobs, parseAdminJobsQuery, type AdminJobTab } from "@/lib/admin";
@@ -101,6 +101,9 @@ async function AdminJobs({
                   {formatRelativeDate(job.createdAt, lang, now)}
                 </p>
                 <WorkTime job={job} lang={lang} dict={dict} className="mt-1 text-small font-semibold" />
+                {query.tab === "PENDING" && job.employmentType === "ONE_DAY" && job.workStart && job.workStart <= now && (
+                  <p className={`${noticeClass.warning} mt-3`}>{a.workStarted}</p>
+                )}
                 <p className="mt-1.5 text-body-strong">
                   <JobPay job={job} lang={lang} dict={dict} />
                 </p>

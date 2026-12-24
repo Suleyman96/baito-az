@@ -1,7 +1,7 @@
 import { CONTACT_METHODS, type ContactMethod } from "@baito/contracts";
 import { z } from "zod";
 import { normalizePhone } from "@/lib/auth/validation";
-import { checkEndDate, oneDayExpiry, type EndDateError } from "@/lib/job-expiry";
+import { oneDayExpiry } from "@/lib/job-expiry";
 import type { GeoSource, Point } from "@/lib/geo";
 import { cleanText, isJobTitle, MAX_JOB_REQUIREMENTS, parseAmount, squeezeSpaces } from "@/lib/validation-rules";
 
@@ -19,8 +19,7 @@ export type JobFormErrorKey =
   | "dateTooFar"
   | "durationInvalid"
   | "workersInvalid"
-  | "requirementsLong"
-  | EndDateError;
+  | "requirementsLong";
 
 // Azerbaijan has no daylight saving time, so local time is always UTC+4
 const BAKU_OFFSET = "+04:00";
@@ -90,10 +89,8 @@ export type JobFormData = {
   workStart: Date | null;
   durationHours: number | null;
   workersNeeded: number | null;
-  /** One-day: the end date the employer picked (a date column, so UTC midnight), or null for the default */
-  endDate: Date | null;
   /**
-   * One-day: when the listing ends, from the work date and the end date. Absent for full-time / part-time:
+   * One-day: when the listing ends, which is when the work starts. Absent for full-time / part-time:
    * their month starts at approval, so saving the form never moves it
    */
   expiresAt?: Date;
@@ -129,7 +126,7 @@ type Result = { success: true; data: JobFormData } | { success: false; errors: P
 export function parseJobForm(input: Record<string, unknown>, now = new Date()): Result {
   const type = schema.shape.employmentType.parse(input.employmentType);
   // Hidden fields of the other job type may still hold values; drop them before validating
-  const ignored = type === "ONE_DAY" ? ["salaryMin", "salaryMax", "salaryPeriod"] : ["workDate", "startTime", "durationHours", "workersNeeded", "payAmount", "payPeriod", "endDate"];
+  const ignored = type === "ONE_DAY" ? ["salaryMin", "salaryMax", "salaryPeriod"] : ["workDate", "startTime", "durationHours", "workersNeeded", "payAmount", "payPeriod"];
   // The same for the number of a job that takes applications only through the site: it is never saved
   const siteOnly = schema.shape.contactMethod.parse(input.contactMethod) === "SITE_ONLY";
   const contactPhone = siteOnly ? null : String(input.contactPhone ?? "");
@@ -143,19 +140,12 @@ export function parseJobForm(input: Record<string, unknown>, now = new Date()): 
 
   const d = parsed.success ? parsed.data : undefined;
   let workStart: Date | null = null;
-  let endDate: string | null = null;
 
   if (type === "ONE_DAY") {
     const start = parseWorkStart(String(input.workDate ?? ""), String(input.startTime ?? ""), now);
     if ("error" in start) add("workDate", start.error);
     else workStart = start.workStart;
     if (d && d.durationHours === undefined) add("durationHours", "durationInvalid");
-    // Checked once the work date is valid: the latest end date depends on it
-    if (workStart && !errors.workDate) {
-      const end = checkEndDate(String(input.endDate ?? ""), workStart, now);
-      if ("error" in end) add("endDate", end.error);
-      else endDate = end.endDate;
-    }
   } else if (d?.salaryMin && d.salaryMax && d.salaryMax < d.salaryMin) {
     add("salaryMax", "salaryRange");
   }
@@ -180,8 +170,7 @@ export function parseJobForm(input: Record<string, unknown>, now = new Date()): 
       workStart: oneDay ? workStart : null,
       durationHours: oneDay ? (d.durationHours ?? null) : null,
       workersNeeded: oneDay ? (d.workersNeeded ?? 1) : null,
-      endDate: oneDay && endDate ? new Date(`${endDate}T00:00:00Z`) : null,
-      ...(oneDay && workStart ? { expiresAt: oneDayExpiry(workStart, endDate) } : {}),
+      ...(oneDay && workStart ? { expiresAt: oneDayExpiry(workStart) } : {}),
     },
   };
 }
@@ -222,8 +211,6 @@ export function jobToFormValues(job: StoredJob, { copy = false } = {}): Record<s
     ...(oneDay
       ? {
           workDate: copy ? "" : date,
-          // A copy gets a new work date, so its own end date too
-          endDate: copy || !job.endDate ? "" : job.endDate.toISOString().slice(0, 10),
           startTime: time,
           durationHours: str(job.durationHours),
           workersNeeded: str(job.workersNeeded),

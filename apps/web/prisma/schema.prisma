@@ -306,10 +306,8 @@ model Job {
   rejectReason   String?
   completedAt    DateTime?
   /// When the listing ends (src/lib/job-expiry.ts). Full-time / part-time: one month after publishedAt.
-  /// One-day: the end of endDate, or of the third day after the work date. Listings hide a job from this moment
+  /// One-day: workStart (a CHECK constraint in the migration). Listings hide a job from this moment
   expiresAt      DateTime?
-  /// One-day jobs: the last day of the listing the employer picked (Baku date); empty = the default
-  endDate        DateTime?      @db.Date
   /// Start of the current listing period: approval, or reactivation
   publishedAt    DateTime?
   /// When the listing period ended and the job was archived

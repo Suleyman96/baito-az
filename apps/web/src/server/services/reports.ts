@@ -2,7 +2,7 @@ import "server-only";
 import type { ReportReason, ReportTarget } from "@baito/contracts";
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
-import { visible } from "./job-search";
+import { justStarted, visible } from "./job-search";
 import { checkLimits } from "./rate-limit";
 import { fail, ok, type Result, type Viewer } from "./result";
 
@@ -17,8 +17,10 @@ async function findResponsible(viewer: Person, type: ReportTarget, id: string): 
   switch (type) {
     case "JOB": {
       // Also one that is not listed any more, for people who had to do with it
+      const now = new Date();
       const known: Prisma.JobWhereInput[] = [
-        visible(new Date()),
+        visible(now),
+        justStarted(now),
         { applications: { some: { userId: viewer.id } } },
         { savedBy: { some: { userId: viewer.id } } },
         { offers: { some: { workerId: viewer.id } } },

@@ -29,8 +29,7 @@ export const AUTH_ERROR_KEYS = [
 /** postJob.errors (for the employer endpoints that come later) */
 export const JOB_FORM_ERROR_KEYS = [
   "titleRequired", "descriptionRequired", "categoryRequired", "locationRequired", "phoneInvalid", "salaryInvalid", "salaryRange",
-  "dateRequired", "dateInPast", "dateTooFar", "durationInvalid", "workersInvalid", "endDateInvalid", "endDateInPast",
-  "endDateBeforeWork", "endDateTooFar", "requirementsLong",
+  "dateRequired", "dateInPast", "dateTooFar", "durationInvalid", "workersInvalid", "requirementsLong",
 ] as const;
 
 /** workerProfile.errors */
@@ -45,7 +44,7 @@ export const IMAGE_ERROR_KEYS = ["imageType", "imageTooLarge", "imagesTooMany", 
 export const RESUME_ERROR_KEYS = ["resumeType", "resumeTooLarge", "resumeRequired", "noFile"] as const;
 
 /** apply.errors */
-export const APPLY_ERROR_KEYS = ["resumeType", "resumeTooLarge", "resumeRequired", "messageLong", "jobUnavailable", "seekersOnly", "tooManyRequests"] as const;
+export const APPLY_ERROR_KEYS = ["resumeType", "resumeTooLarge", "resumeRequired", "messageLong", "jobUnavailable", "jobStarted", "seekersOnly", "tooManyRequests"] as const;
 
 /** reviews.errors */
 export const REVIEW_ERROR_KEYS = [

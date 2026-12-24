@@ -11,7 +11,7 @@ import { Text } from "./text";
 type EmptyStateProps = {
   icon: IconName;
   title: string;
-  text: string;
+  text?: string;
   action?: { label: string; onPress: () => void };
 };
 
@@ -23,9 +23,11 @@ export function EmptyState({ icon, title, text, action }: EmptyStateProps) {
       <Text variant="title" weight="700" accessibilityRole="header" style={styles.centered}>
         {title}
       </Text>
-      <Text color="textSecondary" style={styles.centered}>
-        {text}
-      </Text>
+      {text && (
+        <Text color="textSecondary" style={styles.centered}>
+          {text}
+        </Text>
+      )}
       {action && (
         <View style={styles.action}>
           <Button variant="strong" label={action.label} onPress={action.onPress} />
