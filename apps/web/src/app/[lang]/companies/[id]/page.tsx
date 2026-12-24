@@ -46,7 +46,7 @@ async function Company({ lang, dict, params }: { lang: Locale; dict: Dictionary;
   const { id } = await params;
   const company = await getCompanyOnce(id);
   if (!company) {
-    return <EmptyState text={dict.companies.notFound} />;
+    return <EmptyState heading text={dict.companies.notFound} />;
   }
   const [viewer, summary, reviews] = await Promise.all([getCurrentUser(), getRatingSummary(company.owner.id), getReviewsAbout(company.owner.id)]);
   const back = `/${lang}/companies/${company.id}`;
@@ -99,7 +99,7 @@ async function Company({ lang, dict, params }: { lang: Locale; dict: Dictionary;
       <section className="space-y-4">
         <h2 className="text-title lg:text-heading">{dict.companies.openJobs}</h2>
         {company.jobs.length === 0 ? (
-          <EmptyState text={dict.companies.noJobs} />
+          <EmptyState heading text={dict.companies.noJobs} />
         ) : (
           <JobList jobs={company.jobs} lang={lang} dict={dict} now={now} saved={getSaved(company.jobs.map((job) => job.id))} next={back} />
         )}

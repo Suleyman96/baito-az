@@ -58,6 +58,13 @@
   }
 }
 
+/* A very low window: a page zoomed to 400 %, where bars that stay on screen would leave no room for the page */
+@custom-variant short {
+  @media (max-height: 22rem) {
+    @slot;
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
@@ -99,6 +106,52 @@
 /* Keyboard focus never stops under the sticky header or, on phones, the bottom tab bar */
 html {
   scroll-padding-block: 5rem 6rem;
+}
+
+/* Nor under the job page's "Apply" bar, which lies on top of the tab bar */
+html:has([data-apply-bar]:not([hidden])) {
+  scroll-padding-block-end: 10rem;
+}
+
+@media (max-height: 22rem) {
+  html:root:root:root {
+    scroll-padding-block: 1rem;
+  }
+}
+
+/* For people who asked their system for less motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* High contrast modes replace every color, and drop backgrounds and shadows: show choices and focus without them */
+@media (forced-colors: active) {
+  label:has(input.sr-only:checked),
+  a[aria-current] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  label:has(input.sr-only:checked) *,
+  a[aria-current] * {
+    color: inherit;
+  }
+
+  :is(input, select, textarea):focus-visible {
+    outline: 2px solid Highlight;
+  }
+
+  [role="switch"] > span {
+    border: 1px solid;
+  }
 }
 
 body {

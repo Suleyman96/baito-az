@@ -159,15 +159,15 @@ const BADGE = {
 export type BadgeTone = keyof typeof BADGE;
 
 /** Small colored label for a status or type */
-export function Badge({ tone = "neutral", children }: { tone?: BadgeTone; children: ReactNode }) {
-  return <span className={`inline-block shrink-0 rounded-small px-2.5 py-1 text-[13px] font-bold leading-4 ${BADGE[tone]}`}>{children}</span>;
+export function Badge({ tone = "neutral", result, children }: { tone?: BadgeTone; /** Shows what an action nearby did, see keepFocus */ result?: boolean; children: ReactNode }) {
+  return <span data-result={result || undefined} className={`inline-block shrink-0 rounded-small px-2.5 py-1 text-[13px] font-bold leading-4 ${BADGE[tone]}`}>{children}</span>;
 }
 
 /** What a list shows when it has nothing: a sentence and, when there is one, the next step */
-export function EmptyState({ text, children }: { text: string; children?: ReactNode }) {
+export function EmptyState({ text, heading, children }: { text: string; /** It is all the page has: "job not found" */ heading?: boolean; children?: ReactNode }) {
   return (
     <div className="flex flex-col items-start gap-4 rounded-card bg-token-surface-subtle p-5 sm:p-6">
-      <p className="text-muted">{text}</p>
+      {heading ? <h1 className="tracking-normal! text-muted">{text}</h1> : <p className="text-muted">{text}</p>}
       {children}
     </div>
   );

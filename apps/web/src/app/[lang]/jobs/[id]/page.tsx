@@ -118,7 +118,7 @@ async function JobDetail({ lang, dict, params }: { lang: Locale; dict: Dictionar
   if (!job) {
     return (
       <div className="pt-16 lg:pt-0">
-        <EmptyState text={dict.job.notFound}>
+        <EmptyState heading text={dict.job.notFound}>
           <Link href={`/${lang}/jobs`} className={buttonClass.secondary}>
             {dict.home.showAll}
           </Link>
@@ -238,7 +238,7 @@ async function ApplySection({ lang, dict, job, user }: { lang: Locale; dict: Dic
   if (application && application.status !== "WITHDRAWN") {
     return (
       <>
-        <div className={`${noticeClass.success} space-y-1`}>
+        <div data-result className={`${noticeClass.success} space-y-1`}>
           <p>{a.already}</p>
           <p className="font-medium">
             {t(a.appliedOn, { date: formatDate(application.createdAt) })} · <span className="font-bold">{dict.applications.seekerStatus[application.status]}</span>

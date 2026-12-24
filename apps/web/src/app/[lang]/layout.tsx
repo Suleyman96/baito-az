@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Announcer } from "@/components/Announcer";
 import { EmailReminder } from "@/components/auth/EmailReminder";
 import { ErrorTextsProvider } from "@/components/errors/ErrorTexts";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -10,6 +11,7 @@ import { Logo } from "@/components/Logo";
 import { EARLY_FORMS_SCRIPT } from "@/components/forms/early-forms";
 import { MobileMenu } from "@/components/MobileMenu";
 import { Notice } from "@/components/Notice";
+import { PageStart } from "@/components/PageStart";
 import { SiteFooter } from "@/components/SiteFooter";
 import { TabBar } from "@/components/TabBar";
 import { THEME_SCRIPT, ThemeToggle } from "@/components/ThemeToggle";
@@ -67,7 +69,13 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <script dangerouslySetInnerHTML={{ __html: EARLY_FORMS_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
-        <header className="sticky top-0 z-30 bg-background/95 backdrop-blur">
+        <a
+          href="#main"
+          className="fixed left-5 top-3 z-40 -translate-y-24 rounded-control bg-token-action-strong px-5 py-3 font-bold text-token-on-action-strong focus:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          {dict.nav.skip}
+        </a>
+        <header className="short:static sticky top-0 z-30 bg-background/95 backdrop-blur">
           <div className={`${containerClass} relative flex h-17 items-center justify-between gap-1 sm:gap-3 lg:h-19`}>
             <div className="flex items-center gap-4 xl:gap-6">
               <Link href={`/${lang}`} aria-label={site.name} className="flex min-h-11 items-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
@@ -95,7 +103,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
             </div>
           </div>
         </header>
-        <main className={`${containerClass} flex-1 py-6`}>
+        {/* Focusable for the link above */}
+        <main id="main" tabIndex={-1} className={`${containerClass} flex-1 py-6 focus:outline-none`}>
           <Suspense>
             <EmailReminder lang={lang} t={dict.account} />
           </Suspense>
@@ -104,6 +113,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           </ErrorTextsProvider>
         </main>
         <SiteFooter lang={lang} dict={dict} />
+        <Announcer />
+        <Suspense>
+          <PageStart />
+        </Suspense>
         <Notice closeLabel={dict.offers.close} />
         <Suspense>
           <SeekerTabBar lang={lang} dict={dict} />

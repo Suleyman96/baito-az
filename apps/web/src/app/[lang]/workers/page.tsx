@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ResultCount } from "@/components/ResultCount";
 import { PageHeader } from "@/components/PageHeader";
 import { CardGridSkeleton, JobSearchSkeleton } from "@/components/Skeletons";
 import { buttonClass, EmptyState, pageClass, pillClass } from "@/components/ui";
@@ -49,7 +50,7 @@ async function Directory({ lang, dict, searchParams }: { lang: Locale; dict: Dic
   return (
     <section className="space-y-4 lg:space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-title lg:text-heading">{t(w.found, { count: total })}</h2>
+          <h2 className="text-title lg:text-heading"><ResultCount text={t(w.found, { count: total })} /></h2>
           <nav aria-label={w.sortLabel} className="flex flex-wrap items-center gap-2">
             <span className="text-small text-muted">{w.sortLabel}:</span>
             {(["relevance", "rating"] as const).map((sort) => (

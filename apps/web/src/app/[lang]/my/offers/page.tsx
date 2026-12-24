@@ -42,7 +42,7 @@ const date = (lang: Locale, d: Date) => new Intl.DateTimeFormat(lang, { timeZone
 const STATUS_TONE: Record<OfferStatusValue, BadgeTone> = { PENDING: "info", ACCEPTED: "success", DECLINED: "neutral" };
 
 function StatusBadge({ status, dict }: { status: OfferStatusValue; dict: Dictionary }) {
-  return <Badge tone={STATUS_TONE[status]}>{dict.offers.status[status]}</Badge>;
+  return <Badge result tone={STATUS_TONE[status]}>{dict.offers.status[status]}</Badge>;
 }
 
 function NewBadge({ dict }: { dict: Dictionary }) {

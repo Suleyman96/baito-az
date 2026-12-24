@@ -29,21 +29,24 @@ export function ActiveFilters({ lang, dict, filters, villageName, page = "jobs" 
   if (chips.length === 0) return null;
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <ul className="flex flex-wrap items-center gap-2">
       {chips.map((c) => (
-        <Link
-          key={c.key}
-          href={filtersHref(lang, filters, c.remove, page)}
-          aria-label={t(dict.home.removeFilter, { name: c.label })}
-          className="inline-flex items-center gap-1.5 min-h-11 rounded-full border border-transparent bg-brand-soft py-1.5 pl-4 pr-3 text-small font-bold text-brand-strong hover:border-accent"
-        >
-          {c.label}
-          <X className="size-3.5" aria-hidden />
-        </Link>
+        <li key={c.key}>
+          <Link
+            href={filtersHref(lang, filters, c.remove, page)}
+            aria-label={t(dict.home.removeFilter, { name: c.label })}
+            className="inline-flex items-center gap-1.5 min-h-11 rounded-full border border-transparent bg-brand-soft py-1.5 pl-4 pr-3 text-small font-bold text-brand-strong hover:border-accent"
+          >
+            {c.label}
+            <X className="size-3.5" aria-hidden />
+          </Link>
+        </li>
       ))}
-      <Link href={`/${lang}/${page}`} className="inline-flex min-h-11 items-center px-2 text-small font-bold text-brand underline-offset-4 hover:underline">
-        {dict.home.clear}
-      </Link>
-    </div>
+      <li>
+        <Link href={`/${lang}/${page}`} className="inline-flex min-h-11 items-center px-2 text-small font-bold text-brand underline-offset-4 hover:underline">
+          {dict.home.clear}
+        </Link>
+      </li>
+    </ul>
   );
 }

@@ -41,7 +41,7 @@ export function ApplyPanel({
   const blocked = resumeRequired && !resumeFile;
 
   return (
-    <form id="apply" action={action} className="scroll-mt-24 space-y-4">
+    <form id="apply" tabIndex={-1} aria-label={a.submit} action={action} className="scroll-mt-24 space-y-4 focus:outline-none">
       <input type="hidden" name="lang" value={lang} />
       {resumeFile ? (
         <p className="flex items-start gap-2 text-small text-muted">

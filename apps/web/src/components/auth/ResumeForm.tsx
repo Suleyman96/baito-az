@@ -8,6 +8,7 @@ import { formatFileSize, t } from "@/lib/format";
 import { removeResume, uploadResume } from "@/lib/resume-actions";
 import { MAX_RESUME_BYTES, RESUME_ACCEPT, resumeUrl } from "@/lib/resumes";
 import { uploadFile } from "@/lib/upload-client";
+import { keepFocus } from "@/lib/keep-focus";
 import { MAX_FORM_FILES_BYTES } from "@/lib/uploads";
 import { ActionForm } from "../forms/ActionForm";
 import { buttonClass, cardClass, cardPadding, dangerHover, noticeClass } from "../ui";
@@ -32,6 +33,8 @@ export function ResumeForm({ lang, dict, resume }: { lang: Locale; dict: Diction
     const file = e.target.files?.[0];
     setClientError(null);
     if (!file) return;
+    // The field is disabled from now on, long before the action starts
+    const focus = keepFocus();
     // Early feedback only; the server checks the real file type and size again
     if (file.size > MAX_RESUME_BYTES) {
       e.target.value = "";
@@ -43,6 +46,7 @@ export function ResumeForm({ lang, dict, resume }: { lang: Locale; dict: Diction
     setProgress(null);
     const formData = new FormData();
     formData.set("lang", lang);
+    focus.done();
     if (upload.ok) formData.set("uploadId", upload.id);
     else if (upload.error === "uploadFailed" && file.size <= MAX_FORM_FILES_BYTES) formData.set("resume", file);
     else return setClientError(errors[upload.error]);
@@ -57,7 +61,7 @@ export function ResumeForm({ lang, dict, resume }: { lang: Locale; dict: Diction
       <p className="mt-1 text-small text-muted">{r.hint}</p>
 
       {resume ? (
-        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-control bg-token-surface-subtle p-3.5">
+        <div data-result className="mt-4 flex flex-wrap items-center gap-3 rounded-control bg-token-surface-subtle p-3.5">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-small bg-brand-soft text-brand">
             <FileText className="size-5" aria-hidden />
           </span>
@@ -77,7 +81,7 @@ export function ResumeForm({ lang, dict, resume }: { lang: Locale; dict: Diction
           </a>
         </div>
       ) : (
-        <p className={`${noticeClass.info} mt-4`}>{r.none}</p>
+        <p data-result className={`${noticeClass.info} mt-4`}>{r.none}</p>
       )}
 
       <div className="mt-3 flex flex-wrap gap-2">

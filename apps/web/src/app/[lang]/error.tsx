@@ -2,7 +2,7 @@
 
 import { Home, RotateCw, TriangleAlert } from "lucide-react";
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { ErrorState } from "@/components/errors/ErrorState";
 import { useErrorTexts } from "@/components/errors/ErrorTexts";
 import { buttonClass } from "@/components/ui";
@@ -15,12 +15,18 @@ import { buttonClass } from "@/components/ui";
 export default function Error({ error, retry }: { error: unknown; retry: () => void }) {
   const { lang, t } = useErrorTexts();
 
+  const content = useRef<HTMLDivElement>(null);
+
+  // What had the focus is gone with the page. On the heading, screen readers say what happened
+  useEffect(() => content.current?.querySelector("h1")?.focus(), []);
+
   useEffect(() => {
     // For the browser console only; the digest matches the server-side log entry
     console.error(error);
   }, [error]);
 
   return (
+    <div ref={content}>
     <ErrorState badge={<TriangleAlert className="size-16 sm:size-20" />} title={t.errorTitle} text={t.errorText}>
       {/* retry() fetches the page from the server again and re-renders it; reset() would only re-render
           what already failed, which does not help when the error came from the server */}
@@ -33,5 +39,6 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
         {t.home}
       </Link>
     </ErrorState>
+    </div>
   );
 }

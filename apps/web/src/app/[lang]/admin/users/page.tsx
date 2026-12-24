@@ -74,7 +74,7 @@ async function AdminUsers({
               <Avatar name={u.name} imageId={u.avatarId} size="md" />
               <div className="min-w-0 flex-1 basis-60 space-y-0.5">
                 <p className="flex flex-wrap items-center gap-1.5 text-body-strong">
-                  {u.name}
+                  <span id={`user-${u.id}`}>{u.name}</span>
                   <Badge>{a.roles[u.role]}</Badge>
                   {u.blockedAt && <Badge tone="error">{a.blockedBadge}</Badge>}
                   {u.deletedAt && <Badge>{a.deletedBadge}</Badge>}
@@ -97,6 +97,7 @@ async function AdminUsers({
                   <input type="hidden" name="id" value={u.id} />
                   <input type="hidden" name="block" value={u.blockedAt ? "0" : "1"} />
                   <button
+                    aria-describedby={`user-${u.id}`}
                     className={`${buttonClass.small} ${u.blockedAt ? "" : dangerHover}`}
                   >
                     {u.blockedAt ? a.unblock : a.block}

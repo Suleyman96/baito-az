@@ -3,7 +3,9 @@ import { Suspense, type ReactNode } from "react";
 import { ActiveFilters } from "@/components/home/ActiveFilters";
 import { JobList } from "@/components/JobCard";
 import { JobFilters } from "@/components/JobFilters";
+import { KeepFocus } from "@/components/KeepFocus";
 import { Pagination } from "@/components/Pagination";
+import { ResultCount } from "@/components/ResultCount";
 import { getSaved } from "@/components/SaveJob";
 import { JobSearchSkeleton } from "@/components/Skeletons";
 import { buttonClass } from "@/components/ui";
@@ -44,7 +46,11 @@ type ResultsProps = { lang: Locale; dict: Dictionary; filters: Filters; page: Se
 export async function ChosenFilters({ lang, dict, filters, page }: ResultsProps) {
   if (!hasActiveFilters(filters)) return null;
   const village = filters.location ? await db.location.findUnique({ where: { id: filters.location }, select: { name: true } }) : null;
-  return <ActiveFilters lang={lang} dict={dict} filters={filters} villageName={village?.name} page={page} />;
+  return (
+    <KeepFocus>
+      <ActiveFilters lang={lang} dict={dict} filters={filters} villageName={village?.name} page={page} />
+    </KeepFocus>
+  );
 }
 
 /** The number of jobs found, `children`, one page of the jobs and links to the others. `columns`: how many on wide screens */
@@ -56,7 +62,7 @@ export async function JobResults({ lang, dict, filters, page, tools, columns, ch
     <section className="space-y-3">
       <div className="flex flex-col gap-x-6 gap-y-3 lg:flex-row-reverse lg:items-center lg:justify-between">
         {tools}
-        <h2 className="text-body tracking-normal! text-muted lg:tracking-tight! lg:text-heading lg:text-foreground">{t(dict.home.results, { count: total })}</h2>
+        <h2 className="text-body tracking-normal! text-muted lg:tracking-tight! lg:text-heading lg:text-foreground"><ResultCount text={t(dict.home.results, { count: total })} /></h2>
       </div>
       {children}
       {jobs.length === 0 ? (

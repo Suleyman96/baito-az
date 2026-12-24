@@ -143,8 +143,8 @@ export function LocationSelect({
         data-required={requiredError}
         aria-invalid={!!failed || invalid || undefined}
         aria-describedby={describedBy}
+        // Not disabled while it loads: Tab right after choosing a district would skip it
         aria-busy={loading}
-        disabled={loading}
         className={className}
       >
         <option value="">{failed ? labels.loadFailed : labels.allVillages}</option>

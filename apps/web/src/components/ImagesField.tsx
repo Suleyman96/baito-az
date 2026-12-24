@@ -2,7 +2,9 @@
 
 import { ImagePlus, RotateCcw, X } from "lucide-react";
 import { useEffect, useEffectEvent, useId, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { announce } from "@/lib/announce";
 import { ALLOWED_IMAGE_TYPES, imageUrl, MAX_IMAGE_BYTES, MAX_JOB_IMAGES } from "@/lib/images";
+import { keepFocus } from "@/lib/keep-focus";
 import { resizeImage } from "@/lib/resize-image";
 import { t } from "@/lib/format";
 import { uploadFile } from "@/lib/upload-client";
@@ -80,6 +82,14 @@ export function ImagesField({
       if (!tooBigForForm) fileInput.current.form?.requestSubmit();
     }
   }, [files, uploading, tooBigForForm]);
+
+  // How many there are, once the chosen ones have arrived
+  const count = kept.length + files.length;
+  const wasUploading = useRef(false);
+  useEffect(() => {
+    if (wasUploading.current && !uploading) announce(`${texts.imagesTitle}: ${count} / ${MAX_JOB_IMAGES}`);
+    wasUploading.current = uploading;
+  }, [uploading, count, texts.imagesTitle]);
 
   // Before the form's own handlers: a request with too many bytes would be refused, and lose what was typed
   useEffect(() => {
@@ -161,19 +171,34 @@ export function ImagesField({
       <input ref={fileInput} type="file" name="images" multiple accept={ALLOWED_IMAGE_TYPES.join(",")} className="hidden" tabIndex={-1} aria-hidden />
 
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-        {existing.map((id) => {
+        {existing.map((id, i) => {
           const isRemoved = removed.includes(id);
           return (
             <li key={id} className={tile}>
               {/* eslint-disable-next-line @next/next/no-img-element -- our own image route */}
               <img src={imageUrl(id)} alt="" className={`size-full object-cover ${isRemoved ? "opacity-30 grayscale" : ""}`} />
               {isRemoved ? (
-                <button type="button" onClick={() => setRemoved(removed.filter((r) => r !== id))} className={`${removeButton} w-auto gap-1 px-2.5 text-xs font-semibold`}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    keepFocus().done();
+                    setRemoved(removed.filter((r) => r !== id));
+                  }}
+                  className={`${removeButton} w-auto gap-1 px-2.5 text-xs font-semibold`}
+                >
                   <RotateCcw className="size-3.5" aria-hidden />
                   {texts.undoRemove}
                 </button>
               ) : (
-                <button type="button" onClick={() => setRemoved([...removed, id])} aria-label={texts.removeImage} className={removeButton}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    keepFocus().done();
+                    setRemoved([...removed, id]);
+                  }}
+                  aria-label={`${texts.removeImage} ${i + 1}`}
+                  className={removeButton}
+                >
                   <X className="size-4" aria-hidden />
                 </button>
               )}
@@ -186,7 +211,15 @@ export function ImagesField({
             {/* eslint-disable-next-line @next/next/no-img-element -- local preview of a file not uploaded yet */}
             <img src={preview} alt="" className="size-full object-cover" />
             {!id && !failed && <span className="absolute inset-x-0 bottom-0 bg-black/60 py-1 text-center text-xs font-semibold text-white">{percent}%</span>}
-            <button type="button" onClick={() => drop(file)} aria-label={texts.removeImage} className={removeButton}>
+            <button
+              type="button"
+              onClick={() => {
+                keepFocus().done();
+                drop(file);
+              }}
+              aria-label={`${texts.removeImage} ${existing.length + i + 1}`}
+              className={removeButton}
+            >
               <X className="size-4" aria-hidden />
             </button>
           </li>

@@ -82,7 +82,7 @@ async function MyJobs({
             const archived = job.status === "ARCHIVED" || (job.status === "ACTIVE" && job.expiresAt !== null && job.expiresAt <= now);
             const live = job.status === "ACTIVE" && !archived;
             const emailStatus = job.archiveNotices[0]?.emailStatus;
-            const title = <h2 className="break-words text-body-strong lg:text-title">{job.title}</h2>;
+            const title = <h2 id={`job-${job.id}`} className="break-words text-body-strong lg:text-title">{job.title}</h2>;
             return (
               <li key={job.id} className="flex gap-3.5 py-5 sm:gap-5">
                 {/* The job's photo, or its category's drawing */}
@@ -104,7 +104,7 @@ async function MyJobs({
                   ) : (
                     title
                   )}
-                  <Badge tone={STATUS_TONE[archived ? "ARCHIVED" : job.status]}>{dict.myJobs.status[archived ? "ARCHIVED" : job.status]}</Badge>
+                  <Badge result tone={STATUS_TONE[archived ? "ARCHIVED" : job.status]}>{dict.myJobs.status[archived ? "ARCHIVED" : job.status]}</Badge>
                 </div>
                 <p className="mt-1 text-small text-muted">
                   {dict.jobType[job.employmentType]} · {formatPlace(job.location, dict)} · {formatRelativeDate(job.createdAt, lang, now)}
@@ -163,14 +163,14 @@ async function MyJobs({
                     <ActionForm action={closeOwnJob}>
                       <input type="hidden" name="lang" value={lang} />
                       <input type="hidden" name="id" value={job.id} />
-                      <button className={buttonClass.small}>{dict.manageJob.close}</button>
+                      <button aria-describedby={`job-${job.id}`} className={buttonClass.small}>{dict.manageJob.close}</button>
                     </ActionForm>
                   )}
                   {job.status === "CLOSED" && (
                     <ActionForm action={reopenOwnJob}>
                       <input type="hidden" name="lang" value={lang} />
                       <input type="hidden" name="id" value={job.id} />
-                      <button className={buttonClass.small} title={dict.manageJob.reopenNote}>
+                      <button aria-describedby={`job-${job.id}`} className={buttonClass.small} title={dict.manageJob.reopenNote}>
                         {dict.manageJob.reopen}
                       </button>
                     </ActionForm>
@@ -180,7 +180,7 @@ async function MyJobs({
                     <ActionForm action={completeOwnJob}>
                       <input type="hidden" name="lang" value={lang} />
                       <input type="hidden" name="id" value={job.id} />
-                      <button className={buttonClass.small} title={dict.manageJob.completeNote}>
+                      <button aria-describedby={`job-${job.id}`} className={buttonClass.small} title={dict.manageJob.completeNote}>
                         {dict.manageJob.complete}
                       </button>
                     </ActionForm>
