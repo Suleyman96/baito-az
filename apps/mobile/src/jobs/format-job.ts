@@ -57,7 +57,7 @@ export const formatDuration = ({ durationHours }: JobCard, strings: Strings): st
   durationHours === null ? null : fill(strings.format.hours, { count: durationHours });
 
 /** "09:00–14:00" */
-export function formatHours({ workStart, durationHours }: JobCard): string | null {
+export function formatHours({ workStart, durationHours }: Pick<JobCard, "workStart" | "durationHours">): string | null {
   if (!workStart) return null;
   const start = toAzerbaijan(workStart);
   const time = (date: Date) => `${twoDigits(date.getUTCHours())}:${twoDigits(date.getUTCMinutes())}`;

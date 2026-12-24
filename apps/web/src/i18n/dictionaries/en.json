@@ -824,6 +824,7 @@
     "workAddress": "Address: {address}",
     "hired": "You got the job.",
     "workPlace": "Place: {place}",
+    "employerWillContact": "The employer will contact you.",
     "seekerStatus": {
       "NEW": "Sent",
       "REVIEWED": "Reviewed",

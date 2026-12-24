@@ -1,17 +1,17 @@
-import { ArrowLeft, Check, Phone } from "lucide-react";
+import { ArrowLeft, Check } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cache, Suspense, type ReactNode } from "react";
 import { ApplyPanel } from "@/components/ApplyPanel";
 import { Avatar } from "@/components/Avatar";
 import { CategoryIcon, categoryTint } from "@/components/CategoryIcon";
+import { JobContact } from "@/components/JobContact";
 import { JobGallery } from "@/components/JobGallery";
 import { JobPay } from "@/components/JobPay";
 import { CompanyLocation } from "@/components/maps/CompanyLocation";
 import { Report } from "@/components/Report";
 import { RatingSummary } from "@/components/reviews/RatingSummary";
 import { getSaved, SaveJob } from "@/components/SaveJob";
-import { SocialIcon } from "@/components/SocialIcons";
 import { StickyApply } from "@/components/StickyApply";
 import { WithdrawApplication } from "@/components/WithdrawApplication";
 import { buttonClass, cardClass, cardPadding, EmptyState, linkClass, noticeClass, titleLinkClass } from "@/components/ui";
@@ -203,42 +203,12 @@ async function JobDetail({ lang, dict, params }: { lang: Locale; dict: Dictionar
           </Suspense>
           {job.contact.method !== "SITE_ONLY" && (
             <div className={`border-line ${user ? "border-t pt-3" : "lg:border-t lg:pt-3"}`}>
-              <Contact contact={job.contact} dict={dict} />
+              <JobContact contact={job.contact} dict={dict} />
             </div>
           )}
         </aside>
       </div>
     </article>
-  );
-}
-
-/** The number to call, or a button that opens a WhatsApp chat. */
-function Contact({ contact, dict }: { contact: Exclude<Job["contact"], { method: "SITE_ONLY" }>; dict: Dictionary }) {
-  if (contact.method === "WHATSAPP") {
-    const network = dict.social.names.whatsapp;
-    return (
-      <a
-        href={contact.url}
-        // As in SocialLinksList: a new tab that learns nothing about this page
-        target="_blank"
-        rel="noopener noreferrer nofollow"
-        referrerPolicy="no-referrer"
-        aria-label={t(dict.social.open, { network, name: contact.phone })}
-        className={`${buttonClass.secondary} w-full`}
-      >
-        <SocialIcon kind="whatsapp" className="size-4.5 shrink-0" />
-        {network}: {contact.phone}
-      </a>
-    );
-  }
-  return (
-    <>
-      <p className="text-small text-muted">{dict.job.phone}</p>
-      <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className={linkClass}>
-        <Phone className="size-4.5" aria-hidden />
-        {contact.phone}
-      </a>
-    </>
   );
 }
 

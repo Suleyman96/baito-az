@@ -824,6 +824,7 @@
     "workAddress": "Ünvan: {address}",
     "hired": "Sizi işə qəbul ediblər.",
     "workPlace": "Yer: {place}",
+    "employerWillContact": "İşəgötürən sizinlə əlaqə saxlayacaq.",
     "seekerStatus": {
       "NEW": "Göndərildi",
       "REVIEWED": "Baxılıb",

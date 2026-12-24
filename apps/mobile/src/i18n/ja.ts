@@ -109,6 +109,8 @@ export const ja: Strings = {
     emptyTitle: "まだ応募はありません",
     emptyText: "送った応募とその状況がここに表示されます。",
     sentOn: "送信日：{date}",
+    hired: "採用されました。",
+    employerWillContact: "雇用主から連絡があります。",
     openJob: "求人を見る",
     jobCompleted: "仕事完了",
     withdraw: "応募を取り下げる",
