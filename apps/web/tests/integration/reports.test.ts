@@ -8,7 +8,7 @@ import { db } from "@/lib/db";
 import { handleReport as handleAction, sendReport } from "@/lib/report-actions";
 import { softDeleteUser } from "@/server/services/account-deletion";
 import { LIMITS } from "@/server/services/rate-limit";
-import { handleReport, listReports } from "@/server/services/reports";
+import { deleteOldReports, handleReport, listReports } from "@/server/services/reports";
 import { callApi, tokenOf } from "./api";
 import { createAdmin, createApplication, createEmployer, createJob, createSeeker } from "./data";
 import { actAs, form, redirectOf } from "./request";
@@ -167,6 +167,19 @@ describe("handling reports", () => {
     await handleAction(form({ id, decision: "RESOLVED" }));
     expect(await adminSees(employer)).toEqual([]);
     expect(await adminSees(employer, true)).toMatchObject([{ status: "DISMISSED", handledAt: expect.any(Date) }]);
+  });
+
+  it("deletes reports 12 months after they were handled, and never open ones", async () => {
+    const [reporter, employer] = [await createSeeker(), await createEmployer()];
+    const add = async (data: { status: "OPEN" | "RESOLVED" | "DISMISSED"; handledAt?: Date; createdAt?: Date }) =>
+      (await db.report.create({ data: { reporterId: reporter.id, targetType: "JOB", jobId: (await createJob(employer)).id, reason: "SCAM", ...data } })).id;
+    const now = new Date("2026-12-24T12:00:00Z");
+    const [justOver, justUnder] = [new Date("2025-12-24T11:59:00Z"), new Date("2025-12-24T12:01:00Z")];
+    await add({ status: "RESOLVED", handledAt: justOver });
+    await add({ status: "DISMISSED", handledAt: justOver });
+    const kept = [await add({ status: "RESOLVED", handledAt: justUnder }), await add({ status: "OPEN", createdAt: new Date("2024-01-01T00:00:00Z") })];
+    await deleteOldReports(now);
+    expect((await reportsBy(reporter)).map((row) => row.id).sort()).toEqual(kept.sort());
   });
 
   it("an employer reports the answer to their offer", async () => {
