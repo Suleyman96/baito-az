@@ -20,6 +20,13 @@ enum EmploymentType {
   ONE_DAY
 }
 
+/// How applicants reach the employer of a job. SITE_ONLY: only by applying; no number is shown
+enum ContactMethod {
+  PHONE
+  WHATSAPP
+  SITE_ONLY
+}
+
 /// What the salary amount is for
 enum PayPeriod {
   MONTH
@@ -288,7 +295,10 @@ model Job {
   workStart      DateTime?
   durationHours  Int?
   workersNeeded  Int?
-  /// Phone shown on the job; falls back to the company phone
+  /// How applicants reach the employer besides applying on the site, which always works
+  contactMethod  ContactMethod  @default(PHONE)
+  /// Number for PHONE and WHATSAPP; for PHONE the company's when empty. Always empty for SITE_ONLY (a CHECK
+  /// constraint in the migration). What the public sees: src/server/services/job-contact.ts
   contactPhone   String?
   /// New posts wait for admin approval
   status         JobStatus      @default(PENDING)

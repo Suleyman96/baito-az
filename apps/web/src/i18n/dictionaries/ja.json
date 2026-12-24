@@ -302,6 +302,17 @@
     "payMonth": "月給",
     "payDay": "日給",
     "payHour": "時給",
+    "contactMethod": "応募者からの連絡方法",
+    "contactMethods": {
+      "PHONE": "電話",
+      "WHATSAPP": "WhatsApp",
+      "SITE_ONLY": "サイトからの応募のみ"
+    },
+    "contactMethodHints": {
+      "PHONE": "応募者が電話できます",
+      "WHATSAPP": "WhatsAppで使っている番号を入力してください",
+      "SITE_ONLY": "電話番号は求人に表示されません"
+    },
     "contactPhone": "連絡先電話番号",
     "contactPhoneHint": "この番号が求人に表示されます。",
     "submit": "審査に送る",
@@ -411,6 +422,7 @@
     "empty": "審査待ちの求人はありません。",
     "approve": "承認",
     "reject": "却下",
+    "contactOnJob": "求人の連絡方法",
     "postedBy": "掲載者",
     "nav": {
       "overview": "概要",

@@ -23,7 +23,7 @@ export type JobFormState = {
 } | undefined;
 
 const FIELDS = [
-  "employmentType", "title", "description", "requirements", "categoryId", "district", "locationId", "contactPhone",
+  "employmentType", "title", "description", "requirements", "categoryId", "district", "locationId", "contactMethod", "contactPhone",
   "salaryMin", "salaryMax", "salaryPeriod", "workDate", "startTime", "durationHours", "workersNeeded", "payAmount", "payPeriod", "endDate",
   "workplace", "latitude", "longitude",
 ];

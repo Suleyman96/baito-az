@@ -17,6 +17,10 @@ export const EXPECTED_PAY_PERIODS = ["MONTH", "DAY", "HOUR"] as const satisfies 
 export const JOB_STATUSES = ["PENDING", "ACTIVE", "CLOSED", "REJECTED", "COMPLETED", "ARCHIVED"] as const;
 export type JobStatus = (typeof JOB_STATUSES)[number];
 
+/** How to reach an employer besides applying, which always works. SITE_ONLY: not at all */
+export const CONTACT_METHODS = ["PHONE", "WHATSAPP", "SITE_ONLY"] as const;
+export type ContactMethod = (typeof CONTACT_METHODS)[number];
+
 /** WITHDRAWN is set by the job seeker, the others by the employer */
 export const APPLICATION_STATUSES = ["NEW", "REVIEWED", "ACCEPTED", "REJECTED", "WITHDRAWN"] as const;
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];

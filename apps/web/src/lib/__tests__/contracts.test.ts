@@ -16,6 +16,7 @@ import * as profile from "@/lib/worker-profile";
 const shared: Record<string, readonly string[]> = {
   Role: contract.ROLES,
   EmploymentType: contract.EMPLOYMENT_TYPES,
+  ContactMethod: contract.CONTACT_METHODS,
   PayPeriod: contract.PAY_PERIODS,
   JobStatus: contract.JOB_STATUSES,
   ApplicationStatus: contract.APPLICATION_STATUSES,

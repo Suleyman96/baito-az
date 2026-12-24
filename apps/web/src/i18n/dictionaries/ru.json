@@ -302,6 +302,17 @@
     "payMonth": "В месяц",
     "payDay": "В день",
     "payHour": "В час",
+    "contactMethod": "Как кандидатам связаться с вами?",
+    "contactMethods": {
+      "PHONE": "Телефон",
+      "WHATSAPP": "WhatsApp",
+      "SITE_ONLY": "Только отклики через сайт"
+    },
+    "contactMethodHints": {
+      "PHONE": "Кандидаты смогут вам позвонить",
+      "WHATSAPP": "Укажите номер, на котором есть WhatsApp",
+      "SITE_ONLY": "Ваш номер не будет виден в объявлении"
+    },
     "contactPhone": "Контактный телефон",
     "contactPhoneHint": "Этот номер будет указан в объявлении.",
     "submit": "Отправить на проверку",
@@ -411,6 +422,7 @@
     "empty": "Нет объявлений на проверку.",
     "approve": "Одобрить",
     "reject": "Отклонить",
+    "contactOnJob": "Контакт в объявлении",
     "postedBy": "Автор",
     "nav": {
       "overview": "Обзор",

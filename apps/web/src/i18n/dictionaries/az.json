@@ -302,6 +302,17 @@
     "payMonth": "Aylıq",
     "payDay": "Gündəlik",
     "payHour": "Saatlıq",
+    "contactMethod": "Namizədlər sizinlə necə əlaqə saxlasın?",
+    "contactMethods": {
+      "PHONE": "Telefon",
+      "WHATSAPP": "WhatsApp",
+      "SITE_ONLY": "Yalnız saytdan müraciət"
+    },
+    "contactMethodHints": {
+      "PHONE": "Namizədlər sizə zəng edə bilər",
+      "WHATSAPP": "WhatsApp olan nömrə yazın",
+      "SITE_ONLY": "Nömrəniz elanda görünməyəcək"
+    },
     "contactPhone": "Əlaqə telefonu",
     "contactPhoneHint": "Elanda bu nömrə göstəriləcək.",
     "submit": "Yoxlamaya göndər",
@@ -411,6 +422,7 @@
     "empty": "Yoxlanılacaq elan yoxdur.",
     "approve": "Təsdiqlə",
     "reject": "Rədd et",
+    "contactOnJob": "Elanda əlaqə",
     "postedBy": "Elan verən",
     "nav": {
       "overview": "Ümumi baxış",

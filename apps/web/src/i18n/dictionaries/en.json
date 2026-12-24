@@ -302,6 +302,17 @@
     "payMonth": "Monthly",
     "payDay": "Daily",
     "payHour": "Per hour",
+    "contactMethod": "How should applicants reach you?",
+    "contactMethods": {
+      "PHONE": "Phone",
+      "WHATSAPP": "WhatsApp",
+      "SITE_ONLY": "Only applications through the site"
+    },
+    "contactMethodHints": {
+      "PHONE": "Applicants can call you",
+      "WHATSAPP": "Use a number that has WhatsApp",
+      "SITE_ONLY": "Your number is not shown on the job"
+    },
     "contactPhone": "Contact phone",
     "contactPhoneHint": "This number is shown on the job.",
     "submit": "Send for review",
@@ -411,6 +422,7 @@
     "empty": "No jobs waiting for review.",
     "approve": "Approve",
     "reject": "Reject",
+    "contactOnJob": "Contact on the job",
     "postedBy": "Posted by",
     "nav": {
       "overview": "Overview",
