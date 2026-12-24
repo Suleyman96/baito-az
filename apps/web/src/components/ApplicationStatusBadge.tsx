@@ -1,12 +1,8 @@
 import type { ApplicationStatusValue } from "@/lib/applications";
+import { Badge, type BadgeTone } from "./ui";
 
-const STYLE: Record<ApplicationStatusValue, string> = {
-  NEW: "bg-info-soft text-info",
-  REVIEWED: "bg-surface-2 text-muted",
-  ACCEPTED: "bg-success-soft text-success",
-  REJECTED: "bg-error-soft text-error",
-};
+const TONE: Record<ApplicationStatusValue, BadgeTone> = { NEW: "info", REVIEWED: "neutral", ACCEPTED: "success", REJECTED: "error", WITHDRAWN: "neutral" };
 
 export function ApplicationStatusBadge({ status, label }: { status: ApplicationStatusValue; label: string }) {
-  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STYLE[status]}`}>{label}</span>;
+  return <Badge result tone={TONE[status]}>{label}</Badge>;
 }

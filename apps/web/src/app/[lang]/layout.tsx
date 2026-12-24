@@ -1,25 +1,28 @@
 import type { Metadata } from "next";
-import { Montserrat, Noto_Sans } from "next/font/google";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Announcer } from "@/components/Announcer";
 import { EmailReminder } from "@/components/auth/EmailReminder";
 import { ErrorTextsProvider } from "@/components/errors/ErrorTexts";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { MainNav, NavList, type NavItem } from "@/components/MainNav";
 import { Logo } from "@/components/Logo";
+import { EARLY_FORMS_SCRIPT } from "@/components/forms/early-forms";
 import { MobileMenu } from "@/components/MobileMenu";
+import { Notice } from "@/components/Notice";
+import { PageStart } from "@/components/PageStart";
 import { SiteFooter } from "@/components/SiteFooter";
+import { TabBar } from "@/components/TabBar";
 import { THEME_SCRIPT, ThemeToggle } from "@/components/ThemeToggle";
+import { containerClass } from "@/components/ui";
 import { UserMenu } from "@/components/UserMenu";
 import { site } from "@/config/site";
-import { hasLocale, locales } from "@/i18n/config";
-import { getDictionary } from "@/i18n/dictionaries";
+import { fontVariables } from "@/fonts";
+import { hasLocale, locales, type Locale } from "@/i18n/config";
+import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
+import { getCurrentUser } from "@/lib/auth/session";
 import "./globals.css";
-
-// latin-ext covers Azerbaijani letters (ə, ğ, ş); Japanese uses the system's Japanese font
-const display = Montserrat({ subsets: ["latin", "latin-ext", "cyrillic"], weight: ["600", "700", "800"], variable: "--font-display" });
-const body = Noto_Sans({ subsets: ["latin", "latin-ext", "cyrillic"], variable: "--font-body" });
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -40,49 +43,58 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   if (!hasLocale(lang)) notFound();
   const dict = getDictionary(lang);
   const sections: NavItem[] = [
-    { href: `/${lang}/about`, label: dict.nav.about },
     { href: `/${lang}/jobs`, label: dict.nav.jobs },
     { href: `/${lang}/workers`, label: dict.nav.workers },
     { href: `/${lang}/companies`, label: dict.nav.companies },
+  ];
+  // The phone menu has room for every section; on wide screens the other two are in the footer
+  const allSections: NavItem[] = [
+    ...sections,
     { href: `/${lang}/categories`, label: dict.nav.categories },
+    { href: `/${lang}/about`, label: dict.nav.about },
   ];
   // The highlighted item depends on the URL, known only at request time; the fallback is the same links unhighlighted
-  const nav = (layout: "row" | "column") => (
-    <Suspense fallback={<NavList items={sections} label={dict.nav.main} layout={layout} />}>
-      <MainNav items={sections} label={dict.nav.main} layout={layout} />
+  const nav = (items: NavItem[], layout: "row" | "column") => (
+    <Suspense fallback={<NavList items={items} label={dict.nav.main} layout={layout} />}>
+      <MainNav items={items} label={dict.nav.main} layout={layout} />
     </Suspense>
   );
 
   return (
     // The inline script sets data-theme on <html> before React hydrates, hence suppressHydrationWarning
-    <html lang={lang} className={`h-full antialiased ${display.variable} ${body.variable}`} suppressHydrationWarning>
+    <html lang={lang} className={`h-full antialiased ${fontVariables}`} suppressHydrationWarning>
       <head>
         {/* Applies the saved theme before the first paint, so the page does not flash */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: EARLY_FORMS_SCRIPT }} />
       </head>
-      {/* overflow-x-clip: the home page hero spans the full window width */}
-      <body className="flex min-h-full flex-col overflow-x-clip">
-        <header className="sticky top-0 z-30 border-b border-line bg-background/90 backdrop-blur">
-          {/* A bit wider than the page on large screens: it holds 5 section links and the account menu side by side */}
-          <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 xl:max-w-7xl">
+      <body className="flex min-h-full flex-col">
+        <a
+          href="#main"
+          className="fixed left-5 top-3 z-40 -translate-y-24 rounded-control bg-token-action-strong px-5 py-3 font-bold text-token-on-action-strong focus:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          {dict.nav.skip}
+        </a>
+        <header className="short:static sticky top-0 z-30 bg-background/95 backdrop-blur">
+          <div className={`${containerClass} relative flex h-17 items-center justify-between gap-1 sm:gap-3 lg:h-19`}>
             <div className="flex items-center gap-4 xl:gap-6">
-              <Link href={`/${lang}`} aria-label={site.name} className="rounded-xl">
+              <Link href={`/${lang}`} aria-label={site.name} className="flex min-h-11 items-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
                 <Logo />
               </Link>
-              <div className="hidden xl:block">{nav("row")}</div>
+              <div className="hidden lg:block">{nav(sections, "row")}</div>
             </div>
-            <div className="flex items-center gap-3">
-              <div className="hidden xl:flex">
-                <Suspense>
-                  <UserMenu lang={lang} dict={dict} layout="row" />
-                </Suspense>
-              </div>
+            <div className="flex items-center gap-1 sm:gap-2">
               <ThemeToggle label={dict.nav.theme} />
               <Suspense>
                 <LanguageSwitcher current={lang} label={dict.nav.language} />
               </Suspense>
+              <div className="hidden lg:flex">
+                <Suspense>
+                  <UserMenu lang={lang} dict={dict} layout="row" />
+                </Suspense>
+              </div>
               <MobileMenu label={dict.nav.menu}>
-                {nav("column")}
+                {nav(allSections, "column")}
                 <hr className="my-3 border-line" />
                 <Suspense>
                   <UserMenu lang={lang} dict={dict} layout="column" />
@@ -91,7 +103,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
             </div>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
+        {/* Focusable for the link above */}
+        <main id="main" tabIndex={-1} className={`${containerClass} flex-1 py-6 focus:outline-none`}>
           <Suspense>
             <EmailReminder lang={lang} t={dict.account} />
           </Suspense>
@@ -100,7 +113,23 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           </ErrorTextsProvider>
         </main>
         <SiteFooter lang={lang} dict={dict} />
+        <Announcer />
+        <Suspense>
+          <PageStart />
+        </Suspense>
+        <Notice closeLabel={dict.offers.close} />
+        <Suspense>
+          <SeekerTabBar lang={lang} dict={dict} />
+        </Suspense>
       </body>
     </html>
   );
+}
+
+/** The phone tab bar is for people looking for work: visitors and job seekers. Employers and admins use the menu. */
+async function SeekerTabBar({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+  const user = await getCurrentUser();
+  if (user && user.role !== "SEEKER") return null;
+  const { tabs, tabDiscover, tabMap, tabSaved, tabApplications, tabProfile } = dict.nav;
+  return <TabBar lang={lang} label={tabs} labels={{ discover: tabDiscover, map: tabMap, saved: tabSaved, applications: tabApplications, profile: tabProfile }} />;
 }

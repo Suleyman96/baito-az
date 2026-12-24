@@ -1,0 +1,20 @@
+import type { ApplicationStatus } from "@/generated/prisma/enums";
+
+/**
+ * Notification.sendKey: names the event, so the same event never notifies twice.
+ * The new_data_model migration writes the first key in SQL; keep the two in step.
+ */
+export const notificationKey = {
+  newApplication: (applicationId: string) => `NEW_APPLICATION:${applicationId}`,
+  /** Applying again deletes the notifications of the application, so the next withdrawal has its own */
+  applicationWithdrawn: (applicationId: string) => `APPLICATION_WITHDRAWN:${applicationId}`,
+  /**
+   * One message per answer: "accepted" after "reviewed" is news, "accepted" again is not. A new answer deletes the
+   * notification of the one before, so going back to it is news again
+   */
+  applicationStatus: (applicationId: string, status: ApplicationStatus) => `APPLICATION_STATUS:${applicationId}:${status}`,
+  newOffer: (offerId: string) => `NEW_OFFER:${offerId}`,
+  /** A reactivated job can be archived again, so not the job's own id */
+  jobArchived: (archiveNoticeId: string) => `JOB_ARCHIVED:${archiveNoticeId}`,
+  offerReply: (offerId: string) => `OFFER_REPLY:${offerId}`,
+};

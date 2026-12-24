@@ -1,15 +1,12 @@
 import "server-only";
 import { connection } from "next/server";
-import { matchingSlugs, professionsInGroup } from "@/config/professions";
 import type { Prisma } from "@/generated/prisma/client";
-import { bakuMidnight } from "@/lib/format";
 import { db } from "@/lib/db";
 import { socialSelect } from "@/lib/social-links";
 import type { WorkerFilters } from "@/lib/worker-filters";
+import { rankWorkers } from "@/server/services/worker-search";
 
 export const DIRECTORY_PAGE_SIZE = 12;
-// A rural directory stays small; sorting by rating is done in memory over at most this many matches
-const MAX_MATCHES = 500;
 
 /**
  * Everything a public profile may show. Deliberately no email, phone or password fields:
@@ -26,6 +23,7 @@ const publicProfile = {
   workHistory: true,
   certificates: true,
   district: true,
+  locationId: true,
   location: { select: { name: true } },
   preferredDistricts: true,
   maxCommuteKm: true,
@@ -34,6 +32,7 @@ const publicProfile = {
   availableFrom: true,
   availableWeekdays: true,
   availableWeekends: true,
+  availableDays: true,
   expectedPay: true,
   expectedPayPeriod: true,
   workplace: true,
@@ -42,9 +41,6 @@ const publicProfile = {
   portfolio: { select: { id: true }, orderBy: { position: "asc" } },
   user: { select: { id: true, name: true, avatarId: true, createdAt: true } },
 } as const satisfies Prisma.WorkerProfileSelect;
-
-/** Who can appear in the directory: visible profiles of job seekers who are not blocked. */
-const listed: Prisma.WorkerProfileWhereInput = { visible: true, user: { role: "SEEKER", blockedAt: null, deletedAt: null } };
 
 /** Ratings and completed jobs for several users at once. */
 async function trustFor(userIds: string[]) {
@@ -57,55 +53,37 @@ async function trustFor(userIds: string[]) {
   return (id: string) => ({ rating: rating.get(id) ?? { average: null, count: 0 }, completedJobs: done.get(id) ?? 0 });
 }
 
+/** Rating and completed jobs of one job seeker, also when their profile is hidden. */
+export const getTrust = async (userId: string) => (await trustFor([userId]))(userId);
+
+/** The public profiles of these job seekers, in this order. One that was hidden a moment ago is left out. */
+export async function getDirectoryProfiles(userIds: string[]) {
+  const [profiles, trust] = await Promise.all([
+    db.workerProfile.findMany({ where: { userId: { in: userIds }, visible: true }, select: publicProfile }),
+    trustFor(userIds),
+  ]);
+  const byUser = new Map(profiles.map((profile) => [profile.user.id, { ...profile, ...trust(profile.user.id) }]));
+  return userIds.flatMap((id) => byUser.get(id) ?? []);
+}
+
+/** The website's directory, by page number. The API's list (services/workers.ts) finds the same people. */
 export async function searchWorkers(filters: WorkerFilters) {
   // Availability "now" depends on today's date, so this always runs per request
   await connection();
-  const q = filters.q;
-  const matched = q ? matchingSlugs(q) : null;
-  const and: Prisma.WorkerProfileWhereInput[] = [listed];
-  if (q && matched) {
-    and.push({
-      OR: [
-        { user: { name: { contains: q, mode: "insensitive" } } },
-        { primaryProfession: { in: matched.professions } },
-        { additionalProfessions: { hasSome: matched.professions } },
-        { skills: { hasSome: matched.skills } },
-      ],
-    });
-  }
-  if (filters.profession) and.push({ OR: [{ primaryProfession: filters.profession }, { additionalProfessions: { has: filters.profession } }] });
-  else if (filters.group) {
-    const inGroup = professionsInGroup(filters.group);
-    and.push({ OR: [{ primaryProfession: { in: inGroup } }, { additionalProfessions: { hasSome: inGroup } }] });
-  }
-  if (filters.district) and.push({ OR: [{ district: filters.district }, { preferredDistricts: { has: filters.district } }] });
-  if (filters.type) and.push({ workTypes: { has: filters.type } });
-  if (filters.exp) and.push({ experienceYears: { gte: filters.exp } });
-  if (filters.payMax) and.push({ OR: [{ expectedPay: null }, { expectedPayPeriod: filters.pay, expectedPay: { lte: filters.payMax } }] });
-  if (filters.avail === "weekdays") and.push({ availableWeekdays: true });
-  if (filters.avail === "weekends") and.push({ availableWeekends: true });
-  if (filters.avail === "now") and.push({ OR: [{ availableFrom: null }, { availableFrom: { lt: bakuMidnight(new Date(), 1) } }] });
-
-  const profiles = await db.workerProfile.findMany({ where: { AND: and }, orderBy: { updatedAt: "desc" }, take: MAX_MATCHES, select: publicProfile });
-  const trust = await trustFor(profiles.map((p) => p.user.id));
-  const withTrust = profiles.map((p) => ({ ...p, ...trust(p.user.id) }));
-
-  if (filters.sort === "rating") {
-    withTrust.sort((a, b) => (b.rating.average ?? 0) - (a.rating.average ?? 0) || b.rating.count - a.rating.count);
-  } else if (q) {
-    // Relevance: a name or main-profession match before matches in extra professions or skills
-    const needle = q.toLocaleLowerCase();
-    const score = (p: (typeof withTrust)[number]) =>
-      (p.user.name.toLocaleLowerCase().includes(needle) ? 2 : 0) + (matched!.professions.includes(p.primaryProfession) ? 2 : 0);
-    withTrust.sort((a, b) => score(b) - score(a));
-  }
-
-  const total = withTrust.length;
-  const start = (filters.page - 1) * DIRECTORY_PAGE_SIZE;
+  const { group, district, type, exp, avail, page, ...rest } = filters;
+  const found = await rankWorkers({
+    ...rest,
+    professionGroup: group,
+    districts: district && [district],
+    types: type && [type],
+    minExperience: exp,
+    availability: avail,
+  });
+  const start = (page - 1) * DIRECTORY_PAGE_SIZE;
   return {
-    workers: withTrust.slice(start, start + DIRECTORY_PAGE_SIZE),
-    total,
-    pageCount: Math.max(1, Math.ceil(total / DIRECTORY_PAGE_SIZE)),
+    workers: await getDirectoryProfiles(found.slice(start, start + DIRECTORY_PAGE_SIZE).map(({ userId }) => userId)),
+    total: found.length,
+    pageCount: Math.max(1, Math.ceil(found.length / DIRECTORY_PAGE_SIZE)),
   };
 }
 

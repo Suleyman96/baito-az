@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { Field, inputClass } from "@/components/ui";
+import { useState } from "react";
+import { buttonClass, Field, inputClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { reactivateJob } from "@/lib/job-actions";
+import { useFormAction } from "./forms/useFormAction";
 import { useLiveValidation } from "./forms/useLiveValidation";
 
 /**
@@ -29,7 +30,7 @@ export function ReactivateJob({
   dict: Dictionary;
   buttonClassName: string;
 }) {
-  const [state, action, pending] = useActionState(reactivateJob, undefined);
+  const [state, action, pending] = useFormAction(reactivateJob);
   // The end date cannot be before the work date, so the date picker starts there (checked on the server too)
   const [workDate, setWorkDate] = useState<string>();
   const live = useLiveValidation(state, dict.validation.required);
@@ -61,8 +62,8 @@ export function ReactivateJob({
   return (
     // Open again after a failed try, so the errors are visible
     <details open={!!state} className="w-full">
-      <summary className={`${buttonClassName} inline-block cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>{t.reactivate}</summary>
-      <form action={action} className="mt-3 space-y-3 rounded-xl border border-line p-3" {...live.formProps}>
+      <summary className={`${buttonClassName} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>{t.reactivate}</summary>
+      <form action={action} className="mt-3 space-y-4 rounded-control bg-token-surface-subtle p-4" {...live.formProps}>
         {hidden}
         <p className="text-sm text-muted">{t.reactivateOneDayNote}</p>
         <div className="grid gap-3 sm:grid-cols-3">
@@ -95,8 +96,8 @@ export function ReactivateJob({
             />
           </Field>
         </div>
-        <p className="text-xs text-muted">{dict.postJob.endDateNote}</p>
-        <button disabled={pending} className={buttonClassName}>
+        <p className="text-small text-muted">{dict.postJob.endDateNote}</p>
+        <button disabled={pending} className={buttonClass.primary}>
           {t.reactivateSubmit}
         </button>
       </form>

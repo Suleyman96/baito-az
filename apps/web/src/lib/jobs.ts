@@ -4,6 +4,11 @@ import { db } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { DISTRICT_SLUGS } from "@/config/site";
 import type { JobFilters } from "@/lib/filters";
+import { getVisibleAddress } from "@/server/services/company-address";
+import { NEWEST_FIRST, searchConditions, visible } from "@/server/services/job-search";
+import type { Viewer } from "@/server/services/result";
+
+export { visible };
 
 export const PAGE_SIZE = 10;
 
@@ -15,69 +20,35 @@ export const cardInclude = {
   images: { select: { id: true }, orderBy: { position: "asc" }, take: 1 },
 } as const satisfies Prisma.JobInclude;
 
-/**
- * Publicly listed and open to applications: approved, posted by a user who is not blocked, and within its
- * listing period (src/lib/job-expiry.ts). The period is checked here, so a job leaves the site the moment
- * it ends, whenever the archive run (src/lib/job-archive.ts) gets to it.
- */
-export function visible(now: Date): Prisma.JobWhereInput {
-  return {
-    status: "ACTIVE",
-    expiresAt: { gt: now },
-    company: { owner: { blockedAt: null, deletedAt: null } },
-  };
-}
-
-/**
- * Jobs whose pay range overlaps [min, max]. A job states a range (salaryMin–salaryMax) or one bound;
- * jobs with no amount ("negotiable") never match an amount filter.
- */
-export function payOverlaps(min?: number, max?: number): Prisma.JobWhereInput[] {
-  const where: Prisma.JobWhereInput[] = [];
-  if (min) where.push({ OR: [{ salaryMax: { gte: min } }, { salaryMax: null, salaryMin: { gte: min } }] });
-  if (max) where.push({ OR: [{ salaryMin: { lte: max } }, { salaryMin: null, salaryMax: { lte: max } }] });
-  return where;
-}
-
+/** The website's list, by page number. The API's list (services/jobs.ts) has the same conditions and order. */
 export async function searchJobs(filters: JobFilters, { excludeOneDay = false } = {}) {
   await connection();
-  const where: Prisma.JobWhereInput = {
-    AND: [
-      visible(new Date()),
-      ...payOverlaps(filters.payMin, filters.payMax),
-      ...(excludeOneDay ? [{ employmentType: { not: "ONE_DAY" as const } }] : []),
-    ],
-    payPeriod: filters.pay,
-    employmentType: filters.type,
-    location: { id: filters.location, district: filters.district ? { slug: filters.district } : undefined },
-    category: filters.category ? { slug: filters.category } : undefined,
-    OR: filters.q
-      ? [
-          { title: { contains: filters.q, mode: "insensitive" } },
-          { description: { contains: filters.q, mode: "insensitive" } },
-          { company: { name: { contains: filters.q, mode: "insensitive" } } },
-        ]
-      : undefined,
-  };
+  const { type, category, district, location, page, ...rest } = filters;
+  const where = searchConditions(
+    {
+      ...rest,
+      types: type && [type],
+      categories: category !== undefined ? [category] : undefined,
+      districts: district && [district],
+      locationId: location,
+      excludeOneDay,
+    },
+    new Date(),
+  );
 
   const [jobs, total] = await Promise.all([
-    db.job.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-      skip: (filters.page - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
-      include: cardInclude,
-    }),
+    db.job.findMany({ where, orderBy: NEWEST_FIRST, skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE, include: cardInclude }),
     db.job.count({ where }),
   ]);
 
   return { jobs, total, pageCount: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
 }
 
-export async function getActiveJob(id: string) {
+/** A listed job for its page. `viewer` decides whether a private person's address is in it; without one it is not. */
+export async function getActiveJob(id: string, viewer: Pick<Viewer, "id" | "role"> | null = null) {
   // Whether a job is still listed depends on the current time, so this runs per request
   await connection();
-  return db.job.findFirst({
+  const job = await db.job.findFirst({
     where: { id, ...visible(new Date()) },
     include: {
       company: { include: { owner: { select: { avatarId: true } } } },
@@ -86,6 +57,7 @@ export async function getActiveJob(id: string) {
       images: { select: { id: true }, orderBy: { position: "asc" } },
     },
   });
+  return job && { ...job, company: { ...job.company, address: await getVisibleAddress(viewer, job.company, id) } };
 }
 
 export function getFilterOptions() {
@@ -94,7 +66,7 @@ export function getFilterOptions() {
     // Every city and district, in Azerbaijani alphabetical order. Their places are loaded per district
     // (getDistrictPlaces / the locations API), not all ~4,600 at once
     db.district
-      .findMany({ select: { id: true, slug: true } })
+      .findMany({ select: { id: true, slug: true, latitude: true, longitude: true } })
       .then((ds) => ds.filter((d) => DISTRICT_SLUGS.includes(d.slug)).sort((a, b) => DISTRICT_SLUGS.indexOf(a.slug) - DISTRICT_SLUGS.indexOf(b.slug))),
   ]);
 }
@@ -105,12 +77,19 @@ export function getFilterOptions() {
  * (one already chosen on a job or profile, so editing it keeps working).
  */
 export function getDistrictPlaces(slug: string, includeId?: number) {
-  return db.location.findMany({
+  return db.location.findMany({ ...placesOf(slug, includeId), select: { id: true, name: true } });
+}
+
+/** The same places with their points, where the map of the job form starts. */
+export function getDistrictPlacesOnMap(slug: string, includeId?: number) {
+  return db.location.findMany({ ...placesOf(slug, includeId), select: { id: true, name: true, latitude: true, longitude: true } });
+}
+
+const placesOf = (slug: string, includeId?: number) =>
+  ({
     where: { district: { slug }, OR: [{ code: { not: null } }, ...(includeId ? [{ id: includeId }] : [])] },
     orderBy: [{ position: "asc" }, { name: "asc" }],
-    select: { id: true, name: true },
-  });
-}
+  }) satisfies Prisma.LocationFindManyArgs;
 
 /** All jobs of one employer, any status, for their "My jobs" page. */
 export function getJobsByOwner(userId: string) {
@@ -133,7 +112,7 @@ export function getJobsByOwner(userId: string) {
 export function getOwnedJob(userId: string, id: string) {
   return db.job.findFirst({
     where: { id, company: { ownerId: userId } },
-    include: { location: { include: { district: true } }, images: { select: { id: true }, orderBy: { position: "asc" } } },
+    include: { location: { include: { district: true } }, company: { select: { nameKey: true } }, images: { select: { id: true }, orderBy: { position: "asc" } } },
   });
 }
 
@@ -150,15 +129,4 @@ export async function getUpcomingOneDayJobs(limit = 4) {
     take: limit,
     include: cardInclude,
   });
-}
-
-/** Numbers for the hero line: listed jobs, and one-day jobs in the coming week. */
-export async function getHomeStats() {
-  await connection();
-  const now = new Date();
-  const [active, oneDayThisWeek] = await Promise.all([
-    db.job.count({ where: visible(now) }),
-    db.job.count({ where: { ...visible(now), employmentType: "ONE_DAY", workStart: { gt: now, lt: new Date(now.getTime() + WEEK) } } }),
-  ]);
-  return { active, oneDayThisWeek };
 }

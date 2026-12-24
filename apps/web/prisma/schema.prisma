@@ -46,6 +46,18 @@ enum ApplicationStatus {
   REVIEWED
   ACCEPTED
   REJECTED
+  /// Set by the job seeker. The row is kept, without its CV, and used again if they apply again
+  WITHDRAWN
+}
+
+/// Where a job's map point comes from (picked by src/lib/geo.ts)
+enum GeoSource {
+  /// The employer placed the pin for this job
+  PIN
+  /// The company's own point, after the employer confirmed the work is there
+  COMPANY
+  /// The centre of the job's village or town, or of its district
+  PLACE
 }
 
 /// Signs in with email or phone, so at least one of them is set (checked in the app)
@@ -84,6 +96,13 @@ model User {
   reviewsWritten  Review[]   @relation("ReviewAuthor")
   reviewsReceived Review[]   @relation("ReviewSubject")
   notifications Notification[]
+  /// Phones that receive this user's push messages
+  pushTokens   DevicePushToken[]
+  savedJobs    SavedJob[]
+  /// Files sent to storage and not used yet
+  uploads      Upload[]
+  reportsMade     Report[]   @relation("ReportAuthor")
+  reportsReceived Report[]   @relation("ReportedUser")
   /// Password reset links for this account (src/lib/auth/password-reset.ts), and those this admin made for others
   passwordResets PasswordResetToken[] @relation("ResetLinkOwner")
   resetLinksMade PasswordResetToken[] @relation("ResetLinkCreator")
@@ -99,15 +118,71 @@ model User {
   updatedAt    DateTime      @updatedAt
 }
 
-/// Login session. The browser cookie holds a random token; only its SHA-256 hash is stored here
-model Session {
-  id        String   @id
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId    String
-  expiresAt DateTime
-  createdAt DateTime @default(now())
+enum SessionKind {
+  /// Website: the token is in a cookie
+  WEB
+  /// Mobile app: the token is sent as a Bearer header
+  MOBILE
+}
 
+/// Login session. The browser cookie (or the app's secure storage) holds a random token; only its
+/// SHA-256 hash is stored here
+model Session {
+  id         String      @id
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     String
+  kind       SessionKind @default(WEB)
+  /// Shown in the user's device list, e.g. "iPhone 15"
+  deviceName String?
+  /// Updated at most once a day while the session is used, not on every request
+  lastUsedAt DateTime    @default(now())
+  expiresAt  DateTime
+  createdAt  DateTime    @default(now())
+  pushToken  DevicePushToken?
+
+  // Lets a push token point at a session and its user together
+  @@unique([id, userId])
   @@index([userId])
+}
+
+enum DevicePlatform {
+  IOS
+  ANDROID
+}
+
+/// The push address of a phone where the user is logged in. It belongs to the login session: logging out,
+/// blocking or a password change deletes the session, and the phone stops getting messages.
+/// The session must be the same user's, so a message never reaches someone else's phone
+model DevicePushToken {
+  /// Expo push token
+  token     String         @id
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  session   Session        @relation(fields: [sessionId, userId], references: [id, userId], onDelete: Cascade)
+  sessionId String
+  platform  DevicePlatform
+  /// Language of the messages: az, ru, en or ja
+  locale    String
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  tickets   PushTicket[]
+
+  // One address per login, so a renewed token replaces the old one
+  @@unique([sessionId, userId])
+  @@index([userId])
+}
+
+/// A message the push service took. Its receipt, ready some minutes later, tells whether the phone still exists
+model PushTicket {
+  /// The push service's id of the message
+  id        String          @id
+  pushToken DevicePushToken @relation(fields: [token], references: [token], onDelete: Cascade)
+  token     String
+  createdAt DateTime        @default(now())
+
+  @@index([token])
+  @@index([createdAt])
 }
 
 /// A one-time password reset link. The id is the SHA-256 hash of the token in the link, so a leaked
@@ -127,14 +202,15 @@ model PasswordResetToken {
   @@index([userId, createdAt])
 }
 
-/// A failed login, kept for a short while to slow down password guessing (src/lib/auth/login-throttle.ts).
-/// `key` is the normalized email or phone that was tried; the rows of a key are cleared after a successful login
-model LoginAttempt {
-  id        String   @id @default(cuid())
-  key       String
-  createdAt DateTime @default(now())
+/// Requests counted for a limit, e.g. failed logins of one account (src/server/services/rate-limit.ts).
+/// In the database, so the limits hold across server instances. Rows past resetAt are removed as new ones come
+model RateLimit {
+  /// The limit's name and a hash of what is counted, so no email, phone or IP address is stored here
+  key     String   @id
+  count   Int
+  resetAt DateTime
 
-  @@index([key, createdAt])
+  @@index([resetAt])
 }
 
 model Company {
@@ -145,7 +221,8 @@ model Company {
   nameKey     String?  @unique
   description String?  @db.Text
   phone       String?
-  /// Optional business location: a written address and/or a point picked on the map
+  /// Optional business location: a written address and/or a point picked on the map. A private person's
+  /// point is stored rounded (src/lib/geo.ts; also a CHECK constraint in the migration)
   address     String?
   latitude    Float?
   longitude   Float?
@@ -168,6 +245,9 @@ model District {
   slug      String     @unique
   /// Official code in the State Statistics Committee's territorial classification (src/config/regions.ts)
   code      String?    @unique
+  /// Approximate centre (its main town), for jobs whose village has no point. Both set or both empty
+  latitude  Float?
+  longitude Float?
   locations Location[]
 }
 
@@ -180,6 +260,10 @@ model Location {
   code       String?  @unique
   /// Order in the village picker: the city or town first, then settlements, then villages, alphabetically
   position   Int      @default(0)
+  /// Approximate centre, from Wikidata; empty for places it does not name clearly ("unresolved" in
+  /// prisma/data/place-points.json). Both set or both empty
+  latitude   Float?
+  longitude  Float?
   district   District @relation(fields: [districtId], references: [id])
   districtId Int
   jobs       Job[]
@@ -193,6 +277,8 @@ model Job {
   id             String         @id @default(cuid())
   title          String
   description    String         @db.Text
+  /// Optional: what the worker needs (experience, documents, tools)
+  requirements   String?        @db.Text
   employmentType EmploymentType
   /// Salary in AZN per payPeriod, up to 2 decimals (3.50 AZN an hour). One-day jobs use salaryMin only
   salaryMin      Float?
@@ -219,6 +305,7 @@ model Job {
   /// When the listing period ended and the job was archived
   archivedAt     DateTime?
   archiveNotices JobArchiveNotice[]
+  notifications  Notification[]
   reviews        Review[]
   company        Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
   companyId      String
@@ -226,7 +313,16 @@ model Job {
   categoryId     Int
   location       Location       @relation(fields: [locationId], references: [id])
   locationId     Int
+  /// Point on the map, with its source; all three are set or none. A private person's own point is rounded
+  /// before it is saved (src/lib/geo.ts); the exact one is never stored
+  latitude       Float?
+  longitude      Float?
+  geoSource      GeoSource?
+  /// false: show the position and distances with "≈"
+  geoExact       Boolean        @default(false)
   applications   Application[]
+  savedBy        SavedJob[]
+  reports        Report[]
   /// Offers that name this job
   offers         JobOffer[]
   /// Optional photos of the workplace or the work
@@ -236,9 +332,27 @@ model Job {
 
   @@index([status, createdAt])
   @@index([status, expiresAt])
+  // One-day jobs that have not started, soonest first (home page, API)
+  @@index([status, workStart])
   @@index([companyId])
   @@index([categoryId])
   @@index([locationId])
+  // Jobs inside a map rectangle
+  @@index([status, latitude, longitude])
+}
+
+/// A job a user saved for later. Kept when the job closes or expires (shown as closed)
+model SavedJob {
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  jobId     String
+  createdAt DateTime @default(now())
+
+  // Saving twice keeps one row
+  @@id([userId, jobId])
+  @@index([userId, createdAt])
+  @@index([jobId])
 }
 
 model Application {
@@ -250,9 +364,10 @@ model Application {
   message   String?           @db.Text
   status    ApplicationStatus @default(NEW)
   /// The CV as it was when the seeker applied; later replacements do not change what the employer received
+  /// Empty once the application is withdrawn
   resume    Resume?           @relation(fields: [resumeId], references: [id], onDelete: SetNull)
   resumeId  String?
-  notification Notification?
+  notifications Notification[]
   createdAt DateTime          @default(now())
   updatedAt DateTime          @default(now()) @updatedAt
 
@@ -270,7 +385,10 @@ model Resume {
   ownerId      String
   currentOf    User?         @relation("CurrentResume")
   applications Application[]
-  data         Bytes
+  /// Path of the file in private storage. Older CVs have their bytes in `data` until
+  /// scripts/move-files-to-storage.ts has copied them; at least one of the two is set
+  storageKey   String?       @unique
+  data         Bytes?
   /// application/pdf, application/msword or the .docx type (checked from the file's bytes)
   mimeType     String
   /// Original file name, cleaned of paths
@@ -292,8 +410,6 @@ enum EmailStatus {
   NO_ADDRESS
 }
 
-/// "Someone applied to your job", for the employer. One per application, so a retried
-/// submit never notifies twice. Shown on the site; emailed when an email service is configured.
 /// The email telling an employer their job was archived: one per archiving (jobId + archivedAt), so a
 /// re-run of the archive job never makes a second one. Failed emails are retried up to a limit
 model JobArchiveNotice {
@@ -314,26 +430,60 @@ model JobArchiveNotice {
   @@index([emailStatus])
 }
 
-model Notification {
-  id            String      @id @default(cuid())
-  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId        String
-  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
-  applicationId String      @unique
-  readAt        DateTime?
-  emailStatus   EmailStatus @default(PENDING)
-  emailError    String?
-  emailedAt     DateTime?
-  createdAt     DateTime    @default(now())
-
-  @@index([userId, readAt])
+enum NotificationType {
+  /// To the employer: someone applied to their job
+  NEW_APPLICATION
+  /// To the job seeker: the employer answered their application
+  APPLICATION_STATUS
+  /// To the employer: the job seeker withdrew their application
+  APPLICATION_WITHDRAWN
+  /// To the job seeker: an employer sent an offer
+  NEW_OFFER
+  /// To the employer: the job seeker answered their offer
+  OFFER_REPLY
+  /// To the employer: the listing period of their job ended
+  JOB_ARCHIVED
 }
 
-/// An uploaded picture, stored in the database (see src/lib/storage.ts).
-/// Either a user's profile photo or one of a job's images.
+/// A message about something that happened, for one user. Shown on the site; emailed when an email
+/// service is configured. What it is about depends on the type (checked in the migration)
+model Notification {
+  id            String           @id @default(cuid())
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId        String
+  type          NotificationType
+  /// Names the event, e.g. "NEW_APPLICATION:<application id>" (src/lib/notification-key.ts).
+  /// Unique, so a retried action never notifies twice
+  sendKey       String           @unique
+  application   Application?     @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  applicationId String?
+  offer         JobOffer?        @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  offerId       String?
+  job           Job?             @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  jobId         String?
+  readAt        DateTime?
+  /// When it was handed to the push service, at most once. Empty when push is off
+  pushedAt      DateTime?
+  /// Stays PENDING for the types that send no email: only NEW_APPLICATION and APPLICATION_WITHDRAWN do
+  emailStatus   EmailStatus      @default(PENDING)
+  emailError    String?
+  emailedAt     DateTime?
+  createdAt     DateTime         @default(now())
+
+  @@index([userId, readAt])
+  @@index([userId, createdAt])
+  @@index([applicationId])
+  @@index([offerId])
+  @@index([jobId])
+}
+
+/// An uploaded picture (see src/server/services/files.ts): a user's profile photo, one of a job's images, or a
+/// work sample. Never changed in place: replacing a picture creates a new row.
 model Image {
   id        String   @id @default(cuid())
-  data      Bytes
+  /// Path of the file in private storage, as for Resume; older pictures have their bytes in `data`
+  storageKey String? @unique
+  data      Bytes?
   /// image/jpeg, image/png or image/webp (checked from the file's bytes, not the name)
   mimeType  String
   size      Int
@@ -368,8 +518,20 @@ model Review {
   comment   String   @db.Text
   createdAt DateTime @default(now())
 
+  reports   Report[]
+
   @@unique([jobId, authorId, subjectId])
   @@index([subjectId, createdAt])
+}
+
+enum Weekday {
+  MON
+  TUE
+  WED
+  THU
+  FRI
+  SAT
+  SUN
 }
 
 enum Workplace {
@@ -406,6 +568,8 @@ model WorkerProfile {
   availableFrom         DateTime?
   availableWeekdays     Boolean          @default(true)
   availableWeekends     Boolean          @default(false)
+  /// The exact days. Kept in step with the two fields above until the form asks for days
+  availableDays         Weekday[]
   expectedPay           Float?
   expectedPayPeriod     PayPeriod        @default(MONTH)
   workplace             Workplace        @default(ONSITE)
@@ -441,9 +605,117 @@ model JobOffer {
   /// When the job seeker first saw the offer, and when the employer first saw the answer (unread badges)
   seenAt      DateTime?
   replySeenAt DateTime?
+  notifications Notification[]
+  reports     Report[]
   createdAt   DateTime    @default(now())
 
   @@index([workerId, createdAt])
   @@index([employerId, createdAt])
   @@index([jobId])
+}
+
+enum UploadPurpose {
+  AVATAR
+  JOB_IMAGE
+  PORTFOLIO
+  RESUME
+}
+
+enum UploadStatus {
+  /// The client has the upload address; the file is not checked yet
+  PENDING
+  /// The server checked the file's real content; it can be attached
+  READY
+}
+
+/// A file the client sent straight to storage, until it is attached to a job, CV or profile (the row is
+/// then deleted). A daily task deletes expired rows together with their files
+model Upload {
+  id         String        @id @default(cuid())
+  /// Empty when the account's row was deleted: the row stays so the task still removes the file
+  user       User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId     String?
+  purpose    UploadPurpose
+  status     UploadStatus  @default(PENDING)
+  /// Path of the file in private storage
+  storageKey String        @unique
+  /// Original file name, cleaned of paths (CVs)
+  fileName   String?
+  /// As announced by the client; replaced by the checked values when READY
+  mimeType   String
+  size       Int
+  expiresAt  DateTime
+  createdAt  DateTime      @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// A file in storage that must be deleted. Storage is not part of a database transaction, so what has to go is
+/// written here first: by triggers when an Image or Resume row is deleted in any way (see the migration), and by
+/// src/server/services/files.ts. Rows go when the file is gone; the daily task retries what failed
+model FileDeletion {
+  storageKey  String   @id
+  /// In the future for a file that is being written, or that may still arrive at its upload address
+  deleteAfter DateTime
+
+  @@index([deleteAfter])
+}
+
+enum ReportTarget {
+  JOB
+  USER
+  REVIEW
+  OFFER
+}
+
+enum ReportReason {
+  SPAM
+  /// Fraud, or asks for money
+  SCAM
+  /// False or misleading information
+  MISLEADING
+  /// Insults, threats or discrimination
+  OFFENSIVE
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  /// An admin acted on it
+  RESOLVED
+  /// An admin found nothing wrong
+  DISMISSED
+}
+
+/// A user's complaint about a job, a person, a review or an offer, for the admins. Only the link that matches
+/// targetType is set (checked in the migration). It becomes empty when the target is deleted, so the report
+/// itself is not lost
+model Report {
+  id            String       @id @default(cuid())
+  reporter      User?        @relation("ReportAuthor", fields: [reporterId], references: [id], onDelete: SetNull)
+  reporterId    String?
+  targetType    ReportTarget
+  job           Job?         @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  jobId         String?
+  reportedUser  User?        @relation("ReportedUser", fields: [reportedUserId], references: [id], onDelete: SetNull)
+  reportedUserId String?
+  review        Review?      @relation(fields: [reviewId], references: [id], onDelete: SetNull)
+  reviewId      String?
+  offer         JobOffer?    @relation(fields: [offerId], references: [id], onDelete: SetNull)
+  offerId       String?
+  reason        ReportReason
+  details       String?      @db.Text
+  status        ReportStatus @default(OPEN)
+  /// When an admin resolved or dismissed it
+  handledAt     DateTime?
+  createdAt     DateTime     @default(now())
+
+  // One report per person and target
+  @@unique([jobId, reporterId])
+  @@unique([reportedUserId, reporterId])
+  @@unique([reviewId, reporterId])
+  @@unique([offerId, reporterId])
+  @@index([reporterId])
+  @@index([status, createdAt])
 }

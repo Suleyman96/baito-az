@@ -1,23 +1,31 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AccountForms } from "@/components/auth/AccountForms";
 import { AvatarForm } from "@/components/auth/AvatarForm";
 import { DeleteAccount } from "@/components/auth/DeleteAccount";
 import { ResumeForm } from "@/components/auth/ResumeForm";
+import { PageHeader } from "@/components/PageHeader";
+import { PanelsSkeleton } from "@/components/Skeletons";
+import { pageClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { SOCIAL_KINDS, socialInputValue, socialSelect } from "@/lib/social-links";
 
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: getDictionary(await getLocale()).account.title };
+}
+
 export default async function AccountPage() {
   const lang = await getLocale();
   const dict = getDictionary(lang);
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
-      <h1 className="text-2xl font-bold">{dict.account.title}</h1>
-      <Suspense fallback={<p className="text-muted">{dict.home.loading}</p>}>
+    <div className={`${pageClass} mx-auto max-w-3xl`}>
+      <PageHeader title={dict.account.title} />
+      <Suspense fallback={<PanelsSkeleton label={dict.home.loading} heading={false} />}>
         <Account lang={lang} dict={dict} />
       </Suspense>
     </div>
@@ -37,7 +45,7 @@ async function Account({ lang, dict }: { lang: Locale; dict: Dictionary }) {
       role: true,
       ...socialSelect,
       resume: { select: { id: true, fileName: true, size: true, createdAt: true } },
-      company: { select: { name: true, description: true, phone: true, address: true, latitude: true, longitude: true } },
+      company: { select: { name: true, nameKey: true, description: true, phone: true, address: true, latitude: true, longitude: true } },
     },
   });
   const company = user.company;
@@ -71,8 +79,9 @@ async function Account({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         company={
           company
             ? {
-                // A private person's "company" carries their own name; show it as empty, as at sign-up
-                name: company.name === user.name ? "" : company.name,
+                // A private person's "company" carries their own name; show it as empty, as at sign-up.
+                // Not compared with the user's name: after a rename the old one would come back as a company name
+                name: company.nameKey === null ? "" : company.name,
                 description: company.description ?? "",
                 phone: company.phone ?? "",
                 address: company.address ?? "",

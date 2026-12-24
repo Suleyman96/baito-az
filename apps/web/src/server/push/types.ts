@@ -1,0 +1,19 @@
+export type PushMessage = { to: string; title: string; body: string; data: Record<string, string> };
+
+/** This phone no longer has the app, or no longer allows messages: its token is of no use */
+export const DEVICE_GONE = "DeviceNotRegistered";
+
+/** error: the push service's code, never its text, which can contain the token */
+export type PushTicketResult = { id: string } | { error: string };
+export type PushReceipt = { error: string | null };
+
+export type PushSender = {
+  configured: boolean;
+  /** At most MAX_PUSH_MESSAGES. One result per message, in the same order. Throws when the whole request failed */
+  send(messages: PushMessage[]): Promise<PushTicketResult[]>;
+  /** What became of messages that were taken some minutes ago. Unknown ids are missing in the answer */
+  receipts(ids: string[]): Promise<Map<string, PushReceipt>>;
+};
+
+export const MAX_PUSH_MESSAGES = 100;
+export const MAX_PUSH_RECEIPTS = 1000;

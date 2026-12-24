@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Avatar } from "@/components/Avatar";
@@ -5,28 +6,33 @@ import { PageHeader } from "@/components/PageHeader";
 import { RatingSummary } from "@/components/reviews/RatingSummary";
 import { ReviewForm } from "@/components/reviews/ReviewForm";
 import { ReviewList } from "@/components/reviews/ReviewList";
-import { JobGridSkeleton } from "@/components/Skeletons";
+import { PanelsSkeleton } from "@/components/Skeletons";
+import { cardClass, cardPadding, EmptyState, pageClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/auth/session";
 import { t } from "@/lib/format";
 import { getPendingReviews, getRatingSummary, getReviewsAbout, getReviewsBy } from "@/lib/review-queries";
 
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: getDictionary(await getLocale()).reviews.title };
+}
+
 export default async function ReviewsPage() {
   const lang = await getLocale();
   const dict = getDictionary(lang);
 
   return (
-    <div className="space-y-8">
+    <div className={pageClass}>
       <PageHeader title={dict.reviews.title} subtitle={dict.reviews.subtitle} />
-      <Suspense fallback={<JobGridSkeleton label={dict.home.loading} />}>
+      <Suspense fallback={<PanelsSkeleton label={dict.home.loading} heading={false} />}>
         <Reviews lang={lang} dict={dict} />
       </Suspense>
     </div>
   );
 }
 
-const heading = "font-heading text-xl font-bold";
+const heading = "text-title lg:text-heading";
 
 async function Reviews({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const user = await getCurrentUser();
@@ -44,18 +50,18 @@ async function Reviews({ lang, dict }: { lang: Locale; dict: Dictionary }) {
       <section className="space-y-3">
         <h2 className={heading}>{r.pendingTitle}</h2>
         {pending.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-line-strong p-8 text-center text-muted">{r.pendingEmpty}</p>
+          <EmptyState text={r.pendingEmpty} />
         ) : (
           <ul className="grid gap-4 md:grid-cols-2">
             {pending.map(({ job, subject }) => {
               const name = subject.role === "EMPLOYER" && subject.company ? subject.company.name : subject.name;
               return (
-                <li key={`${job.id}-${subject.id}`} className="space-y-4 rounded-2xl border border-line bg-surface p-5">
+                <li key={`${job.id}-${subject.id}`} className={`${cardClass} ${cardPadding} space-y-4`}>
                   <div className="flex items-center gap-3">
                     <Avatar name={name} imageId={subject.avatarId} size="md" />
                     <div className="min-w-0">
-                      <p className="font-semibold">{name}</p>
-                      <p className="truncate text-sm text-muted">{t(r.forJob, { title: job.title })}</p>
+                      <p className="break-words text-body-strong">{name}</p>
+                      <p className="text-small text-muted">{t(r.forJob, { title: job.title })}</p>
                     </div>
                   </div>
                   <ReviewForm lang={lang} dict={dict} jobId={job.id} subjectId={subject.id} />
@@ -71,7 +77,7 @@ async function Reviews({ lang, dict }: { lang: Locale; dict: Dictionary }) {
           <h2 className={heading}>{r.receivedTitle}</h2>
           <RatingSummary summary={summary} dict={dict} />
         </div>
-        <ReviewList lang={lang} dict={dict} empty={r.noReviews} reviews={received.map((x) => ({ ...x, person: x.author }))} />
+        <ReviewList lang={lang} dict={dict} empty={r.noReviews} report={{ viewerId: user.id, back: `/${lang}/my/reviews` }} reviews={received.map((x) => ({ ...x, person: x.author }))} />
       </section>
 
       <section className="space-y-3">

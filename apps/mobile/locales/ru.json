@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Baito.az использует геопозицию, чтобы показать работу рядом и расстояние до неё. Она не сохраняется.",
+    "NSPhotoLibraryUsageDescription": "Baito.az читает только выбранные тобой фото, чтобы добавить фото профиля и фото твоих работ."
+  }
+}

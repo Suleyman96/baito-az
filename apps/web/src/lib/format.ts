@@ -13,8 +13,12 @@ type SalaryLabels = { negotiable: string; from: string; upTo: string };
 /** An amount in the page's language: whole ones as they are ("450"), others with 2 decimals ("3,50" / "3.50") */
 export function formatAmount(amount: number, locale: Locale) {
   const decimals = Number.isInteger(amount) ? 0 : 2;
-  return new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: 2, useGrouping: false }).format(amount);
+  // Chrome writes Azerbaijani numbers the English way ("3.50"), the server does not; Turkish ones are the same everywhere
+  return new Intl.NumberFormat(locale === "az" ? "tr" : locale, { minimumFractionDigits: decimals, maximumFractionDigits: 2, useGrouping: false }).format(amount);
 }
+
+/** An amount with the currency sign: "450 ₼" */
+export const formatMoney = (amount: number, locale: Locale) => `${formatAmount(amount, locale)} ${site.currency}`;
 
 export function formatSalary(
   min: number | null,
@@ -50,19 +54,38 @@ export function districtName(dict: Pick<Dictionary, "districts">, slug: string) 
   return dict.districts[slug as keyof Dictionary["districts"]] ?? regions.find((r) => r.slug === slug)?.name ?? slug;
 }
 
-// "Car, Zaqatala"; the district's own town is shown on its own
+// "Car, Zaqatala"; the district's own town is shown on its own: "Zaqatala şəhəri", or "Закатала" in a language with
+// its own name for the district (place names are stored in Azerbaijani)
 export function formatPlace(location: { name: string; district: { slug: string } }, dict: Pick<Dictionary, "districts">) {
   const district = districtName(dict, location.district.slug);
+  const inAzerbaijani = regions.find((r) => r.slug === location.district.slug)?.name;
+  if (district !== inAzerbaijani && [inAzerbaijani, `${inAzerbaijani} şəhəri`].includes(location.name)) return district;
   return location.name.startsWith(district) ? location.name : `${location.name}, ${district}`;
+}
+
+/** "640 m" or "3,4 km" in a straight line, with "≈" when the place itself is not exact */
+export function formatDistance(meters: number, approximate: boolean, units: { metres: string; kilometres: string }, locale: Locale) {
+  const number = (value: number) => new Intl.NumberFormat(locale === "az" ? "tr" : locale, { maximumFractionDigits: 1, useGrouping: false }).format(value);
+  const text =
+    meters < 950
+      ? t(units.metres, { count: Math.max(10, Math.round(meters / 10) * 10) })
+      : t(units.kilometres, { count: number(meters < 9950 ? Math.round(meters / 100) / 10 : Math.round(meters / 1000)) });
+  return approximate ? `≈ ${text}` : text;
 }
 
 /** "20 oktyabr, çərşənbə axşamı, 09:30", always in Azerbaijan time regardless of the server or browser time zone. */
 export function formatWorkStart(date: Date, locale: Locale) {
   // Date and time are formatted separately: combined, some locales join them oddly (e.g. "Ç.a./09:30")
-  const day = new Intl.DateTimeFormat(locale, { timeZone: "Asia/Baku", weekday: "long", day: "numeric", month: "long" }).format(date);
-  const time = new Intl.DateTimeFormat(locale, { timeZone: "Asia/Baku", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(date);
-  return `${day}, ${time}`;
+  return `${formatWorkDate(date, locale)}, ${formatWorkTime(date, locale)}`;
 }
+
+/** "20 oktyabr, çərşənbə axşamı", in Azerbaijan time */
+export const formatWorkDate = (date: Date, locale: Locale) =>
+  new Intl.DateTimeFormat(locale, { timeZone: "Asia/Baku", weekday: "long", day: "numeric", month: "long" }).format(date);
+
+/** "09:30", in Azerbaijan time */
+export const formatWorkTime = (date: Date, locale: Locale) =>
+  new Intl.DateTimeFormat(locale, { timeZone: "Asia/Baku", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(date);
 
 /** Midnight in Baku (UTC+4, no daylight saving) of the day `now` falls on, plus `days`. */
 export function bakuMidnight(now: Date, days = 0) {

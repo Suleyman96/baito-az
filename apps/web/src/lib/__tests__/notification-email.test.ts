@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildApplicationEmail, buildArchiveEmail, deliver, type Mailer } from "../notification-email";
+import { locales } from "@/i18n/config";
+import { buildApplicationEmail, buildArchiveEmail, buildWithdrawalEmail, deliver, type Mailer } from "../notification-email";
 
 const email = buildApplicationEmail({
   to: "employer@example.az",
@@ -50,7 +51,7 @@ describe("buildArchiveEmail", () => {
   const archive = buildArchiveEmail({
     to: "employer@example.az",
     jobTitle: "Kassir",
-    jobType: "Part-time",
+    jobType: "Yarım ştat",
     archivedAt: new Date("2026-11-03T20:00:00Z"),
     link: "https://baito.az/az/my/jobs",
     idempotencyKey: "job-archive/n1",
@@ -59,10 +60,24 @@ describe("buildArchiveEmail", () => {
   it("names the job, its type, the Baku date and how to reactivate it", () => {
     expect(archive.subject).toBe("Elan arxivə keçirildi: Kassir");
     expect(archive.text).toContain("Elan: Kassir");
-    expect(archive.text).toContain("Növ: Part-time");
+    expect(archive.text).toContain("Növ: Yarım ştat");
     expect(archive.text).toContain("4 noyabr 2026"); // 20:00Z is already 4 November in Baku
     expect(archive.text).toContain("yenidən aktivləşdirə");
     expect(archive.text).toContain("https://baito.az/az/my/jobs");
     expect(archive.idempotencyKey).toBe("job-archive/n1");
   });
+});
+
+describe("buildWithdrawalEmail", () => {
+  const build = (lang: (typeof locales)[number]) =>
+    buildWithdrawalEmail({ to: "employer@example.az", applicantName: "Əli Məmmədov", jobTitle: "Ofisiant", withdrawnAt: new Date("2026-10-12T08:30:00Z"), link: "https://baito.az/az/my/applications/abc", lang });
+
+  it.each(locales)("names the job, the applicant and the Baku time, and links to the application (%s)", (lang) => {
+    const { subject, text } = build(lang);
+    expect(subject).toContain("Ofisiant");
+    for (const part of ["Ofisiant", "Əli Məmmədov", "12:30", "https://baito.az/az/my/applications/abc"]) expect(text).toContain(part);
+    expect(subject + text).not.toMatch(/[{}]/);
+  });
+
+  it("has its own texts in every language", () => expect(new Set(locales.map((lang) => build(lang).subject)).size).toBe(locales.length));
 });

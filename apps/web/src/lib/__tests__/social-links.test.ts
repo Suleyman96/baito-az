@@ -30,6 +30,7 @@ describe("normalizeSocial", () => {
       ["instagram", "https://evil.com/baito"],
       ["instagram", "instagram.com.evil.com/x"],
       ["instagram", "has space"],
+      ["instagram", "instagram.com/%E0%A4%A"],
       ["facebook", "<script>"],
       ["tiktok", "https://www.tiktok.com/"],
       ["telegram", "ab"],

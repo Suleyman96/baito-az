@@ -1,18 +1,24 @@
 import "server-only";
+import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { addressForApplicant, addressRuleSelect } from "@/server/services/company-address";
+import { markRead } from "@/server/services/notifications";
 
 // Every employer query filters by the job's owner, so an employer only ever reads applications to their own jobs
+
+/** What an employer is told about an application */
+const toEmployer = { type: { in: ["NEW_APPLICATION", "APPLICATION_WITHDRAWN"] } } satisfies Prisma.NotificationWhereInput;
 
 const applicant = { select: { id: true, name: true, avatarId: true } } as const;
 
 /** This seeker's application to this job, if any (shown on the job page). */
 export function getMyApplication(jobId: string, userId: string) {
-  return db.application.findUnique({ where: { jobId_userId: { jobId, userId } }, select: { status: true, createdAt: true } });
+  return db.application.findUnique({ where: { jobId_userId: { jobId, userId } }, select: { id: true, status: true, createdAt: true, updatedAt: true } });
 }
 
-/** A job seeker's own applications, newest first. */
-export function getSeekerApplications(userId: string) {
-  return db.application.findMany({
+/** A job seeker's own applications, newest first. `address`: where to go, once a private person accepted them. */
+export async function getSeekerApplications(userId: string) {
+  const applications = await db.application.findMany({
     where: { userId },
     orderBy: { createdAt: "desc" },
     select: {
@@ -21,8 +27,12 @@ export function getSeekerApplications(userId: string) {
       createdAt: true,
       updatedAt: true,
       resume: { select: { fileName: true } },
-      job: { select: { id: true, title: true, status: true, company: { select: { name: true } } } },
+      job: { select: { id: true, title: true, status: true, company: { select: { name: true, ...addressRuleSelect.job.select.company.select } } } },
     },
+  });
+  return applications.map((application) => {
+    const { id, title, status, company } = application.job;
+    return { ...application, address: addressForApplicant(application), job: { id, title, status, company: { name: company.name } } };
   });
 }
 
@@ -38,14 +48,17 @@ export function getEmployerApplications(employerId: string, jobId?: string) {
       resumeId: true,
       user: applicant,
       job: { select: { id: true, title: true } },
-      notification: { select: { readAt: true } },
+      notifications: { where: toEmployer, select: { readAt: true } },
     },
   });
 }
 
-/** One application for its employer, with the applicant's profile and contacts; null for anyone else. */
-export function getEmployerApplication(employerId: string, applicationId: string) {
-  return db.application.findFirst({
+/**
+ * One application for its employer, with the applicant's profile and contacts; null for anyone else. Of a withdrawn
+ * one only the name, photo and dates are left.
+ */
+export async function getEmployerApplication(employerId: string, applicationId: string) {
+  const application = await db.application.findFirst({
     where: { id: applicationId, job: { company: { ownerId: employerId } } },
     select: {
       id: true,
@@ -58,16 +71,18 @@ export function getEmployerApplication(employerId: string, applicationId: string
       job: { select: { id: true, title: true, employmentType: true, status: true } },
     },
   });
+  if (application?.status !== "WITHDRAWN") return application;
+  return { ...application, message: null, resume: null, user: { ...application.user, email: null, phone: null } };
 }
 
-/** The employer opened this application: its notification no longer counts as new. */
+/** The employer opened this application: its notifications no longer count as new. */
 export async function markApplicationSeen(employerId: string, applicationId: string) {
-  await db.notification.updateMany({ where: { applicationId, userId: employerId, readAt: null }, data: { readAt: new Date() } });
+  await markRead({ id: employerId }, { ...toEmployer, applicationId });
 }
 
-/** Number of applications the employer has not opened yet (header badge). */
+/** Number of applications that are new or withdrawn since the employer last looked (header badge). */
 export function getUnseenApplicationCount(employerId: string) {
-  return db.notification.count({ where: { userId: employerId, readAt: null } });
+  return db.notification.count({ where: { ...toEmployer, userId: employerId, readAt: null } });
 }
 
 /** The seeker's current CV, for the profile page and the apply form. */
@@ -76,3 +91,6 @@ export function getCurrentResume(userId: string) {
     .findUniqueOrThrow({ where: { id: userId }, select: { resume: { select: { id: true, fileName: true, mimeType: true, size: true, createdAt: true } } } })
     .then((u) => u.resume);
 }
+
+/** The job seeker opened their list of applications, which shows every answer. */
+export const markAnswersSeen = (seekerId: string) => markRead({ id: seekerId }, { type: "APPLICATION_STATUS" });

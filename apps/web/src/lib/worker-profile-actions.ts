@@ -2,17 +2,21 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import { Prisma } from "@/generated/prisma/client";
+import { after } from "next/server";
 import { defaultLocale, hasLocale } from "@/i18n/config";
 import { getCurrentUser } from "@/lib/auth/session";
-import { db } from "@/lib/db";
+import { readImages } from "@/lib/form-files";
 import { MAX_JOB_IMAGES, type ImageErrorKey } from "@/lib/images";
 import { parseSocialLinks } from "@/lib/social-links";
-import { readUploadedImages } from "@/lib/storage";
-import { parseWorkerProfile, type WorkerProfileErrorKey } from "@/lib/worker-profile";
+import type { UploadErrorKey } from "@/lib/uploads";
+import { availableDays, parseWorkerProfile, type WorkerProfileErrorKey } from "@/lib/worker-profile";
+import { getOwnWorkerProfile } from "@/lib/worker-directory";
+import type { ContactChangeKey } from "@/server/services/contact-change";
+import { deleteQueuedFiles } from "@/server/services/files";
+import * as profiles from "@/server/services/worker-profile";
 
 export type WorkerProfileState = {
-  errors: Partial<Record<string, WorkerProfileErrorKey | ImageErrorKey | "phoneTaken" | "locationInvalid" | "socialInvalid">>;
+  errors: Partial<Record<string, WorkerProfileErrorKey | ImageErrorKey | UploadErrorKey | "phoneTaken" | "locationInvalid" | "socialInvalid" | ContactChangeKey>>;
   values: Record<string, string | string[]>;
   saved?: boolean;
 } | undefined;
@@ -26,10 +30,10 @@ export async function saveWorkerProfile(_prev: WorkerProfileState, formData: For
   if (!user) redirect(`/${hasLocale(lang) ? lang : defaultLocale}/login`);
   if (user.role !== "SEEKER") redirect(`/${hasLocale(lang) ? lang : defaultLocale}/account`);
 
-  // Echoed back so the form keeps what was typed (files cannot be echoed; the picker keeps them)
+  // Echoed back so the form keeps what was typed (files cannot be echoed; the picker keeps them), except the password
   const values: Record<string, string | string[]> = {};
   for (const [key, value] of formData.entries()) {
-    if (typeof value !== "string" || key.startsWith("$") || key === "lang" || key === "removeImage") continue;
+    if (typeof value !== "string" || key.startsWith("$") || key === "lang" || key === "removeImage" || key === "imageUpload" || key === "currentPassword") continue;
     if (MULTI.includes(key)) values[key] = [...((values[key] as string[]) ?? []), value];
     else values[key] = value;
   }
@@ -39,42 +43,36 @@ export async function saveWorkerProfile(_prev: WorkerProfileState, formData: For
   if (!parsed.success || !social.success) {
     return { errors: { ...(parsed.success ? {} : parsed.errors), ...(social.success ? {} : social.errors) }, values };
   }
-  const { name, phone, locationId, ...profile } = parsed.data;
+  const { availableWeekdays, availableWeekends, ...profile } = parsed.data;
+  const wrongPlace = await profiles.checkPlace(profile);
+  if (wrongPlace) return { errors: { locationId: "locationInvalid" }, values };
 
-  // The village must belong to the chosen district
-  if (locationId) {
-    const location = await db.location.findFirst({ where: { id: locationId, district: { slug: profile.district } } });
-    if (!location) return { errors: { locationId: "locationInvalid" }, values };
-  }
-
-  // Portfolio images: only this profile's own images can be removed
-  const existing = await db.workerProfile.findUnique({
-    where: { userId: user.id },
-    select: { id: true, portfolio: { select: { id: true, position: true }, orderBy: { position: "asc" } } },
-  });
+  // Only this profile's own images can be removed
   const requested = new Set(formData.getAll("removeImage").map(String));
-  const remove = (existing?.portfolio ?? []).filter((i) => requested.has(i.id)).map((i) => i.id);
-  const upload = await readUploadedImages(formData.getAll("images"));
-  if ("error" in upload) return { errors: { images: upload.error }, values };
-  if ((existing?.portfolio.length ?? 0) - remove.length + upload.images.length > MAX_JOB_IMAGES) {
-    return { errors: { images: "imagesTooMany" }, values };
-  }
-  const next = (existing?.portfolio.at(-1)?.position ?? -1) + 1;
-  const newImages = upload.images.map((image, i) => ({ ...image, position: next + i }));
+  const portfolio = (await getOwnWorkerProfile(user.id))?.portfolio ?? [];
+  const kept = portfolio.filter(({ id }) => !requested.has(id)).length;
+  const images = await readImages(user, "PORTFOLIO", formData, MAX_JOB_IMAGES - kept);
+  // Work samples are never refused with a CV's error
+  if ("error" in images) return { errors: { images: images.error as ImageErrorKey | UploadErrorKey }, values };
 
-  try {
-    await db.user.update({ where: { id: user.id }, data: { name, phone, ...social.data } });
-  } catch (e) {
-    // Another account already uses this number
-    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return { errors: { phone: "phoneTaken" }, values };
-    throw e;
-  }
-  const data = { ...profile, locationId };
-  await db.workerProfile.upsert({
-    where: { userId: user.id },
-    create: { ...data, userId: user.id, portfolio: { create: newImages } },
-    update: { ...data, portfolio: { deleteMany: { id: { in: remove } }, create: newImages } },
+  const result = await profiles.saveWorkerProfile(user, {
+    ...profile,
+    socialLinks: social.data,
+    days: (saved) => availableDays(availableWeekdays, availableWeekends, saved),
+    keepImage: (id) => !requested.has(id),
+    uploadIds: images.ids,
+    currentPassword: String(formData.get("currentPassword") ?? ""),
   });
+  if (!result.ok) {
+    const { form, phone, locationId, portfolioUploadIds, currentPassword } = result.fields ?? {};
+    // Only a new number is counted, so it is shown there
+    if (form === "tooManyRequests") return { errors: { phone: form }, values };
+    if (form === "tooManyAttempts") return { errors: { currentPassword: form }, values };
+    if (currentPassword) return { errors: { currentPassword: currentPassword === "currentPasswordRequired" ? currentPassword : "currentPasswordWrong" }, values };
+    if (phone || locationId) return { errors: phone ? { phone: "phoneTaken" } : { locationId: "locationInvalid" }, values };
+    return { errors: { images: portfolioUploadIds ? "imagesTooMany" : "uploadInvalid" }, values };
+  }
+  after(deleteQueuedFiles);
   refresh();
   return { errors: {}, values, saved: true };
 }

@@ -1,17 +1,25 @@
 "use server";
 
-import bcrypt from "bcryptjs";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
 import { defaultLocale, hasLocale } from "@/i18n/config";
 import { companyNameKey } from "@/lib/company-name";
 import { db } from "@/lib/db";
+import { readFile } from "@/lib/form-files";
+import { storedPoint } from "@/lib/geo";
 import type { ImageErrorKey } from "@/lib/images";
 import { parseSocialLinks, SOCIAL_KINDS } from "@/lib/social-links";
-import { readUploadedImages } from "@/lib/storage";
-import { softDeleteUser } from "./delete-account";
-import { deleteOtherSessions, deleteSession, getCurrentUser } from "./session";
+import type { UploadErrorKey } from "@/lib/uploads";
+import { deleteOwnAccount } from "@/server/services/account-deletion";
+import { sendEmailChangedNotice } from "@/server/services/contact-change";
+import { deleteQueuedFiles } from "@/server/services/files";
+import { updateJobPositions } from "@/server/services/job-positions";
+import * as me from "@/server/services/me";
+import { setAvatar } from "@/server/services/own-files";
+import * as passwords from "@/server/services/passwords";
+import { deleteSession, getViewer } from "./session";
 import { accountSchema, companySchema, fieldErrors, passwordChangeSchema, type AuthErrorKey } from "./validation";
 
 export type AccountFormState = {
@@ -22,7 +30,7 @@ export type AccountFormState = {
 
 async function requireUser(formData: FormData) {
   const lang = String(formData.get("lang") ?? "");
-  const user = await getCurrentUser();
+  const user = await getViewer();
   if (!user) redirect(`/${hasLocale(lang) ? lang : defaultLocale}/login`);
   return user;
 }
@@ -35,19 +43,19 @@ export async function updateAccount(_prev: AccountFormState, formData: FormData)
   const parsed = accountSchema.safeParse(values);
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values };
 
-  try {
-    await db.user.update({
-      where: { id: user.id },
-      // null clears a contact the user removed
-      data: { name: parsed.data.name, email: parsed.data.email ?? null, phone: parsed.data.phone ?? null },
-    });
-  } catch (e) {
-    // Unique constraint: another account already uses this email or phone
-    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
-      return { errors: JSON.stringify(e.meta ?? {}).includes("phone") ? { phone: "phoneTaken" } : { email: "emailTaken" }, values };
-    }
-    throw e;
+  // null clears a contact the user removed
+  const { name, email = null, phone = null } = parsed.data;
+  // The password is never echoed back into the form
+  const result = await me.updateAccount(user, { name, email, phone, currentPassword: String(formData.get("currentPassword") ?? "") });
+  if (!result.ok) {
+    const { form, ...errors } = result.fields ?? {};
+    // This form has no place for a general error, so it is shown at the field it is about
+    if (form) return { errors: { [form === "tooManyAttempts" ? "currentPassword" : phone ? "phone" : "email"]: form }, values };
+    return { errors, values };
   }
+  const { notice } = result.data;
+  const lang = String(formData.get("lang") ?? "");
+  if (notice) after(() => sendEmailChangedNotice(notice, hasLocale(lang) ? lang : defaultLocale));
   refresh();
   return { errors: {}, values, saved: true };
 }
@@ -67,19 +75,27 @@ export async function updateCompany(_prev: AccountFormState, formData: FormData)
     return { errors: { companyName: "companyNameTaken" }, values };
   }
 
+  const { latitude, longitude } = parsed.data;
+  const privatePerson = nameKey === null;
+  const point = latitude !== undefined && longitude !== undefined ? storedPoint({ latitude, longitude }, privatePerson) : { latitude: null, longitude: null };
+
   try {
-    await db.company.updateMany({
-      where: { ownerId: user.id },
-      data: {
-        // Private persons post under their own name
-        name: parsed.data.companyName ?? user.name,
-        nameKey,
-        description: parsed.data.description ?? null,
-        phone: parsed.data.phone ?? null,
-        address: parsed.data.address ?? null,
-        latitude: parsed.data.latitude ?? null,
-        longitude: parsed.data.longitude ?? null,
-      },
+    await db.$transaction(async (tx) => {
+      const [company] = await tx.company.updateManyAndReturn({
+        where: { ownerId: user.id },
+        select: { id: true },
+        data: {
+          // Private persons post under their own name
+          name: parsed.data.companyName ?? user.name,
+          nameKey,
+          description: parsed.data.description ?? null,
+          phone: parsed.data.phone ?? null,
+          address: parsed.data.address ?? null,
+          ...point,
+        },
+      });
+      // None for an account that is not an employer
+      if (company) await updateJobPositions(tx, company.id);
     });
   } catch (e) {
     // Unique constraint: another company took this name between the check above and this save
@@ -93,68 +109,54 @@ export async function updateCompany(_prev: AccountFormState, formData: FormData)
 }
 
 export async function changePassword(_prev: AccountFormState, formData: FormData): Promise<AccountFormState> {
-  const user = await requireUser(formData);
+  const viewer = await requireUser(formData);
   const parsed = passwordChangeSchema.safeParse(text(formData, ["currentPassword", "newPassword"]));
   // Passwords are never echoed back into the form
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values: {} };
 
-  const { passwordHash } = await db.user.findUniqueOrThrow({ where: { id: user.id }, select: { passwordHash: true } });
-  if (!(await bcrypt.compare(parsed.data.currentPassword, passwordHash))) {
-    return { errors: { currentPassword: "currentPasswordWrong" }, values: {} };
+  const result = await passwords.changePassword(viewer, parsed.data);
+  if (!result.ok) {
+    const { form, ...errors } = result.fields ?? {};
+    // This form has no place for a general error, so "too many attempts" is shown at the current password
+    return { errors: form ? { currentPassword: form } : errors, values: {} };
   }
-  await db.user.update({ where: { id: user.id }, data: { passwordHash: await bcrypt.hash(parsed.data.newPassword, 10) } });
-  // Someone who knew the old password is logged out everywhere else, and reset links sent before stop working
-  await deleteOtherSessions(user.id);
-  await db.passwordResetToken.deleteMany({ where: { userId: user.id } });
   return { errors: {}, values: {}, saved: true };
 }
 
-export type AvatarFormState = { error?: ImageErrorKey | "imageRequired"; saved?: boolean } | undefined;
+export type AvatarFormState = { error?: ImageErrorKey | "imageRequired" | UploadErrorKey; saved?: boolean } | undefined;
 
-/** Sets or replaces the logged-in user's own profile photo. */
+/** Sets or replaces the logged-in user's own profile photo: an `uploadId`, or the file itself as `avatar`. */
 export async function updateAvatar(_prev: AvatarFormState, formData: FormData): Promise<AvatarFormState> {
   const user = await requireUser(formData);
-  const upload = await readUploadedImages(formData.getAll("avatar"));
-  if ("error" in upload) return { error: upload.error };
-  const [image] = upload.images;
-  if (!image) return { error: "imageRequired" };
+  const file = await readFile(user, "AVATAR", formData, "avatar");
+  // A photo is never refused with a CV's error
+  if ("error" in file) return { error: file.error as ImageErrorKey | UploadErrorKey };
+  if (file.ids.length === 0) return { error: "imageRequired" };
 
-  const { avatarId: oldId } = await db.user.findUniqueOrThrow({ where: { id: user.id }, select: { avatarId: true } });
-  await db.user.update({ where: { id: user.id }, data: { avatar: { create: image } } });
-  // The replaced photo is not used anywhere else
-  if (oldId) await db.image.deleteMany({ where: { id: oldId } });
+  const result = await setAvatar(user, file.ids[0]);
+  if (!result.ok) return { error: "uploadInvalid" };
+  after(deleteQueuedFiles);
   refresh();
   return { saved: true };
 }
 
 export async function removeAvatar(formData: FormData) {
   const user = await requireUser(formData);
-  const { avatarId } = await db.user.findUniqueOrThrow({ where: { id: user.id }, select: { avatarId: true } });
-  if (avatarId) {
-    await db.user.update({ where: { id: user.id }, data: { avatarId: null } });
-    await db.image.deleteMany({ where: { id: avatarId } });
-  }
+  await setAvatar(user, null);
+  after(deleteQueuedFiles);
   refresh();
 }
 
 /**
- * Deletes the logged-in user's own profile after they confirm and give their current password,
- * checked here against the stored hash. Then logs them out (see softDeleteUser for what is kept).
+ * Deletes the logged-in user's own profile after they confirm and give their current password, and logs them out
+ * (see softDeleteUser for what is kept).
  */
 export async function deleteAccount(_prev: AccountFormState, formData: FormData): Promise<AccountFormState> {
   const lang = String(formData.get("lang") ?? "");
   const user = await requireUser(formData);
-  // Admin accounts run the site; they are not removed from a profile page
-  if (user.role === "ADMIN") return { errors: { form: "deleteNotAllowed" }, values: {} };
-  if (formData.get("confirm") !== "on") return { errors: { confirm: "confirmRequired" }, values: {} };
-
-  const password = String(formData.get("password") ?? "");
-  const { passwordHash } = await db.user.findUniqueOrThrow({ where: { id: user.id }, select: { passwordHash: true } });
-  if (!password || !(await bcrypt.compare(password, passwordHash))) {
-    return { errors: { password: "currentPasswordWrong" }, values: {} };
-  }
-
-  await softDeleteUser(user.id);
+  const result = await deleteOwnAccount(user, { confirm: formData.get("confirm") === "on", password: String(formData.get("password") ?? "") });
+  if (!result.ok) return { errors: result.fields ?? {}, values: {} };
+  after(deleteQueuedFiles);
   await deleteSession();
   redirect(`/${hasLocale(lang) ? lang : defaultLocale}/goodbye`);
 }

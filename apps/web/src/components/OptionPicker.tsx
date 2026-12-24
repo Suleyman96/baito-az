@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown, Search, X } from "lucide-react";
+import { keepFocus } from "@/lib/keep-focus";
 import { useMemo, useState } from "react";
 
 type Group = { label: string; items: { value: string; label: string }[] };
@@ -51,17 +52,17 @@ export function OptionPicker({
 
   return (
     <div className="space-y-2">
-      <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)} className="group rounded-xl">
+      <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)} className="group rounded-control">
         <summary
-          className={`flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-xl border bg-surface px-3.5 py-2.5 [&::-webkit-details-marker]:hidden ${
+          className={`flex min-h-13 cursor-pointer list-none items-center justify-between gap-2 rounded-control border bg-surface px-3.5 py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden ${
             invalid ? "border-error" : "border-line-strong"
           } group-open:border-accent group-open:ring-4 group-open:ring-accent/20`}
         >
           <span className={selected.length && !multiple ? "" : "text-muted"}>{!multiple && selected[0] ? labels.get(selected[0]) : placeholder}</span>
           <ChevronDown className="size-4 shrink-0 text-muted transition group-open:rotate-180" aria-hidden />
         </summary>
-        <div className="mt-1.5 rounded-xl border border-line-strong bg-surface p-2 shadow-[0_12px_28px_rgba(23,32,51,0.12)]">
-          <label className="flex items-center gap-2 rounded-lg bg-surface-2 px-3 focus-within:ring-4 focus-within:ring-accent/20">
+        <div className="mt-1.5 rounded-control border border-line-strong bg-surface p-2">
+          <label className="flex items-center min-h-11 gap-2 rounded-small bg-surface-2 px-3 has-focus-visible:outline-2 has-focus-visible:outline-accent">
             <Search className="size-4 text-muted" aria-hidden />
             <input
               type="search"
@@ -78,7 +79,7 @@ export function OptionPicker({
               return (
                 // Hidden groups stay in the form so their checked inputs are still submitted
                 <fieldset key={g.label} hidden={!visible} className="py-1">
-                  <legend className="px-2 pb-1 pt-2 text-xs font-bold uppercase tracking-wider text-muted">{g.label}</legend>
+                  <legend className="px-2 pb-1 pt-2 text-small font-bold text-muted">{g.label}</legend>
                   {g.items.map((item) => {
                     const checked = selected.includes(item.value);
                     const hidden = !visible?.items.some((i) => i.value === item.value);
@@ -86,7 +87,7 @@ export function OptionPicker({
                       <label
                         key={item.value}
                         hidden={hidden}
-                        className={`flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-2 hover:bg-surface-2 ${checked ? "font-semibold text-accent-ink" : ""} ${
+                        className={`flex cursor-pointer items-center min-h-11 gap-2.5 rounded-small px-2 py-2 hover:bg-surface-2 ${checked ? "font-semibold text-accent-ink" : ""} ${
                           full && !checked ? "cursor-not-allowed opacity-50" : ""
                         }`}
                       >
@@ -97,7 +98,7 @@ export function OptionPicker({
                           checked={checked}
                           disabled={full && !checked}
                           onChange={(e) => toggle(item.value, e.target.checked)}
-                          className="size-4 accent-accent"
+                          className="size-5 shrink-0 accent-accent"
                         />
                         {item.label}
                       </label>
@@ -106,7 +107,9 @@ export function OptionPicker({
                 </fieldset>
               );
             })}
-            {shown.length === 0 && <p className="px-2 py-3 text-sm text-muted">{texts.noMatch}</p>}
+            <p role="status" data-field-status className={shown.length === 0 ? "px-2 py-3 text-sm text-muted" : undefined}>
+              {shown.length === 0 && texts.noMatch}
+            </p>
           </div>
         </div>
       </details>
@@ -116,12 +119,15 @@ export function OptionPicker({
             <li key={value}>
               <button
                 type="button"
-                onClick={() => toggle(value, false)}
+                onClick={() => {
+                  keepFocus().done();
+                  toggle(value, false);
+                }}
                 aria-label={`${texts.remove}: ${labels.get(value)}`}
-                className="inline-flex items-center gap-1 rounded-full bg-accent-tint py-1 pl-3 pr-2 text-sm font-medium text-accent-ink hover:bg-accent-soft"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-accent-tint pl-4 pr-3 text-small font-bold text-accent-ink hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 {labels.get(value)}
-                <X className="size-3.5" aria-hidden />
+                <X className="size-4" aria-hidden />
               </button>
             </li>
           ))}

@@ -1,7 +1,7 @@
 import type { Dictionary } from "@/i18n/dictionaries";
 import { SOCIAL_KINDS, type SocialKind } from "@/lib/social-links";
 import { SocialIcon } from "./SocialIcons";
-import { inputClass } from "./ui";
+import { FieldNote, inputClass } from "./ui";
 
 /**
  * The five optional social link inputs, used inside the worker profile and company forms
@@ -25,8 +25,9 @@ export function SocialLinksFields({
           const error = errors?.[kind] ? s.errors[kind] : undefined;
           const hint = kind === "whatsapp" ? s.whatsappHint : undefined;
           return (
-            <label key={kind} className="block space-y-1.5">
-              <span className="text-sm font-semibold">{s.names[kind]}</span>
+            <div key={kind} className="space-y-1.5">
+            <label className="block space-y-1.5">
+              <span className="block text-label">{s.names[kind]}</span>
               <span className="relative block">
                 <SocialIcon kind={kind} className="pointer-events-none absolute left-3.5 top-1/2 size-4.5 -translate-y-1/2 text-muted" />
                 <input
@@ -40,11 +41,13 @@ export function SocialLinksFields({
                   defaultValue={values[kind] ?? ""}
                   placeholder={s.placeholders[kind]}
                   aria-invalid={!!error}
+                  aria-describedby={error || hint ? `social-${kind}-note` : undefined}
                   className={`${inputClass} pl-10`}
                 />
               </span>
-              {error ? <span className="block text-sm text-error">{error}</span> : hint && <span className="block text-xs text-muted">{hint}</span>}
             </label>
+            <FieldNote id={`social-${kind}-note`} hint={hint} error={error} />
+            </div>
           );
         })}
       </div>

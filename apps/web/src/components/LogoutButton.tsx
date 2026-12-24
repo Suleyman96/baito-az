@@ -1,8 +1,8 @@
 "use client";
 
 import { LogOut } from "lucide-react";
-import { useRef, type MouseEvent } from "react";
-import { buttonClass } from "./ui";
+import { useId, useRef, type MouseEvent } from "react";
+import { buttonClass, dialogClass } from "./ui";
 
 /**
  * Logout button inside the logout <form>. It first asks for confirmation in a dialog;
@@ -17,6 +17,8 @@ export function LogoutButton({
   showLabel: boolean;
   texts: { logout: string; question: string; cancel: string };
 }) {
+  // The button is on the page twice, in the header and in the phone menu
+  const questionId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
 
   const ask = (e: MouseEvent) => {
@@ -33,16 +35,16 @@ export function LogoutButton({
       </button>
       <dialog
         ref={dialog}
-        aria-labelledby="logout-question"
+        aria-labelledby={questionId}
         // Clicking the dimmed area outside the box closes it
         onClick={(e) => e.target === dialog.current && dialog.current.close()}
-        className="m-auto w-[min(92vw,380px)] rounded-2xl border border-line bg-surface p-6 text-foreground shadow-2xl backdrop:bg-black/40"
+        className={`${dialogClass} w-[min(92vw,380px)] p-6!`}
       >
         <div className="flex flex-col items-center gap-4 text-center">
           <span className="flex size-12 items-center justify-center rounded-full bg-accent-soft text-accent-ink">
             <LogOut className="size-5" aria-hidden />
           </span>
-          <p id="logout-question" className="font-heading text-lg font-bold">
+          <p id={questionId} className="text-title">
             {texts.question}
           </p>
           <div className="flex w-full gap-2">

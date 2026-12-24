@@ -1,25 +1,36 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { buttonClass, Field, inputClass } from "@/components/ui";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { buttonClass, choiceClass, Field, FieldGroup, inputClass, noticeClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { JobFormState } from "@/lib/job-actions";
 import { MAX_JOB_IMAGES } from "@/lib/images";
 import { t as fill } from "@/lib/format";
-import { PHONE_CHARS } from "@/lib/validation-rules";
+import { MAX_JOB_REQUIREMENTS, PHONE_CHARS } from "@/lib/validation-rules";
+import { useFormAction } from "./forms/useFormAction";
 import { useLiveValidation } from "./forms/useLiveValidation";
-import { ImagesField } from "./ImagesField";
-import { LocationSelect } from "./LocationSelect";
+import { ImagesField, type NewImage } from "./ImagesField";
+import { CategoryIcon, categoryTint } from "./CategoryIcon";
+import { JobPreview, readPreview, type Preview } from "./JobPreview";
+import type { Place } from "./LocationSelect";
+import { PlaceFields, type District } from "./PlaceFields";
 
-type District = { slug: string; label: string };
-type Place = { id: number; name: string };
-type Category = { id: number; label: string };
+type Category = { id: number; slug: string; label: string };
 
-const TYPES = ["FULL_TIME", "PART_TIME", "ONE_DAY"] as const;
+// One-day jobs first: they are the site's main offer
+const TYPES = ["ONE_DAY", "PART_TIME", "FULL_TIME"] as const;
 // Radio ids used by the CSS rules below. No underscores: Tailwind reads "_" in arbitrary selectors as a space
 const typeId = (type: (typeof TYPES)[number]) => `type-${type.toLowerCase().replace("_", "-")}`;
 
+function Section({ title, className = "", children }: { title: string; className?: string; children: ReactNode }) {
+  return (
+    <section className={`space-y-5 border-t border-line pt-6 ${className}`}>
+      <h2 className="text-title lg:text-heading">{title}</h2>
+      {children}
+    </section>
+  );
+}
 
 export function JobForm({
   lang,
@@ -29,6 +40,7 @@ export function JobForm({
   places,
   defaultPhone,
   today,
+  employer,
   action: submit,
   initial,
   submitLabel,
@@ -43,6 +55,8 @@ export function JobForm({
   defaultPhone?: string;
   /** Today's date in Baku, YYYY-MM-DD, for the date picker's minimum */
   today: string;
+  /** hasPoint: the company has its own point on the map */
+  employer: { name: string; privatePerson: boolean; hasPoint: boolean };
   /** Server action: creates a job, or updates one when bound to its id */
   action: (prev: JobFormState, formData: FormData) => Promise<JobFormState>;
   /** Form values of an existing job (edit) or the job being copied (duplicate) */
@@ -51,7 +65,7 @@ export function JobForm({
   /** Ids of images the job already has (edit) */
   existingImages?: string[];
 }) {
-  const [state, action, pending] = useActionState(submit, undefined);
+  const [state, action, pending] = useFormAction(submit);
   const t = dict.postJob;
   const v = state?.values ?? initial ?? {};
   const live = useLiveValidation(state, dict.validation.required);
@@ -66,10 +80,16 @@ export function JobForm({
   // Pay fields: amounts with up to 2 decimals ("3,50"), with the decimal keyboard on phones
   const amount = { type: "text", inputMode: "decimal", "data-check": "amount", "data-error": t.errors.salaryInvalid, maxLength: 9 } as const;
   // Chosen images live here, outside the <form> below (which remounts after a server error), so they survive it
-  const [files, setFiles] = useState<File[]>([]);
+  const [files, setFiles] = useState<NewImage[]>([]);
   const [removed, setRemoved] = useState<string[]>([]);
   // The end date cannot be before the work date, so the date picker starts there (checked on the server too)
   const [workDate, setWorkDate] = useState<string>();
+  const form = useRef<HTMLFormElement>(null);
+  const [preview, setPreview] = useState<Preview | null>(null);
+  // After the fields that depend on the changed one (the villages of a district) have followed
+  const updatePreview = () => void requestAnimationFrame(() => form.current && setPreview(readPreview(form.current, categories, dict)));
+  // Also what was typed before the page's scripts had started
+  useEffect(updatePreview, [state, categories, dict]);
   const type = TYPES.find((x) => x === v.employmentType) ?? "FULL_TIME";
   const hasErrors = !!state && Object.keys(state.errors).length > 0;
   const payLabel = { MONTH: t.payMonth, DAY: t.payDay, HOUR: t.payHour, JOB: t.payJob };
@@ -77,21 +97,31 @@ export function JobForm({
   return (
     // "group" lets the one-day / monthly sections react to the job type radio with CSS only, so it also works without JavaScript
     // key: React resets uncontrolled fields after an action; remounting with the returned values keeps them
-    <form key={JSON.stringify(v)} action={action} className="group space-y-5" {...live.formProps}>
+    <form
+      ref={form}
+      key={JSON.stringify(v)}
+      action={action}
+      className="group grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14"
+      {...live.formProps}
+      onInput={(e) => {
+        live.formProps.onInput(e);
+        updatePreview();
+      }}
+    >
+      <div className="min-w-0 space-y-7">
       <input type="hidden" name="lang" value={lang} />
 
-      <fieldset>
-        <legend className="mb-2 text-sm font-medium">{t.typeQuestion}</legend>
-        <div className="grid gap-3 sm:grid-cols-3">
+      <FieldGroup label={t.typeQuestion}>
+        <div className="grid gap-2.5 sm:grid-cols-3">
           {TYPES.map((x) => (
-            <label key={x} className="cursor-pointer rounded-xl border-2 border-line bg-surface p-3 has-checked:border-accent has-checked:bg-brand-soft">
+            <label key={x} className={choiceClass}>
               <input type="radio" name="employmentType" value={x} id={typeId(x)} defaultChecked={type === x} className="sr-only" />
-              <span className="block font-semibold">{dict.jobType[x]}</span>
-              <span className="block text-sm text-muted">{t.typeHint[x]}</span>
+              <span className="text-label">{dict.jobType[x]}</span>
+              <span className="text-small opacity-80">{t.typeHint[x]}</span>
             </label>
           ))}
         </div>
-      </fieldset>
+      </FieldGroup>
 
       <Field label={t.titleLabel} error={err("title")} required>
         <input
@@ -107,39 +137,25 @@ export function JobForm({
           className={inputClass}
         />
       </Field>
-
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Field label={t.category} error={err("categoryId")} required>
-          <select name="categoryId" defaultValue={v.categoryId ?? ""} required data-required={t.errors.categoryRequired} aria-invalid={!!err("categoryId")} className={inputClass}>
-            <option value="">{t.chooseCategory}</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.label}
-              </option>
-            ))}
-          </select>
-        </Field>
-        {/* District + village; the error belongs to the village select */}
-        <div className="space-y-1 sm:col-span-2">
-          <span className="text-sm font-medium">{t.location}</span>
-          <div className="grid gap-2 sm:grid-cols-2">
-            <LocationSelect
-              districts={districts}
-              district={v.district || undefined}
-              location={v.locationId ? Number(v.locationId) : undefined}
-              places={v.district && v.district === initial?.district ? places : undefined}
-              labels={{ allDistricts: t.chooseDistrict, allVillages: t.chooseVillage, loadFailed: dict.errorPage.placesFailed }}
-              villageName="locationId"
-              className={inputClass}
-            />
-          </div>
-          {err("locationId") && <span className="block text-sm text-error">{err("locationId")}</span>}
+      <FieldGroup label={t.category} error={err("categoryId")} required>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+          {categories.map((c) => (
+            <label
+              key={c.id}
+              style={{ backgroundColor: categoryTint(c.slug).backgroundColor }}
+              className="relative flex min-h-20 cursor-pointer flex-col justify-between gap-2 rounded-tile p-3 text-small font-bold leading-tight transition hover:brightness-95 has-checked:ring-3 has-checked:ring-foreground has-checked:ring-inset has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent dark:hover:brightness-125"
+            >
+              <input type="radio" name="categoryId" value={c.id} defaultChecked={v.categoryId === String(c.id)} required data-required={t.errors.categoryRequired} className="sr-only" />
+              <CategoryIcon slug={c.slug} className="size-6" />
+              <span className="min-w-0 break-words">{c.label}</span>
+            </label>
+          ))}
         </div>
-      </div>
+      </FieldGroup>
 
-      {/* One-day job: date, time, duration, workers, pay */}
-      <div className="hidden space-y-4 rounded-xl border border-line p-4 group-has-[#type-one-day:checked]:block">
-        <div className="grid gap-4 sm:grid-cols-2">
+      {/* One-day job: date, time, duration, workers */}
+      <Section title={t.whenTitle} className="hidden group-has-[#type-one-day:checked]:block">
+        <div className="grid gap-5 sm:grid-cols-2">
           <Field label={t.workDate} error={err("workDate")} required>
             <input
               type="date"
@@ -187,22 +203,6 @@ export function JobForm({
             />
           </Field>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={t.payAmount} hint={t.salaryHint} error={err("payAmount")}>
-            <input name="payAmount" {...amount} defaultValue={v.payAmount} aria-invalid={!!err("payAmount")} className={inputClass} />
-          </Field>
-          <fieldset className="space-y-1">
-            <legend className="text-sm font-medium">{t.payType}</legend>
-            <div className="flex gap-2">
-              {(["JOB", "DAY", "HOUR"] as const).map((p) => (
-                <label key={p} className="flex-1 cursor-pointer rounded-xl border border-line-strong px-2 py-2.5 text-center text-sm has-checked:border-accent has-checked:bg-brand-soft has-checked:font-medium">
-                  <input type="radio" name="payPeriod" value={p} defaultChecked={(v.payPeriod || "JOB") === p} className="sr-only" />
-                  {payLabel[p]}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        </div>
         {/* Optional: when the listing ends; the rule for an empty field is shown before posting */}
         <Field label={t.endDate} hint={t.endDateNote} error={err("endDate")}>
           <input
@@ -215,32 +215,53 @@ export function JobForm({
             className={inputClass}
           />
         </Field>
-      </div>
+      </Section>
 
-      {/* Full-time / part-time: listed for one month, which the employer cannot change */}
-      <p className="rounded-lg bg-surface-2 px-3 py-2 text-sm text-muted group-has-[#type-one-day:checked]:hidden">{t.monthlyNote}</p>
+      <Section title={t.payTitle} className="hidden group-has-[#type-one-day:checked]:block">
+        <div className="grid gap-5 sm:grid-cols-2">
+          <FieldGroup label={t.payType}>
+            <div className="grid grid-cols-3 gap-2">
+              {(["JOB", "DAY", "HOUR"] as const).map((p) => (
+                <label key={p} className={`${choiceClass} items-center text-center text-label`}>
+                  <input type="radio" name="payPeriod" value={p} defaultChecked={(v.payPeriod || "JOB") === p} className="sr-only" />
+                  {payLabel[p]}
+                </label>
+              ))}
+            </div>
+          </FieldGroup>
+          <Field label={t.payAmount} hint={t.salaryHint} error={err("payAmount")}>
+            <input name="payAmount" {...amount} defaultValue={v.payAmount} aria-invalid={!!err("payAmount")} className={inputClass} />
+          </Field>
+        </div>
+      </Section>
 
-      {/* Full-time / part-time: monthly salary range */}
-      <div className="grid gap-4 sm:grid-cols-2 group-has-[#type-one-day:checked]:hidden">
-        <fieldset className="space-y-1 sm:col-span-2">
-          <legend className="text-sm font-medium">{t.payType}</legend>
-          <div className="flex gap-2 sm:w-2/3">
-            {(["MONTH", "DAY", "HOUR"] as const).map((p) => (
-              <label key={p} className="flex-1 cursor-pointer rounded-xl border border-line-strong px-2 py-2.5 text-center text-sm has-checked:border-accent has-checked:bg-brand-soft has-checked:font-medium">
-                <input type="radio" name="salaryPeriod" value={p} defaultChecked={(v.salaryPeriod || "MONTH") === p} className="sr-only" />
-                {payLabel[p]}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+      {/* Full-time / part-time: a salary range */}
+      <Section title={t.payTitle} className="group-has-[#type-one-day:checked]:hidden">
+          <FieldGroup label={t.payType}>
+            <div className="grid grid-cols-3 gap-2">
+              {(["MONTH", "DAY", "HOUR"] as const).map((p) => (
+                <label key={p} className={`${choiceClass} items-center text-center text-label`}>
+                  <input type="radio" name="salaryPeriod" value={p} defaultChecked={(v.salaryPeriod || "MONTH") === p} className="sr-only" />
+                  {payLabel[p]}
+                </label>
+              ))}
+            </div>
+          </FieldGroup>
+        <div className="grid gap-5 sm:grid-cols-2">
         <Field label={t.salaryMin} hint={t.salaryHint} error={err("salaryMin")}>
           <input name="salaryMin" {...amount} defaultValue={v.salaryMin} aria-invalid={!!err("salaryMin")} className={inputClass} />
         </Field>
         <Field label={t.salaryMax} error={err("salaryMax")}>
           <input name="salaryMax" {...amount} defaultValue={v.salaryMax} aria-invalid={!!err("salaryMax")} className={inputClass} />
         </Field>
-      </div>
+        </div>
+      </Section>
 
+      <Section title={dict.job.place}>
+        <PlaceFields dict={dict} districts={districts} places={v.district && v.district === initial?.district ? places : undefined} values={v} employer={employer} error={err} />
+      </Section>
+
+      <Section title={dict.job.description}>
       <Field label={t.description} hint={limit(3000)} error={err("description")} required>
         <textarea
           name="description"
@@ -255,8 +276,20 @@ export function JobForm({
           className={inputClass}
         />
       </Field>
-
+      <Field label={t.requirements} hint={`${t.requirementsHint} ${limit(MAX_JOB_REQUIREMENTS)}`} error={err("requirements")}>
+        <textarea
+          name="requirements"
+          rows={4}
+          defaultValue={v.requirements}
+          placeholder={t.requirementsPlaceholder}
+          maxLength={MAX_JOB_REQUIREMENTS}
+          data-error={t.errors.requirementsLong}
+          aria-invalid={!!err("requirements")}
+          className={inputClass}
+        />
+      </Field>
       <ImagesField
+        purpose="JOB_IMAGE"
         existing={existingImages}
         files={files}
         setFiles={setFiles}
@@ -265,7 +298,9 @@ export function JobForm({
         error={err("images")}
         texts={dict.upload}
       />
+      </Section>
 
+      <Section title={dict.applications.contacts}>
       <Field label={t.contactPhone} hint={`${t.contactPhoneHint} ${dict.auth.phoneHint}`} error={err("contactPhone")} required>
         <input
           type="tel"
@@ -282,19 +317,28 @@ export function JobForm({
           className={inputClass}
         />
       </Field>
+      </Section>
 
-      <div className="space-y-2">
-        <button type="submit" disabled={pending} className={`${buttonClass.primary} w-full sm:w-auto`}>
+      {/* Full-time / part-time: listed for one month, which the employer cannot change */}
+      <p className={`${noticeClass.info} group-has-[#type-one-day:checked]:hidden`}>{t.monthlyNote}</p>
+
+      </div>
+
+      <aside aria-label={dict.postJob.previewTitle} className="h-fit space-y-5 border-t border-line pt-6 lg:sticky lg:top-24 lg:border-0 lg:pt-0">
+        {preview && <JobPreview job={preview} employer={employer.name} lang={lang} dict={dict} />}
+      <div className="space-y-3">
+        <button type="submit" disabled={pending} className={`${buttonClass.primary} w-full`}>
           {submitLabel ?? t.submit}
         </button>
         {hasErrors ? (
-          <p role="alert" className="rounded-lg bg-error-soft px-3 py-2 text-sm text-error">
+          <p role="alert" className={noticeClass.error}>
             {t.formHasErrors}
           </p>
         ) : (
-          <p className="text-sm text-muted">{t.moderationNote}</p>
+          <p className="text-small text-muted">{t.moderationNote}</p>
         )}
       </div>
+      </aside>
     </form>
   );
 }

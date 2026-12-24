@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Baito.az — one-day jobs and vacancies",
+    "title": "Baito.az — one-day and part-time jobs",
     "description": "One-day, part-time and full-time jobs. For job seekers and employers."
   },
   "nav": {
@@ -8,7 +8,8 @@
     "login": "Log in",
     "register": "Sign up",
     "postJob": "Post a job",
-    "theme": "Dark / light mode",
+    "skip": "Skip to main content",
+    "theme": "Dark mode",
     "myJobs": "My jobs",
     "admin": "Admin",
     "language": "Language",
@@ -20,44 +21,54 @@
     "applications": "Applications",
     "myApplications": "My applications",
     "reviews": "Reviews",
-    "workers": "Job seekers",
+    "workers": "Workers",
     "myProfile": "My work profile",
     "offersReceived": "Job offers",
-    "offersSent": "Sent offers"
+    "offersSent": "Sent offers",
+    "tabs": "Bottom menu",
+    "tabDiscover": "Discover",
+    "tabMap": "Map",
+    "tabSaved": "Saved",
+    "tabApplications": "Applied",
+    "tabProfile": "Profile"
   },
   "home": {
-    "title": "Find a one-day job or worker near you",
-    "subtitle": "One-day jobs, plus part-time and full-time vacancies. Need a worker? Post a job.",
-    "searchPlaceholder": "Job title or keyword",
+    "title": "What are you looking for?",
+    "searchPlaceholder": "Job, company or district",
+    "searchExample": "For example, waiter",
     "search": "Search",
     "allCategories": "All categories",
     "allDistricts": "All districts",
     "allVillages": "All villages",
     "allTypes": "All job types",
     "allPayTypes": "Any pay type",
-    "payMin": "Min AZN",
-    "payMax": "Max AZN",
-    "results": "{count} jobs found",
-    "noResults": "No jobs match these filters.",
+    "payMin": "Min ₼",
+    "payMax": "Max ₼",
+    "results": "{count} jobs",
+    "noResults": "No matching jobs",
     "clear": "Clear filters",
     "loading": "Loading…",
     "prev": "Previous",
     "next": "Next",
-    "moreFilters": "More filters",
-    "oneDayTitle": "One-day jobs this week",
+    "oneDayTitle": "This week, one day",
     "seeAll": "See all",
-    "latest": "Latest jobs",
-    "stats": "{jobs} active jobs",
+    "latest": "New jobs",
     "removeFilter": "Remove filter: {name}",
-    "allJobs": "All jobs",
-    "statsOneDay": "{count} one-day jobs this week",
     "oneDayEmpty": "No one-day jobs this week.",
-    "oneDayPost": "Post a one-day job"
+    "oneDayPost": "Post a one-day job",
+    "showAll": "Show all jobs",
+    "filters": "Filters",
+    "filtersActive": "Filters, {count} selected",
+    "showResults": "Show jobs",
+    "typeLabel": "Job type",
+    "anyType": "All",
+    "pages": "Pages",
+    "latestEmpty": "No jobs yet."
   },
   "jobType": {
     "FULL_TIME": "Full-time",
     "PART_TIME": "Part-time",
-    "ONE_DAY": "One-day job"
+    "ONE_DAY": "One-day"
   },
   "categories": {
     "sales": "Sales & retail",
@@ -69,6 +80,18 @@
     "transport": "Transport & driving",
     "it": "IT & computers",
     "office": "Office work",
+    "other": "Other"
+  },
+  "categoriesShort": {
+    "sales": "Sales",
+    "service": "Service",
+    "agriculture": "Farm work",
+    "construction": "Construction",
+    "education": "Education",
+    "healthcare": "Health",
+    "transport": "Transport",
+    "it": "IT",
+    "office": "Office",
     "other": "Other"
   },
   "districts": {
@@ -85,20 +108,22 @@
       "MONTH": "/ month",
       "DAY": "/ day",
       "HOUR": "/ hour",
-      "JOB": "· whole job"
+      "JOB": "/ job"
     },
     "description": "About the job",
     "employer": "Employer",
     "phone": "Phone",
-    "apply": "Apply",
-    "applySoon": "Online applications are coming soon. For now, please contact the employer by phone.",
     "back": "All jobs",
     "notFound": "This job was not found or is no longer active.",
     "hours": "{hours} h",
     "workers": "{count} worker(s) needed",
-    "workTime": "Work time",
     "new": "New",
-    "workersShort": "{count} people"
+    "workersShort": "{count} people",
+    "requirements": "Requirements",
+    "date": "Date",
+    "time": "Time",
+    "needed": "Needed",
+    "place": "Place"
   },
   "auth": {
     "loginTitle": "Log in",
@@ -115,9 +140,9 @@
     "companyHint": "Leave empty if you are hiring as a private person. Your name will be shown on your jobs.",
     "roleQuestion": "Who are you?",
     "roleSeeker": "I'm looking for a job",
-    "roleSeekerHint": "Apply to job openings",
+    "roleSeekerHint": "Apply to jobs",
     "roleEmployer": "I'm hiring",
-    "roleEmployerHint": "Post job openings",
+    "roleEmployerHint": "Post jobs",
     "submitLogin": "Log in",
     "submitRegister": "Sign up",
     "noAccount": "Don't have an account?",
@@ -140,6 +165,8 @@
       "invalidCredentials": "Wrong email/phone or password.",
       "blocked": "Your account is blocked. Contact the site administration.",
       "tooManyAttempts": "Too many failed login attempts. Please try again in 15 minutes.",
+      "tooManyRequests": "Too many requests. Please try again in an hour.",
+      "currentPasswordRequired": "Enter your current password to change the email or phone.",
       "currentPasswordWrong": "The current password is wrong.",
       "companyNameLong": "The name is too long (at most 100 characters).",
       "descriptionLong": "The description is too long (at most 1000 characters).",
@@ -152,7 +179,7 @@
       "termsRequired": "To continue, accept the Terms of Use and the Privacy Policy.",
       "nameInvalid": "A name can only contain letters (spaces and hyphens are fine), at least 2 letters.",
       "passwordWeak": "The password needs at least one letter and one digit.",
-      "passwordLong": "The password is too long.",
+      "passwordLong": "The password is too long: up to 72 Latin letters or digits. Letters such as ə, ş or ğ count as two.",
       "companyNameInvalid": "The name can only contain letters, digits and marks like . , & « » ( ) - / №."
     }
   },
@@ -192,6 +219,11 @@
     "companyPhoneHint": "Offered as the contact phone for new jobs.",
     "passwordSection": "Change password",
     "currentPassword": "Current password",
+    "contactPasswordHint": "Needed when the email or phone changes.",
+    "emailChangedNotice": {
+      "subject": "Baito.az: your account's email was changed",
+      "text": "Hello, {name}!\n\nThis address is no longer the email of your Baito.az account: it was changed or removed.\n\nIf you did this, there is nothing to do.\n\nIf it wasn't you, contact the site administration right away:\n{link}\nIf you can still log in, change your password too: this logs out all other devices.\n\nBaito.az"
+    },
     "newPassword": "New password",
     "passwordNote": "Changing the password logs you out on other devices.",
     "save": "Save",
@@ -199,7 +231,7 @@
     "saved": "Saved.",
     "passwordChanged": "Password changed.",
     "address": "Address (optional)",
-    "addressHint": "Shown on the company page and your jobs.",
+    "addressHint": "A company’s address is shown to everyone on its page and jobs. If you are a private person (no company name), only you, the site’s admins and the candidate you accept can see your address, and the candidate only until the job is completed. Everyone else sees just the village or town and an approximate place on the map.",
     "addressPlaceholder": "For example: 12 Heydar Aliyev St, Zaqatala",
     "mapLabel": "Location on the map (optional)",
     "mapHint": "Click the map or drag the pin.",
@@ -249,20 +281,22 @@
     "titleLabel": "Title",
     "titlePlaceholder": "For example: Yard cleaning",
     "description": "About the job",
-    "descriptionPlaceholder": "What needs to be done, requirements, conditions…",
+    "descriptionPlaceholder": "What needs to be done, working conditions…",
+    "requirements": "Requirements (optional)",
+    "requirementsHint": "Write each requirement on a new line.",
+    "requirementsPlaceholder": "Fluent Azerbaijani\nDriving licence",
     "category": "Category",
-    "chooseCategory": "Choose a category",
     "location": "District and village",
     "chooseDistrict": "Choose a district",
     "chooseVillage": "Choose a village or town",
-    "salaryMin": "Salary (min), AZN",
-    "salaryMax": "Salary (max), AZN",
+    "salaryMin": "Salary (min), ₼",
+    "salaryMax": "Salary (max), ₼",
     "salaryHint": "Leave empty to show “Negotiable”. Decimals are fine: 3.50",
     "workDate": "Date",
     "startTime": "Start time",
     "durationHours": "Duration (hours)",
     "workersNeeded": "Workers needed",
-    "payAmount": "Pay, AZN",
+    "payAmount": "Pay, ₼",
     "payType": "How pay is calculated",
     "payJob": "For the whole job",
     "payMonth": "Monthly",
@@ -290,11 +324,44 @@
       "endDateInvalid": "The end date is not valid.",
       "endDateInPast": "The end date cannot be in the past.",
       "endDateBeforeWork": "The end date cannot be before the work date.",
-      "endDateTooFar": "The end date can be at most 30 days after the work date."
+      "endDateTooFar": "The end date can be at most 30 days after the work date.",
+      "requirementsLong": "The requirements are too long (up to 2000 characters).",
+      "pinRequired": "Put the pin on the map, or choose another option."
     },
     "monthlyNote": "Your job will be active for 1 month from the date it is posted. When that ends, it is archived automatically.",
     "endDate": "Listing end date (optional)",
-    "endDateNote": "If you don't pick an end date, the job is archived automatically 3 days after the work date."
+    "endDateNote": "If you don't pick an end date, the job is archived automatically 3 days after the work date.",
+    "whenTitle": "When",
+    "payTitle": "Pay",
+    "previewTitle": "What candidates will see",
+    "workplace": {
+      "label": "Where should the job be on the map?",
+      "place": "In the middle of the village or town",
+      "placeHint": "Shown as approximate, with “≈”.",
+      "company": "At the company’s address",
+      "companyHint": "The place you picked on the map in your profile.",
+      "privatePoint": "At the place in my profile",
+      "pin": "I’ll put a pin",
+      "pinHint": "You put the pin where the work is.",
+      "pinKept": "At the pin I put before",
+      "pinKeptHint": "The pin stays as it is. The map is not available right now.",
+      "onlyPlace": "The job is shown in the middle of the village or town you choose, marked “≈”. You can describe the exact place in the text.",
+      "privateNote": "You are posting as a private person, and the work may be at your home. So we neither keep nor show the exact point: the place is approximate, up to 1 km off.",
+      "changed": "The village or town changed, so the job will be shown in the middle of it. Choose the place again if you need to.",
+      "mapLabel": "Pin on the map",
+      "mapHint": "Click where the work is, or drag the pin.",
+      "search": "Find on map",
+      "searchLabel": "Search for an address or place (optional)",
+      "searchPlaceholder": "For example: 12 Heydar Aliyev St",
+      "notFound": "This address was not found. Pick the place by clicking the map.",
+      "mapUnavailable": "The map is not available right now. Choose another option above."
+    }
+  },
+  "mapPicker": {
+    "centre": "Put the pin in the middle of the map",
+    "keyboard": "With the keyboard: move the map with the arrow keys, then press this button.",
+    "moved": "The map moved to this address. Now put the pin yourself: click the exact spot.",
+    "moveFirst": "First move the map to the exact spot, or click that spot."
   },
   "myJobs": {
     "title": "My jobs",
@@ -334,7 +401,10 @@
     "reopenNote": "A reopened job appears after admin review.",
     "updated": "Changes saved. The job was sent for review again.",
     "complete": "Mark as completed",
-    "completeNote": "The work is done: you and the workers you accepted can review each other."
+    "completeNote": "The work is done: you and the workers you accepted can review each other.",
+    "completeFinal": "This can't be undone.",
+    "completeConfirm": "Yes, the job is completed",
+    "completeAcceptFirst": "Accept the applicant who did the work first: this isn't possible once the job is completed."
   },
   "admin": {
     "title": "Jobs to review",
@@ -345,7 +415,8 @@
     "nav": {
       "overview": "Overview",
       "jobs": "Jobs",
-      "users": "Users"
+      "users": "Users",
+      "reports": "Reports"
     },
     "overview": {
       "pending": "Waiting for review",
@@ -356,7 +427,9 @@
       "newEmployers": "{count} employers",
       "totalUsers": "Total users",
       "blockedUsers": "{count} blocked",
-      "review": "Go to review"
+      "review": "Go to review",
+      "openReports": "Open reports",
+      "toReports": "Go to reports"
     },
     "tabs": {
       "PENDING": "Pending",
@@ -395,28 +468,102 @@
       "copied": "Copied",
       "hint": "Give the link only to the account owner, after checking who they are (e.g. by calling the account's number). The link is valid for {hours} hours, works once and will not be shown again. A new link cancels the previous admin link.",
       "notAllowed": "A link cannot be made for this account."
+    },
+    "reports": {
+      "tabs": {
+        "OPEN": "Open",
+        "HANDLED": "Handled"
+      },
+      "hint": "The reported person is not told about the report or who sent it. To take down a job or block a user, use the “Jobs” and “Users” pages.",
+      "empty": "No open reports.",
+      "emptyHandled": "No reports have been handled yet.",
+      "targets": {
+        "JOB": "Job",
+        "USER": "User",
+        "REVIEW": "Review",
+        "OFFER": "Job offer"
+      },
+      "reasons": {
+        "SPAM": "Spam",
+        "SCAM": "Scam",
+        "MISLEADING": "Misleading information",
+        "OFFENSIVE": "Offensive content",
+        "OTHER": "Another reason"
+      },
+      "about": "Reported person",
+      "reportedBy": "Reported by",
+      "details": "Details of the report",
+      "removed": "The reported content has since been deleted.",
+      "resolve": "Action taken",
+      "dismiss": "No violation",
+      "status": {
+        "RESOLVED": "Action taken",
+        "DISMISSED": "No violation found"
+      },
+      "handledAt": "Handled: {date}",
+      "limitNote": "Showing at most 100 reports."
     }
   },
   "jobsPage": {
-    "title": "All jobs",
-    "subtitle": "Active jobs in every city and district."
+    "title": "All jobs"
+  },
+  "map": {
+    "title": "Jobs on the map",
+    "open": "See on the map",
+    "view": "View",
+    "asMap": "Map",
+    "asList": "List",
+    "label": "Map of jobs",
+    "nearMe": "Jobs near me",
+    "finding": "Finding your location…",
+    "forget": "Forget my location",
+    "visitor": "You are about here",
+    "searchHere": "Search this area",
+    "nothingHere": "No jobs in this area. Move the map or zoom out.",
+    "wholeCountry": "Show all of Azerbaijan",
+    "tooMany": "There are many jobs here, so only the newest {count} are shown. Zoom in to see them all.",
+    "failed": "The jobs did not load.",
+    "here": "Jobs in this area: {count}",
+    "nearest": "The jobs nearest to you",
+    "nearestFirst": "Nearest first",
+    "more": "Show more",
+    "group": "{count} jobs",
+    "samePlace": "{count} jobs in this place",
+    "payByAgreement": "Negotiable",
+    "approximatePlace": "approximate place",
+    "approximateNote": "≈ Approximate place: the point on the map is not the exact address.",
+    "openJob": "View job",
+    "close": "Close",
+    "metres": "{count} m",
+    "kilometres": "{count} km",
+    "unavailable": "The map is not available right now",
+    "unavailableText": "We show the jobs as a list instead. The search and filters work as usual.",
+    "explainTitle": "Find jobs near you",
+    "explainText": "To show the jobs near you and how far away they are, we need to know where you are. Your browser will now ask for your permission.",
+    "privacy": "Your location is rounded to about 100 metres and is not stored anywhere. It is forgotten when you close the page.",
+    "privacyGoogle": "The map comes from Google, so Google can tell which area you are looking at.",
+    "continue": "Continue",
+    "withoutIt": "Continue without it",
+    "refusedTitle": "It works without your location too",
+    "refusedText": "Location access is not allowed. The search still works, and you can choose jobs by district. If you change your mind, allow it for this site in your browser's settings.",
+    "notFoundTitle": "Could not find your location",
+    "notFoundText": "Check that location services are on and try again in a moment. The search works without it."
   },
   "companies": {
     "title": "Companies",
     "subtitle": "Local employers with open jobs right now.",
     "jobCount": "{count} jobs",
     "empty": "No company has an active job right now.",
-    "viewJobs": "See jobs",
     "about": "About the company",
     "noDescription": "The company has not added a description yet.",
     "openJobs": "Open jobs",
     "noJobs": "This company has no active jobs right now.",
     "back": "All companies",
-    "hiresIn": "Hiring in",
     "notFound": "Company not found.",
     "location": "Address",
     "openInMaps": "Open in Google Maps",
-    "mapOf": "{name} on the map"
+    "mapOf": "{name} on the map",
+    "approximateLocation": "≈ Approximate location. Ask the employer for the exact address."
   },
   "categoriesPage": {
     "title": "Categories",
@@ -549,6 +696,9 @@
     "removeImage": "Remove image",
     "undoRemove": "Undo",
     "reselectImages": "Newly chosen images were not saved; please choose them again.",
+    "uploadInvalid": "This file is no longer available. Please choose it again.",
+    "uploadFailed": "Could not upload the file. Check your connection and try again.",
+    "tooManyRequests": "Too many requests. Please try again in an hour.",
     "gallery": "Images"
   },
   "resume": {
@@ -570,7 +720,6 @@
     }
   },
   "apply": {
-    "title": "Apply",
     "messageLabel": "Short message to the employer (optional)",
     "messagePlaceholder": "A few words about yourself, when you can start…",
     "submit": "Apply",
@@ -584,14 +733,58 @@
     "appliedOn": "Applied on {date}",
     "seeAll": "All my applications",
     "employerNote": "A job seeker account is needed to apply.",
-    "card": "Apply",
     "errors": {
       "messageLong": "The message is too long (1000 characters at most).",
       "jobUnavailable": "This job is no longer active.",
       "seekersOnly": "A job seeker account is needed to apply.",
       "resumeRequired": "A CV is required to apply for a full-time job.",
       "resumeType": "The file must be a PDF, DOC or DOCX.",
-      "resumeTooLarge": "The file is too large (5 MB at most)."
+      "resumeTooLarge": "The file is too large (5 MB at most).",
+      "tooManyRequests": "You have applied to this job too many times today. Try again tomorrow."
+    },
+    "sentStatus": "Applied · See the status",
+    "withdrawn": "You withdrew your application on {date}. You can apply again if you like."
+  },
+  "saved": {
+    "title": "Saved jobs",
+    "count": "Saved jobs: {count}",
+    "empty": "No saved jobs yet",
+    "emptyHint": "Tap the heart next to a job you like and it will stay here.",
+    "closed": "Closed",
+    "save": "Save job: {title}",
+    "unsave": "Remove from saved: {title}",
+    "failed": "That didn't work. Check your connection and try again."
+  },
+  "report": {
+    "button": "Report",
+    "titles": {
+      "JOB": "Report this job",
+      "USER": "Report this user",
+      "REVIEW": "Report this review",
+      "OFFER": "Report this offer or reply"
+    },
+    "note": "Only the site’s admins see reports. The person you report is not told about the report or who sent it.",
+    "reason": "Reason",
+    "reasons": {
+      "SPAM": "Spam or advertising",
+      "SCAM": "Scam",
+      "MISLEADING": "False information",
+      "OFFENSIVE": "Insults or threats",
+      "OTHER": "Another reason"
+    },
+    "details": "Details (optional)",
+    "detailsPlaceholder": "Briefly describe what happened.",
+    "submit": "Send report",
+    "sending": "Sending…",
+    "sent": "Your report was sent. The admins will look at it. The person you reported will not be told.",
+    "errors": {
+      "loginRequired": "Log in again to send the report.",
+      "reasonRequired": "Choose a reason.",
+      "textTooLong": "The text is too long.",
+      "notAvailable": "This content is no longer available.",
+      "ownContent": "You cannot report your own content.",
+      "tooManyRequests": "You have sent many reports. Please try again later.",
+      "failed": "The report could not be sent. Check your connection and try again."
     }
   },
   "applications": {
@@ -609,13 +802,16 @@
       "NEW": "New",
       "REVIEWED": "Reviewed",
       "ACCEPTED": "Accepted",
-      "REJECTED": "Rejected"
+      "REJECTED": "Rejected",
+      "WITHDRAWN": "Withdrawn"
     },
+    "workAddress": "Address: {address}",
     "seekerStatus": {
       "NEW": "Sent",
       "REVIEWED": "Reviewed",
       "ACCEPTED": "Accepted",
-      "REJECTED": "Rejected"
+      "REJECTED": "Rejected",
+      "WITHDRAWN": "Withdrawn"
     },
     "back": "All applications",
     "applicant": "Candidate",
@@ -629,6 +825,7 @@
     "wordNote": "Word files cannot be shown in the browser. Download and open it.",
     "changeStatus": "Status",
     "statusLocked": "The job is completed: a hired worker's status stays fixed so they can leave a review.",
+    "acceptClosed": "The job is completed, so an applicant can no longer be accepted.",
     "save": "Save",
     "count": "{count} applications",
     "newCount": "{count} new",
@@ -641,7 +838,11 @@
     "jobClosed": "The job is no longer active",
     "writeReview": "Write a review",
     "jobCompleted": "Job completed",
-    "viewProfile": "View profile"
+    "viewProfile": "View profile",
+    "withdraw": "Withdraw application",
+    "withdrawNote": "The employer will see that you withdrew, and will no longer see your CV, message or contact details. You can apply again while the job is open.",
+    "withdrawConfirm": "Yes, withdraw",
+    "withdrawnNotice": "The candidate withdrew this application on {date}. Their CV, message and contact details are no longer shown."
   },
   "reviews": {
     "title": "Reviews",
@@ -718,7 +919,7 @@
     "availability": "Which days can you work",
     "weekdays": "Weekdays",
     "weekends": "Weekends",
-    "expectedPay": "Expected pay, AZN (optional)",
+    "expectedPay": "Expected pay, ₼ (optional)",
     "payNegotiableNote": "Pay will be agreed with the employer.",
     "workplace": "Workplace",
     "workplaceOptions": {
@@ -763,7 +964,7 @@
     "availNow": "Available now",
     "availWeekdays": "Weekdays",
     "availWeekends": "Weekends",
-    "payMax": "Max pay, AZN",
+    "payMax": "Max pay, ₼",
     "sortRelevance": "Relevance",
     "sortRating": "Rating",
     "sortLabel": "Sort",
@@ -773,7 +974,6 @@
     "availableNow": "Available now",
     "availableFrom": "From {date}",
     "completedJobs": "{count} completed jobs",
-    "viewProfile": "View profile",
     "hiddenNote": "Your profile is hidden and not listed on the “Job seekers” page.",
     "noProfileYet": "You have not filled in a work profile yet.",
     "fillProfile": "Fill in profile",
@@ -794,11 +994,10 @@
     "negotiable": "Negotiable"
   },
   "footer": {
-    "text": "Opportunities for job seekers, the right candidates for employers.",
-    "tagline": "One-day jobs and vacancies in cities and districts across Azerbaijan.",
+    "tagline": "Part-time and one-day jobs across Azerbaijan.",
     "seekersTitle": "Job seekers",
     "jobs": "Jobs",
-    "workers": "Job seekers",
+    "workers": "Workers",
     "createProfile": "Create a profile",
     "employersTitle": "Employers",
     "postJob": "Post a job",
@@ -839,7 +1038,7 @@
     }
   },
   "offers": {
-    "button": "Contact",
+    "button": "Send an offer",
     "dialogTitle": "Contact {name}",
     "close": "Close",
     "siteTitle": "Job offer through the site",

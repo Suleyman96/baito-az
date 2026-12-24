@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { PageHero } from "@/components/home/PageHero";
 import { legal } from "@/config/legal";
 import { site } from "@/config/site";
+import { noticeClass } from "../ui";
 import type { Dictionary } from "@/i18n/dictionaries";
 
 /** A paragraph, or a bulleted list */
@@ -48,28 +48,26 @@ function formatDate(iso: string) {
 export function LegalDocumentPage({ doc, dict, isAz }: { doc: LegalDocument; dict: Dictionary; isAz: boolean }) {
   const t = dict.legal;
   return (
-    <div className="space-y-10">
-      <PageHero>
-        <h1 className="max-w-3xl text-4xl font-extrabold tracking-tight sm:text-5xl">{doc.title}</h1>
-        <p className="max-w-2xl text-lg leading-relaxed text-muted">{fill(doc.lead)}</p>
-        <p className="text-sm text-muted">
+    <div className="space-y-8 lg:space-y-10 lg:pb-10 lg:pt-3">
+      <header className="space-y-2">
+        <h1 lang="az" className="max-w-3xl text-heading lg:text-display">{doc.title}</h1>
+        <p lang="az" className="max-w-2xl leading-relaxed text-muted lg:text-lg">{fill(doc.lead)}</p>
+        <p className="text-small text-muted">
           {t.effective}: {formatDate(legal.effectiveDate)}
         </p>
-      </PageHero>
+      </header>
 
       {!isAz && (
-        <p className="rounded-xl bg-accent-tint p-4 text-sm">
-          {t.azOnly}
-        </p>
+        <p className={noticeClass.info}>{t.azOnly}</p>
       )}
 
-      <div lang="az" className="grid gap-8 lg:grid-cols-[16rem_1fr] lg:items-start">
-        <nav aria-label={t.contents} className="space-y-3 rounded-2xl border border-line bg-surface p-5 lg:sticky lg:top-24">
-          <p className="text-sm font-semibold">{t.contents}</p>
-          <ol className="space-y-1.5 text-sm">
+      <div className="grid gap-8 lg:grid-cols-[16rem_1fr] lg:items-start">
+        <nav aria-label={t.contents} className="space-y-2 rounded-card bg-token-surface-subtle p-5 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
+          <p className="text-label">{t.contents}</p>
+          <ol lang="az" className="text-small">
             {doc.sections.map((s, i) => (
               <li key={s.id}>
-                <a href={`#${s.id}`} className="text-muted hover:text-accent hover:underline">
+                <a href={`#${s.id}`} className="flex min-h-11 items-center text-muted hover:text-foreground hover:underline lg:min-h-9">
                   {i + 1}. {s.title}
                 </a>
               </li>
@@ -77,10 +75,10 @@ export function LegalDocumentPage({ doc, dict, isAz }: { doc: LegalDocument; dic
           </ol>
         </nav>
 
-        <div className="min-w-0 space-y-8">
+        <div lang="az" className="min-w-0 space-y-8">
           {doc.sections.map((s, i) => (
             <section key={s.id} id={s.id} className="scroll-mt-24 space-y-3">
-              <h2 className="font-heading text-xl font-bold sm:text-2xl">
+              <h2 className="text-title">
                 {i + 1}. {s.title}
               </h2>
               {s.blocks.map((b, j) =>
@@ -89,7 +87,7 @@ export function LegalDocumentPage({ doc, dict, isAz }: { doc: LegalDocument; dic
                     {fill(b)}
                   </p>
                 ) : (
-                  <ul key={j} className="max-w-3xl list-disc space-y-2 pl-5 leading-relaxed text-muted marker:text-accent">
+                  <ul key={j} className="max-w-3xl list-disc space-y-2 pl-5 leading-relaxed text-muted marker:text-brand">
                     {b.list.map((item, k) => (
                       <li key={k}>{fill(item)}</li>
                     ))}

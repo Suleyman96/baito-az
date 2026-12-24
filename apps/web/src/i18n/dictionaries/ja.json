@@ -1,14 +1,15 @@
 {
   "meta": {
-    "title": "Baito.az — 単発の仕事と求人",
+    "title": "Baito.az — 単発・アルバイトの求人",
     "description": "単発・アルバイト・正社員の求人。求職者と雇用主のために。"
   },
   "nav": {
-    "jobs": "求人一覧",
+    "jobs": "求人",
     "login": "ログイン",
     "register": "新規登録",
     "postJob": "求人を掲載",
-    "theme": "ダーク／ライトモード",
+    "skip": "本文へ移動",
+    "theme": "ダークモード",
     "myJobs": "掲載中の求人",
     "admin": "管理",
     "language": "言語",
@@ -23,36 +24,46 @@
     "workers": "求職者",
     "myProfile": "職業プロフィール",
     "offersReceived": "仕事のオファー",
-    "offersSent": "送信したオファー"
+    "offersSent": "送信したオファー",
+    "tabs": "下部メニュー",
+    "tabDiscover": "さがす",
+    "tabMap": "地図",
+    "tabSaved": "保存済み",
+    "tabApplications": "応募",
+    "tabProfile": "マイページ"
   },
   "home": {
-    "title": "近くで単発の仕事・人材を探そう",
-    "subtitle": "単発の仕事に加え、アルバイト・正社員の求人も。人手が必要なら求人を掲載。",
-    "searchPlaceholder": "職種・キーワード",
+    "title": "どんな仕事を探していますか？",
+    "searchPlaceholder": "職種・会社名・地区",
+    "searchExample": "例：ホールスタッフ",
     "search": "検索",
     "allCategories": "すべてのカテゴリ",
     "allDistricts": "すべての地区",
     "allVillages": "すべての村",
     "allTypes": "すべての雇用形態",
     "allPayTypes": "すべての給与形態",
-    "payMin": "下限 AZN",
-    "payMax": "上限 AZN",
+    "payMin": "下限 ₼",
+    "payMax": "上限 ₼",
     "results": "{count}件の求人",
-    "noResults": "条件に合う求人が見つかりませんでした。",
+    "noResults": "条件に合う求人がありません",
     "clear": "条件をクリア",
     "loading": "読み込み中…",
     "prev": "前へ",
     "next": "次へ",
-    "moreFilters": "詳細な条件",
-    "oneDayTitle": "今週の単発の仕事",
+    "oneDayTitle": "今週の1日バイト",
     "seeAll": "すべて見る",
     "latest": "新着の求人",
-    "stats": "掲載中 {jobs}件",
     "removeFilter": "条件を外す：{name}",
-    "allJobs": "すべての求人",
-    "statsOneDay": "今週の単発 {count}件",
     "oneDayEmpty": "今週の単発の仕事はありません。",
-    "oneDayPost": "単発の求人を掲載"
+    "oneDayPost": "単発の求人を掲載",
+    "showAll": "すべて表示",
+    "filters": "絞り込み",
+    "filtersActive": "絞り込み（{count}件選択中）",
+    "showResults": "求人を表示",
+    "typeLabel": "雇用形態",
+    "anyType": "すべて",
+    "pages": "ページ",
+    "latestEmpty": "まだ求人はありません。"
   },
   "jobType": {
     "FULL_TIME": "正社員",
@@ -71,6 +82,18 @@
     "office": "事務",
     "other": "その他"
   },
+  "categoriesShort": {
+    "sales": "販売",
+    "service": "接客・飲食",
+    "agriculture": "農業",
+    "construction": "建設",
+    "education": "教育",
+    "healthcare": "医療",
+    "transport": "運輸",
+    "it": "IT",
+    "office": "事務",
+    "other": "その他"
+  },
   "districts": {
     "zaqatala": "ザカタラ",
     "balaken": "バラケン",
@@ -85,20 +108,22 @@
       "MONTH": "／月",
       "DAY": "／日",
       "HOUR": "／時間",
-      "JOB": "（作業全体）"
+      "JOB": "／件"
     },
     "description": "仕事内容",
     "employer": "雇用主",
     "phone": "電話番号",
-    "apply": "応募する",
-    "applySoon": "オンライン応募は近日公開予定です。現在はお電話でお問い合わせください。",
     "back": "求人一覧へ",
     "notFound": "求人が見つからないか、掲載が終了しています。",
     "hours": "{hours}時間",
     "workers": "募集人数：{count}名",
-    "workTime": "勤務日時",
     "new": "新着",
-    "workersShort": "{count}名"
+    "workersShort": "{count}名",
+    "requirements": "応募条件",
+    "date": "日付",
+    "time": "時間",
+    "needed": "募集人数",
+    "place": "勤務地"
   },
   "auth": {
     "loginTitle": "ログイン",
@@ -140,6 +165,8 @@
       "invalidCredentials": "メールアドレス・電話番号またはパスワードが違います。",
       "blocked": "このアカウントは停止されています。サイト管理者にお問い合わせください。",
       "tooManyAttempts": "ログインの失敗が多すぎます。15分後にもう一度お試しください。",
+      "tooManyRequests": "リクエストが多すぎます。1時間後にもう一度お試しください。",
+      "currentPasswordRequired": "メールアドレスまたは電話番号を変更するには、現在のパスワードを入力してください。",
       "currentPasswordWrong": "現在のパスワードが違います。",
       "companyNameLong": "名前が長すぎます（100文字まで）。",
       "descriptionLong": "説明が長すぎます（1000文字まで）。",
@@ -152,7 +179,7 @@
       "termsRequired": "続行するには、利用規約とプライバシーポリシーに同意してください。",
       "nameInvalid": "名前には文字のみ使用できます（スペースとハイフンは可）。2文字以上。",
       "passwordWeak": "パスワードには文字と数字をそれぞれ1つ以上含めてください。",
-      "passwordLong": "パスワードが長すぎます。",
+      "passwordLong": "パスワードが長すぎます。半角英数字で72文字までです（ひらがな・漢字は1文字を3文字と数えます）。",
       "companyNameInvalid": "名前に使えるのは文字、数字、および . , & « » ( ) - / № などの記号です。"
     }
   },
@@ -192,6 +219,11 @@
     "companyPhoneHint": "新しい求人の連絡先として提案されます。",
     "passwordSection": "パスワードの変更",
     "currentPassword": "現在のパスワード",
+    "contactPasswordHint": "メールアドレスまたは電話番号を変更する場合に必要です。",
+    "emailChangedNotice": {
+      "subject": "Baito.az：アカウントのメールアドレスが変更されました",
+      "text": "{name} 様\n\nこのメールアドレスは変更または削除されたため、Baito.az アカウントには登録されていません。\n\nご自身で変更された場合は、何もする必要はありません。\n\nお心当たりがない場合は、すぐにサイト運営者へご連絡ください：\n{link}\nまだログインできる場合は、パスワードも変更してください。他の端末はすべてログアウトされます。\n\nBaito.az"
+    },
     "newPassword": "新しいパスワード",
     "passwordNote": "パスワードを変更すると、他の端末からログアウトされます。",
     "save": "保存",
@@ -199,7 +231,7 @@
     "saved": "保存しました。",
     "passwordChanged": "パスワードを変更しました。",
     "address": "住所（任意）",
-    "addressHint": "会社ページと求人に表示されます。",
+    "addressHint": "会社の住所は、会社ページと求人で誰にでも表示されます。個人の方（会社名が空欄の場合）の住所を見られるのは、ご本人、サイト管理者、採用した応募者だけです。応募者に表示されるのは仕事が完了するまでです。それ以外の人には、村・町の名前と地図上のおおよその位置だけが表示されます。",
     "addressPlaceholder": "例：ザカタラ市 ヘイダル・アリエフ通り12",
     "mapLabel": "地図上の位置（任意）",
     "mapHint": "地図をクリックするか、ピンをドラッグしてください。",
@@ -249,20 +281,22 @@
     "titleLabel": "タイトル",
     "titlePlaceholder": "例：庭の清掃",
     "description": "仕事内容",
-    "descriptionPlaceholder": "作業内容、条件、待遇など…",
+    "descriptionPlaceholder": "作業内容、待遇など…",
+    "requirements": "応募条件（任意）",
+    "requirementsHint": "条件は1行に1つずつ入力してください。",
+    "requirementsPlaceholder": "アゼルバイジャン語が流暢な方\n運転免許をお持ちの方",
     "category": "カテゴリー",
-    "chooseCategory": "カテゴリーを選択",
     "location": "地区・村",
     "chooseDistrict": "地区を選択",
     "chooseVillage": "村・町を選択",
-    "salaryMin": "給与（下限）AZN",
-    "salaryMax": "給与（上限）AZN",
+    "salaryMin": "給与（下限）₼",
+    "salaryMax": "給与（上限）₼",
     "salaryHint": "空欄の場合は「応相談」と表示されます。小数も入力できます: 3.50",
     "workDate": "日付",
     "startTime": "開始時刻",
     "durationHours": "作業時間（時間）",
     "workersNeeded": "募集人数",
-    "payAmount": "報酬 AZN",
+    "payAmount": "報酬 ₼",
     "payType": "給与の単位",
     "payJob": "作業全体で",
     "payMonth": "月給",
@@ -290,11 +324,44 @@
       "endDateInvalid": "終了日が正しくありません。",
       "endDateInPast": "終了日に過去の日付は指定できません。",
       "endDateBeforeWork": "終了日は勤務日より前にできません。",
-      "endDateTooFar": "終了日は勤務日の30日後までです。"
+      "endDateTooFar": "終了日は勤務日の30日後までです。",
+      "requirementsLong": "応募条件が長すぎます（2000文字まで）。",
+      "pinRequired": "地図にピンを置くか、別の選択肢を選んでください。"
     },
     "monthlyNote": "求人は掲載日から1か月間公開されます。期間が終了すると自動的にアーカイブされます。",
     "endDate": "掲載終了日（任意）",
-    "endDateNote": "終了日を選ばない場合、求人は勤務日の3日後に自動的にアーカイブされます。"
+    "endDateNote": "終了日を選ばない場合、求人は勤務日の3日後に自動的にアーカイブされます。",
+    "whenTitle": "日時",
+    "payTitle": "報酬",
+    "previewTitle": "応募者にはこう表示されます",
+    "workplace": {
+      "label": "地図のどこに求人を表示しますか？",
+      "place": "村・町の中心",
+      "placeHint": "「≈」を付けて、おおよその位置として表示します。",
+      "company": "会社の所在地",
+      "companyHint": "プロフィールの地図で選んだ場所です。",
+      "privatePoint": "プロフィールの場所",
+      "pin": "ピンで示す",
+      "pinHint": "仕事の場所にご自身でピンを置きます。",
+      "pinKept": "以前に置いたピンの場所",
+      "pinKeptHint": "ピンはそのまま残ります。現在、地図は利用できません。",
+      "onlyPlace": "求人は、選択した村・町の中心に「≈」を付けて表示されます。正確な場所は仕事内容に書くことができます。",
+      "privateNote": "個人として掲載する場合、仕事の場所がご自宅のこともあります。そのため正確な位置は保存も表示もしません。表示されるのはおおよその位置で、最大1kmほどずれます。",
+      "changed": "村・町が変わったため、求人は新しい場所の中心に表示されます。必要な場合は、もう一度場所を選んでください。",
+      "mapLabel": "地図上のピン",
+      "mapHint": "仕事の場所をクリックするか、ピンをドラッグしてください。",
+      "search": "地図で探す",
+      "searchLabel": "住所や場所を検索（任意）",
+      "searchPlaceholder": "例：Heydər Əliyev küç. 12",
+      "notFound": "この住所は見つかりませんでした。地図をクリックして場所を選んでください。",
+      "mapUnavailable": "現在地図を利用できません。上の別の選択肢を選んでください。"
+    }
+  },
+  "mapPicker": {
+    "centre": "地図の中央にピンを置く",
+    "keyboard": "キーボードの場合：矢印キーで地図を動かしてから、このボタンを押してください。",
+    "moved": "地図がこの住所に移動しました。正確な場所をクリックして、ご自身でピンを置いてください。",
+    "moveFirst": "先に地図を正確な場所まで動かすか、その場所をクリックしてください。"
   },
   "myJobs": {
     "title": "掲載中の求人",
@@ -334,7 +401,10 @@
     "reopenNote": "再掲載した求人は管理者の審査後に表示されます。",
     "updated": "変更を保存しました。求人は再審査に送られました。",
     "complete": "完了にする",
-    "completeNote": "仕事が終わりました。あなたと採用した働き手がお互いにレビューできます。"
+    "completeNote": "仕事が終わりました。あなたと採用した働き手がお互いにレビューできます。",
+    "completeFinal": "この操作は取り消せません。",
+    "completeConfirm": "はい、完了にする",
+    "completeAcceptFirst": "仕事をした応募者を先に採用してください。完了にした後は採用できません。"
   },
   "admin": {
     "title": "審査待ちの求人",
@@ -345,7 +415,8 @@
     "nav": {
       "overview": "概要",
       "jobs": "求人",
-      "users": "ユーザー"
+      "users": "ユーザー",
+      "reports": "通報"
     },
     "overview": {
       "pending": "審査待ち",
@@ -356,7 +427,9 @@
       "newEmployers": "雇用主 {count}名",
       "totalUsers": "ユーザー総数",
       "blockedUsers": "停止中 {count}名",
-      "review": "審査へ"
+      "review": "審査へ",
+      "openReports": "未対応の通報",
+      "toReports": "通報を確認"
     },
     "tabs": {
       "PENDING": "審査待ち",
@@ -395,28 +468,102 @@
       "copied": "コピーしました",
       "hint": "本人確認をしたアカウント所有者にのみリンクを渡してください（例：アカウントの電話番号に電話する）。リンクの有効期限は{hours}時間で、一度だけ使用でき、再表示されません。新しいリンクを作成すると、以前の管理者リンクは無効になります。",
       "notAllowed": "このアカウントのリンクは作成できません。"
+    },
+    "reports": {
+      "tabs": {
+        "OPEN": "未対応",
+        "HANDLED": "対応済み"
+      },
+      "hint": "通報されたことや通報者の名前は、相手には通知されません。求人の掲載停止やユーザーの停止は「求人」「ユーザー」ページで行ってください。",
+      "empty": "未対応の通報はありません。",
+      "emptyHandled": "対応済みの通報はまだありません。",
+      "targets": {
+        "JOB": "求人",
+        "USER": "ユーザー",
+        "REVIEW": "レビュー",
+        "OFFER": "仕事のオファー"
+      },
+      "reasons": {
+        "SPAM": "スパム",
+        "SCAM": "詐欺",
+        "MISLEADING": "誤解を招く情報",
+        "OFFENSIVE": "不快な内容",
+        "OTHER": "その他の理由"
+      },
+      "about": "通報された人",
+      "reportedBy": "通報者",
+      "details": "通報の詳細",
+      "removed": "通報された内容はすでに削除されています。",
+      "resolve": "対処しました",
+      "dismiss": "違反なし",
+      "status": {
+        "RESOLVED": "対処済み",
+        "DISMISSED": "違反なし"
+      },
+      "handledAt": "対応日時：{date}",
+      "limitNote": "最大100件まで表示しています。"
     }
   },
   "jobsPage": {
-    "title": "すべての求人",
-    "subtitle": "すべての市・地区の掲載中の求人です。"
+    "title": "すべての求人"
+  },
+  "map": {
+    "title": "地図で仕事を探す",
+    "open": "地図で見る",
+    "view": "表示方法",
+    "asMap": "地図",
+    "asList": "リスト",
+    "label": "求人の地図",
+    "nearMe": "近くの求人",
+    "finding": "現在地を確認中…",
+    "forget": "現在地をオフ",
+    "visitor": "現在地（おおよそ）",
+    "searchHere": "このエリアで検索",
+    "nothingHere": "このエリアに求人はありません。地図を動かすか、縮小してください。",
+    "wholeCountry": "アゼルバイジャン全体を表示",
+    "tooMany": "求人が多いため、新着の{count}件のみ表示しています。すべて見るには地図を拡大してください。",
+    "failed": "求人を読み込めませんでした。",
+    "here": "このエリアの求人：{count}件",
+    "nearest": "現在地に近い求人",
+    "nearestFirst": "近い順",
+    "more": "もっと見る",
+    "group": "{count}件",
+    "samePlace": "この場所の求人：{count}件",
+    "payByAgreement": "応相談",
+    "approximatePlace": "おおよその場所",
+    "approximateNote": "≈ おおよその場所です。地図上の点は正確な住所ではありません。",
+    "openJob": "求人を見る",
+    "close": "閉じる",
+    "metres": "{count} m",
+    "kilometres": "{count} km",
+    "unavailable": "現在、地図を表示できません",
+    "unavailableText": "代わりに求人を一覧で表示しています。検索と絞り込みは通常どおり使えます。",
+    "explainTitle": "近くの仕事を探す",
+    "explainText": "近くの求人とそこまでの距離を表示するには、現在地が必要です。このあとブラウザが許可を求めます。",
+    "privacy": "位置情報は約100メートル単位に丸められ、どこにも保存されません。ページを閉じると破棄されます。",
+    "privacyGoogle": "地図はGoogleが提供しているため、表示中のエリアはGoogleに伝わります。",
+    "continue": "続ける",
+    "withoutIt": "使わずに続ける",
+    "refusedTitle": "位置情報なしでも使えます",
+    "refusedText": "位置情報が許可されていません。検索はそのまま使えて、地区からも探せます。あとで使いたくなったら、ブラウザの設定でこのサイトに許可してください。",
+    "notFoundTitle": "現在地を確認できませんでした",
+    "notFoundText": "位置情報サービスがオンになっているか確認して、少し後でもう一度お試しください。検索はそのまま使えます。"
   },
   "companies": {
     "title": "企業",
     "subtitle": "現在求人を出している地元の雇用主。",
     "jobCount": "求人 {count}件",
     "empty": "現在、求人を掲載している企業はありません。",
-    "viewJobs": "求人を見る",
     "about": "企業について",
     "noDescription": "企業の紹介はまだありません。",
     "openJobs": "掲載中の求人",
     "noJobs": "この企業には現在掲載中の求人がありません。",
     "back": "すべての企業",
-    "hiresIn": "募集地区",
     "notFound": "企業が見つかりません。",
     "location": "住所",
     "openInMaps": "Google マップで開く",
-    "mapOf": "{name} の地図"
+    "mapOf": "{name} の地図",
+    "approximateLocation": "≈ おおよその場所です。正確な住所は雇用主にご確認ください。"
   },
   "categoriesPage": {
     "title": "カテゴリー",
@@ -549,6 +696,9 @@
     "removeImage": "画像を削除",
     "undoRemove": "元に戻す",
     "reselectImages": "新しく選んだ画像は保存されていません。もう一度選んでください。",
+    "uploadInvalid": "このファイルは利用できなくなりました。もう一度選んでください。",
+    "uploadFailed": "ファイルをアップロードできませんでした。接続を確認して、もう一度お試しください。",
+    "tooManyRequests": "リクエストが多すぎます。1時間後にもう一度お試しください。",
     "gallery": "画像"
   },
   "resume": {
@@ -566,11 +716,10 @@
       "resumeType": "ファイルはPDF・DOC・DOCXのいずれかにしてください。",
       "resumeTooLarge": "ファイルが大きすぎます（5MBまで）。",
       "noFile": "ファイルを選んでください。",
-      "resumeRequired": "常勤の求人に応募するには履歴書が必要です。"
+      "resumeRequired": "正社員の求人に応募するには履歴書が必要です。"
     }
   },
   "apply": {
-    "title": "応募する",
     "messageLabel": "雇用主へのメッセージ（任意）",
     "messagePlaceholder": "自己紹介や勤務開始可能日など…",
     "submit": "応募する",
@@ -578,20 +727,64 @@
     "withResume": "履歴書が添付されます：{file}",
     "withoutResume": "履歴書なしで応募します。先にプロフィールでアップロードすることもできます。",
     "uploadResume": "プロフィールで履歴書をアップロード",
-    "resumeRequired": "常勤の求人に応募するには履歴書が必要です。",
+    "resumeRequired": "正社員の求人に応募するには履歴書が必要です。",
     "success": "応募が送信されました！雇用主から連絡があります。",
     "already": "この求人には応募済みです。",
     "appliedOn": "応募日：{date}",
     "seeAll": "応募履歴をすべて見る",
     "employerNote": "応募するには求職者アカウントが必要です。",
-    "card": "応募する",
     "errors": {
       "messageLong": "メッセージが長すぎます（1000文字まで）。",
       "jobUnavailable": "この求人は掲載が終了しています。",
       "seekersOnly": "応募するには求職者アカウントが必要です。",
-      "resumeRequired": "常勤の求人に応募するには履歴書が必要です。",
+      "resumeRequired": "正社員の求人に応募するには履歴書が必要です。",
       "resumeType": "ファイルはPDF・DOC・DOCXのいずれかにしてください。",
-      "resumeTooLarge": "ファイルが大きすぎます（5MBまで）。"
+      "resumeTooLarge": "ファイルが大きすぎます（5MBまで）。",
+      "tooManyRequests": "本日はこの求人への応募回数が上限に達しました。明日もう一度お試しください。"
+    },
+    "sentStatus": "応募済み・状況を見る",
+    "withdrawn": "{date}に応募を取り下げました。もう一度応募することもできます。"
+  },
+  "saved": {
+    "title": "保存した求人",
+    "count": "保存した求人：{count}件",
+    "empty": "保存した求人はまだありません",
+    "emptyHint": "気になる求人のハートを押すと、ここに保存されます。",
+    "closed": "募集終了",
+    "save": "求人を保存：{title}",
+    "unsave": "保存を取り消す：{title}",
+    "failed": "うまくいきませんでした。接続を確認して、もう一度お試しください。"
+  },
+  "report": {
+    "button": "通報する",
+    "titles": {
+      "JOB": "この求人を通報",
+      "USER": "このユーザーを通報",
+      "REVIEW": "このレビューを通報",
+      "OFFER": "このオファーまたは返信を通報"
+    },
+    "note": "通報を見られるのはサイトの管理者だけです。通報されたことや、誰が通報したかが相手に知らされることはありません。",
+    "reason": "理由",
+    "reasons": {
+      "SPAM": "スパム・宣伝",
+      "SCAM": "詐欺",
+      "MISLEADING": "事実と異なる情報",
+      "OFFENSIVE": "侮辱や脅し",
+      "OTHER": "その他の理由"
+    },
+    "details": "詳細（任意）",
+    "detailsPlaceholder": "何があったかを簡単に書いてください。",
+    "submit": "通報を送信",
+    "sending": "送信中…",
+    "sent": "通報を送信しました。管理者が確認します。相手に知らされることはありません。",
+    "errors": {
+      "loginRequired": "通報するには、もう一度ログインしてください。",
+      "reasonRequired": "理由を選んでください。",
+      "textTooLong": "文章が長すぎます。",
+      "notAvailable": "この内容は現在ご覧いただけません。",
+      "ownContent": "自分の投稿は通報できません。",
+      "tooManyRequests": "通報の回数が多すぎます。しばらくしてからもう一度お試しください。",
+      "failed": "送信できませんでした。接続を確認して、もう一度お試しください。"
     }
   },
   "applications": {
@@ -609,13 +802,16 @@
       "NEW": "新着",
       "REVIEWED": "確認済み",
       "ACCEPTED": "採用",
-      "REJECTED": "不採用"
+      "REJECTED": "不採用",
+      "WITHDRAWN": "取り下げ済み"
     },
+    "workAddress": "住所：{address}",
     "seekerStatus": {
       "NEW": "送信済み",
       "REVIEWED": "確認済み",
       "ACCEPTED": "採用",
-      "REJECTED": "不採用"
+      "REJECTED": "不採用",
+      "WITHDRAWN": "取り下げ済み"
     },
     "back": "応募一覧へ",
     "applicant": "応募者",
@@ -629,6 +825,7 @@
     "wordNote": "Wordファイルはブラウザで表示できません。ダウンロードして開いてください。",
     "changeStatus": "ステータス",
     "statusLocked": "仕事は完了しています。採用した人がレビューを書けるよう、ステータスは変更できません。",
+    "acceptClosed": "仕事が完了しているため、応募者を採用することはできません。",
     "save": "保存",
     "count": "応募 {count}件",
     "newCount": "新着 {count}件",
@@ -641,7 +838,11 @@
     "jobClosed": "求人の掲載は終了しています",
     "writeReview": "レビューを書く",
     "jobCompleted": "仕事完了",
-    "viewProfile": "プロフィールを見る"
+    "viewProfile": "プロフィールを見る",
+    "withdraw": "応募を取り下げる",
+    "withdrawNote": "取り下げたことは雇用主に表示されます。履歴書、メッセージ、連絡先は雇用主に表示されなくなります。求人の掲載中は、もう一度応募できます。",
+    "withdrawConfirm": "はい、取り下げます",
+    "withdrawnNotice": "応募者は{date}にこの応募を取り下げました。履歴書、メッセージ、連絡先は表示されなくなりました。"
   },
   "reviews": {
     "title": "レビュー",
@@ -718,7 +919,7 @@
     "availability": "働ける曜日",
     "weekdays": "平日",
     "weekends": "週末",
-    "expectedPay": "希望給与 AZN（任意）",
+    "expectedPay": "希望給与 ₼（任意）",
     "payNegotiableNote": "給与は雇用主との相談で決めます。",
     "workplace": "勤務場所",
     "workplaceOptions": {
@@ -763,7 +964,7 @@
     "availNow": "すぐ働ける",
     "availWeekdays": "平日",
     "availWeekends": "週末",
-    "payMax": "給与上限 AZN",
+    "payMax": "給与上限 ₼",
     "sortRelevance": "関連度",
     "sortRating": "評価",
     "sortLabel": "並び替え",
@@ -773,7 +974,6 @@
     "availableNow": "すぐ働ける",
     "availableFrom": "{date}から",
     "completedJobs": "完了した仕事 {count}件",
-    "viewProfile": "プロフィールを見る",
     "hiddenNote": "プロフィールは非公開で、「求職者」ページに表示されていません。",
     "noProfileYet": "職業プロフィールがまだありません。",
     "fillProfile": "プロフィールを入力",
@@ -794,8 +994,7 @@
     "negotiable": "応相談"
   },
   "footer": {
-    "text": "求職者にはチャンスを、雇用主にはぴったりの人材を。",
-    "tagline": "アゼルバイジャン各地の単発の仕事と求人。",
+    "tagline": "アゼルバイジャン各地のアルバイトと単発の仕事。",
     "seekersTitle": "求職者の方",
     "jobs": "求人",
     "workers": "求職者",
@@ -839,7 +1038,7 @@
     }
   },
   "offers": {
-    "button": "連絡する",
+    "button": "仕事をオファーする",
     "dialogTitle": "{name} さんに連絡",
     "close": "閉じる",
     "siteTitle": "サイトから仕事のオファーを送る",

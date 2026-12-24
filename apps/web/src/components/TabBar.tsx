@@ -1,0 +1,54 @@
+"use client";
+
+import { Heart, House, Map, Send, User, type LucideIcon } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { Locale } from "@/i18n/config";
+
+type TabLabel = "discover" | "map" | "saved" | "applications" | "profile";
+
+/*
+ * To add a tab, add it here and its label in layout.tsx: the columns adjust by themselves.
+ * `path` comes after /{lang}. `also`: other sections during which the tab stays highlighted.
+ */
+const TABS: { label: TabLabel; path: string; icon: LucideIcon; also: string[] }[] = [
+  { label: "discover", path: "", icon: House, also: ["/jobs", "/workers", "/companies", "/categories"] },
+  { label: "map", path: "/map", icon: Map, also: [] },
+  { label: "saved", path: "/my/saved", icon: Heart, also: [] },
+  { label: "applications", path: "/my/applications", icon: Send, also: [] },
+  { label: "profile", path: "/account", icon: User, also: ["/my/profile", "/my/offers", "/my/reviews", "/login", "/register"] },
+];
+
+/** The phone app-style bar at the bottom of the screen. Its links work for visitors too: private pages ask them to log in. */
+export function TabBar({ lang, label, labels }: { lang: Locale; label: string; labels: Record<TabLabel, string> }) {
+  const pathname = usePathname();
+  const isIn = (path: string) => pathname === `/${lang}${path}` || (path !== "" && pathname.startsWith(`/${lang}${path}/`));
+
+  return (
+    <>
+      {/* Keeps the end of the page clear of the bar */}
+      <div aria-hidden className="h-[calc(4.25rem+env(safe-area-inset-bottom))] shrink-0 bg-token-surface-subtle short:hidden md:hidden" />
+      <nav aria-label={label} className="short:static fixed inset-x-0 bottom-0 z-20 border-t border-line bg-background px-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] pt-1.5 md:hidden">
+        <ul className="grid auto-cols-fr grid-flow-col">
+          {TABS.map(({ label, path, icon: Icon, also }) => {
+            const active = [path, ...also].some(isIn);
+            return (
+              <li key={label} className="min-w-0">
+                <Link
+                  href={`/${lang}${path}`}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex h-13.5 flex-col items-center justify-center gap-1 rounded-small text-caption transition focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
+                    active ? "font-bold text-brand" : "text-muted hover:text-foreground"
+                  }`}
+                >
+                  <Icon className="size-6" strokeWidth={active ? 2.1 : 1.75} aria-hidden />
+                  <span className="max-w-full truncate px-1">{labels[label]}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </>
+  );
+}

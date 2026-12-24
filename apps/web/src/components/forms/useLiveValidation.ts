@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FocusEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type FormEvent } from "react";
 import { EMAIL, isCompanyName, isJobTitle, isPersonName, normalizePhone, parseAmount, passwordProblem } from "@/lib/validation-rules";
 
 // Live checks for a form, in the browser, on top of the server's (which still decide). A field is checked
@@ -11,6 +11,7 @@ import { EMAIL, isCompanyName, isJobTitle, isPersonName, normalizePhone, parseAm
 // Fields use the HTML rules (required, type="email", minLength, maxLength, min, max) plus:
 // - data-check: a rule of validation-rules.ts, the same one the server uses (see CHECKS)
 // - data-error: the message for an invalid value
+// - data-error-long: the message for a password that is too long, which "at least 8 characters" would not explain
 // - data-required: the message for an empty required field, when the general "fill in this field" does not fit
 //   (e.g. the terms checkbox)
 // - data-allow: the characters that may be typed, as a regex class; anything else is dropped as it is typed
@@ -40,6 +41,7 @@ function problem(el: Control, required: string): string | null {
   if (check) el.setCustomValidity(check(el.value) ? "" : "invalid");
   if (el.validity.valid) return null;
   if (el.validity.valueMissing) return el.dataset.required ?? required;
+  if (el.dataset.errorLong && passwordProblem(el.value) === "passwordLong") return el.dataset.errorLong;
   return el.dataset.error ?? required;
 }
 
@@ -67,13 +69,45 @@ export function useLiveValidation(reset: unknown, required: string) {
   }
   const show = (name: string, message: string | null) => setShown((s) => (s[name] === message && name in s ? s : { ...s, [name]: message }));
 
+  // A message moves what is below it. When the field is left by pressing something, the message waits for the end of
+  // the press: the button or checkbox would otherwise slip away from under the pointer and the click be lost
+  const pressing = useRef(false);
+  const waiting = useRef<(() => void)[]>([]);
+  useEffect(() => {
+    const press = (e: MouseEvent) => {
+      // A press that opens the context menu may never report its end
+      if (e.button === 0 && !e.ctrlKey) pressing.current = true;
+    };
+    const release = (e: Event) => {
+      // A text field reports its change as it is left, in the middle of the press
+      if (!pressing.current || (e.type === "change" && !(e.target instanceof HTMLSelectElement))) return;
+      // After the click event, which follows the release
+      setTimeout(() => {
+        pressing.current = false;
+        waiting.current.splice(0).forEach((showNow) => showNow());
+      });
+    };
+    // Neither may one on a native select: a choice in it or a key ends the press as well
+    const ends = ["mouseup", "dragend", "change", "keydown"];
+    document.addEventListener("mousedown", press, true);
+    ends.forEach((end) => document.addEventListener(end, release, true));
+    return () => {
+      document.removeEventListener("mousedown", press, true);
+      ends.forEach((end) => document.removeEventListener(end, release, true));
+    };
+  }, []);
+
   return {
     error: (field: string, serverError?: string) => (field in shown ? (shown[field] ?? undefined) : serverError),
     formProps: {
       // The browser's own bubbles are replaced by the messages under the fields
       noValidate: true,
       onBlur(e: FocusEvent<HTMLFormElement>) {
-        if (isControl(e.target) && checkable(e.target)) show(e.target.name, problem(e.target, required));
+        const el = e.target;
+        if (!isControl(el) || !checkable(el)) return;
+        const check = () => el.isConnected && show(el.name, problem(el, required));
+        if (pressing.current) waiting.current.push(check);
+        else check();
       },
       onInput(e: FormEvent<HTMLFormElement>) {
         const el = e.target;

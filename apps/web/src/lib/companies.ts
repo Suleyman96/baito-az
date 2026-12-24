@@ -2,9 +2,18 @@ import "server-only";
 import { connection } from "next/server";
 import { DISTRICT_SLUGS } from "@/config/site";
 import { db } from "@/lib/db";
-import { cardInclude, visible } from "@/lib/jobs";
+import { cardInclude } from "@/lib/jobs";
+import { visible } from "@/server/services/job-search";
 import { socialSelect } from "@/lib/social-links";
+import { getVisibleAddress } from "@/server/services/company-address";
+import type { Viewer } from "@/server/services/result";
 
+type Listed = { jobCount: number; name: string; id: string };
+/** The order of the companies list: most jobs first, then by name */
+export const byJobCount = (a: Listed, b: Listed) => b.jobCount - a.jobCount || a.name.localeCompare(b.name) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+
+/** Each district once, in the order the site lists them */
+export const inSiteOrder = (slugs: string[]) => [...new Set(slugs)].sort((a, b) => DISTRICT_SLUGS.indexOf(a) - DISTRICT_SLUGS.indexOf(b));
 
 /** Companies with at least one listed job, most active first. Blocked users' companies are left out. */
 export async function getCompaniesWithJobs() {
@@ -25,21 +34,25 @@ export async function getCompaniesWithJobs() {
     .map(({ jobs, ...c }) => ({
       ...c,
       jobCount: jobs.length,
-      // Districts the company currently hires in, in the order the site lists them
-      districts: [...new Set(jobs.map((j) => j.location.district.slug))].sort((a, b) => DISTRICT_SLUGS.indexOf(a) - DISTRICT_SLUGS.indexOf(b)),
+      // Where the company hires now
+      districts: inSiteOrder(jobs.map((j) => j.location.district.slug)),
     }))
-    .sort((a, b) => b.jobCount - a.jobCount || a.name.localeCompare(b.name));
+    .sort(byJobCount);
 }
 
-/** One company and its listed jobs, or null (missing, or its owner is blocked). */
-export async function getCompany(id: string) {
+/**
+ * One company and its listed jobs, or null (missing, or its owner is blocked). `viewer` decides whether a private
+ * person's address is in it; without one it is not.
+ */
+export async function getCompany(id: string, viewer: Pick<Viewer, "id" | "role"> | null = null) {
   await connection();
   const now = new Date();
-  return db.company.findFirst({
+  const company = await db.company.findFirst({
     where: { id, owner: { blockedAt: null, deletedAt: null } },
     select: {
       id: true,
       name: true,
+      nameKey: true,
       description: true,
       phone: true,
       address: true,
@@ -49,6 +62,7 @@ export async function getCompany(id: string) {
       jobs: { where: visible(now), orderBy: { createdAt: "desc" }, include: cardInclude },
     },
   });
+  return company && { ...company, address: await getVisibleAddress(viewer, { ...company, ownerId: company.owner.id }) };
 }
 
 /** Number of listed jobs per category slug. */

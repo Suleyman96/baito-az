@@ -1,5 +1,8 @@
 // Email content and delivery decisions for "new application" notifications; no database here, so it is unit-tested
 
+import type { Locale } from "@/i18n/config";
+import { t } from "@/lib/format";
+
 /** idempotencyKey: the same key sends at most once (within 24 hours at Resend), so a retry never emails twice */
 export type Email = { to: string; subject: string; text: string; idempotencyKey?: string };
 export type Mailer = { configured: boolean; send(email: Email): Promise<void> };
@@ -17,12 +20,76 @@ export function buildApplicationEmail(input: { to: string; applicantName: string
     text: [
       "Salam,",
       "",
-      `«${input.jobTitle}» vakansiyanıza yeni müraciət gəldi.`,
+      `«${input.jobTitle}» elanınıza yeni müraciət gəldi.`,
       "",
       `Namizəd: ${input.applicantName}`,
       `Tarix: ${date}`,
       "",
       `Müraciətə baxmaq üçün (hesabınıza daxil olmaq lazımdır):`,
+      input.link,
+      "",
+      "Baito.az",
+    ].join("\n"),
+  };
+}
+
+const WITHDRAWAL_TEXTS: Record<Locale, { subject: string; hello: string; news: string; candidate: string; date: string; note: string; link: string }> = {
+  az: {
+    subject: "Müraciət geri götürüldü: {job}",
+    hello: "Salam,",
+    news: "Namizəd «{job}» elanınıza göndərdiyi müraciəti geri götürdü.",
+    candidate: "Namizəd",
+    date: "Tarix",
+    note: "Namizədin CV-si, mesajı və əlaqə məlumatları artıq göstərilmir.",
+    link: "Müraciətə baxmaq üçün (hesabınıza daxil olmaq lazımdır):",
+  },
+  en: {
+    subject: "Application withdrawn: {job}",
+    hello: "Hello,",
+    news: "A candidate withdrew their application for your job “{job}”.",
+    candidate: "Candidate",
+    date: "Date",
+    note: "Their CV, message and contact details are no longer shown.",
+    link: "See the application (you need to log in):",
+  },
+  ru: {
+    subject: "Отклик отозван: {job}",
+    hello: "Здравствуйте!",
+    news: "Кандидат отозвал свой отклик на ваше объявление «{job}».",
+    candidate: "Кандидат",
+    date: "Дата",
+    note: "Резюме, сообщение и контакты кандидата больше не показываются.",
+    link: "Посмотреть отклик (нужно войти в аккаунт):",
+  },
+  ja: {
+    subject: "応募が取り下げられました：{job}",
+    hello: "こんにちは。",
+    news: "求人「{job}」への応募が、応募者により取り下げられました。",
+    candidate: "応募者",
+    date: "日時",
+    note: "応募者の履歴書、メッセージ、連絡先は表示されなくなりました。",
+    link: "応募を見る（ログインが必要です）：",
+  },
+};
+
+/** The email to an employer whose applicant took back their application. */
+export function buildWithdrawalEmail(input: { to: string; applicantName: string; jobTitle: string; withdrawnAt: Date; link: string; lang: Locale }): Email {
+  const text = WITHDRAWAL_TEXTS[input.lang];
+  const date = new Intl.DateTimeFormat(input.lang, { timeZone: "Asia/Baku", dateStyle: "long", timeStyle: "short" }).format(input.withdrawnAt);
+  return {
+    to: input.to,
+    subject: t(text.subject, { job: input.jobTitle }),
+    text: [
+      text.hello,
+      "",
+      t(text.news, { job: input.jobTitle }),
+      "",
+      `${text.candidate}: ${input.applicantName}`,
+      `${text.date}: ${date}`,
+      "",
+      text.note,
+      "",
+      text.link,
       input.link,
       "",
       "Baito.az",

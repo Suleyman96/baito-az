@@ -1,0 +1,37 @@
+import type { Point } from "@/lib/geo";
+import type { MapSize, Region } from "./areas";
+
+// What the job map needs from a map service. google-canvas.ts does it with Google Maps; everything the map decides is
+// outside of it, so it can be tested without Google
+
+export type PinView = Point & {
+  /** The id of the job, or of the first job of a group */
+  id: string;
+  text: string;
+  /** For screen readers: job, pay and place */
+  label: string;
+  look: "exact" | "approximate" | "group";
+  chosen: boolean;
+};
+
+export type JobCanvasOptions = {
+  region: Region;
+  dark: boolean;
+  /** The map came to rest, after the first drawing too */
+  onRest: (region: Region, size: MapSize) => void;
+  onChoose: (pinId: string) => void;
+  /** The map is broken for good */
+  onBroken: () => void;
+};
+
+export type JobCanvas = {
+  show: (region: Region) => void;
+  setPins: (pins: PinView[]) => void;
+  /** Circles around the points of jobs whose place is not exact */
+  setAreas: (points: Point[]) => void;
+  setVisitor: (visitor: (Point & { label: string }) | null) => void;
+  focusPin: (id: string) => void;
+  destroy: () => void;
+};
+
+export type CreateJobCanvas = (element: HTMLElement, options: JobCanvasOptions) => Promise<JobCanvas>;

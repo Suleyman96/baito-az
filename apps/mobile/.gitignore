@@ -1,0 +1,7 @@
+.expo/
+dist/
+expo-env.d.ts
+
+# native projects are generated from app.json
+/ios
+/android

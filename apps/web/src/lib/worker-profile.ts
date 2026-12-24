@@ -124,6 +124,32 @@ export const NEGOTIABLE = "NEGOTIABLE";
 
 const MULTI = ["additionalProfessions", "skills", "preferredDistricts", "workTypes"] as const;
 
+export type WeekdayValue = "MON" | "TUE" | "WED" | "THU" | "FRI" | "SAT" | "SUN";
+const WORKDAYS: WeekdayValue[] = ["MON", "TUE", "WED", "THU", "FRI"];
+const WEEKEND: WeekdayValue[] = ["SAT", "SUN"];
+
+/** Each day once, Monday first */
+export const inWeekOrder = (days: WeekdayValue[]) => [...WORKDAYS, ...WEEKEND].filter((day) => days.includes(day));
+
+/** The two older fields of WorkerProfile, which the directory's filter and the website's form use */
+export const weekParts = (days: WeekdayValue[]) => ({
+  availableWeekdays: WORKDAYS.some((day) => days.includes(day)),
+  availableWeekends: WEEKEND.some((day) => days.includes(day)),
+});
+
+/**
+ * WorkerProfile.availableDays for the form's two answers, until the form asks for exact days. Exact days chosen in
+ * the app stay while the answer still fits them: "weekdays" is also true for someone who works only on Mondays.
+ */
+export function availableDays(weekdays: boolean, weekends: boolean, saved: WeekdayValue[] = []): WeekdayValue[] {
+  const part = (wanted: boolean, days: WeekdayValue[]) => {
+    if (!wanted) return [];
+    const exact = days.filter((day) => saved.includes(day));
+    return exact.length ? exact : days;
+  };
+  return [...part(weekdays, WORKDAYS), ...part(weekends, WEEKEND)];
+}
+
 /**
  * Validates the work profile form. Unknown codes in multi-selects are dropped rather than failing;
  * the primary profession is never also listed as an additional one.

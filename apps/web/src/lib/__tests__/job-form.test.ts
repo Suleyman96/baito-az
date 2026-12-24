@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { jobToFormValues, parseJobForm } from "../job-form";
+import { jobToFormValues, parseJobForm, parseWorkplace } from "../job-form";
 
 // 2026-10-11 12:00 in Baku
 const now = new Date("2026-10-11T08:00:00Z");
@@ -104,6 +104,32 @@ describe("jobToFormValues", () => {
   });
 });
 
+describe("where the work is on the map", () => {
+  it("reads the choice, and needs a valid pin only for a pin", () => {
+    expect(parseWorkplace({})).toEqual({});
+    expect(parseWorkplace({ workplace: "PLACE", latitude: "41.6", longitude: "46.6" })).toEqual({ workplace: {} });
+    expect(parseWorkplace({ workplace: "COMPANY" })).toEqual({ workplace: { workIsAtCompany: true } });
+    expect(parseWorkplace({ workplace: "PIN", latitude: "41.627431", longitude: "46.636829" })).toEqual({ workplace: { pin: { latitude: 41.627431, longitude: 46.636829 } } });
+    for (const [latitude, longitude] of [["", ""], ["41.6", ""], ["91", "46"], ["north", "46"], ["41", "Infinity"]]) {
+      expect(parseWorkplace({ workplace: "PIN", latitude, longitude })).toEqual({ error: "pinRequired" });
+    }
+  });
+
+  it("is kept when a job is edited or copied, except a company's rounded pin in a copy", () => {
+    const parsed = parseJobForm({ ...base, employmentType: "PART_TIME" }, now);
+    if (!parsed.success) throw new Error("fixture should be valid");
+    const job = (nameKey: string | null, geoExact: boolean) => ({ ...parsed.data, location: { district: { slug: "qax" } }, latitude: 41.63, longitude: 46.64, geoSource: "PIN" as const, geoExact, company: { nameKey } });
+    const pin = { workplace: "PIN", latitude: "41.63", longitude: "46.64" };
+    expect(jobToFormValues(job("shop", false))).toMatchObject(pin);
+    expect(jobToFormValues(job("shop", true), { copy: true })).toMatchObject(pin);
+    expect(jobToFormValues(job(null, false), { copy: true })).toMatchObject(pin);
+    const copy = jobToFormValues(job("shop", false), { copy: true });
+    expect(copy.workplace).toBe("PLACE");
+    expect(copy).not.toHaveProperty("latitude");
+    expect(jobToFormValues({ ...job("shop", true), geoSource: "COMPANY" })).toMatchObject({ workplace: "COMPANY" });
+  });
+});
+
 describe("daily pay", () => {
   it("accepts a daily rate for monthly-type jobs and for one-day jobs", () => {
     const partTime = parseJobForm({ ...base, employmentType: "PART_TIME", salaryMin: "25", salaryMax: "30", salaryPeriod: "DAY" }, now);
@@ -141,5 +167,17 @@ describe("amounts and texts", () => {
     expect(digits.success ? null : digits.errors.title).toBe("titleRequired");
     const cleaned = parseJobForm({ ...base, title: "  Satış   məsləhətçisi ", description: "Mağazada iş.\u0000 Növbəli\r\nqrafik." }, now);
     expect(cleaned.success && [cleaned.data.title, cleaned.data.description]).toEqual(["Satış məsləhətçisi", "Mağazada iş. Növbəli\nqrafik."]);
+  });
+
+  it("takes optional requirements, one per line, up to 2000 characters", () => {
+    const of = (requirements?: string) => {
+      const result = parseJobForm({ ...base, ...(requirements === undefined ? {} : { requirements }) }, now);
+      return result.success ? result.data.requirements : result.errors;
+    };
+    expect(of()).toBeNull();
+    expect(of("  \n ")).toBeNull();
+    expect(of(" Sürücülük vəsiqəsi\r\nAlət\u0000 ")).toBe("Sürücülük vəsiqəsi\nAlət");
+    expect(of("x".repeat(2000))).toHaveLength(2000);
+    expect(of("x".repeat(2001))).toEqual({ requirements: "requirementsLong" });
   });
 });

@@ -1,137 +1,49 @@
 @import "tailwindcss";
+@import "@baito/tokens/tokens.css";
 
-/* Navy & blue theme: navy primary, blue for interactive accents, neutral greys, status colors only for statuses */
+/*
+ * The site's color names, pointing at the design tokens (packages/tokens). The tokens change with the
+ * theme, so nothing here is repeated for dark: see ThemeToggle and tokens.css for how a theme is picked.
+ */
 :root {
-  color-scheme: light;
-  --background: #f5f7fa;
-  --surface: #ffffff;
-  /* Input fill, hover rows, quiet badges: one step darker than the page */
-  --surface-2: #edf1f6;
-  --foreground: #172033;
-  --muted: #526176;
-  --line: #d9e0e8;
-  /* Form control borders: darker than --line so fields stay visible (3:1 against white) */
-  --line-strong: #8794a5;
-  /* Primary (navy): buttons, active navigation, brand marks */
-  --brand: #173b65;
-  --brand-strong: #102c4d;
-  --brand-soft: #e8eef6;
-  /* Text on a brand-colored fill */
-  --on-brand: #ffffff;
-  /* Accent (blue): links, focus rings, hover and selection, one-day jobs */
-  --accent: #2563eb;
-  --accent-ink: #1d4ed8;
-  --accent-soft: #dbe7fd;
-  --accent-tint: #eff4ff;
+  --background: var(--token-background);
+  --surface: var(--token-surface);
+  /* Input fill, hover rows, quiet badges */
+  --surface-2: var(--token-surface-muted);
+  --foreground: var(--token-text-primary);
+  --muted: var(--token-text-secondary);
+  --line: var(--token-border-subtle);
+  /* Form control borders: 3:1 against the page, so fields stay visible */
+  --line-strong: var(--token-border-control);
+  /* Brand: fill of buttons and active items. As text it is --brand-text, which stays readable in dark */
+  --brand: var(--token-action-primary);
+  --brand-strong: var(--token-action-primary-pressed);
+  --brand-soft: var(--token-surface-selected);
+  --brand-text: var(--token-text-link);
+  --brand-text-strong: var(--token-status-new-text);
+  /* Text on a brand- or accent-colored fill */
+  --on-brand: var(--token-on-action-primary);
+  /* Accent: links, focus rings, hover and selection. Not the token named "accent", which is orange */
+  --accent: var(--token-focus-ring);
+  --accent-fill: var(--token-action-primary);
+  --accent-ink: var(--token-status-new-text);
+  --accent-soft: var(--token-status-new-background);
+  --accent-tint: var(--token-surface-selected);
   /* Status colors, for notices, validation and status labels only */
-  --success: #15803d;
-  --success-soft: #edf7f0;
-  --error: #b42318;
-  --error-soft: #fdecea;
-  --warning: #92400e;
-  --warning-soft: #fdf1e2;
-  --info: #1d4ed8;
-  --info-soft: #e8effd;
-  /* Page hero band (home, About, Jobs, Job seekers) and the people-at-work drawings along its bottom */
-  /* Hero surface: a soft brand-blue gradient, and the color of its line-art pattern (#173b65 at low opacity) */
-  --hero-top: #f3f6fb;
-  --hero-bottom: #dfe8f3;
-  --hero-glow: rgb(255 255 255 / 0.7);
-  --hero-line: rgb(23 59 101 / 0.11);
-  --hero-figure: #8ea4c0;
-  --hero-figure-soft: #e3ebf5;
-  --hero-figure-accent: #c7d6ea;
-  --footer: #102c4d;
-  --on-footer: #d6e0ec;
-  /* Logo (components/Logo.tsx): navy mark with a white "b" and a blue dot; ".az" in the accent blue */
-  --logo-bg: var(--brand);
-  --logo-fg: var(--on-brand);
-  --logo-dot: #6ea3f7;
-  --logo-domain: var(--accent);
-}
-
-/* Dark colors apply when the user picked dark (data-theme="dark"),
-   or when they picked nothing and the system is dark. See ThemeToggle. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --background: #0d1626;
-    --surface: #142033;
-    --surface-2: #1b2a40;
-    --foreground: #e6ecf4;
-    --muted: #9aa8bb;
-    --line: #26354b;
-    --line-strong: #5d6f88;
-    --brand: #8ab4f8;
-    --brand-strong: #aecbfa;
-    --brand-soft: #1b2d4a;
-    --on-brand: #0d1626;
-    --accent: #6ea3f7;
-    --accent-ink: #93bbfa;
-    --accent-soft: #1a2f52;
-    --accent-tint: #13223a;
-    --success: #4ade80;
-    --success-soft: #0f2a1c;
-    --error: #f97066;
-    --error-soft: #3a1714;
-    --warning: #fbbf24;
-    --warning-soft: #33250b;
-    --info: #7cb0fa;
-    --info-soft: #152847;
-    --hero-top: #13223a;
-    --hero-bottom: #0f1b2e;
-    --hero-glow: rgb(138 180 248 / 0.08);
-    --hero-line: rgb(138 180 248 / 0.09);
-    --hero-figure: #4a6488;
-    --hero-figure-soft: #172538;
-    --hero-figure-accent: #22375a;
-    --footer: #08101e;
-    --on-footer: #c3cfdf;
-    --logo-bg: var(--brand);
-    --logo-fg: var(--on-brand);
-    --logo-dot: #2563eb;
-    --logo-domain: var(--accent);
-  }
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --background: #0d1626;
-  --surface: #142033;
-  --surface-2: #1b2a40;
-  --foreground: #e6ecf4;
-  --muted: #9aa8bb;
-  --line: #26354b;
-  --line-strong: #5d6f88;
-  --brand: #8ab4f8;
-  --brand-strong: #aecbfa;
-  --brand-soft: #1b2d4a;
-  --on-brand: #0d1626;
-  --accent: #6ea3f7;
-  --accent-ink: #93bbfa;
-  --accent-soft: #1a2f52;
-  --accent-tint: #13223a;
-  --success: #4ade80;
-  --success-soft: #0f2a1c;
-  --error: #f97066;
-  --error-soft: #3a1714;
-  --warning: #fbbf24;
-  --warning-soft: #33250b;
-  --info: #7cb0fa;
-  --info-soft: #152847;
-  --hero-top: #13223a;
-  --hero-bottom: #0f1b2e;
-  --hero-glow: rgb(138 180 248 / 0.08);
-  --hero-line: rgb(138 180 248 / 0.09);
-  --hero-figure: #4a6488;
-  --hero-figure-soft: #172538;
-  --hero-figure-accent: #22375a;
-  --footer: #08101e;
-  --on-footer: #c3cfdf;
-  --logo-bg: var(--brand);
-  --logo-fg: var(--on-brand);
-  --logo-dot: #2563eb;
-  --logo-domain: var(--accent);
+  --success: var(--token-status-accepted-text);
+  --success-soft: var(--token-status-accepted-background);
+  --error: var(--token-text-error);
+  --error-soft: var(--token-status-rejected-background);
+  /* Fill of the delete button, under white text in both themes */
+  --error-fill: #b3261e;
+  --warning: var(--token-status-review-text);
+  --warning-soft: var(--token-status-review-background);
+  --info: var(--token-status-new-text);
+  --info-soft: var(--token-status-new-background);
+  /* Logo (components/Logo.tsx) */
+  --logo-bg: var(--token-action-primary);
+  --logo-fg: var(--token-on-action-primary);
+  --logo-domain: var(--token-text-link);
 }
 
 /* Tailwind's dark: variant follows the same rule as the colors above */
@@ -146,6 +58,13 @@
   }
 }
 
+/* A very low window: a page zoomed to 400 %, where bars that stay on screen would leave no room for the page */
+@custom-variant short {
+  @media (max-height: 22rem) {
+    @slot;
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
@@ -157,38 +76,102 @@
   --color-brand: var(--brand);
   --color-brand-strong: var(--brand-strong);
   --color-brand-soft: var(--brand-soft);
+  --text-color-brand: var(--brand-text);
+  --text-color-brand-strong: var(--brand-text-strong);
   --color-on-brand: var(--on-brand);
   --color-accent: var(--accent);
+  --background-color-accent: var(--accent-fill);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
   --color-accent-tint: var(--accent-tint);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-error: var(--error);
+  --background-color-error: var(--error-fill);
   --color-error-soft: var(--error-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
-  --color-hero-figure: var(--hero-figure);
-  --color-footer: var(--footer);
-  --color-on-footer: var(--on-footer);
-  /* Fonts are loaded with next/font in the layout. Japanese falls back to the system's Japanese font */
-  --font-sans: var(--font-body), "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
-  --font-heading: var(--font-display), var(--font-body), "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  /* Tailwind's own radius names, on the design's corners */
+  --radius-lg: var(--radius-small);
+  --radius-xl: var(--radius-control);
+  --radius-2xl: var(--radius-card);
+  --radius-3xl: var(--radius-sheet);
+  /* Fonts are loaded in src/fonts. Japanese uses the system's Japanese font */
+  --font-sans: var(--font-azerbaijani), var(--font-manrope), "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+}
+
+/* Keyboard focus never stops under the sticky header or, on phones, the bottom tab bar */
+html {
+  scroll-padding-block: 5rem 6rem;
+}
+
+/* Nor under the job page's "Apply" bar, which lies on top of the tab bar */
+html:has([data-apply-bar]:not([hidden])) {
+  scroll-padding-block-end: 10rem;
+}
+
+@media (max-height: 22rem) {
+  html:root:root:root {
+    scroll-padding-block: 1rem;
+  }
+}
+
+/* For people who asked their system for less motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* High contrast modes replace every color, and drop backgrounds and shadows: show choices and focus without them */
+@media (forced-colors: active) {
+  label:has(input.sr-only:checked),
+  a[aria-current] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  label:has(input.sr-only:checked) *,
+  a[aria-current] * {
+    color: inherit;
+  }
+
+  :is(input, select, textarea):focus-visible {
+    outline: 2px solid Highlight;
+  }
+
+  [role="switch"] > span {
+    border: 1px solid;
+  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  font-weight: 500;
 }
 
 h1,
 h2,
 h3 {
-  font-family: var(--font-heading);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
+}
+
+/* Tight letter spacing suits Latin and Cyrillic headings, not Japanese */
+h1:lang(ja),
+h2:lang(ja),
+h3:lang(ja) {
+  letter-spacing: normal;
 }
 
 /*
@@ -239,11 +222,11 @@ h3 {
     margin-block: 0.375rem;
     padding: 0.375rem;
     border: 1px solid var(--line-strong);
-    border-radius: 0.75rem;
+    border-radius: 14px;
     background: var(--surface);
     color: var(--foreground);
     font: inherit;
-    box-shadow: 0 12px 28px rgba(23, 32, 51, 0.14);
+    box-shadow: 0 12px 28px rgba(11, 27, 51, 0.14);
   }
 
   option {
@@ -295,154 +278,8 @@ h3 {
   }
 }
 
-/*
- * Home hero background: a soft brand-blue gradient with a repeating line-art pattern of everyday
- * work (kitchen, construction, delivery, retail, farming, cleaning, warehouse, office).
- * The pattern is one 4 KB SVG tile used as a mask, so its color comes from --hero-line and follows
- * the theme. It fades out toward the work scenes at the bottom and is decorative only.
- */
-.hero-surface {
-  background:
-    radial-gradient(60rem 26rem at 80% -10%, var(--hero-glow), transparent 70%),
-    linear-gradient(180deg, var(--hero-top), var(--hero-bottom) 75%, var(--background));
-}
-
-.hero-pattern {
-  background-color: var(--hero-line);
-  /* Three layers, intersected: the tile; a fade toward the bottom; a softer spot behind the
-     heading and text column, so the line art never competes with the copy */
-  -webkit-mask-image:
-    url("/patterns/job-line-art.svg"),
-    linear-gradient(180deg, #000 55%, transparent 95%),
-    radial-gradient(ellipse 48% 55% at 32% 42%, rgb(0 0 0 / 0.35), #000 100%);
-  mask-image:
-    url("/patterns/job-line-art.svg"),
-    linear-gradient(180deg, #000 55%, transparent 95%),
-    radial-gradient(ellipse 48% 55% at 32% 42%, rgb(0 0 0 / 0.35), #000 100%);
-  -webkit-mask-size: 640px 560px, 100% 100%, 100% 100%;
-  mask-size: 640px 560px, 100% 100%, 100% 100%;
-  -webkit-mask-repeat: repeat, no-repeat, no-repeat;
-  mask-repeat: repeat, no-repeat, no-repeat;
-  -webkit-mask-position: center top, 0 0, 0 0;
-  mask-position: center top, 0 0, 0 0;
-  -webkit-mask-composite: source-in, source-in;
-  mask-composite: intersect, intersect;
-}
-
-/* Phones: the same icon size (so lines stay crisp) but a slightly lighter pattern behind the text */
-@media (max-width: 639px) {
-  .hero-pattern {
-    opacity: 0.75;
-  }
-}
-
-/*
- * The people-at-work drawings along the bottom of the home hero (components/home/WorkScenes.tsx):
- * soft fills, and small looping motions that stop when the user asks for reduced motion.
- */
-.work-scenes .ws-fill {
-  fill: var(--hero-figure-soft);
-}
-.work-scenes .ws-accent {
-  fill: var(--hero-figure-accent);
-}
-.work-scenes .ws-light {
-  fill: var(--surface);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  /* Wheels turning */
-  .work-scenes .ws-spin {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: ws-spin 2.4s linear infinite;
-  }
-  /* A tool or arm swinging around its pivot (set inline in scene coordinates) */
-  .work-scenes .ws-swing {
-    transform-box: view-box;
-    animation: ws-swing 1.8s ease-in-out infinite alternate;
-  }
-  /* A gentle up-and-down: a tray carried, an engine running */
-  .work-scenes .ws-bob {
-    animation: ws-bob 1.6s ease-in-out infinite alternate;
-  }
-  /* Quick small taps: typing, pushing */
-  .work-scenes .ws-type {
-    animation: ws-bob 0.45s ease-in-out infinite alternate;
-  }
-  /* Steam, smoke and bubbles drifting up and fading */
-  .work-scenes .ws-rise {
-    transform-box: fill-box;
-    animation: ws-rise 2.7s ease-out infinite;
-  }
-  /* Lines of code and a sparkle appearing and fading */
-  .work-scenes .ws-blink {
-    animation: ws-blink 1.8s ease-in-out infinite;
-  }
-  /* Speed lines behind the van */
-  .work-scenes .ws-dash {
-    animation: ws-dash 0.9s linear infinite;
-  }
-}
-
-@keyframes ws-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes ws-swing {
-  from {
-    transform: rotate(-7deg);
-  }
-  to {
-    transform: rotate(7deg);
-  }
-}
-@keyframes ws-bob {
-  to {
-    transform: translateY(-1.5px);
-  }
-}
-@keyframes ws-rise {
-  0% {
-    transform: translateY(4px);
-    opacity: 0;
-  }
-  30% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(-10px);
-    opacity: 0;
-  }
-}
-@keyframes ws-blink {
-  0%,
-  100% {
-    opacity: 0.25;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-@keyframes ws-dash {
-  from {
-    transform: translateX(6px);
-    opacity: 0;
-  }
-  50% {
-    opacity: 1;
-  }
-  to {
-    transform: translateX(-6px);
-    opacity: 0;
-  }
-}
-
-/* The logo on the navy footer (both themes): a white mark so it does not melt into the background */
-.logo-on-dark {
-  --logo-bg: #ffffff;
-  --logo-fg: #173b65;
-  --logo-dot: #2563eb;
-  --logo-domain: #8ab4f8;
+/* A form sent before the page's scripts have started, see components/forms/early-forms.ts */
+form[aria-busy="true"] button:not([type="button"]) {
+  cursor: progress;
+  opacity: 0.6;
 }

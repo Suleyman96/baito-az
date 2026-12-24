@@ -51,6 +51,7 @@ describe("filtersHref", () => {
   });
 
   it("can link to a page", () => {
+    expect(filtersHref("en", filters, {}, "map")).toBe("/en/map?q=a%C5%9Fpaz&district=sheki");
     expect(filtersHref("en", filters, { page: 2 })).toBe("/en/jobs?q=a%C5%9Fpaz&district=sheki&page=2");
   });
 

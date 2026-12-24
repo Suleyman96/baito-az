@@ -1,12 +1,14 @@
 "use client";
 
+import { Building2, Search } from "lucide-react";
 import Link from "next/link";
-import { useActionState } from "react";
-import { buttonClass, Field, inputClass } from "@/components/ui";
+
+import { buttonClass, Field, FieldNote, inputClass, linkClass, noticeClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { login, register, type AuthFormState } from "@/lib/auth/actions";
 import { MAX_EMAIL_LENGTH, NAME_CHARS, PHONE_CHARS } from "@/lib/validation-rules";
+import { useFormAction } from "../forms/useFormAction";
 import { useLiveValidation } from "../forms/useLiveValidation";
 
 type Texts = Dictionary["auth"];
@@ -23,7 +25,7 @@ function TermsText({ lang, t }: { lang: Locale; t: Texts }) {
     const link = links[part];
     if (!link) return part;
     return (
-      <Link key={part} href={link.href} target="_blank" className="font-medium text-accent hover:underline">
+      <Link key={part} href={link.href} target="_blank" className="font-bold text-token-text-link underline-offset-4 hover:underline">
         {link.label}
       </Link>
     );
@@ -36,25 +38,32 @@ function errorText(t: Texts, state: AuthFormState, field: string) {
 }
 
 export function RegisterForm({ lang, next, role, t, checks }: { lang: Locale; next?: string; role: "SEEKER" | "EMPLOYER"; t: Texts; checks: CheckTexts }) {
-  const [state, action, pending] = useActionState(register, undefined);
+  const [state, action, pending] = useFormAction(register);
   const v = state?.values ?? {};
   const live = useLiveValidation(state, checks.required);
   const err = (field: string) => live.error(field, errorText(t, state, field));
+  const formError = errorText(t, state, "form");
   const selectedRole = v.role === "EMPLOYER" || v.role === "SEEKER" ? v.role : role;
 
   return (
     // "group" lets the company field react to the employer radio with CSS only, so it also works without JavaScript
-    <form action={action} className="group space-y-4" {...live.formProps}>
+    <form action={action} className="group space-y-5" {...live.formProps}>
       <input type="hidden" name="lang" value={lang} />
       {next && <input type="hidden" name="next" value={next} />}
 
+      {formError && (
+        <p role="alert" className={noticeClass.error}>
+          {formError}
+        </p>
+      )}
+
       <fieldset>
-        <legend className="mb-2 text-sm font-medium">{t.roleQuestion}</legend>
+        <legend className="mb-2 text-label">{t.roleQuestion}</legend>
         <div className="grid gap-3 sm:grid-cols-2">
           {(["SEEKER", "EMPLOYER"] as const).map((r) => (
             <label
               key={r}
-              className="cursor-pointer rounded-xl border-2 border-line bg-surface p-4 has-checked:border-accent has-checked:bg-brand-soft"
+              className="grid cursor-pointer grid-cols-[auto_1fr] content-center items-center gap-x-3 rounded-control border-2 border-line bg-surface p-3.5 transition hover:border-line-strong has-checked:border-accent has-checked:bg-brand-soft has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
             >
               <input
                 type="radio"
@@ -64,11 +73,9 @@ export function RegisterForm({ lang, next, role, t, checks }: { lang: Locale; ne
                 defaultChecked={selectedRole === r}
                 className="sr-only"
               />
-              <span className="block text-2xl" aria-hidden>
-                {r === "SEEKER" ? "🔍" : "🏢"}
-              </span>
-              <span className="mt-1 block font-semibold">{r === "SEEKER" ? t.roleSeeker : t.roleEmployer}</span>
-              <span className="block text-sm text-muted">{r === "SEEKER" ? t.roleSeekerHint : t.roleEmployerHint}</span>
+              {r === "SEEKER" ? <Search className="row-span-2 size-6 text-brand" aria-hidden /> : <Building2 className="row-span-2 size-6 text-brand" aria-hidden />}
+              <span className="text-label">{r === "SEEKER" ? t.roleSeeker : t.roleEmployer}</span>
+              <span className="text-small text-muted">{r === "SEEKER" ? t.roleSeekerHint : t.roleEmployerHint}</span>
             </label>
           ))}
         </div>
@@ -104,8 +111,8 @@ export function RegisterForm({ lang, next, role, t, checks }: { lang: Locale; ne
         </Field>
       </div>
 
-      <div className="space-y-3 rounded-xl border border-line p-3">
-        <p className="text-sm text-muted">{t.contactHint}</p>
+      <div className="space-y-4 rounded-control bg-token-surface-subtle p-4">
+        <p className="text-small text-muted">{t.contactHint}</p>
         <Field label={t.phone} hint={t.phoneHint} error={err("phone")}>
           <input
             name="phone"
@@ -146,13 +153,14 @@ export function RegisterForm({ lang, next, role, t, checks }: { lang: Locale; ne
           minLength={8}
           data-check="password"
           data-error={t.passwordHint}
+          data-error-long={t.errors.passwordLong}
           aria-invalid={!!err("password")}
           className={inputClass}
         />
       </Field>
 
       <div className="space-y-1.5">
-        <label className="flex cursor-pointer items-start gap-2.5 text-sm">
+        <label className="flex min-h-11 cursor-pointer items-start gap-3 py-1 text-small">
           <input
             type="checkbox"
             name="acceptTerms"
@@ -161,25 +169,21 @@ export function RegisterForm({ lang, next, role, t, checks }: { lang: Locale; ne
             data-required={t.errors.termsRequired}
             aria-invalid={!!err("acceptTerms")}
             aria-describedby={err("acceptTerms") ? "acceptTerms-error" : undefined}
-            className="mt-0.5 size-4 shrink-0 accent-accent"
+            className="size-5 shrink-0 accent-accent"
           />
           <span>
             <TermsText lang={lang} t={t} />
           </span>
         </label>
-        {err("acceptTerms") && (
-          <p id="acceptTerms-error" className="text-sm text-error">
-            {err("acceptTerms")}
-          </p>
-        )}
+        <FieldNote id="acceptTerms-error" error={err("acceptTerms")} />
       </div>
 
       <button type="submit" disabled={pending} className={`${buttonClass.primary} w-full`}>
         {t.submitRegister}
       </button>
-      <p className="text-center text-sm text-muted">
+      <p className="text-center text-small text-muted">
         {t.haveAccount}{" "}
-        <Link href={`/${lang}/login${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-medium text-accent hover:underline">
+        <Link href={`/${lang}/login${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-bold text-token-text-link underline-offset-4 hover:underline">
           {t.submitLogin}
         </Link>
       </p>
@@ -203,35 +207,36 @@ export function LoginForm({
   t: Texts;
   checks: CheckTexts;
 }) {
-  const [state, action, pending] = useActionState(login, undefined);
+  const [state, action, pending] = useFormAction(login);
   const formError = errorText(t, state, "form");
+  const wrong = state?.errors.form === "invalidCredentials";
   // Only "fill in" here: any password may be an old one, and the identifier is an email or a phone
   const live = useLiveValidation(state, checks.required);
 
   return (
-    <form action={action} className="space-y-4" {...live.formProps}>
+    <form action={action} className="space-y-5" {...live.formProps}>
       <input type="hidden" name="lang" value={lang} />
       {next && <input type="hidden" name="next" value={next} />}
 
       {formError ? (
-        <p role="alert" className="rounded-lg bg-error-soft px-3 py-2 text-sm text-error">
+        <p role="alert" className={noticeClass.error}>
           {formError}
         </p>
       ) : (
         notice && (
-          <p role="status" className="rounded-lg bg-brand-soft px-3 py-2 text-sm">
+          <p role="status" className={noticeClass.success}>
             {notice}
           </p>
         )
       )}
       <Field label={t.identifier} hint={t.phoneHint} error={live.error("identifier")} required>
-        <input name="identifier" defaultValue={state?.values.identifier} autoComplete="username" required maxLength={MAX_EMAIL_LENGTH} className={inputClass} />
+        <input name="identifier" defaultValue={state?.values.identifier} autoComplete="username" required maxLength={MAX_EMAIL_LENGTH} aria-invalid={wrong} className={inputClass} />
       </Field>
       <Field label={t.password} error={live.error("password")} required>
-        <input name="password" type="password" autoComplete="current-password" required className={inputClass} />
+        <input name="password" type="password" autoComplete="current-password" required aria-invalid={wrong} className={inputClass} />
       </Field>
-      <p className="-mt-2 text-right text-sm">
-        <Link href={`/${lang}/forgot-password`} className="font-medium text-accent hover:underline">
+      <p className="-mt-3 text-right">
+        <Link href={`/${lang}/forgot-password`} className={linkClass}>
           {forgotLink}
         </Link>
       </p>
@@ -239,9 +244,9 @@ export function LoginForm({
       <button type="submit" disabled={pending} className={`${buttonClass.primary} w-full`}>
         {t.submitLogin}
       </button>
-      <p className="text-center text-sm text-muted">
+      <p className="text-center text-small text-muted">
         {t.noAccount}{" "}
-        <Link href={`/${lang}/register${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-medium text-accent hover:underline">
+        <Link href={`/${lang}/register${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-bold text-token-text-link underline-offset-4 hover:underline">
           {t.submitRegister}
         </Link>
       </p>
