@@ -4,6 +4,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { acceptedWorkSelect, workForApplicant } from "@/server/services/accepted-work";
 import { addressForApplicant, addressRuleSelect } from "@/server/services/company-address";
+import { justStarted, visible } from "@/server/services/job-search";
 import { markRead } from "@/server/services/notifications";
 
 // Every employer query filters by the job's owner, so an employer only ever reads applications to their own jobs
@@ -18,7 +19,14 @@ export function getMyApplication(jobId: string, userId: string) {
   return db.application.findUnique({ where: { jobId_userId: { jobId, userId } }, select: { id: true, status: true, createdAt: true, updatedAt: true } });
 }
 
-/** A job seeker's own applications, newest first. `address`: where to go, once a private person accepted them. `work`: when and where, once anyone did. */
+/** Which of these jobs have a page that opens, as in getActiveJob: not once the listing ended or the employer is gone or blocked. */
+async function getIdsWithPage(jobIds: string[]) {
+  const now = new Date();
+  const jobs = await db.job.findMany({ where: { id: { in: jobIds }, OR: [visible(now), justStarted(now)] }, select: { id: true } });
+  return new Set(jobs.map(({ id }) => id));
+}
+
+/** A job seeker's own applications, newest first. `job.hasPage`: whether it can be opened. `address`: where to go, once a private person accepted them. `work`: when and where, once anyone did. */
 export async function getSeekerApplications(userId: string) {
   const applications = await db.application.findMany({
     where: { userId },
@@ -39,9 +47,10 @@ export async function getSeekerApplications(userId: string) {
       },
     },
   });
+  const withPage = await getIdsWithPage(applications.map(({ job }) => job.id));
   return applications.map((application) => {
     const { id, title, status, company } = application.job;
-    return { ...application, address: addressForApplicant(application), work: workForApplicant(application), job: { id, title, status, company: { name: company.name } } };
+    return { ...application, address: addressForApplicant(application), work: workForApplicant(application), job: { id, title, status, hasPage: withPage.has(id), company: { name: company.name } } };
   });
 }
 

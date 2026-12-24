@@ -67,7 +67,7 @@ async function SeekerApplications({ lang, dict, userId }: { lang: Locale; dict: 
           {applications.map((app) => (
             <li key={app.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4">
               <div className="min-w-0 flex-1 basis-60">
-                {app.job.status === "ACTIVE" ? (
+                {app.job.hasPage ? (
                   <Link href={`/${lang}/jobs/${app.job.id}`} className={`${titleLinkClass} break-words text-body-strong`}>
                     {app.job.title}
                   </Link>
