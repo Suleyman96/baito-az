@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { jobToFormValues, parseJobForm } from "../job-form";
+import { jobToFormValues, parseJobForm, parseWorkplace } from "../job-form";
 
 // 2026-10-11 12:00 in Baku
 const now = new Date("2026-10-11T08:00:00Z");
@@ -101,6 +101,32 @@ describe("jobToFormValues", () => {
     const parsed = parseJobForm({ ...base, employmentType: "PART_TIME", salaryMin: "5", salaryMax: "7", salaryPeriod: "HOUR" }, now);
     if (!parsed.success) throw new Error("fixture should be valid");
     expect(jobToFormValues({ ...parsed.data, location: { district: { slug: "qax" } } })).toMatchObject({ salaryMin: "5", salaryMax: "7", salaryPeriod: "HOUR" });
+  });
+});
+
+describe("where the work is on the map", () => {
+  it("reads the choice, and needs a valid pin only for a pin", () => {
+    expect(parseWorkplace({})).toEqual({});
+    expect(parseWorkplace({ workplace: "PLACE", latitude: "41.6", longitude: "46.6" })).toEqual({ workplace: {} });
+    expect(parseWorkplace({ workplace: "COMPANY" })).toEqual({ workplace: { workIsAtCompany: true } });
+    expect(parseWorkplace({ workplace: "PIN", latitude: "41.627431", longitude: "46.636829" })).toEqual({ workplace: { pin: { latitude: 41.627431, longitude: 46.636829 } } });
+    for (const [latitude, longitude] of [["", ""], ["41.6", ""], ["91", "46"], ["north", "46"], ["41", "Infinity"]]) {
+      expect(parseWorkplace({ workplace: "PIN", latitude, longitude })).toEqual({ error: "pinRequired" });
+    }
+  });
+
+  it("is kept when a job is edited or copied, except a company's rounded pin in a copy", () => {
+    const parsed = parseJobForm({ ...base, employmentType: "PART_TIME" }, now);
+    if (!parsed.success) throw new Error("fixture should be valid");
+    const job = (nameKey: string | null, geoExact: boolean) => ({ ...parsed.data, location: { district: { slug: "qax" } }, latitude: 41.63, longitude: 46.64, geoSource: "PIN" as const, geoExact, company: { nameKey } });
+    const pin = { workplace: "PIN", latitude: "41.63", longitude: "46.64" };
+    expect(jobToFormValues(job("shop", false))).toMatchObject(pin);
+    expect(jobToFormValues(job("shop", true), { copy: true })).toMatchObject(pin);
+    expect(jobToFormValues(job(null, false), { copy: true })).toMatchObject(pin);
+    const copy = jobToFormValues(job("shop", false), { copy: true });
+    expect(copy.workplace).toBe("PLACE");
+    expect(copy).not.toHaveProperty("latitude");
+    expect(jobToFormValues({ ...job("shop", true), geoSource: "COMPANY" })).toMatchObject({ workplace: "COMPANY" });
   });
 });
 

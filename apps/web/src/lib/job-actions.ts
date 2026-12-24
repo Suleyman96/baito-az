@@ -9,15 +9,15 @@ import { db } from "@/lib/db";
 import { readImages } from "@/lib/form-files";
 import { MAX_JOB_IMAGES, type ImageErrorKey } from "@/lib/images";
 import { checkEndDate, monthlyExpiry, oneDayExpiry, type EndDateError } from "@/lib/job-expiry";
-import { parseJobForm, parseWorkStart, type JobFormErrorKey } from "@/lib/job-form";
+import { parseJobForm, parseWorkplace, parseWorkStart, type JobFormErrorKey, type WorkplaceErrorKey } from "@/lib/job-form";
 import type { UploadErrorKey } from "@/lib/uploads";
 import { cleanText } from "@/lib/validation-rules";
 import { deleteQueuedFiles } from "@/server/services/files";
-import { positionOfEditedJob, positionOfJob } from "@/server/services/job-positions";
+import { isOldPin, positionOfEditedJob, positionOfJob } from "@/server/services/job-positions";
 import { withUploads } from "@/server/services/uploads";
 
 export type JobFormState = {
-  errors: Partial<Record<string, JobFormErrorKey | ImageErrorKey | UploadErrorKey>>;
+  errors: Partial<Record<string, JobFormErrorKey | WorkplaceErrorKey | ImageErrorKey | UploadErrorKey>>;
   // Echoed back so the form keeps what the user typed
   values: Record<string, string>;
 } | undefined;
@@ -25,6 +25,7 @@ export type JobFormState = {
 const FIELDS = [
   "employmentType", "title", "description", "requirements", "categoryId", "district", "locationId", "contactPhone",
   "salaryMin", "salaryMax", "salaryPeriod", "workDate", "startTime", "durationHours", "workersNeeded", "payAmount", "payPeriod", "endDate",
+  "workplace", "latitude", "longitude",
 ];
 
 function langOf(formData: FormData) {
@@ -48,7 +49,10 @@ const textValues = (formData: FormData) => Object.fromEntries(FIELDS.map((k) => 
 async function readJobForm(formData: FormData) {
   const values = textValues(formData);
   const result = parseJobForm(values);
-  if (!result.success) return { state: { errors: result.errors, values } satisfies JobFormState };
+  const where = parseWorkplace(values);
+  if (!result.success || "error" in where) {
+    return { state: { errors: { ...(result.success ? {} : result.errors), ...("error" in where ? { workplace: where.error } : {}) }, values } satisfies JobFormState };
+  }
 
   // Ids come from the browser, so make sure they exist
   const [category, location] = await Promise.all([
@@ -57,7 +61,7 @@ async function readJobForm(formData: FormData) {
   ]);
   if (!category) return { state: { errors: { categoryId: "categoryRequired" }, values } satisfies JobFormState };
   if (!location) return { state: { errors: { locationId: "locationRequired" }, values } satisfies JobFormState };
-  return { data: result.data };
+  return { data: result.data, workplace: where.workplace };
 }
 
 /** The form again, with a problem of its images. Job images are never refused with a CV's error. */
@@ -72,7 +76,7 @@ export async function createJob(_prev: JobFormState, formData: FormData): Promis
   if ("error" in images) return imageProblem(formData, images.error);
 
   // Job and images are written together, so a job never ends up with half its images
-  const position = await positionOfJob(company, form.data.locationId);
+  const position = await positionOfJob(company, form.data.locationId, form.workplace);
   const saved = await withUploads(user, "JOB_IMAGE", images.ids, (tx, files) =>
     tx.job.create({
       data: {
@@ -99,12 +103,15 @@ export async function updateJob(jobId: string, _prev: JobFormState, formData: Fo
   // companyId in the filter: employers can only change their own jobs
   const job = await db.job.findFirst({
     where: { id: jobId, companyId: company.id, status: { not: "COMPLETED" } },
-    select: { employmentType: true, locationId: true, geoSource: true, images: { select: { id: true, position: true }, orderBy: { position: "asc" } } },
+    select: { employmentType: true, locationId: true, latitude: true, longitude: true, geoSource: true, images: { select: { id: true, position: true }, orderBy: { position: "asc" } } },
   });
   if (!job) redirect(`/${lang}/my/jobs`);
 
   const form = await readJobForm(formData);
   if (!form.data) return form.state;
+  if (form.workplace && isOldPin(job, form.data.locationId, form.workplace)) {
+    return { errors: { workplace: "pinRequired" }, values: { ...textValues(formData), latitude: "", longitude: "" } };
+  }
   // Only this job's own images can be removed; ids from the browser are matched against them
   const requested = new Set(formData.getAll("removeImage").map(String));
   const remove = job.images.filter((i) => requested.has(i.id)).map((i) => i.id);
@@ -113,7 +120,7 @@ export async function updateJob(jobId: string, _prev: JobFormState, formData: Fo
   if ("error" in images) return imageProblem(formData, images.error);
 
   const next = (job.images.at(-1)?.position ?? -1) + 1;
-  const position = await positionOfEditedJob(company, job, form.data.locationId);
+  const position = await positionOfEditedJob(company, job, form.data.locationId, form.workplace);
   const saved = await withUploads(user, "JOB_IMAGE", images.ids, (tx, files) =>
     tx.job.update({
       // Checked again here: the job may have been completed while the form was being filled in
