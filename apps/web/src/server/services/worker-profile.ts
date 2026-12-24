@@ -7,6 +7,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { parseSocialLinks, type SocialKind, type SocialLinks } from "@/lib/social-links";
 import { inWeekOrder, weekParts, type WeekdayValue, type WorkerProfileData } from "@/lib/worker-profile";
+import { checkContactChange } from "./contact-change";
 import { fail, failForm, type Failure, type Result, type Viewer } from "./result";
 import { withUploads } from "./uploads";
 
@@ -23,7 +24,7 @@ export type WorkerProfileChange = Omit<WorkerProfileData, "availableWeekdays" | 
   uploadIds: string[];
 };
 
-type ProfileKey = "seekersOnly" | "phoneTaken" | "locationInvalid" | "imagesTooMany" | "uploadInvalid";
+type ProfileKey = "seekersOnly" | "tooManyRequests" | "phoneTaken" | "locationInvalid" | "imagesTooMany" | "uploadInvalid";
 
 /** The town or village of a profile must belong to its district. */
 export async function checkPlace({ district, locationId }: { district: string; locationId: number | null }): Promise<Failure<"locationInvalid"> | null> {
@@ -48,6 +49,8 @@ export async function saveWorkerProfile(viewer: Person, change: WorkerProfileCha
   const { name, phone, socialLinks, days, keepImage, uploadIds, ...profile } = change;
   const wrongPlace = await checkPlace(profile);
   if (wrongPlace) return wrongPlace;
+  const limited = await checkContactChange(viewer, { phone });
+  if (limited) return limited;
 
   try {
     return await withUploads(viewer, "PORTFOLIO", uploadIds, async (tx, files) => {

@@ -45,7 +45,11 @@ export async function updateAccount(_prev: AccountFormState, formData: FormData)
   // null clears a contact the user removed
   const { name, email = null, phone = null } = parsed.data;
   const result = await me.updateAccount(user, { name, email, phone });
-  if (!result.ok) return { errors: result.fields ?? {}, values };
+  if (!result.ok) {
+    const { form, ...errors } = result.fields ?? {};
+    // This form has no place for a general error, so "too many requests" is shown at a contact
+    return { errors: form ? { [phone ? "phone" : "email"]: form } : errors, values };
+  }
   refresh();
   return { errors: {}, values, saved: true };
 }

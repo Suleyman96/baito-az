@@ -4,6 +4,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { getUnseenOfferCount } from "@/lib/job-offer-queries";
 import { SOCIAL_KINDS, parseSocialLinks, type SocialKind } from "@/lib/social-links";
+import { checkContactChange } from "./contact-change";
 import { apiImage } from "./job-view";
 import { profileShape } from "./profile-view";
 import { fail, ok, type Result, type Viewer } from "./result";
@@ -59,13 +60,15 @@ export type AccountChange = {
 export async function updateAccount(
   viewer: Pick<Viewer, "id">,
   { name, email, phone, socialLinks = {} }: AccountChange,
-): Promise<Result<null, "contactRequired" | "emailTaken" | "phoneTaken" | "socialInvalid">> {
+): Promise<Result<null, "contactRequired" | "emailTaken" | "phoneTaken" | "socialInvalid" | "tooManyRequests">> {
   const social = parseSocialLinks(Object.fromEntries(SOCIAL_KINDS.map((kind) => [kind, socialLinks[kind] ?? ""])));
   if (!social.success) return fail("VALIDATION", social.errors);
   const links = Object.fromEntries(SOCIAL_KINDS.filter((kind) => socialLinks[kind] !== undefined).map((kind) => [kind, social.data[kind]]));
 
   const contactRequired = fail("VALIDATION", { email: "contactRequired" });
   if (email === null && phone === null) return contactRequired;
+  const limited = await checkContactChange(viewer, { email, phone });
+  if (limited) return limited;
   // In the condition of the update itself, so two changes at once cannot remove one contact each
   const otherContactStays = {
     ...(email === null && phone === undefined ? { phone: { not: null } } : {}),

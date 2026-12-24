@@ -89,9 +89,9 @@ Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `s
 | `withdrawApplication` | `POST /me/applications/{id}/withdraw` | seeker | Until the job is completed, also after being accepted. The employer is told and loses the CV, message and contacts; the job seeker loses a private person's address. Repeating it changes nothing. 409 `notWithdrawable` once rejected or completed |
 | `getMyApplications` | `GET /me/applications` | seeker | `address` is set only when a private person accepted the application |
 | `getMe` | `GET /me` | user | Account, CV, work profile, unread counts |
-| `updateMe` | `PATCH /me` | user | Changes only the fields sent. 409 `emailTaken` or `phoneTaken`. A link that cannot be read gives `socialInvalid` under its own name, for example `instagram` |
+| `updateMe` | `PATCH /me` | user | Changes only the fields sent. 409 `emailTaken` or `phoneTaken`, 429 `tooManyRequests` after many new ones. A link that cannot be read gives `socialInvalid` under its own name, for example `instagram` |
 | `deleteMe` | `DELETE /me` | user | JSON body with `confirm` and `password`. 403 `deleteNotAllowed` for admins. |
-| `saveWorkerProfile` | `PUT /me/worker-profile` | seeker | Replaces the whole profile, and saves name, phone and links. Photos not in `portfolioImageIds` are deleted. 409 `phoneTaken`, 422 `locationInvalid` when the place is not in `district` |
+| `saveWorkerProfile` | `PUT /me/worker-profile` | seeker | Replaces the whole profile, and saves name, phone and links. Photos not in `portfolioImageIds` are deleted. 409 `phoneTaken`, 429 `tooManyRequests` after many new numbers, 422 `locationInvalid` when the place is not in `district` |
 | `setAvatar` | `PUT /me/avatar` | user | `uploadId: null` removes it |
 | `setResume` | `PUT /me/resume` | seeker | `uploadId: null` removes it |
 | `changePassword` | `PUT /me/password` | user | Logs out every other device. 429 `tooManyAttempts` |
@@ -165,6 +165,7 @@ Answers are `no-store` unless the endpoint sets `publicCache`. An unexpected err
 | Sign-ups | 10 per hour | 30 per hour |
 | Password resets | 5 per hour (and 3 emails) | 30 per hour |
 | Wrong current passwords (changing it, deleting the account) | 10 in 15 minutes | – |
+| New emails and phones of a logged-in user | 10 per hour | – |
 | Reports | 10 per hour, 30 per day | – |
 
 "Account" is the email or phone sent, registered or not; for the current password it is the logged-in user. Only hashes are stored, and they are removed after the window.

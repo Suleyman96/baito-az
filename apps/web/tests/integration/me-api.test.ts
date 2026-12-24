@@ -51,6 +51,21 @@ describe("GET and PATCH /me", () => {
     expect(await updateAccount(undefined, form({ name: "Test Person", email: seeker.email, phone }))).toMatchObject({ errors: { phone: "phoneTaken" } });
   });
 
+  it("cannot be used to find out which contacts are registered", async () => {
+    const [seeker, other] = await Promise.all([createSeeker(), createSeeker()]);
+    const token = await tokenOf(seeker);
+    const guesses = await Promise.all(Array.from({ length: LIMITS.contactChange.max + 2 }, () => change(token, { email: other.email })));
+    expect(guesses.filter(({ status }) => status === 409)).toHaveLength(LIMITS.contactChange.max);
+    // A free one gives the same answer as a taken one
+    expect(await change(token, { phone: newPhone() })).toMatchObject({ status: 429, code: "RATE_LIMITED", fields: { form: "tooManyRequests" } });
+    expect((await change(token, { name: "Yeni Ad", email: seeker.email, phone: null })).status).toBe(200);
+
+    await actAs(seeker);
+    expect(await updateAccount(undefined, form({ name: "Test Person", email: other.email, phone: "" }))).toMatchObject({ errors: { email: "tooManyRequests" } });
+    expect(await updateAccount(undefined, form({ name: "Test Person", email: seeker.email, phone: newPhone() }))).toMatchObject({ errors: { phone: "tooManyRequests" } });
+    expect(await updateAccount(undefined, form({ name: "Test Person", email: seeker.email, phone: "" }))).toMatchObject({ saved: true });
+  });
+
   it("always leave an email or a phone, also when both are removed at the same time", async () => {
     const seeker = await createSeeker();
     const token = await tokenOf(seeker);
