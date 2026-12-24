@@ -101,7 +101,7 @@ test("an application stays new until the employer opens it, not only the list", 
   expect(await unread(employer)).toBe(0);
 });
 
-// Only the app counts it: the site's menu has no number next to "My jobs"
+// Only the app counts it: the number next to "My jobs" is for reviewed jobs
 test("the notice of an archived job stays unread until the employer opens their jobs", async ({ page }) => {
   const employer = await createUser("EMPLOYER");
   const job = await createJob(employer, { status: "ARCHIVED", archivedAt: new Date() });
@@ -130,4 +130,42 @@ test("what the app loads or marks as read counts as seen", async ({ request }) =
   expect(await unread(seeker)).toBe(1);
   const read = await request.post("/api/v1/me/notifications/read", { headers, data: { all: true } });
   expect(await read.json()).toEqual({ unreadCount: 0 });
+});
+
+/** Opens a page through the account menu, without a new load: the header stays, and must lose its number by itself */
+async function openThroughMenu(page: Page, user: User, name: string) {
+  await (await menuLink(page, user, name)).click();
+  await expect(page.getByRole("main").getByText(en.offers.new, { exact: true })).toBeVisible();
+  // The number on the closed menu, and the one next to the link
+  await expect(page.getByRole("banner").getByText("1", { exact: true }).filter({ visible: true })).toHaveCount(0);
+  const menu = await openAccountMenu(page, user.name);
+  await expect(menu.getByRole("link", { name }).filter({ visible: true })).toHaveText(name);
+  await expect(page.getByRole("main").getByText(en.offers.new, { exact: true })).toBeVisible();
+}
+
+test("opening new offers takes the number away at once, and they are still marked as new", async ({ page }) => {
+  const [seeker, employer] = await Promise.all([createUser("SEEKER"), createUser("EMPLOYER")]);
+  await createOffer(employer, seeker);
+  await logIn(page, seeker.email, seeker.password);
+  await openThroughMenu(page, seeker, en.nav.offersReceived);
+});
+
+test("so does opening answered offers", async ({ page }) => {
+  const [seeker, employer] = await Promise.all([createUser("SEEKER"), createUser("EMPLOYER")]);
+  await createOffer(employer, seeker, { status: "ACCEPTED", reply: "Yes, gladly", respondedAt: new Date() });
+  await logIn(page, employer.email, employer.password);
+  await openThroughMenu(page, employer, en.nav.offersSent);
+});
+
+test("a reviewed job is counted until the employer opens their jobs", async ({ page }) => {
+  const employer = await createUser("EMPLOYER");
+  const job = await createJob(employer, { status: "REJECTED", rejectReason: "The pay is missing" });
+  await notify(employer, "JOB_REJECTED", { jobId: job.id });
+  await logIn(page, employer.email, employer.password);
+  await onlyShowLink(page, employer, "/en/my/jobs");
+  await expect(await menuLink(page, employer, en.nav.myJobs)).toHaveText(`${en.nav.myJobs}1`);
+  await openThroughMenu(page, employer, en.nav.myJobs);
+  await expect(page.getByRole("main")).toContainText("The pay is missing");
+  await expect(await menuLink(page, employer, en.nav.myJobs)).toHaveText(en.nav.myJobs);
+  expect(await unread(employer)).toBe(0);
 });

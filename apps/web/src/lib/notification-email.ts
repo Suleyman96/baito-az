@@ -1,4 +1,4 @@
-// Email content and delivery decisions for "new application" notifications; no database here, so it is unit-tested
+// Email content and delivery decisions for notifications; no database here, so it is unit-tested
 
 import type { Locale } from "@/i18n/config";
 import { t } from "@/lib/format";
@@ -94,6 +94,93 @@ export function buildWithdrawalEmail(input: { to: string; applicantName: string;
       "",
       "Baito.az",
     ].join("\n"),
+  };
+}
+
+const ANSWER_TEXTS: Record<Locale, { subject: string; hello: string; news: string; link: string }> = {
+  az: {
+    subject: "«{job}» elanına müraciətinizə cavab var",
+    hello: "Salam,",
+    news: "İşəgötürən «{job}» elanına göndərdiyiniz müraciətə cavab verdi.",
+    link: "Cavaba baxmaq üçün (hesabınıza daxil olmaq lazımdır):",
+  },
+  en: {
+    subject: "There is an answer to your application for “{job}”",
+    hello: "Hello,",
+    news: "The employer answered your application for the job “{job}”.",
+    link: "See the answer (you need to log in):",
+  },
+  ru: {
+    subject: "Есть ответ на ваш отклик на объявление «{job}»",
+    hello: "Здравствуйте!",
+    news: "Работодатель ответил на ваш отклик на объявление «{job}».",
+    link: "Посмотреть ответ (нужно войти в аккаунт):",
+  },
+  ja: {
+    subject: "求人「{job}」への応募に返答がありました",
+    hello: "こんにちは。",
+    news: "求人「{job}」への応募に、雇用主から返答がありました。",
+    link: "返答を見る（ログインが必要です）：",
+  },
+};
+
+/** The email to a job seeker whose application was accepted or rejected. It does not say which: that is behind login. */
+export function buildAnswerEmail(input: { to: string; jobTitle: string; link: string; lang: Locale; idempotencyKey: string }): Email {
+  const text = ANSWER_TEXTS[input.lang];
+  return {
+    to: input.to,
+    subject: t(text.subject, { job: input.jobTitle }),
+    text: [text.hello, "", t(text.news, { job: input.jobTitle }), "", text.link, input.link, "", "Baito.az"].join("\n"),
+    idempotencyKey: input.idempotencyKey,
+  };
+}
+
+type ReviewText = { subject: string; news: string };
+const REVIEW_TEXTS: Record<Locale, { hello: string; approved: ReviewText; rejected: ReviewText; reason: string; edit: string; link: string }> = {
+  az: {
+    hello: "Salam,",
+    approved: { subject: "Elanınız təsdiqləndi: {job}", news: "«{job}» elanınız təsdiqləndi və saytda görünür." },
+    rejected: { subject: "Elanınız təsdiqlənmədi: {job}", news: "«{job}» elanınız təsdiqlənmədi və saytda görünmür." },
+    reason: "Səbəb: {reason}",
+    edit: "Elanı redaktə edib yenidən yoxlamaya göndərə bilərsiniz.",
+    link: "«Elanlarım» səhifəsi (hesabınıza daxil olmaq lazımdır):",
+  },
+  en: {
+    hello: "Hello,",
+    approved: { subject: "Your job was approved: {job}", news: "Your job “{job}” was approved and is now on the site." },
+    rejected: { subject: "Your job was not approved: {job}", news: "Your job “{job}” was not approved and is not shown on the site." },
+    reason: "Reason: {reason}",
+    edit: "You can edit the job and send it for review again.",
+    link: "Your jobs (you need to log in):",
+  },
+  ru: {
+    hello: "Здравствуйте!",
+    approved: { subject: "Объявление одобрено: {job}", news: "Ваше объявление «{job}» одобрено и опубликовано на сайте." },
+    rejected: { subject: "Объявление не одобрено: {job}", news: "Ваше объявление «{job}» не одобрено и не показывается на сайте." },
+    reason: "Причина: {reason}",
+    edit: "Вы можете изменить объявление и снова отправить его на проверку.",
+    link: "Ваши объявления (нужно войти в аккаунт):",
+  },
+  ja: {
+    hello: "こんにちは。",
+    approved: { subject: "求人が承認されました：{job}", news: "求人「{job}」が承認され、サイトに掲載されました。" },
+    rejected: { subject: "求人が承認されませんでした：{job}", news: "求人「{job}」は承認されなかったため、サイトに掲載されていません。" },
+    reason: "理由：{reason}",
+    edit: "求人を編集して、もう一度審査に出すことができます。",
+    link: "あなたの求人（ログインが必要です）：",
+  },
+};
+
+/** The email to an employer whose job an admin approved or rejected. `reason`: the admin's, when they gave one. */
+export function buildReviewEmail(input: { to: string; jobTitle: string; approved: boolean; reason: string | null; link: string; lang: Locale; idempotencyKey: string }): Email {
+  const text = REVIEW_TEXTS[input.lang];
+  const { subject, news } = input.approved ? text.approved : text.rejected;
+  const more = input.approved ? [] : [...(input.reason ? [t(text.reason, { reason: input.reason })] : []), "", text.edit];
+  return {
+    to: input.to,
+    subject: t(subject, { job: input.jobTitle }),
+    text: [text.hello, "", t(news, { job: input.jobTitle }), ...more, "", text.link, input.link, "", "Baito.az"].join("\n"),
+    idempotencyKey: input.idempotencyKey,
   };
 }
 

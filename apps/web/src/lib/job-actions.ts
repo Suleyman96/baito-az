@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
+import type { Prisma } from "@/generated/prisma/client";
 import { defaultLocale, hasLocale } from "@/i18n/config";
 import { getCurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
@@ -10,6 +11,8 @@ import { readImages } from "@/lib/form-files";
 import { MAX_JOB_IMAGES, type ImageErrorKey } from "@/lib/images";
 import { monthlyExpiry, oneDayExpiry } from "@/lib/job-expiry";
 import { parseJobForm, parseWorkplace, parseWorkStart, type JobFormErrorKey, type WorkplaceErrorKey } from "@/lib/job-form";
+import { notificationKey } from "@/lib/notification-key";
+import { notifyReview } from "@/lib/notify";
 import type { UploadErrorKey } from "@/lib/uploads";
 import { cleanText } from "@/lib/validation-rules";
 import { deleteQueuedFiles } from "@/server/services/files";
@@ -230,6 +233,25 @@ async function requireAdmin(formData: FormData) {
 }
 
 /**
+ * Writes the admin's decision, with the employer's notification in place of the one about an earlier review. Nothing
+ * happens when the job is no longer as `where` says.
+ */
+async function decide(id: string, where: Prisma.JobWhereInput, data: Prisma.JobUpdateManyMutationInput & { status: "ACTIVE" | "REJECTED" }) {
+  const decided = await db.$transaction(async (tx) => {
+    const { count } = await tx.job.updateMany({ where, data });
+    if (count === 0) return false;
+    const { expiresAt, company } = await tx.job.findUniqueOrThrow({ where: { id }, select: { expiresAt: true, company: { select: { ownerId: true } } } });
+    const sendKey = notificationKey.jobReviewed(id);
+    await tx.notification.deleteMany({ where: { sendKey } });
+    // Approved after the work started: it is not on the site, which the notice would say. The next archive run tells the employer
+    if (data.status === "ACTIVE" && expiresAt && expiresAt <= new Date()) return false;
+    await tx.notification.create({ data: { type: data.status === "ACTIVE" ? "JOB_APPROVED" : "JOB_REJECTED", sendKey, jobId: id, userId: company.ownerId } });
+    return true;
+  });
+  if (decided) after(() => notifyReview(id));
+}
+
+/**
  * Admin approves or rejects a pending job. A rejection can carry a reason for the employer. `version` is the job as
  * the admin's page showed it: if the employer has saved it since, nothing is decided and the page shows the new text.
  */
@@ -242,7 +264,7 @@ export async function reviewJob(formData: FormData) {
   // Only pending jobs can be reviewed, so a double click cannot flip a decision
   const reviewed = { id, status: "PENDING", ...(Number.isNaN(version.getTime()) ? {} : { updatedAt: version }) } as const;
   if (!approve) {
-    await db.job.updateMany({ where: reviewed, data: { status: "REJECTED", rejectReason: reason } });
+    await decide(id, reviewed, { status: "REJECTED", rejectReason: reason });
     refresh();
     return;
   }
@@ -252,10 +274,7 @@ export async function reviewJob(formData: FormData) {
   // A monthly job starts its month now, unless an edit of a published job is being approved while its
   // month is still running. A one-day job's end was set from its dates when it was saved
   const renew = job.employmentType !== "ONE_DAY" && (!job.expiresAt || job.expiresAt <= now);
-  await db.job.updateMany({
-    where: reviewed,
-    data: { status: "ACTIVE", rejectReason: null, archivedAt: null, ...(renew ? { publishedAt: now, expiresAt: monthlyExpiry(now) } : {}) },
-  });
+  await decide(id, reviewed, { status: "ACTIVE", rejectReason: null, archivedAt: null, ...(renew ? { publishedAt: now, expiresAt: monthlyExpiry(now) } : {}) });
   refresh();
 }
 

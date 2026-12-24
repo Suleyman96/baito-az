@@ -7,7 +7,8 @@ import { fill, type Strings } from "@/i18n";
 type Events = Strings["notifications"]["events"];
 
 /** The answer to an application is named; a status that was added after this version of the app is only "changed" */
-function eventOf({ type, application }: OwnNotification): keyof Events {
+function eventOf({ type, application, rejectReason }: OwnNotification): keyof Events {
+  if (type === "JOB_REJECTED" && rejectReason) return "JOB_REJECTED_REASON";
   if (type !== "APPLICATION_STATUS") return type;
   const status = application?.status;
   return status === "ACCEPTED" || status === "REVIEWED" || status === "REJECTED" ? status : type;
@@ -17,7 +18,7 @@ export function notificationText(notification: OwnNotification, { notifications 
   const text = notifications.events[eventOf(notification)];
   // Without a name the sentence would have a hole
   if (text.includes("{name}") && !notification.actorName) return notifications.events.UNKNOWN;
-  return fill(text, { name: notification.actorName ?? "" });
+  return fill(text, { name: notification.actorName ?? "", reason: notification.rejectReason ?? "" });
 }
 
 const icons: Partial<Record<string, IconName>> = { APPLICATION_STATUS: "send", NEW_OFFER: "briefcase" };

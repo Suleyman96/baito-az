@@ -1147,6 +1147,23 @@ describe("notifications", () => {
     expect(screen).toHavePathname("/notifications");
   });
 
+  it("says what an admin decided about a job, with the reason when there is one", async () => {
+    const base = { ...offered!, actorName: null, offer: null, job: { id: "j", title: "Kassir" } };
+    server["GET /me/notifications"] = () =>
+      page(
+        [
+          { ...base, id: "1", type: "JOB_APPROVED" },
+          { ...base, id: "2", type: "JOB_REJECTED" },
+          { ...base, id: "3", type: "JOB_REJECTED", rejectReason: "Maaş yazılmayıb" },
+        ],
+        3,
+      );
+    await openApp("/notifications");
+    expect(await screen.findByText("Elanın təsdiqləndi və saytda görünür", {}, options)).toBeOnTheScreen();
+    expect(screen.getByText("Elanın təsdiqlənmədi")).toBeOnTheScreen();
+    expect(screen.getByText("Elanın təsdiqlənmədi. Səbəb: Maaş yazılmayıb")).toBeOnTheScreen();
+  });
+
   it("leaves no gap where a name is missing", async () => {
     server["GET /me/notifications"] = () => page([{ ...offered, actorName: null, offer: { id: "o", status: "LATER" } }], 1);
     await openApp("/notifications");

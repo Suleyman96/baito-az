@@ -4,8 +4,10 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Avatar } from "@/components/Avatar";
 import { OfferReplyForm } from "@/components/offers/OfferReplyForm";
+import { NewBadge } from "@/components/NewBadge";
 import { PageHeader } from "@/components/PageHeader";
 import { Report } from "@/components/Report";
+import { RefreshOnce } from "@/components/RefreshOnce";
 import { PanelsSkeleton } from "@/components/Skeletons";
 import { Badge, buttonClass, EmptyState, pageClass, type BadgeTone, titleLinkClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
@@ -14,6 +16,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { t } from "@/lib/format";
 import { getReceivedOffers, getSentOffers, markOffersSeen } from "@/lib/job-offer-queries";
 import type { OfferStatusValue } from "@/lib/job-offers";
+import { isNew } from "@/lib/seen";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: getDictionary(await getLocale()).offers.titleSeeker };
@@ -45,10 +48,6 @@ function StatusBadge({ status, dict }: { status: OfferStatusValue; dict: Diction
   return <Badge result tone={STATUS_TONE[status]}>{dict.offers.status[status]}</Badge>;
 }
 
-function NewBadge({ dict }: { dict: Dictionary }) {
-  return <span className="rounded-small bg-brand px-2.5 py-1 text-[13px] font-bold leading-4 text-on-brand">{dict.offers.new}</span>;
-}
-
 /** The job named in an offer: linked while it is open */
 function JobLine({ lang, dict, job }: { lang: Locale; dict: Dictionary; job: { id: string; title: string; status: string } | null }) {
   if (!job) return <span>{dict.offers.generalOffer}</span>;
@@ -65,11 +64,12 @@ function JobLine({ lang, dict, job }: { lang: Locale; dict: Dictionary; job: { i
 async function ReceivedOffers({ lang, dict, userId }: { lang: Locale; dict: Dictionary; userId: string }) {
   const o = dict.offers;
   const offers = await getReceivedOffers(userId);
-  // Read first, so offers that were new still say so on this visit
-  await markOffersSeen(userId, "SEEKER");
+  // The offers were read before this, so new ones still say so (isNew also after RefreshOnce)
+  const seenNow = await markOffersSeen(userId, "SEEKER");
 
   return (
     <div className={pageClass}>
+      {seenNow > 0 && <RefreshOnce />}
       <PageHeader title={o.titleSeeker} subtitle={o.subtitleSeeker} />
       {offers.length === 0 ? (
         <EmptyState text={o.emptySeeker}>
@@ -81,8 +81,9 @@ async function ReceivedOffers({ lang, dict, userId }: { lang: Locale; dict: Dict
         <ul className="space-y-3">
           {offers.map((offer) => {
             const company = offer.employer.company;
+            const newOffer = isNew(offer.seenAt);
             return (
-              <li key={offer.id} className={`space-y-4 rounded-card border bg-surface p-4 sm:p-6 ${offer.seenAt ? "border-line" : "border-accent"}`}>
+              <li key={offer.id} className={`space-y-4 rounded-card border bg-surface p-4 sm:p-6 ${newOffer ? "border-accent" : "border-line"}`}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <Avatar name={company?.name ?? offer.employer.name} imageId={offer.employer.avatarId} size="md" />
@@ -100,7 +101,7 @@ async function ReceivedOffers({ lang, dict, userId }: { lang: Locale; dict: Dict
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    {!offer.seenAt && <NewBadge dict={dict} />}
+                    {newOffer && <NewBadge dict={dict} />}
                     <StatusBadge status={offer.status} dict={dict} />
                   </div>
                 </div>
@@ -127,10 +128,11 @@ async function ReceivedOffers({ lang, dict, userId }: { lang: Locale; dict: Dict
 async function SentOffers({ lang, dict, userId }: { lang: Locale; dict: Dictionary; userId: string }) {
   const o = dict.offers;
   const offers = await getSentOffers(userId);
-  await markOffersSeen(userId, "EMPLOYER");
+  const seenNow = await markOffersSeen(userId, "EMPLOYER");
 
   return (
     <div className={pageClass}>
+      {seenNow > 0 && <RefreshOnce />}
       <PageHeader title={o.titleEmployer} subtitle={o.subtitleEmployer} />
       {offers.length === 0 ? (
         <EmptyState text={o.emptyEmployer}>
@@ -141,7 +143,7 @@ async function SentOffers({ lang, dict, userId }: { lang: Locale; dict: Dictiona
       ) : (
         <ul className="space-y-3">
           {offers.map((offer) => {
-            const newReply = offer.respondedAt && !offer.replySeenAt;
+            const newReply = offer.respondedAt && isNew(offer.replySeenAt);
             return (
               <li key={offer.id} className={`space-y-4 rounded-card border bg-surface p-4 sm:p-6 ${newReply ? "border-accent" : "border-line"}`}>
                 <div className="flex flex-wrap items-start justify-between gap-3">

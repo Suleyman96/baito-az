@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { locales } from "@/i18n/config";
-import { buildApplicationEmail, buildArchiveEmail, buildWithdrawalEmail, deliver, type Mailer } from "../notification-email";
+import { buildAnswerEmail, buildApplicationEmail, buildArchiveEmail, buildReviewEmail, buildWithdrawalEmail, deliver, type Mailer } from "../notification-email";
 
 const email = buildApplicationEmail({
   to: "employer@example.az",
@@ -80,4 +80,50 @@ describe("buildWithdrawalEmail", () => {
   });
 
   it("has its own texts in every language", () => expect(new Set(locales.map((lang) => build(lang).subject)).size).toBe(locales.length));
+});
+
+describe("buildAnswerEmail", () => {
+  const build = (lang: (typeof locales)[number]) =>
+    buildAnswerEmail({ to: "seeker@example.az", jobTitle: "Ofisiant", link: "https://baito.az/az/my/applications", lang, idempotencyKey: "application-answer/n1" });
+
+  it("says that there is an answer, but not which", () => {
+    const { subject, text, idempotencyKey } = build("az");
+    expect(subject).toBe("«Ofisiant» elanına müraciətinizə cavab var");
+    expect(text).toContain("https://baito.az/az/my/applications");
+    expect(text).not.toMatch(/qəbul|rədd/i);
+    expect(idempotencyKey).toBe("application-answer/n1");
+  });
+
+  it("has its own texts in every language", () => {
+    const emails = locales.map(build);
+    expect(new Set(emails.map(({ subject }) => subject)).size).toBe(locales.length);
+    for (const { subject, text } of emails) {
+      expect(subject).toContain("Ofisiant");
+      expect(subject + text).not.toMatch(/[{}]/);
+    }
+  });
+});
+
+describe("buildReviewEmail", () => {
+  const build = (approved: boolean, reason: string | null = null, lang: (typeof locales)[number] = "az") =>
+    buildReviewEmail({ to: "employer@example.az", jobTitle: "Kassir", approved, reason, link: "https://baito.az/az/my/jobs", lang, idempotencyKey: "job-review/n1" });
+
+  it("tells an approved job from a rejected one, and gives the reason when there is one", () => {
+    expect(build(true).subject).toBe("Elanınız təsdiqləndi: Kassir");
+    expect(build(true).text).not.toContain("Səbəb");
+    expect(build(false).subject).toBe("Elanınız təsdiqlənmədi: Kassir");
+    expect(build(false).text).not.toContain("Səbəb");
+    expect(build(false, "Maaş yazılmayıb").text).toContain("Səbəb: Maaş yazılmayıb");
+  });
+
+  it("has its own texts in every language", () => {
+    for (const approved of [true, false]) {
+      const emails = locales.map((lang) => build(approved, "Why", lang));
+      expect(new Set(emails.map(({ subject }) => subject)).size).toBe(locales.length);
+      for (const { subject, text } of emails) {
+        expect(text).toContain("https://baito.az/az/my/jobs");
+        expect(subject + text).not.toMatch(/[{}]/);
+      }
+    }
+  });
 });
