@@ -25,7 +25,8 @@ const getCompanyOnce = cache(async (id: string) => getCompany(id, await getCurre
 export async function generateMetadata({ params }: PageProps<"/[lang]/companies/[id]">): Promise<Metadata> {
   const dict = getDictionary(await getLocale());
   const company = await getCompanyOnce((await params).id);
-  return { title: company?.name ?? dict.errorPage.notFoundTitle };
+  if (!company) return { title: dict.errorPage.notFoundTitle, robots: { index: false } };
+  return { title: company.name };
 }
 
 export default async function CompanyPage({ params }: PageProps<"/[lang]/companies/[id]">) {

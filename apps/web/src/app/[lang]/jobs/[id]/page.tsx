@@ -34,7 +34,7 @@ const getJob = cache(async (id: string) => getActiveJob(id, await getCurrentUser
 export async function generateMetadata({ params }: PageProps<"/[lang]/jobs/[id]">): Promise<Metadata> {
   const dict = getDictionary(await getLocale());
   const job = await getJob((await params).id);
-  if (!job) return { title: dict.errorPage.notFoundTitle };
+  if (!job) return { title: dict.errorPage.notFoundTitle, robots: { index: false } };
   return { title: `${job.title}, ${formatPlace(job.location, dict)}`, description: job.description.replace(/\s+/g, " ").slice(0, 160) };
 }
 
