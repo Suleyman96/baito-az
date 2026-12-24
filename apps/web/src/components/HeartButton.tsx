@@ -6,13 +6,17 @@ import { startTransition, useOptimistic, type FormEvent } from "react";
 import type { Locale } from "@/i18n/config";
 import { hideNotice, showNotice } from "@/lib/notice";
 import { saveJob, unsaveJob } from "@/lib/saved-job-actions";
-import { submitHeart } from "@/lib/saved-job-form";
+import { postHeart } from "@/lib/saved-job-form";
 
 export type HeartTexts = { save: string; unsave: string; unavailable: string; failed: string };
 
 /**
  * Saves a job or takes it off the saved list. A plain form, so it also works before the page's JavaScript has
  * started; with it the heart changes at once, and changes back with a message if that did not work.
+ *
+ * The job is in hidden fields and not bound to the action. React waits a moment to write a form with a bound action,
+ * and this form is also the <Suspense> fallback in SaveJob: it then arrives after the heart that replaces it, and React
+ * throws "Cannot read properties of null (reading 'parentNode')" (https://github.com/react/react/issues/35056).
  */
 export function HeartButton({
   jobId,
@@ -61,7 +65,9 @@ export function HeartButton({
   }
 
   return (
-    <form action={submitHeart.bind(null, jobId, !saved)} onSubmit={submit} className={className}>
+    <form action={postHeart} onSubmit={submit} className={className}>
+      <input type="hidden" name="jobId" value={jobId} />
+      <input type="hidden" name="save" value={String(!saved)} />
       <input type="hidden" name="lang" value={lang} />
       {next && <input type="hidden" name="next" value={next} />}
       <button

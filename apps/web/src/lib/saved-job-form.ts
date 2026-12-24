@@ -15,3 +15,8 @@ export async function submitHeart(jobId: string, save: boolean, formData: FormDa
   const lang = hasLocale(field) ? field : defaultLocale;
   redirect(safeNext(formData.get("next"), `/${lang}/jobs/${encodeURIComponent(jobId)}`));
 }
+
+/** submitHeart with everything in form fields: `jobId`, `save` ("true" or "false"), `lang` and optionally `next`. See HeartButton. */
+export async function postHeart(formData: FormData) {
+  await submitHeart(String(formData.get("jobId") ?? ""), formData.get("save") === "true", formData);
+}

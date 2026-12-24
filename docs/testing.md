@@ -46,6 +46,8 @@ App changes only show after a new build.
 
 A form can be sent before the page's scripts have loaded. `early-forms.spec.ts` holds the scripts back to test this. New forms work the same way when they use `useFormAction` (a form with an answer) or `ActionForm` (without one) from `src/components/forms`. Do not give a server action to `<form>` or `useActionState` directly: unless it redirects, such an early form ends in a blank page ([Next.js issue](https://github.com/vercel/next.js/issues/99756)).
 
+A form that is itself the `fallback` of a `<Suspense>`, like the heart of a job, must not have an action with `.bind(...)`: put the values in hidden fields. React sends such a form too late, and the browser then throws "Cannot read properties of null (reading 'parentNode')" now and then ([React issue](https://github.com/react/react/issues/35056)). `streaming.desktop.spec.ts` checks this.
+
 ## CI
 
 `.github/workflows/ci.yml` runs three jobs side by side: the checks without a database, the integration tests and the end-to-end tests. When an end-to-end test fails, the report is attached to the run as `playwright-report`.
