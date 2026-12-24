@@ -24,7 +24,7 @@ A trigger writes the address of every deleted `Image` or `Resume` row into `File
 3. Region: in Europe, the same as the project's functions. It cannot be changed later either.
 4. Connect it to the project for **Production**. Vercel adds `BLOB_STORE_ID` and gives the project a short-lived login by itself, so there is no key to copy.
 5. For previews, create a **second** private store and connect it to **Preview** only. Preview deployments must not share the store or the database of the real site.
-6. Check that `CRON_SECRET` is set, then deploy.
+6. Check that `CRON_SECRET` is set, then deploy. All steps for a new site: `docs/deploy.md`.
 7. Try it on the site: a photo, a CV of almost 5 MB, opening that CV, deleting it.
 
 The free plan has 1 GB of storage and monthly limits on operations and traffic; above them Vercel stops the store until the period ends. See Vercel's pricing page for the current numbers.

@@ -1,5 +1,9 @@
 import type { NextConfig } from "next";
 
+// Search engines are asked to stay away unless this is the real site, so a test site is never found by accident.
+// Read while building: a change needs a new deployment
+const indexable = process.env.SITE_INDEXABLE === "1";
+
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
@@ -24,6 +28,7 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           // The map page can ask where the visitor is, after they press its button. Frames of other sites never can
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
+          ...(indexable ? [] : [{ key: "X-Robots-Tag", value: "noindex" }]),
         ],
       },
       {
