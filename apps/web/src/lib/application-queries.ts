@@ -1,6 +1,7 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { acceptedWorkSelect, workForApplicant } from "@/server/services/accepted-work";
 import { addressForApplicant, addressRuleSelect } from "@/server/services/company-address";
 import { markRead } from "@/server/services/notifications";
 
@@ -16,7 +17,7 @@ export function getMyApplication(jobId: string, userId: string) {
   return db.application.findUnique({ where: { jobId_userId: { jobId, userId } }, select: { id: true, status: true, createdAt: true, updatedAt: true } });
 }
 
-/** A job seeker's own applications, newest first. `address`: where to go, once a private person accepted them. */
+/** A job seeker's own applications, newest first. `address`: where to go, once a private person accepted them. `work`: when and where, once anyone did. */
 export async function getSeekerApplications(userId: string) {
   const applications = await db.application.findMany({
     where: { userId },
@@ -27,12 +28,19 @@ export async function getSeekerApplications(userId: string) {
       createdAt: true,
       updatedAt: true,
       resume: { select: { fileName: true } },
-      job: { select: { id: true, title: true, status: true, company: { select: { name: true, ...addressRuleSelect.job.select.company.select } } } },
+      job: {
+        select: {
+          ...acceptedWorkSelect,
+          id: true,
+          title: true,
+          company: { select: { name: true, ...addressRuleSelect.job.select.company.select, ...acceptedWorkSelect.company.select } },
+        },
+      },
     },
   });
   return applications.map((application) => {
     const { id, title, status, company } = application.job;
-    return { ...application, address: addressForApplicant(application), job: { id, title, status, company: { name: company.name } } };
+    return { ...application, address: addressForApplicant(application), work: workForApplicant(application), job: { id, title, status, company: { name: company.name } } };
   });
 }
 

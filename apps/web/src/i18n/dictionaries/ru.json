@@ -810,6 +810,8 @@
       "WITHDRAWN": "Отозван"
     },
     "workAddress": "Адрес: {address}",
+    "hired": "Вас приняли на работу.",
+    "workPlace": "Место: {place}",
     "seekerStatus": {
       "NEW": "Отправлен",
       "REVIEWED": "Просмотрен",

@@ -810,6 +810,8 @@
       "WITHDRAWN": "取り下げ済み"
     },
     "workAddress": "住所：{address}",
+    "hired": "採用されました。",
+    "workPlace": "勤務地：{place}",
     "seekerStatus": {
       "NEW": "送信済み",
       "REVIEWED": "確認済み",

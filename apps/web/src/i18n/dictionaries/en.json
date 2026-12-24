@@ -810,6 +810,8 @@
       "WITHDRAWN": "Withdrawn"
     },
     "workAddress": "Address: {address}",
+    "hired": "You got the job.",
+    "workPlace": "Place: {place}",
     "seekerStatus": {
       "NEW": "Sent",
       "REVIEWED": "Reviewed",

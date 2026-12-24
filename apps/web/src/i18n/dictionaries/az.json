@@ -810,6 +810,8 @@
       "WITHDRAWN": "Geri götürülüb"
     },
     "workAddress": "Ünvan: {address}",
+    "hired": "Sizi işə qəbul ediblər.",
+    "workPlace": "Yer: {place}",
     "seekerStatus": {
       "NEW": "Göndərildi",
       "REVIEWED": "Baxılıb",

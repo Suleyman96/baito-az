@@ -1,8 +1,9 @@
-import { FileText, Mail, MapPin } from "lucide-react";
+import { FileText, Mail } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { AcceptedWork } from "@/components/AcceptedWork";
 import { ApplicationStatusBadge } from "@/components/ApplicationStatusBadge";
 import { Avatar } from "@/components/Avatar";
 import { PageHeader } from "@/components/PageHeader";
@@ -83,12 +84,6 @@ async function SeekerApplications({ lang, dict, userId }: { lang: Locale; dict: 
                     </span>
                   )}
                 </p>
-                {app.address && (
-                  <p className="mt-1 flex items-start gap-1.5 text-sm">
-                    <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-                    {t(a.workAddress, { address: app.address })}
-                  </p>
-                )}
               </div>
               <div className="flex items-center gap-3">
                 {app.job.status === "COMPLETED" && app.status === "ACCEPTED" && (
@@ -98,6 +93,7 @@ async function SeekerApplications({ lang, dict, userId }: { lang: Locale; dict: 
                 )}
                 <ApplicationStatusBadge status={app.status} label={a.seekerStatus[app.status]} />
               </div>
+              {app.work && <AcceptedWork lang={lang} dict={dict} work={app.work} address={app.address} />}
               {canWithdraw(app.status, app.job.status) && (
                 <div className="basis-full">
                   <WithdrawApplication lang={lang} dict={dict} id={app.id} jobTitle={app.job.title} />

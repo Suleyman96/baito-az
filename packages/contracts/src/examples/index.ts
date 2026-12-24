@@ -1,6 +1,7 @@
 // Realistic answers of every endpoint, for building the app before the server exists. They describe one
 // evening, 24 December 2026, seen by the job seeker Əli Məmmədov near Zaqatala, and agree with each other.
 // For development and tests only: import from "@baito/contracts/examples", never in a released screen.
+import type { AcceptedWork } from "../applications";
 import type { EndpointKey, ResponseOf } from "../endpoints";
 import type { ErrorCode, ErrorResponse } from "../errors";
 import type { JobSummary } from "../common";
@@ -187,6 +188,8 @@ const reviewOfRestaurant = {
   jobTitle: "Toy üçün ofisiant",
 };
 
+const workOf = ({ workStart, durationHours, place }: JobCard): AcceptedWork => ({ workStart, durationHours, place });
+
 const application = {
   id: "cmapplication00000001",
   status: "REVIEWED" as const,
@@ -194,6 +197,7 @@ const application = {
   resume: { id: resume.id, fileName: resume.fileName },
   job: summary(salesJob),
   address: null,
+  work: null,
   createdAt: "2026-12-23T15:20:00.000Z",
   updatedAt: "2026-12-24T08:00:00.000Z",
 };
@@ -344,6 +348,7 @@ export const examples = {
         resume: null,
         job: summary({ ...yardJob, id: "cmjob00000000odun0007", title: "Odun doğranması" }, { status: "CLOSED", open: false }),
         address: "Nizami küçəsi 5, Car",
+        work: workOf(yardJob),
         createdAt: "2026-11-30T09:00:00.000Z",
         updatedAt: "2026-11-30T12:10:00.000Z",
       },
