@@ -260,10 +260,13 @@ export async function reviewJob(formData: FormData) {
   refresh();
 }
 
-/** Admin takes a published job off the site, e.g. after a complaint. */
+/**
+ * Admin takes a job off the site, e.g. after a complaint. An archived one too: its employer could otherwise put it back
+ * without a review (reactivateJob), while a closed one is reviewed again (reopenOwnJob).
+ */
 export async function closeJob(formData: FormData) {
   await requireAdmin(formData);
-  await db.job.updateMany({ where: { id: String(formData.get("id") ?? ""), status: "ACTIVE" }, data: { status: "CLOSED" } });
+  await db.job.updateMany({ where: { id: String(formData.get("id") ?? ""), status: { in: ["ACTIVE", "ARCHIVED"] } }, data: { status: "CLOSED" } });
   refresh();
 }
 
