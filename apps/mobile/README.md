@@ -26,7 +26,8 @@ Restart the app after changing them.
 
 CVs and photos go straight to the file storage: the API gives an address for one upload, and that request never
 carries the login. Photos are first made smaller and written as a new JPEG (`src/me/choose-images.ts`), since the API
-takes no HEIC, and so that the place where a photo was taken stays on the phone. The website's server in development stores them on the computer itself.
+takes no HEIC, and so that the place where a photo was taken stays on the phone. The website's server in development
+stores them on the computer itself.
 
 ## The map
 
