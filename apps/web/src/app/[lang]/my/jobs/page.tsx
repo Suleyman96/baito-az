@@ -77,6 +77,7 @@ async function MyJobs({
         <ul className="divide-y divide-line border-y border-line">
           {jobs.map((job) => {
             const completed = job.status === "COMPLETED";
+            const canComplete = job.status === "ACTIVE" || job.status === "CLOSED" || job.status === "ARCHIVED";
             // Past its listing period: archived, or due for the next archive run (already off the site)
             const archived = job.status === "ARCHIVED" || (job.status === "ACTIVE" && job.expiresAt !== null && job.expiresAt <= now);
             const live = job.status === "ACTIVE" && !archived;
@@ -175,7 +176,7 @@ async function MyJobs({
                     </ActionForm>
                   )}
                   {/* The work is done: opens reviews between the employer and the accepted workers */}
-                  {(job.status === "ACTIVE" || job.status === "CLOSED" || job.status === "ARCHIVED") && (
+                  {canComplete && (
                     <ActionForm action={completeOwnJob}>
                       <input type="hidden" name="lang" value={lang} />
                       <input type="hidden" name="id" value={job.id} />
@@ -190,6 +191,10 @@ async function MyJobs({
                     </Link>
                   )}
                 </div>
+                {/* Once completed, nobody can be accepted, and only accepted workers can be reviewed */}
+                {canComplete && job.applications.some((x) => x.status === "NEW" || x.status === "REVIEWED") && (
+                  <p className="mt-2 text-small text-muted">{dict.manageJob.completeAcceptFirst}</p>
+                )}
                 </div>
               </li>
             );

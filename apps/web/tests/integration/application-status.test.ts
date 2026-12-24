@@ -62,4 +62,14 @@ describe("who can change an application's status", () => {
     await updateApplicationStatus(form({ id: application.id, status: "REJECTED" }));
     expect(await applicationStatus(application)).toBe("ACCEPTED");
   });
+
+  it("accepts nobody any more once the job is completed, but still lets the employer reject", async () => {
+    await actAs(employer);
+    await db.job.update({ where: { id: job.id }, data: { status: "COMPLETED" } });
+    await accept();
+    expect(await applicationStatus(application)).toBe("NEW");
+    expect(await db.notification.count({ where: { applicationId: application.id, type: "APPLICATION_STATUS" } })).toBe(0);
+    await updateApplicationStatus(form({ id: application.id, status: "REJECTED" }));
+    expect(await applicationStatus(application)).toBe("REJECTED");
+  });
 });
