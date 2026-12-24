@@ -85,12 +85,15 @@ export function keepFocus() {
   return {
     /** The form shows its answer now. An error is brought to someone who is still in the form, wherever in it they are. */
     answered() {
-      if (left || !form || isLost() || !form.contains(document.activeElement)) return;
-      const invalid = first(form, ANSWERS[0]);
-      if (invalid) return focusOn(invalid);
+      if (left || !form) return;
+      // The form itself may be a new one, in the same place
+      const now = form.isConnected ? form : place.find(({ el }) => el.isConnected)?.el;
+      if (!now) return;
+      const invalid = first(now, ANSWERS[0]);
       // The same message as before is no change, and would not be spoken again
-      const message = messageIn(form);
-      if (message && message === messageBefore) announce(message);
+      const message = messageIn(now);
+      if (message && message === messageBefore && (invalid || !isLost())) announce(message);
+      if (invalid && now.contains(document.activeElement)) focusOn(invalid);
     },
     /** The action is over: from now on, a focus that gets lost is put back */
     done() {
