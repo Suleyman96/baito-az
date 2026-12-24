@@ -1,18 +1,19 @@
 "use client";
 
-import { Heart, House, Send, User, type LucideIcon } from "lucide-react";
+import { Heart, House, Map, Send, User, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 
-type TabLabel = "discover" | "saved" | "applications" | "profile";
+type TabLabel = "discover" | "map" | "saved" | "applications" | "profile";
 
 /*
- * To add a tab (map), add it here and its label in layout.tsx: the columns adjust by themselves.
+ * To add a tab, add it here and its label in layout.tsx: the columns adjust by themselves.
  * `path` comes after /{lang}. `also`: other sections during which the tab stays highlighted.
  */
 const TABS: { label: TabLabel; path: string; icon: LucideIcon; also: string[] }[] = [
   { label: "discover", path: "", icon: House, also: ["/jobs", "/workers", "/companies", "/categories"] },
+  { label: "map", path: "/map", icon: Map, also: [] },
   { label: "saved", path: "/my/saved", icon: Heart, also: [] },
   { label: "applications", path: "/my/applications", icon: Send, also: [] },
   { label: "profile", path: "/account", icon: User, also: ["/my/profile", "/my/offers", "/my/reviews", "/login", "/register"] },
