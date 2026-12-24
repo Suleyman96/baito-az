@@ -169,7 +169,7 @@ export function MapPicker({
             </div>
           )}
           <div className="relative">
-            <div ref={box} className="h-80 w-full overflow-hidden rounded-card border border-line-strong bg-surface-2" />
+            <div ref={box} className="h-[min(20rem,70dvh)] w-full overflow-hidden rounded-card border border-line-strong bg-surface-2" />
             <Plus className="pointer-events-none absolute left-1/2 top-1/2 size-6 -translate-1/2 text-[#0b1b33]" aria-hidden />
             {area && <span className="pointer-events-none absolute left-3 top-3 max-w-[70%] truncate rounded-small bg-surface px-3 py-1.5 text-small font-bold">{area.name}</span>}
           </div>

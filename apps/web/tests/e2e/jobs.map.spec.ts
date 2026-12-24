@@ -198,3 +198,15 @@ test("the map is loaded only on its own page, which the site leads to", async ({
   await expect(page).toHaveURL(/\/en\/map/);
   await expect(found(page)).toBeAttached();
 });
+
+test("on a page zoomed to 400 %, the map leaves room to scroll past it", async ({ page }) => {
+  await openMap(page, "/en/map?q=Kassir");
+  await expect(pin(page, kassir)).toBeVisible();
+  const gestures = () => page.evaluate("window.fakeMap.options.gestureHandling");
+  expect(await gestures()).toBe("greedy");
+
+  // Zooming in while the page is open
+  await page.setViewportSize({ width: 320, height: 256 });
+  await expect.poll(gestures).toBe("cooperative");
+  expect((await map(page).boundingBox())?.height).toBeLessThan(200);
+});
