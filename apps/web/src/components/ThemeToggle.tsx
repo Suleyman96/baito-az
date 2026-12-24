@@ -58,10 +58,10 @@ export function ThemeToggle({ label }: { label: string }) {
       className="group inline-flex h-11 shrink-0 items-center rounded-full focus-visible:outline-2 focus-visible:outline-accent"
     >
       {/* The button is taller than the switch it shows, for an easy touch */}
-      <span className="flex h-7 w-12 items-center rounded-full bg-gray-400 p-0.5 transition-colors group-hover:bg-gray-500 dark:bg-gray-600 dark:group-hover:bg-gray-500">
+      <span className="flex h-7 w-12 items-center rounded-full bg-gray-500 p-0.5 transition-colors group-hover:bg-gray-600 dark:group-hover:bg-gray-400">
       <span className="flex size-6 items-center justify-center rounded-full bg-white shadow transition-transform dark:translate-x-5 dark:bg-gray-900">
         {/* Sun */}
-        <svg viewBox="0 0 24 24" className="size-4 text-amber-500 dark:hidden" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+        <svg viewBox="0 0 24 24" className="size-4 text-amber-700 dark:hidden" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
           <circle cx="12" cy="12" r="4" fill="currentColor" />
           <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
         </svg>
