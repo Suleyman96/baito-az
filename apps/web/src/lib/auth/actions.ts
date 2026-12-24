@@ -45,7 +45,11 @@ export async function login(_prev: AuthFormState, formData: FormData): Promise<A
   if (!parsed.success) return failed;
 
   const result = await auth.logIn(parsed.data, { kind: "WEB" }, { ip: clientIp(await headers()) });
-  if (!result.ok) return { errors: result.fields ?? {}, values };
+  if (!result.ok) {
+    const error = result.fields?.form;
+    // Admins are refused in the app only
+    return error && error !== "adminsUseWebsite" ? { errors: { form: error }, values } : failed;
+  }
   await setSessionCookie(result.data.session);
   redirect(safeNext(formData.get("next"), homeFor(formData)));
 }

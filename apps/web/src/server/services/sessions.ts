@@ -41,7 +41,7 @@ export async function createSession(userId: string, device: Device): Promise<New
 
 /**
  * The user this token belongs to, or null when it is unknown, ended, or the user is blocked or deleted. A token
- * works only for the kind of client it was made for. Using it is noted at most once a day, which for the app
+ * works only for the kind of client it was made for, and an app's token never for an admin. Using it is noted at most once a day, which for the app
  * also moves the end of the session.
  */
 export async function getViewerByToken(token: string | undefined, kind: SessionKind): Promise<Viewer | null> {
@@ -53,6 +53,8 @@ export async function getViewerByToken(token: string | undefined, kind: SessionK
   const now = new Date();
   // Blocking and deleting also remove the sessions; the check covers one that was being created meanwhile
   if (!session || session.expiresAt <= now || session.user.blockedAt || session.user.deletedAt) return null;
+  // Admins cannot log in to the app; this one became an admin afterwards
+  if (kind === "MOBILE" && session.user.role === "ADMIN") return null;
 
   const dayAgo = new Date(now.getTime() - DAY);
   if (session.lastUsedAt <= dayAgo) {

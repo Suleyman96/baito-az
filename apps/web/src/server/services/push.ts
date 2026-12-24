@@ -37,11 +37,12 @@ const pushSelect = {
   application: { select: { id: true, status: true, job: { select: { title: true } } } },
   offer: { select: { id: true, job: { select: { title: true } } } },
   job: { select: { id: true, title: true } },
-  user: { select: { blockedAt: true, deletedAt: true, pushTokens: { select: { token: true, locale: true, session: { select: { expiresAt: true } } } } } },
+  user: { select: { role: true, blockedAt: true, deletedAt: true, pushTokens: { select: { token: true, locale: true, session: { select: { expiresAt: true } } } } } },
 } as const satisfies Prisma.NotificationSelect;
 
 function toMessages({ id, type, application, offer, job, user }: Prisma.NotificationGetPayload<{ select: typeof pushSelect }>, now: Date): PushMessage[] {
-  if (user.blockedAt || user.deletedAt) return [];
+  // An admin has no app: a login from before they became one is not used any more
+  if (user.blockedAt || user.deletedAt || user.role === "ADMIN") return [];
   const jobTitle = (application?.job ?? offer?.job ?? job)?.title ?? null;
   const data = {
     notificationId: id,

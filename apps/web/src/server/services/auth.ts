@@ -88,7 +88,7 @@ export async function logIn(
   { identifier, password }: { identifier: string; password: string },
   device: Device,
   client: Client,
-): Promise<Result<LoggedIn, "invalidCredentials" | "tooManyAttempts" | "blocked">> {
+): Promise<Result<LoggedIn, "invalidCredentials" | "tooManyAttempts" | "blocked" | "adminsUseWebsite">> {
   // PostgreSQL text cannot hold a zero character, so no account has one
   const where = identifier.includes("\0") ? null : parseIdentifier(identifier);
   // Counted per normalized email or phone, so "050..." and "+99450..." share one limit
@@ -97,7 +97,7 @@ export async function logIn(
   const limited = await checkLimits([["loginIp", client.ip], ["loginAccount", account]], "tooManyAttempts");
   if (limited) return limited;
 
-  const user = where ? await db.user.findUnique({ where, select: { id: true, passwordHash: true, blockedAt: true, deletedAt: true } }) : null;
+  const user = where ? await db.user.findUnique({ where, select: { id: true, role: true, passwordHash: true, blockedAt: true, deletedAt: true } }) : null;
   const correct = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
   // Same answer for unknown account and wrong password, so accounts cannot be probed
   if (!user || !correct || user.deletedAt) return failForm("UNAUTHENTICATED", "invalidCredentials");
@@ -105,5 +105,6 @@ export async function logIn(
   await Promise.all([clearLimit("loginAccount", account), giveBack("loginIp", client.ip)]);
   // Told only after a correct password, so this does not reveal which accounts exist
   if (user.blockedAt) return failForm("FORBIDDEN", "blocked");
+  if (user.role === "ADMIN" && device.kind === "MOBILE") return failForm("FORBIDDEN", "adminsUseWebsite");
   return ok({ userId: user.id, session: await createSession(user.id, device) });
 }
