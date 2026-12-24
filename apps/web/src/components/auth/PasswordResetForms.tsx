@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+
 import { buttonClass, Field, inputClass, linkClass, noticeClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { requestPasswordReset, resetPassword } from "@/lib/auth/password-reset-actions";
 import { MAX_EMAIL_LENGTH } from "@/lib/validation-rules";
+import { useFormAction } from "../forms/useFormAction";
 import { useLiveValidation } from "../forms/useLiveValidation";
 
 type Texts = { t: Dictionary["passwordReset"]; auth: Dictionary["auth"]; checks: Dictionary["validation"] };
@@ -23,7 +24,7 @@ function BackToLogin({ lang, t }: { lang: Locale; t: Texts["t"] }) {
 
 /** "Forgot password": asks for the email; the answer is the same whether or not the account exists */
 export function ForgotPasswordForm({ lang, minutes, t, auth, checks }: { lang: Locale; minutes: number } & Texts) {
-  const [state, action, pending] = useActionState(requestPasswordReset, undefined);
+  const [state, action, pending] = useFormAction(requestPasswordReset);
   const live = useLiveValidation(state, checks.required);
 
   if (state?.sent) {
@@ -92,7 +93,7 @@ export function InvalidResetLink({ lang, t }: { lang: Locale; t: Texts["t"] }) {
 
 /** The new password, through a reset link */
 export function ResetPasswordForm({ lang, token, t, auth, checks }: { lang: Locale; token: string } & Texts) {
-  const [state, action, pending] = useActionState(resetPassword, undefined);
+  const [state, action, pending] = useFormAction(resetPassword);
   const live = useLiveValidation(state, checks.required);
   // The link was used up or expired while the page was open
   if (state?.error === "linkInvalid") return <InvalidResetLink lang={lang} t={t} />;

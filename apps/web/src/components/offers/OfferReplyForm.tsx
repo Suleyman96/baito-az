@@ -1,23 +1,23 @@
 "use client";
 
 import { Check, X } from "lucide-react";
-import { useActionState } from "react";
 import { buttonClass, dangerHover, Field, inputClass, noticeClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { respondToOffer, type OfferFormState } from "@/lib/job-offer-actions";
 import { OFFER_REPLY_MAX, type OfferErrorKey } from "@/lib/job-offers";
+import { useFormAction } from "../forms/useFormAction";
 
 /** The job seeker's answer to an open offer: an optional message, then accept or decline. */
 export function OfferReplyForm({ lang, dict, offerId }: { lang: Locale; dict: Dictionary; offerId: string }) {
   const o = dict.offers;
-  const [state, action, pending] = useActionState<OfferFormState, FormData>(async (prev, formData) => {
+  const [state, action, pending] = useFormAction<NonNullable<OfferFormState>>(async (prev, formData) => {
     try {
       return await respondToOffer(offerId, prev, formData);
     } catch {
       return { errors: { form: "failed" }, values: { reply: String(formData.get("reply") ?? "") } };
     }
-  }, undefined);
+  });
   const error = (field: string) => {
     const key = state?.errors[field];
     return key ? o.errors[key as OfferErrorKey] : undefined;

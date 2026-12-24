@@ -77,7 +77,7 @@ async function Reviews({ lang, dict }: { lang: Locale; dict: Dictionary }) {
           <h2 className={heading}>{r.receivedTitle}</h2>
           <RatingSummary summary={summary} dict={dict} />
         </div>
-        <ReviewList lang={lang} dict={dict} empty={r.noReviews} reviews={received.map((x) => ({ ...x, person: x.author }))} />
+        <ReviewList lang={lang} dict={dict} empty={r.noReviews} report={{ viewerId: user.id, back: `/${lang}/my/reviews` }} reviews={received.map((x) => ({ ...x, person: x.author }))} />
       </section>
 
       <section className="space-y-3">

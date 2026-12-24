@@ -673,6 +673,38 @@
     "unsave": "Seçilmişlərdən çıxar: {title}",
     "failed": "Alınmadı. İnternet bağlantısını yoxlayıb yenidən cəhd edin."
   },
+  "report": {
+    "button": "Şikayət et",
+    "titles": {
+      "JOB": "Elandan şikayət",
+      "USER": "İstifadəçidən şikayət",
+      "REVIEW": "Rəydən şikayət",
+      "OFFER": "Təklifdən və ya cavabdan şikayət"
+    },
+    "note": "Şikayəti yalnız saytın adminləri görür. Şikayət etdiyiniz şəxsə nə şikayət, nə də onu kimin göndərdiyi barədə məlumat verilir.",
+    "reason": "Səbəb",
+    "reasons": {
+      "SPAM": "Spam və ya reklam",
+      "SCAM": "Dələduzluq",
+      "MISLEADING": "Yanlış məlumat",
+      "OFFENSIVE": "Təhqir və ya hədə",
+      "OTHER": "Başqa səbəb"
+    },
+    "details": "Ətraflı (istəyə bağlı)",
+    "detailsPlaceholder": "Nə baş verdiyini qısaca yazın.",
+    "submit": "Şikayəti göndər",
+    "sending": "Göndərilir…",
+    "sent": "Şikayətiniz göndərildi. Adminlər ona baxacaq. Şikayət etdiyiniz şəxs bundan xəbər tutmayacaq.",
+    "errors": {
+      "loginRequired": "Şikayət göndərmək üçün yenidən daxil olun.",
+      "reasonRequired": "Səbəbi seçin.",
+      "textTooLong": "Mətn çox uzundur.",
+      "notAvailable": "Bu məzmun artıq mövcud deyil.",
+      "ownContent": "Öz məzmununuzdan şikayət edə bilməzsiniz.",
+      "tooManyRequests": "Çox sayda şikayət göndərmisiniz. Bir az sonra yenidən cəhd edin.",
+      "failed": "Göndərmək alınmadı. İnternet bağlantısını yoxlayıb yenidən cəhd edin."
+    }
+  },
   "applications": {
     "titleSeeker": "Müraciətlərim",
     "titleEmployer": "Müraciətlər",

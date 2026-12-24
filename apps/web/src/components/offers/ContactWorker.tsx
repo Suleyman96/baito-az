@@ -2,13 +2,14 @@
 
 import { CheckCircle2, Send, X } from "lucide-react";
 import Link from "next/link";
-import { useActionState, useRef, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { buttonClass, dialogClass, Field, inputClass, linkClass, noticeClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { t } from "@/lib/format";
 import { sendJobOffer, type OfferFormState } from "@/lib/job-offer-actions";
 import { OFFER_MESSAGE_MAX, OFFER_MESSAGE_MIN, type OfferErrorKey } from "@/lib/job-offers";
+import { useFormAction } from "../forms/useFormAction";
 import { useLiveValidation } from "../forms/useLiveValidation";
 
 type Viewer = "guest" | "employer" | "other";
@@ -101,14 +102,14 @@ export function ContactWorker({
 
 function OfferForm({ lang, dict, workerId, jobs }: { lang: Locale; dict: Dictionary; workerId: string; jobs: { id: string; title: string }[] }) {
   const o = dict.offers;
-  const [state, action, pending] = useActionState<OfferFormState, FormData>(async (prev, formData) => {
+  const [state, action, pending] = useFormAction<NonNullable<OfferFormState>>(async (prev, formData) => {
     try {
       return await sendJobOffer(workerId, prev, formData);
     } catch {
       // Network or server failure: keep what was typed and say so
       return { errors: { form: "failed" }, values: { message: String(formData.get("message") ?? ""), jobId: String(formData.get("jobId") ?? "") } };
     }
-  }, undefined);
+  });
   const live = useLiveValidation(state, dict.validation.required);
   const error = (field: string) => {
     const key = state?.errors[field];

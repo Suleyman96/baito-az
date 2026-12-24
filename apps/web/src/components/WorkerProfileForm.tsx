@@ -1,14 +1,15 @@
 "use client";
 
-import { useActionState, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { AGE_RANGES } from "@/config/professions";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { MAX_JOB_IMAGES } from "@/lib/images";
 import { t } from "@/lib/format";
-import { saveWorkerProfile, type WorkerProfileState } from "@/lib/worker-profile-actions";
+import { saveWorkerProfile } from "@/lib/worker-profile-actions";
 import { MAX_EXTRA_PROFESSIONS, MAX_SKILLS, NEGOTIABLE } from "@/lib/worker-profile";
 import { NAME_CHARS, PHONE_CHARS } from "@/lib/validation-rules";
+import { useFormAction } from "./forms/useFormAction";
 import { useLiveValidation } from "./forms/useLiveValidation";
 import { ImagesField, type NewImage } from "./ImagesField";
 import { LocationSelect } from "./LocationSelect";
@@ -105,7 +106,7 @@ export function WorkerProfileForm({
   portfolio: string[];
   today: string;
 }) {
-  const [state, action, pending] = useActionState<WorkerProfileState, FormData>(saveWorkerProfile, undefined);
+  const [state, action, pending] = useFormAction(saveWorkerProfile);
   // Portfolio files live outside the <form> (which remounts after an error), as in the job form
   const [files, setFiles] = useState<NewImage[]>([]);
   const [removed, setRemoved] = useState<string[]>([]);

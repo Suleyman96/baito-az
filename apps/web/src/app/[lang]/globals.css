@@ -224,3 +224,9 @@ h3:lang(ja) {
     border-block-start: 1px solid var(--line);
   }
 }
+
+/* A form sent before the page's scripts have started, see components/forms/early-forms.ts */
+form[aria-busy="true"] button:not([type="button"]) {
+  cursor: progress;
+  opacity: 0.6;
+}

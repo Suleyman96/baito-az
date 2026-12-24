@@ -40,6 +40,10 @@ App changes only show after a new build.
 - Tests run at the same time. Make your own user or job with a random name, and do not count things other tests add to.
 - A test that shows a real bug stays in, marked `test.fail()` with the reason, until the bug is fixed.
 
+## Forms on a slow connection
+
+A form can be sent before the page's scripts have loaded. `early-forms.spec.ts` holds the scripts back to test this. New forms work the same way when they use `useFormAction` (a form with an answer) or `ActionForm` (without one) from `src/components/forms`. Do not give a server action to `<form>` or `useActionState` directly: unless it redirects, such an early form ends in a blank page ([Next.js issue](https://github.com/vercel/next.js/issues/99756)).
+
 ## CI
 
 `.github/workflows/ci.yml` runs three jobs side by side: the checks without a database, the integration tests and the end-to-end tests. When an end-to-end test fails, the report is attached to the run as `playwright-report`.

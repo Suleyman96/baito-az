@@ -1,14 +1,15 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { buttonClass, Field, inputClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { createAdminResetLink } from "@/lib/auth/password-reset-actions";
+import { useFormAction } from "../forms/useFormAction";
 
 /** "Make a reset link" for one user; the link is shown here once, to copy and hand over */
 export function AdminResetLink({ lang, userId, hours, t }: { lang: Locale; userId: string; hours: number; t: Dictionary["admin"]["resetLink"] }) {
-  const [state, action, pending] = useActionState(createAdminResetLink, undefined);
+  const [state, action, pending] = useFormAction(createAdminResetLink);
   // The link that was copied, so a newly made link shows "copy" again
   const [copiedLink, setCopiedLink] = useState<string>();
 

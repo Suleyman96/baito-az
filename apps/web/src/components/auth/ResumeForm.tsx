@@ -1,7 +1,7 @@
 "use client";
 
 import { Download, Eye, FileText, Trash2, Upload } from "lucide-react";
-import { startTransition, useActionState, useState, type ChangeEvent } from "react";
+import { startTransition, useState, type ChangeEvent } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { formatFileSize, t } from "@/lib/format";
@@ -9,7 +9,9 @@ import { removeResume, uploadResume } from "@/lib/resume-actions";
 import { MAX_RESUME_BYTES, RESUME_ACCEPT, resumeUrl } from "@/lib/resumes";
 import { uploadFile } from "@/lib/upload-client";
 import { MAX_FORM_FILES_BYTES } from "@/lib/uploads";
+import { ActionForm } from "../forms/ActionForm";
 import { buttonClass, cardClass, cardPadding, dangerHover, noticeClass } from "../ui";
+import { useFormAction } from "../forms/useFormAction";
 
 type Resume = { id: string; fileName: string; size: number; uploadedOn: string } | null;
 
@@ -18,7 +20,7 @@ type Resume = { id: string; fileName: string; size: number; uploadedOn: string }
  * Render with key={resume?.id}: after an upload the id changes and the form starts fresh.
  */
 export function ResumeForm({ lang, dict, resume }: { lang: Locale; dict: Dictionary; resume: Resume }) {
-  const [state, action, pending] = useActionState(uploadResume, undefined);
+  const [state, action, pending] = useFormAction(uploadResume);
   const [clientError, setClientError] = useState<string | null>(null);
   /** Percent sent, while the file goes to storage */
   const [progress, setProgress] = useState<number | null>(null);
@@ -88,13 +90,13 @@ export function ResumeForm({ lang, dict, resume }: { lang: Locale; dict: Diction
           </label>
         </form>
         {resume && (
-          <form action={removeResume}>
+          <ActionForm action={removeResume}>
             <input type="hidden" name="lang" value={lang} />
             <button type="submit" className={`${buttonClass.secondary} ${dangerHover}`}>
               <Trash2 className="size-4" aria-hidden />
               {r.remove}
             </button>
-          </form>
+          </ActionForm>
         )}
       </div>
       {error && (
