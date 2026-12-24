@@ -46,6 +46,8 @@
     "payMax": "До, ₼",
     "results": "Объявлений: {count}",
     "noResults": "Подходящих объявлений нет",
+    "noResultsHint": "Попробуйте другое слово или уберите часть фильтров.",
+    "searchAllDistricts": "Искать во всех районах",
     "clear": "Сбросить фильтры",
     "loading": "Загрузка…",
     "prev": "Назад",
@@ -151,6 +153,8 @@
     "logoutQuestion": "Выйти из аккаунта?",
     "cancel": "Отмена",
     "loginToApply": "Войдите, чтобы откликнуться",
+    "loginForSaved": "Войдите, чтобы увидеть избранные объявления.",
+    "loginForApplications": "Войдите, чтобы увидеть свои отклики.",
     "acceptTerms": "Я ознакомился(-ась) и принимаю {terms} и {privacy}.",
     "termsLink": "Правила использования",
     "privacyLink": "Политику конфиденциальности",
@@ -302,6 +306,17 @@
     "payMonth": "В месяц",
     "payDay": "В день",
     "payHour": "В час",
+    "contactMethod": "Как кандидатам связаться с вами?",
+    "contactMethods": {
+      "PHONE": "Телефон",
+      "WHATSAPP": "WhatsApp",
+      "SITE_ONLY": "Только отклики через сайт"
+    },
+    "contactMethodHints": {
+      "PHONE": "Кандидаты смогут вам позвонить",
+      "WHATSAPP": "Укажите номер, на котором есть WhatsApp",
+      "SITE_ONLY": "Ваш номер не будет виден в объявлении"
+    },
     "contactPhone": "Контактный телефон",
     "contactPhoneHint": "Этот номер будет указан в объявлении.",
     "submit": "Отправить на проверку",
@@ -411,6 +426,7 @@
     "empty": "Нет объявлений на проверку.",
     "approve": "Одобрить",
     "reject": "Отклонить",
+    "contactOnJob": "Контакт в объявлении",
     "postedBy": "Автор",
     "nav": {
       "overview": "Обзор",
@@ -806,6 +822,9 @@
       "WITHDRAWN": "Отозван"
     },
     "workAddress": "Адрес: {address}",
+    "hired": "Вас приняли на работу.",
+    "workPlace": "Место: {place}",
+    "employerWillContact": "Работодатель свяжется с вами.",
     "seekerStatus": {
       "NEW": "Отправлен",
       "REVIEWED": "Просмотрен",
@@ -829,6 +848,7 @@
     "save": "Сохранить",
     "count": "{count} откликов",
     "newCount": "{count} новых",
+    "newAnswers": "Новых ответов: {count}",
     "memberSince": "На сайте с {date}",
     "appliedFor": "Объявление",
     "appliedOn": "Отклик {date}",
@@ -970,6 +990,7 @@
     "sortLabel": "Сортировка",
     "found": "Найдено соискателей: {count}",
     "empty": "Нет соискателей по этим фильтрам.",
+    "emptyAll": "Профилей соискателей пока нет. Разместите объявление, и кандидаты откликнутся сами.",
     "experience": "Опыт {years} лет",
     "availableNow": "Готов сейчас",
     "availableFrom": "С {date}",

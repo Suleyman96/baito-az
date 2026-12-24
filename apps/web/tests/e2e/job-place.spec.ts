@@ -20,6 +20,7 @@ test("an employer says that the work is at the company, and moving the job to an
   const main = page.getByRole("main");
   await choosePlace(page, en.districts.qax, "İlisu");
   await main.getByRole("textbox", { name: en.postJob.titleLabel }).fill(title);
+  await main.getByRole("radio", { name: en.jobType.PART_TIME }).check({ force: true });
   await main.getByRole("radio", { name: en.categories.sales }).check({ force: true });
   await main.getByRole("textbox", { name: en.postJob.description }).fill("Help in the shop in the evenings.");
   await main.getByRole("textbox", { name: en.postJob.contactPhone }).fill("050 123 45 67");

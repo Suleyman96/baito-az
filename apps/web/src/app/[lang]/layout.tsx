@@ -21,7 +21,9 @@ import { site } from "@/config/site";
 import { fontVariables } from "@/fonts";
 import { hasLocale, locales, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
+import { getUnseenAnswerCount } from "@/lib/application-queries";
 import { getCurrentUser } from "@/lib/auth/session";
+import { t } from "@/lib/format";
 import "./globals.css";
 
 export function generateStaticParams() {
@@ -130,6 +132,14 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
 async function SeekerTabBar({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const user = await getCurrentUser();
   if (user && user.role !== "SEEKER") return null;
+  const answers = user ? await getUnseenAnswerCount(user.id) : 0;
   const { tabs, tabDiscover, tabMap, tabSaved, tabApplications, tabProfile } = dict.nav;
-  return <TabBar lang={lang} label={tabs} labels={{ discover: tabDiscover, map: tabMap, saved: tabSaved, applications: tabApplications, profile: tabProfile }} />;
+  return (
+    <TabBar
+      lang={lang}
+      label={tabs}
+      labels={{ discover: tabDiscover, map: tabMap, saved: tabSaved, applications: tabApplications, profile: tabProfile }}
+      badges={answers > 0 ? { applications: { count: answers, spoken: t(dict.applications.newAnswers, { count: answers }) } } : undefined}
+    />
+  );
 }

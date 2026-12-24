@@ -46,6 +46,8 @@
     "payMax": "Max ₼",
     "results": "{count} jobs",
     "noResults": "No matching jobs",
+    "noResultsHint": "Try another word or remove some filters.",
+    "searchAllDistricts": "Search in all districts",
     "clear": "Clear filters",
     "loading": "Loading…",
     "prev": "Previous",
@@ -151,6 +153,8 @@
     "logoutQuestion": "Do you want to log out?",
     "cancel": "Cancel",
     "loginToApply": "Log in to apply",
+    "loginForSaved": "Log in to see your saved jobs.",
+    "loginForApplications": "Log in to see your applications.",
     "acceptTerms": "I have read and accept the {terms} and the {privacy}.",
     "termsLink": "Terms of Use",
     "privacyLink": "Privacy Policy",
@@ -302,6 +306,17 @@
     "payMonth": "Monthly",
     "payDay": "Daily",
     "payHour": "Per hour",
+    "contactMethod": "How should applicants reach you?",
+    "contactMethods": {
+      "PHONE": "Phone",
+      "WHATSAPP": "WhatsApp",
+      "SITE_ONLY": "Only applications through the site"
+    },
+    "contactMethodHints": {
+      "PHONE": "Applicants can call you",
+      "WHATSAPP": "Use a number that has WhatsApp",
+      "SITE_ONLY": "Your number is not shown on the job"
+    },
     "contactPhone": "Contact phone",
     "contactPhoneHint": "This number is shown on the job.",
     "submit": "Send for review",
@@ -411,6 +426,7 @@
     "empty": "No jobs waiting for review.",
     "approve": "Approve",
     "reject": "Reject",
+    "contactOnJob": "Contact on the job",
     "postedBy": "Posted by",
     "nav": {
       "overview": "Overview",
@@ -806,6 +822,9 @@
       "WITHDRAWN": "Withdrawn"
     },
     "workAddress": "Address: {address}",
+    "hired": "You got the job.",
+    "workPlace": "Place: {place}",
+    "employerWillContact": "The employer will contact you.",
     "seekerStatus": {
       "NEW": "Sent",
       "REVIEWED": "Reviewed",
@@ -829,6 +848,7 @@
     "save": "Save",
     "count": "{count} applications",
     "newCount": "{count} new",
+    "newAnswers": "New answers: {count}",
     "memberSince": "Member since {date}",
     "appliedFor": "Job",
     "appliedOn": "Applied {date}",
@@ -970,6 +990,7 @@
     "sortLabel": "Sort",
     "found": "{count} job seekers found",
     "empty": "No job seekers match these filters.",
+    "emptyAll": "There are no job seeker profiles yet. Post a job and let candidates apply to you.",
     "experience": "{years} years experience",
     "availableNow": "Available now",
     "availableFrom": "From {date}",

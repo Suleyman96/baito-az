@@ -77,7 +77,7 @@ Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `s
 | `requestPasswordReset` | `POST /auth/password-reset` | none | Same answer whether or not the account exists. The link opens the website. 429 `tooManyRequests` |
 | `getJobs` | `GET /jobs` | optional | Filters in `jobsQuerySchema`. `sort=distance` and `radiusKm` need `X-Position` (422 `position: positionRequired`; 422 `position: locationInvalid` when the header cannot be read). Jobs without a position come last by distance and are in no radius. `sort=workStart` lists only one-day jobs that have not started. `q` also finds districts by the start of their name, in any language of the site. |
 | `getJobsMap` | `GET /jobs/map` | none | `north`, `south`, `east`, `west` and the same filters. Jobs without a position are left out. At most 300 pins, the newest; `truncated` says that there are more. A pin has the job's title, type, category, employer, place and pay, never a street address; with `position.approximate` it must look different from an exact one. |
-| `getJob` | `GET /jobs/{id}` | optional | 404 when the job is no longer listed. `address` is null for a private person, except for the job seeker they accepted. |
+| `getJob` | `GET /jobs/{id}` | optional | 404 when the job is no longer listed. `address` is null for a private person, except for the job seeker they accepted. `contact` is what the employer chose, see below. |
 | `getCompanies` | `GET /companies` | none | Companies that hire now, most jobs first |
 | `getCompany` | `GET /companies/{id}` | none | Its jobs: `GET /jobs?companyId=`. `address` is null for a private person. |
 | `getWorkers` | `GET /workers` | none | Job seekers who show their profile. Same filters and order as on the website |
@@ -87,7 +87,7 @@ Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `s
 | `unsaveJob` | `DELETE /me/saved-jobs/{jobId}` | user | Repeating it changes nothing |
 | `apply` | `POST /jobs/{id}/applications` | seeker | Sends the current CV. Applying again returns the first application with 200. After withdrawing it makes that application new again (201, same id), at most 5 times a day (429 `tooManyRequests`). 404 `jobUnavailable`, 422 `resumeRequired` (in `form`). |
 | `withdrawApplication` | `POST /me/applications/{id}/withdraw` | seeker | Until the job is completed, also after being accepted. The employer is told and loses the CV, message and contacts; the job seeker loses a private person's address. Repeating it changes nothing. 409 `notWithdrawable` once rejected or completed |
-| `getMyApplications` | `GET /me/applications` | seeker | `address` is set only when a private person accepted the application |
+| `getMyApplications` | `GET /me/applications` | seeker | `address` is set only when a private person accepted the application. `work` (date, hours, village or town, and `contact`, see below) is set for every accepted one, also when the job is closed or archived, until it is completed; not when the employer is blocked or deleted their account |
 | `getMe` | `GET /me` | user | Account, CV, work profile, unread counts |
 | `updateMe` | `PATCH /me` | user | Changes only the fields sent. A new `email` or `phone`, or `null` for one, needs `currentPassword`: 422 `currentPassword: currentPasswordRequired` or `currentPasswordWrong`, 429 `tooManyAttempts`. Values that stay the same need none. The old email gets a message in `locale` when the email changes, and unused password reset links stop working when either changes. 409 `emailTaken` or `phoneTaken`, 429 `tooManyRequests` after many new ones. A link that cannot be read gives `socialInvalid` under its own name, for example `instagram` |
 | `deleteMe` | `DELETE /me` | user | JSON body with `confirm` and `password`. 403 `deleteNotAllowed` for admins. |
@@ -131,6 +131,18 @@ Employer endpoints come in a later version. Admins use the website only: they ca
 - A push message has a title and a text in the token's `locale`, and `data` with `notificationId`, `type` and, when there is one, `jobId`, `applicationId` or `offerId`. It names the job, never a person. Read the rest from the API.
 - Notifications also become read when the user sees the matter elsewhere: `getOffers` for the offers it returns, and the website's pages for applications, offers and own jobs.
 - Push is best effort: a message can be missing or come late. The list is what counts, so load it when the app opens.
+
+### The contact of a job
+
+`contact` of `getJob`, and of `work` in an accepted application, has one of three forms. Applying on the site or in the app works with each of them.
+
+| `method` | Other fields | Show |
+|---|---|---|
+| `PHONE` | `phone`: the job's number, or else the company's | A call button |
+| `WHATSAPP` | `phone`, and `url`, a `wa.me` link | A button that opens `url` |
+| `SITE_ONLY` | `phone`, always `null` | Nothing: applying is the only way. To someone accepted: that the employer will contact them |
+
+`SITE_ONLY` also stands for a job whose employer has no number. When the employer chose it, no answer about the job has a number. The company's own number stays in `getCompany`. The examples are `jobContactExamples`.
 
 ## On the server
 

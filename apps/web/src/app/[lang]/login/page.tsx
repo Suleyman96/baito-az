@@ -5,6 +5,7 @@ import { AuthCard } from "@/components/auth/AuthCard";
 import { LoginForm } from "@/components/auth/AuthForms";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
+import { loginReason } from "@/lib/auth/login-reason";
 import { getCurrentUser } from "@/lib/auth/session";
 import { safeNext } from "@/lib/auth/validation";
 
@@ -38,10 +39,13 @@ async function Login({
   const nextPath = safeNext(next, "") || undefined;
   if (await getCurrentUser()) redirect(nextPath ?? `/${lang}`);
 
+  const reason = loginReason(nextPath);
+
   return (
     <LoginForm
       lang={lang}
       next={nextPath}
+      reason={reason && dict.auth[reason]}
       // After a password reset (password-reset-actions.ts)
       notice={reset === "1" ? dict.passwordReset.doneNotice : undefined}
       forgotLink={dict.passwordReset.forgotLink}

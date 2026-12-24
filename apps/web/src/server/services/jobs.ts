@@ -5,6 +5,7 @@ import { resumeRequired } from "@/lib/applications";
 import { db } from "@/lib/db";
 import { boundingBox, distanceKm, type BoundingBox } from "@/lib/geo";
 import { getVisibleAddress } from "./company-address";
+import { publicContact } from "./job-contact";
 import { openCursor, sealCursor } from "./cursor";
 import { getJobFlags } from "./job-flags";
 import { NEWEST_FIRST, searchConditions, visible } from "./job-search";
@@ -154,6 +155,7 @@ export async function getJob(viewer: Viewer | null, id: string, position: UserPo
       ...jobCardSelect,
       description: true,
       requirements: true,
+      contactMethod: true,
       contactPhone: true,
       company: { select: { ...jobCardSelect.company.select, phone: true, address: true, ownerId: true } },
       images: { select: { id: true }, orderBy: { position: "asc" } },
@@ -168,7 +170,7 @@ export async function getJob(viewer: Viewer | null, id: string, position: UserPo
     description: job.description,
     requirements: job.requirements,
     images: job.images.map((image) => apiImage(image.id)),
-    phone: job.contactPhone ?? job.company.phone,
+    contact: publicContact(job),
     address,
     resumeRequired: resumeRequired(job.employmentType),
     myApplication: application,

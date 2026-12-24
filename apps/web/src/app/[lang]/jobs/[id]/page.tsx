@@ -1,10 +1,11 @@
-import { ArrowLeft, Check, Phone } from "lucide-react";
+import { ArrowLeft, Check } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cache, Suspense, type ReactNode } from "react";
 import { ApplyPanel } from "@/components/ApplyPanel";
 import { Avatar } from "@/components/Avatar";
 import { CategoryIcon, categoryTint } from "@/components/CategoryIcon";
+import { JobContact } from "@/components/JobContact";
 import { JobGallery } from "@/components/JobGallery";
 import { JobPay } from "@/components/JobPay";
 import { CompanyLocation } from "@/components/maps/CompanyLocation";
@@ -127,7 +128,6 @@ async function JobDetail({ lang, dict, params }: { lang: Locale; dict: Dictionar
     );
   }
   const category = dict.categories[job.category.slug as keyof Dictionary["categories"]];
-  const phone = job.contactPhone ?? job.company.phone;
   const rating = await getRatingSummary(job.company.ownerId);
   const requirements = job.requirements?.split("\n").filter((line) => line.trim()) ?? [];
 
@@ -196,18 +196,14 @@ async function JobDetail({ lang, dict, params }: { lang: Locale; dict: Dictionar
           <Report viewerId={user?.id} ownerId={job.company.ownerId} targetType="JOB" targetId={job.id} subject={job.title} back={`/${lang}/jobs/${job.id}`} lang={lang} dict={dict} />
         </div>
 
-        <aside className={`${cardClass} ${cardPadding} h-fit space-y-4 lg:sticky lg:top-24 ${user || phone ? "" : "max-lg:border-0 max-lg:p-0"}`}>
+        <aside className={`${cardClass} ${cardPadding} h-fit space-y-4 lg:sticky lg:top-24 ${user || job.contact.method !== "SITE_ONLY" ? "" : "max-lg:border-0 max-lg:p-0"}`}>
           {/* Applying needs an account; after logging in the user comes back to this job */}
           <Suspense>
             <ApplySection lang={lang} dict={dict} job={job} user={user} />
           </Suspense>
-          {phone && (
+          {job.contact.method !== "SITE_ONLY" && (
             <div className={`border-line ${user ? "border-t pt-3" : "lg:border-t lg:pt-3"}`}>
-              <p className="text-small text-muted">{dict.job.phone}</p>
-              <a href={`tel:${phone.replace(/\s/g, "")}`} className={linkClass}>
-                <Phone className="size-4.5" aria-hidden />
-                {phone}
-              </a>
+              <JobContact contact={job.contact} dict={dict} />
             </div>
           )}
         </aside>

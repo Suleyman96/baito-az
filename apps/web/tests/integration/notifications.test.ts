@@ -13,7 +13,7 @@ import * as meRoute from "@/app/api/v1/me/route";
 import * as sessionRoute from "@/app/api/v1/me/sessions/[id]/route";
 import type { DevicePushToken } from "@/generated/prisma/client";
 import { updateApplicationStatus } from "@/lib/application-actions";
-import { markAnswersSeen } from "@/lib/application-queries";
+import { getUnseenAnswerCount, markAnswersSeen } from "@/lib/application-queries";
 import { DELETED_USER_NAME } from "@/lib/auth/deleted-user";
 import { db } from "@/lib/db";
 import { setUserBlocked } from "@/lib/job-actions";
@@ -253,6 +253,26 @@ describe("the list", () => {
     expect(await unread()).toBe(1);
     await markOffersSeen(seeker.id, "SEEKER");
     expect(await unread()).toBe(0);
+  });
+
+  it("counts a job seeker's new answers until they open their applications", async () => {
+    const [second, stranger] = [await createJob(employer), await createSeeker()];
+    const applications = [await createApplication(job, seeker), await createApplication(second, seeker)];
+    await createApplication(job, stranger);
+    await offer(employer, seeker);
+    // An offer is counted elsewhere
+    expect(await getUnseenAnswerCount(seeker.id)).toBe(0);
+    for (const { id } of applications) await answer(employer, id, "REVIEWED");
+    // Only the newest answer to an application counts
+    await answer(employer, applications[0].id, "ACCEPTED");
+    expect(await getUnseenAnswerCount(seeker.id)).toBe(2);
+    expect(await getUnseenAnswerCount(stranger.id)).toBe(0);
+    expect(await markAnswersSeen(stranger.id)).toBe(0);
+    expect(await markAnswersSeen(seeker.id)).toBe(2);
+    expect(await getUnseenAnswerCount(seeker.id)).toBe(0);
+    expect(await markAnswersSeen(seeker.id)).toBe(0);
+    await answer(employer, applications[1].id, "REJECTED");
+    expect(await getUnseenAnswerCount(seeker.id)).toBe(1);
   });
 
   it("goes with the account", async () => {

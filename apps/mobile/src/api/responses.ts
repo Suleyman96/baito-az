@@ -1,6 +1,8 @@
 import {
+  acceptedWorkSchema,
   applicationSchema,
   endpoints,
+  jobContactSchema,
   jobDetailSchema,
   notificationSchema,
   notificationsPageSchema,
@@ -18,10 +20,14 @@ import { z } from "zod";
  */
 const status = z.string();
 
-const ownApplicationSchema = applicationSchema.extend({ status });
+/** The same for a way of contact that was added later */
+const contact = jobContactSchema.catch({ method: "SITE_ONLY", phone: null });
+
+const ownApplicationSchema = applicationSchema.extend({ status, work: acceptedWorkSchema.extend({ contact }).nullable() });
 export type OwnApplication = z.output<typeof ownApplicationSchema>;
 
 const jobSchema = jobDetailSchema.extend({
+  contact,
   myApplication: jobDetailSchema.shape.myApplication.unwrap().extend({ status }).nullable(),
 });
 export type Job = z.output<typeof jobSchema>;

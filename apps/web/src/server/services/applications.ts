@@ -5,6 +5,7 @@ import { applyProblem, canWithdraw, type ApplicationStatusValue, type ApplyError
 import { db } from "@/lib/db";
 import { visible } from "@/lib/jobs";
 import { notificationKey } from "@/lib/notification-key";
+import { acceptedWorkSelect, workForApplicant } from "./accepted-work";
 import { addressForApplicant } from "./company-address";
 import { getListedIds, jobSummarySelect, toJobSummary } from "./job-view";
 import { readCursor, toPage, type PageQuery } from "./pages";
@@ -63,8 +64,9 @@ const applicationSelect = {
   job: {
     select: {
       ...jobSummarySelect,
-      // More of the company than the summary needs, for the rule about its address
-      company: { select: { ...jobSummarySelect.company.select, address: true, owner: { select: { ...jobSummarySelect.company.select.owner.select, blockedAt: true } } } },
+      ...acceptedWorkSelect,
+      // More of the company than the summary needs, for the rules about its address and phone
+      company: { select: { ...jobSummarySelect.company.select, phone: true, address: true, owner: { select: { ...jobSummarySelect.company.select.owner.select, blockedAt: true } } } },
     },
   },
 } as const satisfies Prisma.ApplicationSelect;
@@ -77,6 +79,7 @@ const toApplication = (row: ApplicationRow, listed: Set<string>): Application =>
   resume: row.resume,
   job: toJobSummary(row.job, listed.has(row.job.id)),
   address: addressForApplicant(row),
+  work: workForApplicant(row),
   createdAt: row.createdAt.toISOString(),
   updatedAt: row.updatedAt.toISOString(),
 });

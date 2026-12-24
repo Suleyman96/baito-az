@@ -1,10 +1,12 @@
 // Realistic answers of every endpoint, for building the app before the server exists. They describe one
 // evening, 24 December 2026, seen by the job seeker Əli Məmmədov near Zaqatala, and agree with each other.
 // For development and tests only: import from "@baito/contracts/examples", never in a released screen.
+import type { AcceptedWork } from "../applications";
 import type { EndpointKey, ResponseOf } from "../endpoints";
 import type { ErrorCode, ErrorResponse } from "../errors";
 import type { JobSummary } from "../common";
-import type { JobCard, JobDetail } from "../jobs";
+import type { ContactMethod } from "../enums";
+import type { JobCard, JobContact, JobDetail } from "../jobs";
 import type { Me } from "../me";
 import type { OwnWorkerProfile } from "../workers";
 
@@ -97,12 +99,19 @@ const orchardJob: JobCard = {
   saved: false,
 };
 
+/** `contact` of a job, one per choice of the employer */
+export const jobContactExamples = {
+  PHONE: { method: "PHONE", phone: "+994500000001" },
+  WHATSAPP: { method: "WHATSAPP", phone: "+994500000001", url: "https://wa.me/994500000001" },
+  SITE_ONLY: { method: "SITE_ONLY", phone: null },
+} satisfies { [Method in ContactMethod]: Extract<JobContact, { method: Method }> };
+
 const salesJobDetail: JobDetail = {
   ...salesJob,
   description: "Mağazada müştərilərə xidmət və kassa ilə iş. İş vaxtı 09:00–18:00, bazar günü istirahət.\nTəcrübə tələb olunmur, təlim veriləcək.",
   requirements: "Azərbaycan dilini sərbəst bilmək\nNəzakətli ünsiyyət",
   images: [image("cmimage0000satis00101"), image("cmimage0000satis00102")],
-  phone: "+994500000001",
+  contact: jobContactExamples.PHONE,
   address: "Heydər Əliyev prospekti 42, Zaqatala",
   resumeRequired: true,
   myApplication: { id: "cmapplication00000001", status: "REVIEWED", createdAt: "2026-12-23T15:20:00.000Z" },
@@ -187,6 +196,8 @@ const reviewOfRestaurant = {
   jobTitle: "Toy üçün ofisiant",
 };
 
+const workOf = ({ workStart, durationHours, place }: JobCard, contact: JobContact): AcceptedWork => ({ workStart, durationHours, place, contact });
+
 const application = {
   id: "cmapplication00000001",
   status: "REVIEWED" as const,
@@ -194,6 +205,7 @@ const application = {
   resume: { id: resume.id, fileName: resume.fileName },
   job: summary(salesJob),
   address: null,
+  work: null,
   createdAt: "2026-12-23T15:20:00.000Z",
   updatedAt: "2026-12-24T08:00:00.000Z",
 };
@@ -344,6 +356,7 @@ export const examples = {
         resume: null,
         job: summary({ ...yardJob, id: "cmjob00000000odun0007", title: "Odun doğranması" }, { status: "CLOSED", open: false }),
         address: "Nizami küçəsi 5, Car",
+        work: workOf(yardJob, jobContactExamples.PHONE),
         createdAt: "2026-11-30T09:00:00.000Z",
         updatedAt: "2026-11-30T12:10:00.000Z",
       },

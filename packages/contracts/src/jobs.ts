@@ -112,13 +112,23 @@ export type JobPin = z.output<typeof jobPinSchema>;
 export const jobsMapSchema = z.object({ items: z.array(jobPinSchema).max(MAX_MAP_PINS), truncated: z.boolean() });
 export type JobsMap = z.output<typeof jobsMapSchema>;
 
+/**
+ * How to reach the employer about a job, as they chose. SITE_ONLY has no number: only applying is left. A job whose
+ * employer has no number at all is SITE_ONLY too.
+ */
+export const jobContactSchema = z.discriminatedUnion("method", [
+  z.object({ method: z.literal("PHONE"), phone: z.string() }),
+  z.object({ method: z.literal("WHATSAPP"), phone: z.string(), /** Opens the chat */ url: z.url() }),
+  z.object({ method: z.literal("SITE_ONLY"), phone: z.null() }),
+]);
+export type JobContact = z.output<typeof jobContactSchema>;
+
 export const jobDetailSchema = jobCardSchema.extend({
   description: z.string(),
   /** One per line, at most MAX_JOB_REQUIREMENTS characters */
   requirements: z.string().nullable(),
   images: z.array(imageSchema),
-  /** The job's own phone, or else the company's */
-  phone: z.string().nullable(),
+  contact: jobContactSchema,
   /** The company's written address. A private person's only for themselves, admins and the job seeker they accepted for this job */
   address: z.string().nullable(),
   /** Applying needs a CV (full-time jobs) */

@@ -128,6 +128,9 @@ async function AdminJobs({
                   {job.company.name !== owner.name && ` (${owner.name})`} · {job.contactPhone ?? owner.phone ?? owner.email}
                   {owner.blockedAt &&  <Badge tone="error">{a.blockedBadge}</Badge>}
                 </p>
+                <p className="text-small text-muted">
+                  {a.contactOnJob}: {dict.postJob.contactMethods[job.contactMethod]}
+                </p>
                 {job.status === "REJECTED" && job.rejectReason && (
                   <p className="mt-2 text-small font-semibold text-error">{t(dict.myJobs.reason, { reason: job.rejectReason })}</p>
                 )}
@@ -150,7 +153,7 @@ async function AdminJobs({
                     </div>
                   </ActionForm>
                 )}
-                {query.tab === "ACTIVE" && (
+                {(query.tab === "ACTIVE" || query.tab === "ARCHIVED") && (
                   <ActionForm action={closeJob} className="mt-3">
                     <input type="hidden" name="lang" value={lang} />
                     <input type="hidden" name="id" value={job.id} />

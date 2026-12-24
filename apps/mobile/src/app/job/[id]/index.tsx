@@ -1,7 +1,7 @@
 import { radius, spacing } from "@baito/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import type { ReactNode } from "react";
-import { Image, Linking, ScrollView, StyleSheet, View } from "react-native";
+import { Image, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { canApply, canWithdraw } from "@/applications/status";
@@ -9,6 +9,7 @@ import { StatusTag } from "@/applications/status-tag";
 import { WithdrawButton } from "@/applications/withdraw-button";
 import { useRequireLogin } from "@/auth/require-login";
 import { Button } from "@/components/button";
+import { ContactButton } from "@/components/contact-button";
 import { EmptyState } from "@/components/empty-state";
 import { Icon } from "@/components/icon";
 import { IconButton } from "@/components/icon-button";
@@ -132,13 +133,7 @@ function JobDetails({ job }: { job: Job }) {
               )}
             </View>
           </View>
-          {job.phone && (
-            <Button
-              variant="quiet"
-              label={fill(strings.job.call, { phone: job.phone })}
-              onPress={() => Linking.openURL(`tel:${job.phone}`)}
-            />
-          )}
+          <ContactButton contact={job.contact} />
         </Section>
         <View style={styles.report}>
           <ReportButton targetType="JOB" targetId={job.id} subject={job.title} />

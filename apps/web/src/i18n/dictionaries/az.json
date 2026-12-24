@@ -46,6 +46,8 @@
     "payMax": "Maks ₼",
     "results": "{count} elan",
     "noResults": "Uyğun elan tapılmadı",
+    "noResultsHint": "Başqa söz yoxlayın və ya filtrləri azaldın.",
+    "searchAllDistricts": "Bütün rayonlarda axtar",
     "clear": "Filtrləri təmizlə",
     "loading": "Yüklənir…",
     "prev": "Əvvəlki",
@@ -151,6 +153,8 @@
     "logoutQuestion": "Hesabdan çıxmaq istəyirsiniz?",
     "cancel": "Ləğv et",
     "loginToApply": "Müraciət etmək üçün daxil olun",
+    "loginForSaved": "Seçilmiş elanları görmək üçün daxil olun.",
+    "loginForApplications": "Müraciətlərinizi görmək üçün daxil olun.",
     "acceptTerms": "{terms} və {privacy} ilə tanış oldum və qəbul edirəm.",
     "termsLink": "İstifadə qaydaları",
     "privacyLink": "Məxfilik siyasəti",
@@ -302,6 +306,17 @@
     "payMonth": "Aylıq",
     "payDay": "Gündəlik",
     "payHour": "Saatlıq",
+    "contactMethod": "Namizədlər sizinlə necə əlaqə saxlasın?",
+    "contactMethods": {
+      "PHONE": "Telefon",
+      "WHATSAPP": "WhatsApp",
+      "SITE_ONLY": "Yalnız saytdan müraciət"
+    },
+    "contactMethodHints": {
+      "PHONE": "Namizədlər sizə zəng edə bilər",
+      "WHATSAPP": "WhatsApp olan nömrə yazın",
+      "SITE_ONLY": "Nömrəniz elanda görünməyəcək"
+    },
     "contactPhone": "Əlaqə telefonu",
     "contactPhoneHint": "Elanda bu nömrə göstəriləcək.",
     "submit": "Yoxlamaya göndər",
@@ -411,6 +426,7 @@
     "empty": "Yoxlanılacaq elan yoxdur.",
     "approve": "Təsdiqlə",
     "reject": "Rədd et",
+    "contactOnJob": "Elanda əlaqə",
     "postedBy": "Elan verən",
     "nav": {
       "overview": "Ümumi baxış",
@@ -806,6 +822,9 @@
       "WITHDRAWN": "Geri götürülüb"
     },
     "workAddress": "Ünvan: {address}",
+    "hired": "Sizi işə qəbul ediblər.",
+    "workPlace": "Yer: {place}",
+    "employerWillContact": "İşəgötürən sizinlə əlaqə saxlayacaq.",
     "seekerStatus": {
       "NEW": "Göndərildi",
       "REVIEWED": "Baxılıb",
@@ -829,6 +848,7 @@
     "save": "Yadda saxla",
     "count": "{count} müraciət",
     "newCount": "{count} yeni",
+    "newAnswers": "{count} yeni cavab",
     "memberSince": "Saytda: {date}",
     "appliedFor": "Elan",
     "appliedOn": "Müraciət: {date}",
@@ -970,6 +990,7 @@
     "sortLabel": "Sırala",
     "found": "{count} iş axtaran tapıldı",
     "empty": "Bu filtrlərə uyğun iş axtaran tapılmadı.",
+    "emptyAll": "Hələ iş axtaran profili yoxdur. Elan yerləşdirin, namizədlər sizə müraciət etsin.",
     "experience": "{years} il təcrübə",
     "availableNow": "İndi hazırdır",
     "availableFrom": "{date} tarixindən",

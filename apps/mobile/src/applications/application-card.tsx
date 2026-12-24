@@ -1,4 +1,4 @@
-import { radius, spacing } from "@baito/tokens";
+import { spacing } from "@baito/tokens";
 import { StyleSheet, View } from "react-native";
 
 import type { OwnApplication } from "@/api/responses";
@@ -10,6 +10,7 @@ import { fill, useStrings } from "@/i18n";
 import { formatDate } from "@/jobs/format-job";
 import { useTheme } from "@/theme/theme";
 
+import { AcceptedWork } from "./accepted-work";
 import { canWithdraw } from "./status";
 import { StatusTag } from "./status-tag";
 import { WithdrawButton } from "./withdraw-button";
@@ -20,7 +21,7 @@ export function ApplicationCard({ application, onOpenJob }: ApplicationCardProps
   const strings = useStrings();
   const { applications: texts } = strings;
   const { colors } = useTheme();
-  const { job, status, message, resume, address, createdAt, updatedAt } = application;
+  const { job, status, message, resume, address, work, createdAt, updatedAt } = application;
   const withdrawable = canWithdraw(status, job.status);
 
   return (
@@ -42,19 +43,7 @@ export function ApplicationCard({ application, onOpenJob }: ApplicationCardProps
             .join(" ")}
         </Text>
       )}
-      {address && (
-        <View style={[styles.address, { backgroundColor: colors.surfaceSubtle }]}>
-          <Icon name="pin" size={20} color={colors.textPlace} strokeWidth={2} />
-          <View style={styles.addressText}>
-            <Text weight="600" selectable>
-              {address}
-            </Text>
-            <Text variant="small" color="textSecondary">
-              {strings.job.addressForYou}
-            </Text>
-          </View>
-        </View>
-      )}
+      {work && <AcceptedWork work={work} address={address} />}
       {message && (
         <Text variant="small" color="textSecondary" numberOfLines={3}>
           {`“${message}”`}
@@ -83,8 +72,6 @@ export function ApplicationCard({ application, onOpenJob }: ApplicationCardProps
 const styles = StyleSheet.create({
   card: { gap: spacing.xs, paddingVertical: spacing.md, borderBottomWidth: 1 },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
-  address: { flexDirection: "row", gap: spacing.xs, padding: spacing.sm, borderRadius: radius.control },
-  addressText: { flex: 1, gap: 2 },
   file: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
   fileName: { flexShrink: 1 },
   actions: { flexDirection: "row", flexWrap: "wrap", columnGap: spacing.lg },
