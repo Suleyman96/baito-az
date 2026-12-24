@@ -5,6 +5,7 @@ import { cache, Suspense, type ReactNode } from "react";
 import { Avatar } from "@/components/Avatar";
 import { JobGallery } from "@/components/JobGallery";
 import { RatingSummary } from "@/components/reviews/RatingSummary";
+import { Report } from "@/components/Report";
 import { ReviewList } from "@/components/reviews/ReviewList";
 import { PanelsSkeleton } from "@/components/Skeletons";
 import { availabilityText, expectedPayText, placeText } from "@/components/workers/WorkerCard";
@@ -74,6 +75,7 @@ async function Worker({ lang, dict, params }: { lang: Locale; dict: Dictionary; 
   const isOwner = viewer?.id === worker.id;
   // Hidden profiles cannot be contacted; nobody contacts themselves
   const canContact = !!profile && profile.visible && !isOwner;
+  const back = `/${lang}/workers/${worker.id}`;
   const jobs = canContact && viewer?.role === "EMPLOYER" ? await getOfferableJobs(viewer.id) : [];
 
   return (
@@ -94,7 +96,7 @@ async function Worker({ lang, dict, params }: { lang: Locale; dict: Dictionary; 
           {profile && <p className="text-body-strong lg:text-lg">{professionName(profile.primaryProfession, lang)}</p>}
           <RatingSummary summary={summary} dict={dict} size="md" />
           <p className="text-small text-muted">
-            {t(dict.applications.memberSince, { date: new Intl.DateTimeFormat(lang, { dateStyle: "medium" }).format(worker.createdAt) })}
+            {t(dict.applications.memberSince, { date: new Intl.DateTimeFormat(lang, { timeZone: "Asia/Baku", dateStyle: "medium" }).format(worker.createdAt) })}
             {profile && profile.completedJobs > 0 && ` · ${t(w.completedJobs, { count: profile.completedJobs })}`}
           </p>
           {profile && (
@@ -112,7 +114,7 @@ async function Worker({ lang, dict, params }: { lang: Locale; dict: Dictionary; 
               workerName={worker.name}
               viewer={!viewer ? "guest" : viewer.role === "EMPLOYER" ? "employer" : "other"}
               jobs={jobs}
-              loginHref={`/${lang}/login?next=${encodeURIComponent(`/${lang}/workers/${worker.id}`)}`}
+              loginHref={`/${lang}/login?next=${encodeURIComponent(back)}`}
               social={presentLinks(profile.social).length > 0 ? <SocialLinksList links={profile.social} dict={dict} /> : null}
             />
           </div>
@@ -203,9 +205,10 @@ async function Worker({ lang, dict, params }: { lang: Locale; dict: Dictionary; 
         <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
         {r.privacyNote}
       </p>
+      <Report viewerId={viewer?.id} ownerId={worker.id} targetType="USER" targetId={worker.id} subject={worker.name} back={back} lang={lang} dict={dict} />
       <section className="space-y-3">
         <h2 className="text-title lg:text-heading">{r.title}</h2>
-        <ReviewList lang={lang} dict={dict} empty={r.noReviews} reviews={reviews.map((x) => ({ ...x, person: x.author }))} />
+        <ReviewList lang={lang} dict={dict} empty={r.noReviews} report={{ viewerId: viewer?.id, back }} reviews={reviews.map((x) => ({ ...x, person: x.author }))} />
       </section>
     </div>
   );

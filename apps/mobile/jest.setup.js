@@ -44,13 +44,28 @@ jest.mock("react-native-maps", () => {
     useImperativeHandle(ref, () => ({ animateToRegion }));
     return createElement(View, { testID: "map", onRegionChangeComplete }, children);
   }
-  const Marker = ({ children, coordinate, onPress, accessibilityLabel }) =>
-    createElement(Pressable, { testID: "pin", accessibilityRole: "button", accessibilityLabel, coordinate, onPress }, children);
+  // Phones speak the title, not the label
+  const Marker = ({ children, coordinate, onPress, title }) =>
+    createElement(Pressable, { testID: "pin", accessibilityRole: "button", accessibilityLabel: title, coordinate, onPress }, children);
+  const Callout = () => null;
   const Circle = ({ center, radius }) => createElement(View, { testID: "circle", center, radius });
-  return { __esModule: true, default: MapView, Marker, Circle, animateToRegion };
+  return { __esModule: true, default: MapView, Callout, Marker, Circle, animateToRegion };
 });
 
 jest.mock("expo-document-picker", () => ({ getDocumentAsync: jest.fn(async () => ({ canceled: true, assets: null })) }));
+
+jest.mock("expo-image-picker", () => ({ launchImageLibraryAsync: jest.fn(async () => ({ canceled: true, assets: null })) }));
+
+jest.mock("expo-image-manipulator", () => {
+  const resize = jest.fn();
+  let count = 0;
+  const saveAsync = async () => ({ uri: `file:///cache/small-${++count}.jpg`, width: 1, height: 1 });
+  return {
+    SaveFormat: { JPEG: "jpeg" },
+    ImageManipulator: { manipulate: () => ({ resize, renderAsync: async () => ({ saveAsync }) }) },
+    resize,
+  };
+});
 
 jest.mock("expo-file-system", () => {
   const upload = jest.fn(async () => ({ status: 200, body: "", headers: {} }));
@@ -58,6 +73,7 @@ jest.mock("expo-file-system", () => {
   class File {
     constructor(uri) {
       this.uri = uri;
+      this.size = 1000;
     }
     upload(...input) {
       return upload(this.uri, ...input);

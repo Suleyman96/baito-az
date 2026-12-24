@@ -2,11 +2,12 @@ import type { JobPin } from "@baito/contracts";
 import { radius, spacing } from "@baito/tokens";
 import { useEffect, useMemo, useState, type Ref } from "react";
 import { Platform, StyleSheet, View } from "react-native";
-import MapView, { Circle, Marker } from "react-native-maps";
+import MapView, { Callout, Circle, Marker } from "react-native-maps";
 
 import { fill, useStrings } from "@/i18n";
 import { formatPay } from "@/jobs/format-job";
-import { groupPins, type PinGroup, type Region } from "@/map/areas";
+import { useConfig, useDistrictName } from "@/jobs/queries";
+import { groupPins, nearestPlace, type PinGroup, type Point, type Region } from "@/map/areas";
 import { useTheme } from "@/theme/theme";
 
 import { Text } from "./text";
@@ -100,6 +101,17 @@ export function JobMap({
   );
 }
 
+/** A pin knows only its point. The nearest district centre tells where that is without looking at the map */
+function useNearestDistrict() {
+  const strings = useStrings();
+  const districtName = useDistrictName();
+  const districts = useConfig().data?.districts ?? [];
+  return (point: Point) => {
+    const nearest = nearestPlace(point, districts);
+    return nearest && fill(strings.map.near, { place: districtName(nearest.slug) });
+  };
+}
+
 type GroupMarkerProps = { group: PinGroup; selected: boolean; onPress?: () => void };
 
 function GroupMarker({ group, selected, onPress }: GroupMarkerProps) {
@@ -107,7 +119,12 @@ function GroupMarker({ group, selected, onPress }: GroupMarkerProps) {
   const { mode, colors } = useTheme();
   const [pin, ...others] = group.pins;
   const joined = others.length > 0;
-  const label = joined ? fill(strings.map.group, { count: group.pins.length }) : pin ? formatPay(pin, strings) : "";
+  const approximate = !joined && pin?.position.approximate === true;
+  const text = joined ? fill(strings.map.group, { count: group.pins.length }) : pin ? formatPay(pin, strings) : "";
+  const label = approximate ? `≈ ${text}` : text;
+  const spokenLabel = [!joined && pin?.title, text, useNearestDistrict()(group), approximate && strings.map.approximate]
+    .filter(Boolean)
+    .join(", ");
   const tracksViewChanges = useRedraw(`${label} ${selected} ${mode}`);
 
   return (
@@ -120,7 +137,9 @@ function GroupMarker({ group, selected, onPress }: GroupMarkerProps) {
       onPress={onPress}
       accessible
       accessibilityRole="button"
-      accessibilityLabel={joined ? label : `${pin?.title}, ${label}`}
+      accessibilityLabel={spokenLabel}
+      // Apple's and Google's maps speak only their own title, which would also open a bubble: see the empty one below
+      title={spokenLabel}
     >
       <View style={styles.touchArea}>
         <View
@@ -128,6 +147,7 @@ function GroupMarker({ group, selected, onPress }: GroupMarkerProps) {
             styles.pin,
             { backgroundColor: colors.surface, borderColor: colors.surface },
             joined && { backgroundColor: colors.actionStrong, borderColor: colors.surface },
+            approximate && [styles.approximate, { borderColor: colors.actionPrimary }],
             selected && { backgroundColor: colors.actionPrimary, borderColor: colors.surface },
           ]}
         >
@@ -142,6 +162,9 @@ function GroupMarker({ group, selected, onPress }: GroupMarkerProps) {
           </Text>
         </View>
       </View>
+      <Callout tooltip>
+        <View style={styles.emptyBubble} />
+      </Callout>
     </Marker>
   );
 }
@@ -166,4 +189,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     boxShadow: "0 3px 10px rgba(11, 27, 51, 0.25)",
   },
+  // Not zero, which Android cannot draw
+  emptyBubble: { width: 1, height: 1 },
+  approximate: { borderStyle: "dashed", borderWidth: 1.5 },
 });

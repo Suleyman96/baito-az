@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 
 import { useStrings } from "@/i18n";
 
+import { FormNote } from "./form-note";
 import { IconButton } from "./icon-button";
 import { Input, type InputProps } from "./input";
 import { Text } from "./text";
@@ -47,17 +48,7 @@ function LabelledInput({ label, hint, error, ...props }: InputProps & { hint?: s
         {label}
       </Text>
       <Input label={label} accessibilityHint={error ?? hint} invalid={error !== undefined} {...props} />
-      {error ? (
-        <Text variant="small" color="textError" accessibilityRole="alert">
-          {error}
-        </Text>
-      ) : (
-        hint && (
-          <Text variant="small" color="textSecondary">
-            {hint}
-          </Text>
-        )
-      )}
+      <FormNote hint={hint} error={error} />
     </View>
   );
 }

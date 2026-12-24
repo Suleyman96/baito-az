@@ -6,13 +6,14 @@ import { StyleSheet, View, type TextInputInstance } from "react-native";
 
 import { logIn } from "@/auth/actions";
 import { useSession } from "@/auth/session";
-import { useAfterLogin, useAuthForm } from "@/auth/use-auth-form";
+import { useAfterLogin } from "@/auth/use-after-login";
 import { Button } from "@/components/button";
 import { FormField, PasswordField } from "@/components/form-field";
 import { FormFooter } from "@/components/form-footer";
 import { Screen } from "@/components/screen";
 import { Text } from "@/components/text";
 import { WebsiteOnly } from "@/components/website-only";
+import { useForm } from "@/forms/use-form";
 import { useStrings } from "@/i18n";
 
 export default function LoginScreen() {
@@ -24,7 +25,7 @@ export default function LoginScreen() {
   const [password, setPassword] = useState("");
   const { finish, websiteOnly } = useAfterLogin();
   // An empty field is reported as a wrong login, like the server does, so there is nothing to say at the fields
-  const form = useAuthForm({ schema: loginBodySchema, submit: logIn, fields: [] });
+  const form = useForm({ schema: loginBodySchema, submit: logIn, fields: [] });
   const submit = () => form.send({ identifier, password }, { onSuccess: finish });
 
   if (websiteOnly) return <WebsiteOnly />;

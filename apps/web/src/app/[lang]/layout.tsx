@@ -7,6 +7,7 @@ import { ErrorTextsProvider } from "@/components/errors/ErrorTexts";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { MainNav, NavList, type NavItem } from "@/components/MainNav";
 import { Logo } from "@/components/Logo";
+import { EARLY_FORMS_SCRIPT } from "@/components/forms/early-forms";
 import { MobileMenu } from "@/components/MobileMenu";
 import { Notice } from "@/components/Notice";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -63,6 +64,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       <head>
         {/* Applies the saved theme before the first paint, so the page does not flash */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: EARLY_FORMS_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
         <header className="sticky top-0 z-30 bg-background/95 backdrop-blur">

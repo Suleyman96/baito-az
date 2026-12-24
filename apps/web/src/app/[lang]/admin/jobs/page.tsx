@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ActionForm } from "@/components/forms/ActionForm";
 import { JobPay, WorkTime } from "@/components/JobPay";
 import { PageHeader } from "@/components/PageHeader";
 import { PanelsSkeleton } from "@/components/Skeletons";
@@ -132,7 +133,7 @@ async function AdminJobs({
                 )}
 
                 {query.tab === "PENDING" && (
-                  <form action={reviewJob} className="mt-4 space-y-4 border-t border-line pt-4">
+                  <ActionForm action={reviewJob} className="mt-4 space-y-4 border-t border-line pt-4">
                     <input type="hidden" name="lang" value={lang} />
                     <input type="hidden" name="id" value={job.id} />
                     <Field label={a.rejectReason} hint={a.rejectReasonHint}>
@@ -146,14 +147,14 @@ async function AdminJobs({
                         {a.reject}
                       </button>
                     </div>
-                  </form>
+                  </ActionForm>
                 )}
                 {query.tab === "ACTIVE" && (
-                  <form action={closeJob} className="mt-3">
+                  <ActionForm action={closeJob} className="mt-3">
                     <input type="hidden" name="lang" value={lang} />
                     <input type="hidden" name="id" value={job.id} />
                     <button className={`${buttonClass.small} ${dangerHover}`}>{a.close}</button>
-                  </form>
+                  </ActionForm>
                 )}
               </li>
             );

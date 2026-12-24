@@ -1,5 +1,6 @@
 {
   "ios": {
-    "NSLocationWhenInUseUsageDescription": "近くの求人とそこまでの距離を表示するために位置情報を使います。位置情報は保存されません。"
+    "NSLocationWhenInUseUsageDescription": "近くの求人とそこまでの距離を表示するために位置情報を使います。位置情報は保存されません。",
+    "NSPhotoLibraryUsageDescription": "プロフィール写真と仕事の写真を追加するために、選んだ写真だけを読み込みます。"
   }
 }

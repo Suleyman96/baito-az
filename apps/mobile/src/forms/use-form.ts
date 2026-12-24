@@ -1,16 +1,12 @@
 import { toFieldErrors, type FieldErrorKey } from "@baito/contracts";
 import { useMutation } from "@tanstack/react-query";
-import { useRouter } from "expo-router";
 import { useState } from "react";
 import type { z } from "zod";
 
 import { ApiError, errorText, fieldErrorText } from "@/api/errors";
 import { useStrings } from "@/i18n";
 
-import type { LoginResult } from "./actions";
-import { continueAfterLogin } from "./require-login";
-
-type AuthFormOptions<Values, Result> = {
+type FormOptions<Values, Result> = {
   /** The contract's rules, so the form and the server agree */
   schema: z.ZodType<unknown, unknown>;
   submit: (values: Values) => Promise<Result>;
@@ -19,7 +15,7 @@ type AuthFormOptions<Values, Result> = {
 };
 
 /** Checks a form before it is sent and turns every problem into a text at the right place */
-export function useAuthForm<Values extends object, Result>({ schema, submit, fields }: AuthFormOptions<Values, Result>) {
+export function useForm<Values extends object, Result>({ schema, submit, fields }: FormOptions<Values, Result>) {
   const strings = useStrings();
   const [problems, setProblems] = useState<Record<string, FieldErrorKey>>({});
   const mutation = useMutation({
@@ -47,23 +43,11 @@ export function useAuthForm<Values extends object, Result>({ schema, submit, fie
     send,
     pending: mutation.isPending,
     formError: formError(),
+    /** In a long form the marked fields may be out of sight */
+    hasFieldErrors: atField,
     fieldError: (field: string) => (problems[field] ? fieldErrorText(problems[field], strings) : undefined),
     /** Typing in a field takes back what was said about it */
     clearFieldError: (field: string) =>
       setProblems((current) => Object.fromEntries(Object.entries(current).filter(([name]) => name !== field))),
   };
-}
-
-/** Takes the user back to where they were asked to log in, or tells an employer about the website */
-export function useAfterLogin() {
-  const router = useRouter();
-  const [websiteOnly, setWebsiteOnly] = useState(false);
-
-  function finish(result: LoginResult) {
-    if (result === "websiteOnly") return setWebsiteOnly(true);
-    continueAfterLogin();
-    if (router.canGoBack()) router.back();
-    else router.replace("/");
-  }
-  return { finish, websiteOnly };
 }

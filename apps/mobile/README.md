@@ -24,8 +24,10 @@ Settings for development go into `apps/mobile/.env.local`; `.env.example` lists 
 
 Restart the app after changing them.
 
-CVs go straight to the file storage: the API gives an address for one upload, and that request never carries the
-login. The website's server in development stores them on the computer itself.
+CVs and photos go straight to the file storage: the API gives an address for one upload, and that request never
+carries the login. Photos are first made smaller and written as a new JPEG (`src/me/choose-images.ts`), since the API
+takes no HEIC, and so that the place where a photo was taken stays on the phone. The website's server in development
+stores them on the computer itself.
 
 ## The map
 
@@ -37,7 +39,9 @@ login. The website's server in development stores them on the computer itself.
 - The app asks for the position only after the user taps something that needs it, and says why first. The position is
   rounded, stays in memory (`src/location/position.ts`) and is sent only in the `X-Position` header. The area of a map
   search is part of an address, which servers log, so `src/map/areas.ts` puts it on a coarse grid.
-- A private person's job has only a rounded point. It is drawn with a circle, and without directions.
+- A private person's job has only a rounded point. It is drawn with a circle, a dashed pin with "≈", and without
+  directions.
+- Screen readers speak only the `title` of a pin. An empty callout keeps the map from showing it as a bubble too.
 
 ## Structure
 
@@ -49,7 +53,9 @@ login. The website's server in development stores them on the computer itself.
 - `src/jobs`: loading, filtering and formatting jobs
 - `src/applications`: applying and the user's applications. An application status this version does not know is shown
   with a general text (`status.ts`), and `src/api/responses.ts` lets it through
-- `src/me`: the user's account and CV
+- `src/me`: the user's account, photo, CV and work profile. Saving the work profile replaces all of it, so its form
+  starts from what the server has now and sends everything back
+- `src/forms`: checking and sending a form with the contract's rules, and asking before unsaved changes are lost
 - `src/location`: the user's position and the questions around it
 - `src/map`: the area, groups and availability of the map; it is drawn by `src/components/job-map.tsx`
 - `src/components`: shared interface pieces

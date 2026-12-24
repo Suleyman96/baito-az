@@ -10,6 +10,7 @@ import { PanelsSkeleton } from "@/components/Skeletons";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { RatingSummary } from "@/components/reviews/RatingSummary";
+import { Report } from "@/components/Report";
 import { SocialLinksList } from "@/components/SocialLinksList";
 import { ReviewList } from "@/components/reviews/ReviewList";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -47,7 +48,8 @@ async function Company({ lang, dict, params }: { lang: Locale; dict: Dictionary;
   if (!company) {
     return <EmptyState text={dict.companies.notFound} />;
   }
-  const [summary, reviews] = await Promise.all([getRatingSummary(company.owner.id), getReviewsAbout(company.owner.id)]);
+  const [viewer, summary, reviews] = await Promise.all([getCurrentUser(), getRatingSummary(company.owner.id), getReviewsAbout(company.owner.id)]);
+  const back = `/${lang}/companies/${company.id}`;
   const now = new Date();
   const places = [...new Set(company.jobs.map((job) => formatPlace(job.location, dict)))];
 
@@ -71,6 +73,7 @@ async function Company({ lang, dict, params }: { lang: Locale; dict: Dictionary;
             </p>
           </div>
           <SocialLinksList links={company.owner} dict={dict} />
+          <Report viewerId={viewer?.id} ownerId={company.owner.id} targetType="USER" targetId={company.owner.id} subject={company.name} back={back} lang={lang} dict={dict} />
         </div>
 
         {(places.length > 0 || company.address || company.latitude !== null || company.phone) && (
@@ -98,13 +101,13 @@ async function Company({ lang, dict, params }: { lang: Locale; dict: Dictionary;
         {company.jobs.length === 0 ? (
           <EmptyState text={dict.companies.noJobs} />
         ) : (
-          <JobList jobs={company.jobs} lang={lang} dict={dict} now={now} saved={getSaved(company.jobs.map((job) => job.id))} next={`/${lang}/companies/${company.id}`} />
+          <JobList jobs={company.jobs} lang={lang} dict={dict} now={now} saved={getSaved(company.jobs.map((job) => job.id))} next={back} />
         )}
       </section>
 
       <section className="space-y-4">
         <h2 className="text-title lg:text-heading">{dict.reviews.title}</h2>
-        <ReviewList lang={lang} dict={dict} empty={dict.reviews.noReviews} reviews={reviews.map((x) => ({ ...x, person: x.author }))} />
+        <ReviewList lang={lang} dict={dict} empty={dict.reviews.noReviews} report={{ viewerId: viewer?.id, back }} reviews={reviews.map((x) => ({ ...x, person: x.author }))} />
       </section>
     </div>
   );

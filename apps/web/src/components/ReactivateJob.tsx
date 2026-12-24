@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { buttonClass, Field, inputClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { reactivateJob } from "@/lib/job-actions";
+import { useFormAction } from "./forms/useFormAction";
 import { useLiveValidation } from "./forms/useLiveValidation";
 
 /**
@@ -29,7 +30,7 @@ export function ReactivateJob({
   dict: Dictionary;
   buttonClassName: string;
 }) {
-  const [state, action, pending] = useActionState(reactivateJob, undefined);
+  const [state, action, pending] = useFormAction(reactivateJob);
   // The end date cannot be before the work date, so the date picker starts there (checked on the server too)
   const [workDate, setWorkDate] = useState<string>();
   const live = useLiveValidation(state, dict.validation.required);

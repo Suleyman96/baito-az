@@ -1,11 +1,12 @@
 "use client";
 
 import { AlertTriangle, Trash2 } from "lucide-react";
-import { useActionState, useRef } from "react";
+import { useRef } from "react";
 import { buttonClass, cardPadding, dangerHover, dialogClass, Field, FieldNote, inputClass, noticeClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { deleteAccount, type AccountFormState } from "@/lib/auth/account-actions";
+import { deleteAccount } from "@/lib/auth/account-actions";
+import { useFormAction } from "../forms/useFormAction";
 import { useLiveValidation } from "../forms/useLiveValidation";
 
 const danger = "inline-flex min-h-12.5 items-center justify-center gap-2 rounded-control bg-error px-5 py-2 font-bold text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error disabled:opacity-60";
@@ -18,7 +19,7 @@ export function DeleteAccount({ lang, dict, role }: { lang: Locale; dict: Dictio
   const d = dict.account.deleteProfile;
   const dialog = useRef<HTMLDialogElement>(null);
   // Called directly (no wrapper): after a successful delete the action redirects to the goodbye page
-  const [state, action, pending] = useActionState<AccountFormState, FormData>(deleteAccount, undefined);
+  const [state, action, pending] = useFormAction(deleteAccount);
   const live = useLiveValidation(state, dict.validation.required);
   const err = (field: string) => {
     const key = state?.errors[field];

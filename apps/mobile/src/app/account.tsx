@@ -1,0 +1,135 @@
+import { SOCIAL_KINDS, updateMeBodySchema, type Me } from "@baito/contracts";
+import { useState } from "react";
+
+import { api } from "@/api";
+import { useIsOnline } from "@/api/query-client";
+import { useSession } from "@/auth/session";
+import { FormField } from "@/components/form-field";
+import { FormFooter } from "@/components/form-footer";
+import { FormSection } from "@/components/form-section";
+import { LoginPrompt } from "@/components/login-prompt";
+import { LoadProblem } from "@/components/problem";
+import { Screen } from "@/components/screen";
+import { Text } from "@/components/text";
+import { useForm } from "@/forms/use-form";
+import { useUnsavedChanges } from "@/forms/use-unsaved-changes";
+import { useStrings } from "@/i18n";
+import { AvatarField } from "@/me/avatar-field";
+import { useKeepMe, useMe } from "@/me/queries";
+import { linksBody, socialNames, typedLinks } from "@/me/social-links";
+
+/** The user's name, photo, contacts and links */
+export default function AccountScreen() {
+  const { account, profile } = useStrings();
+  const online = useIsOnline();
+  const isUser = useSession().status === "user";
+  const { data: me, error, isLoading, refetch } = useMe();
+  return (
+    <Screen back title={account.title}>
+      {!isUser ? (
+        <LoginPrompt icon="person" title={profile.guestTitle} text={profile.guestText} />
+      ) : me ? (
+        <AccountForm me={me} />
+      ) : (
+        <LoadProblem error={error} loading={online && isLoading} onRetry={refetch} />
+      )}
+    </Screen>
+  );
+}
+
+const fields = ["name", "email", "phone", ...SOCIAL_KINDS] as const;
+type Values = Record<(typeof fields)[number], string>;
+
+const toValues = ({ name, email, phone, socialLinks }: Me): Values => ({
+  name,
+  email: email ?? "",
+  phone: phone ?? "",
+  ...typedLinks(socialLinks),
+});
+
+function AccountForm({ me }: { me: Me }) {
+  const { account: texts, auth, form: formTexts } = useStrings();
+  const keepMe = useKeepMe();
+  const [initial] = useState(() => toValues(me));
+  const [values, setValues] = useState(initial);
+  const { leave, leaveSheet } = useUnsavedChanges(fields.some((name) => values[name] !== initial[name]));
+  const form = useForm({
+    schema: updateMeBodySchema,
+    submit: ({ name, email, phone, ...links }: Values) =>
+      api("updateMe", { body: { name, email, phone, socialLinks: linksBody(links) } }),
+    fields,
+  });
+
+  const field = (name: keyof Values) => ({
+    value: values[name],
+    onChangeText: (value: string) => {
+      setValues((current) => ({ ...current, [name]: value }));
+      form.clearFieldError(name);
+    },
+    error: form.fieldError(name),
+  });
+
+  function save() {
+    form.send(values, {
+      onSuccess: (saved) => {
+        void keepMe(saved);
+        leave();
+      },
+    });
+  }
+
+  return (
+    <>
+      <AvatarField me={me} />
+      <FormField
+        label={auth.name}
+        {...field("name")}
+        autoComplete="name"
+        textContentType="name"
+        autoCapitalize="words"
+      />
+      <FormField
+        label={auth.email}
+        {...field("email")}
+        autoComplete="email"
+        textContentType="emailAddress"
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoCorrect={false}
+      />
+      <FormField
+        label={auth.phone}
+        hint={texts.phoneHint}
+        {...field("phone")}
+        autoComplete="tel"
+        textContentType="telephoneNumber"
+        keyboardType="phone-pad"
+      />
+      <FormSection title={texts.social}>
+        <Text variant="small" color="textSecondary">
+          {texts.socialHint}
+        </Text>
+        {SOCIAL_KINDS.map((kind) => (
+          <FormField
+            key={kind}
+            label={socialNames[kind]}
+            hint={kind === "whatsapp" ? texts.whatsappHint : undefined}
+            {...field(kind)}
+            error={form.fieldError(kind) && texts.socialErrors[kind]}
+            maxLength={200}
+            keyboardType={kind === "whatsapp" ? "default" : "url"}
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+        ))}
+      </FormSection>
+      <FormFooter
+        error={form.formError ?? (form.hasFieldErrors ? formTexts.fixFields : null)}
+        submitLabel={formTexts.save}
+        busy={form.pending}
+        onSubmit={save}
+      />
+      {leaveSheet}
+    </>
+  );
+}

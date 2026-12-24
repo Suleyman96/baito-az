@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { Avatar } from "@/components/Avatar";
 import { OfferReplyForm } from "@/components/offers/OfferReplyForm";
 import { PageHeader } from "@/components/PageHeader";
+import { Report } from "@/components/Report";
 import { PanelsSkeleton } from "@/components/Skeletons";
 import { Badge, buttonClass, EmptyState, pageClass, type BadgeTone, titleLinkClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
@@ -113,6 +114,7 @@ async function ReceivedOffers({ lang, dict, userId }: { lang: Locale; dict: Dict
                     </p>
                   )
                 )}
+                <Report viewerId={userId} ownerId={offer.employer.id} targetType="OFFER" targetId={offer.id} subject={company?.name ?? offer.employer.name} back={`/${lang}/my/offers`} lang={lang} dict={dict} />
               </li>
             );
           })}
@@ -161,9 +163,12 @@ async function SentOffers({ lang, dict, userId }: { lang: Locale; dict: Dictiona
                 </div>
                 <p className="max-w-prose whitespace-pre-line break-words leading-relaxed text-muted">{offer.message}</p>
                 {offer.reply && (
-                  <p className="rounded-control bg-token-surface-subtle px-4 py-3 text-small">
-                    <span className="font-semibold">{o.theirReply}:</span> <span className="whitespace-pre-line">{offer.reply}</span>
-                  </p>
+                  <div className="space-y-1">
+                    <p className="rounded-control bg-token-surface-subtle px-4 py-3 text-small">
+                      <span className="font-semibold">{o.theirReply}:</span> <span className="whitespace-pre-line">{offer.reply}</span>
+                    </p>
+                    <Report viewerId={userId} ownerId={offer.worker.id} targetType="OFFER" targetId={offer.id} subject={`${o.theirReply}, ${offer.worker.name}`} back={`/${lang}/my/offers`} lang={lang} dict={dict} />
+                  </div>
                 )}
               </li>
             );

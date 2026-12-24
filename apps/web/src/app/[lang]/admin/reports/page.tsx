@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ActionForm } from "@/components/forms/ActionForm";
 import { PageHeader } from "@/components/PageHeader";
 import { PanelsSkeleton } from "@/components/Skeletons";
 import { Badge, buttonClass, cardClass, cardPadding, EmptyState, pillClass, titleLinkClass } from "@/components/ui";
@@ -143,7 +144,7 @@ function ReportCard({ report, lang, dict }: { report: Reports[number]; lang: Loc
           {t(r.handledAt, { date: date.format(report.handledAt) })}
         </p>
       ) : (
-        <form action={handleReport} className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
+        <ActionForm action={handleReport} className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
           <input type="hidden" name="lang" value={lang} />
           <input type="hidden" name="id" value={report.id} />
           <button name="decision" value="RESOLVED" className={buttonClass.small}>
@@ -152,7 +153,7 @@ function ReportCard({ report, lang, dict }: { report: Reports[number]; lang: Loc
           <button name="decision" value="DISMISSED" className={buttonClass.small}>
             {r.dismiss}
           </button>
-        </form>
+        </ActionForm>
       )}
     </li>
   );

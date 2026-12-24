@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { MapPicker } from "@/components/maps/MapPicker";
 import { SocialLinksFields } from "@/components/SocialLinksFields";
 import { buttonClass, cardClass, cardPadding, Field, FieldNote, inputClass } from "@/components/ui";
@@ -9,6 +9,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { changePassword, updateAccount, updateCompany, type AccountFormState } from "@/lib/auth/account-actions";
 import type { SocialKind } from "@/lib/social-links";
 import { MAX_EMAIL_LENGTH, NAME_CHARS, PHONE_CHARS } from "@/lib/validation-rules";
+import { useFormAction } from "../forms/useFormAction";
 import { useLiveValidation } from "../forms/useLiveValidation";
 
 
@@ -35,7 +36,7 @@ function Section({
   savedText: string;
   children: (state: AccountFormState, err: (field: string) => string | undefined) => ReactNode;
 }) {
-  const [state, formAction, pending] = useActionState(action, undefined);
+  const [state, formAction, pending] = useFormAction(action);
   const live = useLiveValidation(state, dict.validation.required);
   const err = (field: string) => {
     const key = state?.errors[field];

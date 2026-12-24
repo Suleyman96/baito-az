@@ -2,12 +2,13 @@
 
 import { Building2, Search } from "lucide-react";
 import Link from "next/link";
-import { useActionState } from "react";
+
 import { buttonClass, Field, FieldNote, inputClass, linkClass, noticeClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { login, register, type AuthFormState } from "@/lib/auth/actions";
 import { MAX_EMAIL_LENGTH, NAME_CHARS, PHONE_CHARS } from "@/lib/validation-rules";
+import { useFormAction } from "../forms/useFormAction";
 import { useLiveValidation } from "../forms/useLiveValidation";
 
 type Texts = Dictionary["auth"];
@@ -37,7 +38,7 @@ function errorText(t: Texts, state: AuthFormState, field: string) {
 }
 
 export function RegisterForm({ lang, next, role, t, checks }: { lang: Locale; next?: string; role: "SEEKER" | "EMPLOYER"; t: Texts; checks: CheckTexts }) {
-  const [state, action, pending] = useActionState(register, undefined);
+  const [state, action, pending] = useFormAction(register);
   const v = state?.values ?? {};
   const live = useLiveValidation(state, checks.required);
   const err = (field: string) => live.error(field, errorText(t, state, field));
@@ -206,7 +207,7 @@ export function LoginForm({
   t: Texts;
   checks: CheckTexts;
 }) {
-  const [state, action, pending] = useActionState(login, undefined);
+  const [state, action, pending] = useFormAction(login);
   const formError = errorText(t, state, "form");
   const wrong = state?.errors.form === "invalidCredentials";
   // Only "fill in" here: any password may be an old one, and the identifier is an email or a phone

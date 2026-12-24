@@ -61,6 +61,14 @@
           "locationFullAccuracyPermission": false,
           "motionUsagePermission": false
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Baito.az profil şəklini və işlərindən nümunə şəkilləri əlavə etmək üçün yalnız seçdiyin şəkilləri oxuyur.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {

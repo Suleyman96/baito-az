@@ -1,7 +1,7 @@
 "use client";
 
 import { Camera, Trash2 } from "lucide-react";
-import { startTransition, useActionState, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { startTransition, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { removeAvatar, updateAvatar } from "@/lib/auth/account-actions";
@@ -10,15 +10,17 @@ import { resizeImage } from "@/lib/resize-image";
 import { uploadFile } from "@/lib/upload-client";
 import { MAX_FORM_FILES_BYTES } from "@/lib/uploads";
 import type { FileErrorKey } from "@/server/services/file-check";
+import { ActionForm } from "../forms/ActionForm";
 import { Avatar } from "../Avatar";
 import { buttonClass, cardClass, cardPadding, dangerHover } from "../ui";
+import { useFormAction } from "../forms/useFormAction";
 
 /**
  * Profile photo with preview: choose → see it → save. Also used as the company logo for employers.
  * Render it with key={avatarId}: after a save the id changes and the form starts fresh.
  */
 export function AvatarForm({ lang, dict, name, avatarId }: { lang: Locale; dict: Dictionary; name: string; avatarId: string | null }) {
-  const [state, action, pending] = useActionState(updateAvatar, undefined);
+  const [state, action, pending] = useFormAction(updateAvatar);
   const [preview, setPreview] = useState<string | null>(null);
   /** Kept here too: the file input is emptied after each try */
   const [chosen, setChosen] = useState<File | null>(null);
@@ -91,13 +93,13 @@ export function AvatarForm({ lang, dict, name, avatarId }: { lang: Locale; dict:
             )}
           </form>
           {avatarId && !shownPreview && (
-            <form action={removeAvatar}>
+            <ActionForm action={removeAvatar}>
               <input type="hidden" name="lang" value={lang} />
               <button type="submit" className={`${buttonClass.secondary} ${dangerHover}`}>
                 <Trash2 className="size-4" aria-hidden />
                 {u.removePhoto}
               </button>
-            </form>
+            </ActionForm>
           )}
         </div>
       </div>

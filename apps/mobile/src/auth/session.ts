@@ -69,7 +69,20 @@ export async function startSession({ token: newToken, user }: AuthSession): Prom
   token = newToken;
   state.set({ status: "user", account });
   // If the phone refuses to keep it, the login still works until the app is closed
-  await secureStorage.write(sessionKey, JSON.stringify({ token, account } satisfies SavedSession)).catch(() => undefined);
+  await secureStorage
+    .write(sessionKey, JSON.stringify({ token, account } satisfies SavedSession))
+    .catch(() => undefined);
+}
+
+/** The user changed their name or contacts */
+export async function updateAccount({ id, name, email, phone }: Account): Promise<void> {
+  const session = state.get();
+  if (session.status !== "user" || session.account.id !== id || !token) return;
+  const account: Account = { id, name, email, phone };
+  state.set({ status: "user", account });
+  await secureStorage
+    .write(sessionKey, JSON.stringify({ token, account } satisfies SavedSession))
+    .catch(() => undefined);
 }
 
 async function forgetSession(ended: boolean) {

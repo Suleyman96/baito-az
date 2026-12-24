@@ -1,6 +1,6 @@
 import type { JobPin } from "@baito/contracts";
 
-import { azerbaijan, contains, fitRegion, groupPins, isOnePlace, nearbyRegion, needsSearch, regionOf, toBounds, toSearchBounds } from "@/map/areas";
+import { azerbaijan, contains, fitRegion, groupPins, isOnePlace, nearbyRegion, nearestPlace, needsSearch, regionOf, toBounds, toSearchBounds } from "@/map/areas";
 
 const screen = { width: 390, height: 780 };
 const pin = (id: string, latitude: number, longitude: number): JobPin => ({
@@ -50,6 +50,29 @@ describe("the searched area", () => {
     expect(needsSearch(searched, closer, false)).toBe(false);
     expect(needsSearch(searched, closer, true)).toBe(true);
   });
+});
+
+it("is not searched again while the map stays in what was searched, and always once it leaves it", () => {
+  const street = { latitude: 41.6316, longitude: 46.6448, latitudeDelta: 0.02, longitudeDelta: 0.012 };
+  const northward = (searched: ReturnType<typeof toSearchBounds>) => {
+    let metres = 0;
+    while (!needsSearch(searched, toBounds({ ...street, latitude: street.latitude + metres / 111_000 }), false)) metres += 50;
+    return metres;
+  };
+  // The grid adds up to about 1 km around a view of a few streets
+  expect(northward(toSearchBounds(street))).toBeLessThanOrEqual(1150);
+  // After zooming in, the wider area that was searched before still counts
+  expect(northward(toSearchBounds(nearbyRegion(street)))).toBeGreaterThan(3000);
+});
+
+it("finds the district a pin is near", () => {
+  const places = [
+    { slug: "sheki", center: { latitude: 41.1919, longitude: 47.1706 } },
+    { slug: "unknown", center: null },
+    { slug: "qax", center: { latitude: 41.4182, longitude: 46.9204 } },
+  ];
+  expect(nearestPlace({ latitude: 41.4, longitude: 46.95 }, places)?.slug).toBe("qax");
+  expect(nearestPlace({ latitude: 41.4, longitude: 46.95 }, [])).toBeNull();
 });
 
 describe("pins", () => {

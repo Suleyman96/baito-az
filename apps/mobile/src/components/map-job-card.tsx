@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 import { useStrings } from "@/i18n";
 import { categoryLook } from "@/jobs/categories";
-import { formatDistance, formatDuration, formatPlace, formatWalk } from "@/jobs/format-job";
+import { formatDistance, formatDuration, formatPay, formatPlace, formatWalk } from "@/jobs/format-job";
 import { useDistrictName, useJob } from "@/jobs/queries";
 import { useTheme } from "@/theme/theme";
 
@@ -24,11 +24,19 @@ export function MapJobCard({ pin, onPress, onClose }: MapJobCardProps) {
   const tint = category(categoryLook(pin.category));
   const kind = [strings.employmentType[pin.employmentType], job && formatDuration(job, strings)];
   const way = job && [formatDistance(job, strings) ?? formatPlace(job, districtName), formatWalk(job, strings)];
-  const join = (parts: (string | null | undefined)[]) => parts.filter(Boolean).join(" · ");
+  const join = (parts: (string | null | undefined)[], separator = " · ") => parts.filter(Boolean).join(separator);
+  const approximate = pin.position.approximate ? strings.map.approximate : null;
+  // The texts below hold empty lines while the rest is loading
+  const label = join([...kind, pin.title, job?.company.name, ...(way ?? []), approximate, formatPay(pin, strings)], ", ");
 
   return (
     <View style={[styles.card, { backgroundColor: colors.surface }]} accessibilityLiveRegion="polite">
-      <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.main, pressed && styles.pressed]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        onPress={onPress}
+        style={({ pressed }) => [styles.main, pressed && styles.pressed]}
+      >
         <View style={[styles.tile, { backgroundColor: tint.background }]}>
           <Icon category={categoryLook(pin.category)} size={30} color={tint.foreground} />
         </View>
@@ -45,6 +53,11 @@ export function MapJobCard({ pin, onPress, onClose }: MapJobCardProps) {
           <Text variant="small" weight="600" color="textPlace" numberOfLines={2}>
             {way ? join(way) : " "}
           </Text>
+          {approximate && (
+            <Text variant="small" color="textSecondary">
+              {approximate}
+            </Text>
+          )}
           <Pay job={pin} variant="title" />
         </View>
       </Pressable>

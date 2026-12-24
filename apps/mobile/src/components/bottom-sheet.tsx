@@ -5,13 +5,14 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTheme } from "@/theme/theme";
 
+import { IconButton } from "./icon-button";
 import { Text } from "./text";
 
 type BottomSheetProps = {
   visible: boolean;
   onClose: () => void;
   title: string;
-  /** For screen readers: the dark area around the sheet closes it */
+  /** For screen readers, of the button in the corner. A tap on the dark area around the sheet closes it too */
   closeLabel: string;
   /** Next to the title */
   headerAction?: ReactNode;
@@ -48,8 +49,10 @@ export function BottomSheet({ visible, onClose, title, closeLabel, headerAction,
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <KeyboardAvoidingView behavior="padding" style={styles.page}>
         <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={closeLabel}
+          accessible={false}
+          focusable={false}
+          aria-hidden
+          tabIndex={-1}
           onPress={onClose}
           style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }]}
         />
@@ -66,7 +69,10 @@ export function BottomSheet({ visible, onClose, title, closeLabel, headerAction,
             <Text variant="heading" accessibilityRole="header" style={styles.title}>
               {title}
             </Text>
-            {headerAction}
+            <View style={styles.headerActions}>
+              {headerAction}
+              <IconButton icon="close" label={closeLabel} color={colors.textPrimary} onPress={onClose} />
+            </View>
           </View>
           <View style={styles.content}>{children}</View>
           {footer && (
@@ -106,6 +112,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
   },
   title: { flexShrink: 1 },
+  // The cross, not its touch area, lines up with the page margin
+  headerActions: { flexDirection: "row", alignItems: "center", gap: spacing.xs, marginRight: -11 },
   content: { flexShrink: 1 },
   footer: { paddingTop: spacing.sm, paddingHorizontal: spacing.lg, borderTopWidth: 1 },
 });

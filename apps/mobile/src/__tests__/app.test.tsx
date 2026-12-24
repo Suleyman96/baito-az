@@ -4,6 +4,8 @@ import { onlineManager } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, screen } from "@testing-library/react-native";
 import { getDocumentAsync } from "expo-document-picker";
 import * as FileSystem from "expo-file-system";
+import * as ImageManipulator from "expo-image-manipulator";
+import { launchImageLibraryAsync, type ImagePickerAsset } from "expo-image-picker";
 import * as Localization from "expo-localization";
 import * as Location from "expo-location";
 import * as Network from "expo-network";
@@ -62,6 +64,7 @@ async function answer(address: string, init: RequestInit): Promise<Answer> {
   if (request === "GET /jobs/map") return ok(examples.getJobsMap);
   if (request === "GET /me") return ok(examples.getMe);
   if (request === "GET /me/saved-jobs") return ok(examples.getSavedJobs);
+  if (request === "GET /districts/zaqatala/locations") return ok(examples.getLocations);
   if (request === "GET /me/applications") return ok(examples.getMyApplications);
   if (request === "GET /me/sessions") return ok(examples.getSessions);
   if (request === "POST /auth/logout") return { status: 204 };
@@ -401,7 +404,7 @@ describe("the map", () => {
   it("shows a job when its pay is pressed, and opens it", async () => {
     server["GET /jobs/map"] = () => ok({ items: [pin("cmjob000000satis00001", "Satış məsləhətçisi", 41.2)], truncated: false });
     await openApp("/map");
-    await press("Satış məsləhətçisi, 450–600\u00A0₼");
+    await press("Satış məsləhətçisi, 450–600\u00A0₼, Şəki yaxınlığında");
     expect(await screen.findByText("Bərəkət Market", {}, options)).toBeOnTheScreen();
     await press(/Bərəkət Market/);
     expect(screen).toHavePathname("/job/cmjob000000satis00001");
@@ -412,13 +415,13 @@ describe("the map", () => {
     const { animateToRegion } = Maps as unknown as { animateToRegion: jest.Mock };
     animateToRegion.mockClear();
     await openApp("/map");
-    await press("2 iş");
+    await press("2 iş, Şəki yaxınlığında");
     expect(animateToRegion).toHaveBeenCalledTimes(1);
     await cleanup();
 
     server["GET /jobs/map"] = () => ok({ items: [pin("a", "Kassir", 41.2), pin("b", "Satıcı", 41.2)], truncated: false });
     await openApp("/map");
-    await press("2 iş");
+    await press("2 iş, Şəki yaxınlığında");
     expect(await findHeading("Bu yerdə 2 iş")).toBeOnTheScreen();
     expect(button(/^Kassir/)).toBeOnTheScreen();
   });
@@ -430,6 +433,26 @@ describe("the map", () => {
     await moveMap(41.25, 0.2);
     expect(screen.getAllByTestId("circle")).toHaveLength(1);
     expect(screen.getByTestId("circle")).toHaveProp("radius", 1000);
+  });
+
+  it("says that a private person's place is approximate, on the pin and on its card", async () => {
+    server["GET /jobs/map"] = () => ok({ items: [pin("a", "Kassir", 41.2, true)], truncated: false });
+    // The rest of the job never arrives
+    server["GET /jobs/a"] = () => failure(500, "INTERNAL");
+    await openApp("/map");
+    expect(await screen.findByText("≈ 450–600\u00A0₼", {}, options)).toBeOnTheScreen();
+    await press("Kassir, 450–600\u00A0₼, Şəki yaxınlığında, Yer təxminidir");
+    expect(await screen.findByText("Yer təxminidir", {}, options)).toBeOnTheScreen();
+    expect(button("Tam ştat, Kassir, Yer təxminidir, 450–600\u00A0₼")).toBeOnTheScreen();
+  });
+
+  it("explains the location question, which can be closed without answering", async () => {
+    await openApp("/map");
+    await press("Yaxındakı işləri göstər");
+    expect(await findHeading("Yaxındakı işləri tapaq")).toBeOnTheScreen();
+    await press("Bağla");
+    expect(screen.queryByRole("header", { name: "Yaxındakı işləri tapaq" })).toBeNull();
+    expect(Location.requestForegroundPermissionsAsync).not.toHaveBeenCalled();
   });
 
   it("searches another area when asked to", async () => {
@@ -551,6 +574,30 @@ describe("applying", () => {
     expect(screen.getByText("Geri götürülüb")).toBeOnTheScreen();
   });
 
+  it("takes an application back after asking, and hides the private address again", async () => {
+    const yardJob = getSampleJob("cmjob000000heyet00002")!;
+    const { address: _hidden, ...job } = yardJob;
+    let status = "ACCEPTED";
+    const withdrawn = () => ({ ...examples.getMyApplications.items[0]!, id: "a", status });
+    server[`GET /jobs/${yardJob.id}`] = () =>
+      ok({ ...job, address: status === "ACCEPTED" ? "Nizami küçəsi 5, Car" : null, myApplication: { id: "a", status, createdAt: "2026-12-24T10:00:00.000Z" } });
+    server["POST /me/applications/a/withdraw"] = () => {
+      status = "WITHDRAWN";
+      return ok(withdrawn());
+    };
+    await openApp(`/job/${yardJob.id}`);
+    expect(await screen.findByText("Nizami küçəsi 5, Car", {}, options)).toBeOnTheScreen();
+    await press(/^Müraciəti geri götür: /);
+    await press("Ləğv et");
+    expect(status).toBe("ACCEPTED");
+    await press(/^Müraciəti geri götür: /);
+    await press("Bəli, geri götür");
+    expect(await findButton("Müraciət et")).toBeOnTheScreen();
+    expect(screen.getByText("Geri götürülüb")).toBeOnTheScreen();
+    expect(screen.queryByText("Nizami küçəsi 5, Car")).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Müraciəti geri götür/ })).toBeNull();
+  });
+
   it("shows a private person's address only where the API gives it", async () => {
     const yardJob = getSampleJob("cmjob000000heyet00002")!;
     await openApp(`/job/${yardJob.id}`);
@@ -576,6 +623,29 @@ describe("with an account", () => {
     expect(await screen.findByText("Baxılıb", {}, options)).toBeOnTheScreen();
     expect(screen.getByText("Geri götürülüb")).toBeOnTheScreen();
     expect(screen.getByText("Statusu saytda yoxla")).toBeOnTheScreen();
+  });
+
+  it("offers to withdraw only what can be withdrawn, and explains a refusal", async () => {
+    const [first, completed] = examples.getMyApplications.items;
+    const items = [first, completed, { ...first!, id: "b", status: "REJECTED" }, { ...first!, id: "c", status: "WITHDRAWN" }];
+    server["GET /me/applications"] = () => ok({ items, nextCursor: null });
+    server[`POST /me/applications/${first!.id}/withdraw`] = () => failure(409, "CONFLICT", { form: "notWithdrawable" });
+    await openApp("/applications");
+    await findButton(/^Müraciəti geri götür: /);
+    expect(screen.getAllByRole("button", { name: /^Müraciəti geri götür: / })).toHaveLength(1);
+    expect(screen.getByText("Bu müraciəti 24 dek tarixində geri götürmüsən. İstəsən, yenidən müraciət edə bilərsən.")).toBeOnTheScreen();
+    await press(/^Müraciəti geri götür: /);
+    await press("Bəli, geri götür");
+    expect(await screen.findByText(/^Bu müraciəti artıq geri götürmək olmaz/, {}, options)).toBeOnTheScreen();
+
+    server[`POST /me/applications/${first!.id}/withdraw`] = () => {
+      items[0] = { ...first!, status: "WITHDRAWN" as never };
+      return ok(items[0]);
+    };
+    await press("Bəli, geri götür");
+    await settle();
+    expect(screen.queryByRole("button", { name: /^Müraciəti geri götür: / })).toBeNull();
+    expect(screen.getAllByText("Geri götürülüb")).toHaveLength(2);
   });
 
   it("lists the saved jobs, and does not open a closed one", async () => {
@@ -637,4 +707,204 @@ it("asks for an update when the server no longer knows this version", async () =
   server["GET /jobs"] = () => failure(426, "UPDATE_REQUIRED");
   await openApp();
   expect(await findHeading("Tətbiqi yenilə")).toBeOnTheScreen();
+});
+
+describe("the profile", () => {
+  const { upload, deleteFile } = FileSystem as unknown as { upload: jest.Mock; deleteFile: jest.Mock };
+  const { resize } = ImageManipulator as unknown as { resize: jest.Mock };
+  const me = examples.getMe;
+  const pickImages = (...sizes: [number, number][]) =>
+    jest.mocked(launchImageLibraryAsync).mockResolvedValueOnce({
+      canceled: false,
+      assets: sizes.map(([width, height], index) => ({ uri: `file:///cache/IMG_${index}.HEIC`, width, height }) as ImagePickerAsset),
+    });
+
+  /** The uploads a test makes get the ids upload-1, upload-2 and so on */
+  function acceptUploads() {
+    const announced: unknown[] = [];
+    server["POST /uploads"] = ({ body }) => {
+      announced.push(body);
+      const id = `upload-${announced.length}`;
+      server[`POST /uploads/${id}/complete`] = () => ok({ ...examples.completeUpload, id });
+      return { status: 201, body: { ...examples.createUpload, id } };
+    };
+    return announced;
+  }
+
+  beforeEach(async () => {
+    upload.mockClear();
+    deleteFile.mockClear();
+    resize.mockClear();
+    await startSession(examples.login);
+  });
+
+  it("sums up the work profile, or invites to make one", async () => {
+    await openApp("/profile");
+    expect(await screen.findByText("İşəgötürənlərə görünür", {}, options)).toBeOnTheScreen();
+    expect(screen.getByText("Ofisiant")).toBeOnTheScreen();
+    expect(screen.getByText("Zaqatala şəhəri · 3,50\u00A0₼ / saat")).toBeOnTheScreen();
+    expect(screen.getByText("Boş günlər: C., Ş., B.")).toBeOnTheScreen();
+    await cleanup();
+    server["GET /me"] = () => ok({ ...me, workerProfile: null });
+    await openApp("/profile");
+    expect(await findButton("İş profili yarat")).toBeOnTheScreen();
+  });
+
+  it("removes the CV after asking", async () => {
+    let resume: typeof me.resume | null = me.resume;
+    let sent: unknown;
+    server["GET /me"] = () => ok({ ...me, resume });
+    server["PUT /me/resume"] = ({ body }) => {
+      sent = body;
+      resume = null;
+      return ok({ resume });
+    };
+    await openApp("/profile");
+    await press("CV-ni sil");
+    expect(await screen.findByText(/^Göndərdiyin müraciətlərdə CV qalacaq/, {}, options)).toBeOnTheScreen();
+    await fireEvent.press(screen.getAllByRole("button", { name: "CV-ni sil" }).at(-1)!);
+    expect(await screen.findByText("CV yoxdur", {}, options)).toBeOnTheScreen();
+    expect(sent).toEqual({ uploadId: null });
+  });
+
+  it("changes the contacts, and shows what is wrong at its field", async () => {
+    let sent: unknown;
+    server["PATCH /me"] = ({ body }) => {
+      sent = body;
+      return failure(400, "VALIDATION", { instagram: "socialInvalid" });
+    };
+    await openApp("/account");
+    await screen.findByLabelText("Ad və soyad", {}, options);
+    expect(screen.getByLabelText("WhatsApp")).toHaveProp("value", "+994501110001");
+    await type("Ad və soyad", "Əli 2");
+    await press("Yadda saxla");
+    expect(await screen.findByText(/^Ad yalnız hərflərdən/, {}, options)).toBeOnTheScreen();
+    expect(screen.getByText(/^Yadda saxlanmadı/)).toBeOnTheScreen();
+    expect(sent).toBeUndefined();
+
+    await type("Ad və soyad", "Əli Məmmədli");
+    await type("Instagram", "a b");
+    await press("Yadda saxla");
+    expect(await screen.findByText("Instagram istifadəçi adı və ya linki düzgün deyil.", {}, options)).toBeOnTheScreen();
+    expect(sent).toMatchObject({ name: "Əli Məmmədli", socialLinks: { instagram: "a b", facebook: null, whatsapp: "+994501110001" } });
+
+    server["PATCH /me"] = () => ok({ ...me, name: "Əli Məmmədli" });
+    server["GET /me"] = () => ok({ ...me, name: "Əli Məmmədli" });
+    await type("Instagram", "");
+    await press("Yadda saxla");
+    await settle();
+    expect(screen).not.toHavePathname("/account");
+    // Also after the next start of the app, before the server answers
+    restartSession();
+    await openApp("/profile");
+    expect(await findHeading("Əli Məmmədli")).toBeOnTheScreen();
+  });
+
+  it("sends a photo smaller, as a JPEG and without its name, and forgets it", async () => {
+    const announced = acceptUploads();
+    let sent: unknown;
+    server["PUT /me/avatar"] = ({ body }) => {
+      sent = body;
+      return ok(examples.setAvatar);
+    };
+    await openApp("/account");
+    pickImages([4000, 3000]);
+    await press("Şəkli dəyiş");
+    await settle();
+    expect(resize).toHaveBeenCalledWith({ width: 800 });
+    expect(announced).toEqual([{ purpose: "AVATAR", fileName: "photo.jpg", mimeType: "image/jpeg", size: 1000 }]);
+    expect(sent).toEqual({ uploadId: "upload-1" });
+    expect(upload.mock.calls[0][2].headers).toEqual(examples.createUpload.headers);
+    expect(deleteFile).toHaveBeenCalledWith("file:///cache/IMG_0.HEIC");
+    expect(deleteFile).toHaveBeenCalledWith(upload.mock.calls[0][0]);
+  });
+
+  it("makes a work profile, which needs a profession, a district and a job type", async () => {
+    server["GET /me"] = () => ok({ ...me, workerProfile: null });
+    let sent: unknown;
+    server["PUT /me/worker-profile"] = ({ body }) => {
+      sent = body;
+      return ok(me);
+    };
+    await openApp("/work-profile");
+    await press("Yadda saxla");
+    for (const text of ["Əsas peşəni seç.", "Rayonu seç.", "Ən azı bir iş növü seç."]) {
+      expect(await screen.findByText(text, {}, options)).toBeOnTheScreen();
+    }
+    expect(sent).toBeUndefined();
+
+    await press("Əsas peşə: Seç");
+    await fireEvent.press(await screen.findByRole("radio", { name: "Fəhlə" }, options));
+    await press("Yaşadığın rayon: Seç");
+    await fireEvent.press(await screen.findByRole("radio", { name: "Zaqatala" }, options));
+    await press("Qəsəbə və ya kənd (istəyə bağlı): Seç");
+    await fireEvent.press(await screen.findByRole("radio", { name: "Car" }, options));
+    await press("Bir günlük");
+    await press("bazar");
+    await press("bazar ertəsi");
+    await type("Gözlədiyin qazanc, ₼ (istəyə bağlı)", "45,50");
+    await press("Günlük");
+    await type("Təcrübə, il (istəyə bağlı)", "3");
+    await press("Yadda saxla");
+    await settle();
+    expect(sent).toMatchObject({
+      name: me.name,
+      phone: me.phone,
+      socialLinks: { instagram: "@ali.mammadov", whatsapp: "+994501110001", telegram: null },
+      primaryProfession: "laborer",
+      district: "zaqatala",
+      locationId: 4117,
+      workTypes: ["ONE_DAY"],
+      availableDays: ["MON", "SUN"],
+      expectedPay: { amount: 45.5, period: "DAY" },
+      experienceYears: 3,
+      visible: false,
+    });
+    expect(screen).not.toHavePathname("/work-profile");
+  });
+
+  it("keeps everything it does not change, and adds and removes photos of the work", async () => {
+    const kept = [1, 2, 3].map((number) => ({ id: `kept-${number}`, url: `https://example.com/${number}.jpg` }));
+    server["GET /me"] = () => ok({ ...me, workerProfile: { ...me.workerProfile!, portfolio: kept } });
+    acceptUploads();
+    let sent: Record<string, unknown> = {};
+    server["PUT /me/worker-profile"] = ({ body }) => {
+      sent = body as typeof sent;
+      return ok(me);
+    };
+    await openApp("/work-profile");
+    await press("Sil: şəkil 2");
+    pickImages([1000, 3000], [1000, 900]);
+    await press("Şəkil əlavə et");
+    await settle();
+    expect(resize).toHaveBeenCalledTimes(1);
+    expect(resize).toHaveBeenCalledWith({ height: 1600 });
+    expect(launchImageLibraryAsync).toHaveBeenLastCalledWith(expect.objectContaining({ selectionLimit: 3, exif: false }));
+    await press("Yadda saxla");
+    await settle();
+    const { portfolio: _portfolio, place, updatedAt: _updatedAt, ...unchanged } = me.workerProfile!;
+    expect(sent).toMatchObject({
+      ...unchanged,
+      certificates: "",
+      district: place.district,
+      locationId: place.locationId,
+      portfolioImageIds: ["kept-1", "kept-3"],
+      portfolioUploadIds: ["upload-1", "upload-2"],
+    });
+  });
+
+  it("asks before it drops unsaved changes", async () => {
+    await openApp("/profile");
+    await press("İş profilini dəyiş");
+    await screen.findByLabelText("Qısa məlumat (istəyə bağlı)", {}, options);
+    await type("Qısa məlumat (istəyə bağlı)", "Yeni mətn");
+    await press("Geri");
+    expect(await findHeading("Dəyişikliklər itsin?")).toBeOnTheScreen();
+    await press("Ləğv et");
+    expect(screen).toHavePathname("/work-profile");
+    await press("Geri");
+    await press("Saxlamadan çıx");
+    await settle();
+    expect(screen).toHavePathname("/profile");
+  });
 });
