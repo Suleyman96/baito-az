@@ -43,6 +43,21 @@ stores them on the computer itself.
   directions.
 - Screen readers speak only the `title` of a pin. An empty callout keeps the map from showing it as a bubble too.
 
+## Push messages
+
+Push messages are off until the app has a project at Expo. Without a project id, in Expo Go and in browsers the app asks
+and sends nothing; the list of notifications in the app always works. To switch them on:
+
+1. Create the project at expo.dev and add its id to `app.json`: `"extra": { "eas": { "projectId": "…" } }`.
+2. iPhone: with a membership of the Apple Developer Program, give Expo a push key (`npx eas-cli credentials`).
+3. Android: create a Firebase project for `az.baito.app`, set `android.googleServicesFile` in `app.json` to its
+   `google-services.json`, and give Expo the key of a service account for FCM V1.
+4. Build the app and try it on a real phone.
+
+`src/push/push.ts` registers the phone after the login, at every start, and when the token or the language changes. The
+system's question comes only after the user has read what it is for (`push-prompt.tsx`): after an application and above
+the notifications. When the login ends, the server deletes the token and the phone gives it up. Never log the token.
+
 ## Structure
 
 - `src/app`: screens; the file names are the addresses
@@ -55,6 +70,11 @@ stores them on the computer itself.
   with a general text (`status.ts`), and `src/api/responses.ts` lets it through
 - `src/me`: the user's account, photo, CV and work profile. Saving the work profile replaces all of it, so its form
   starts from what the server has now and sends everything back
+- `src/notifications`: the list, its texts and which screen belongs to which type. Types this version does not know get
+  a general text
+- `src/offers`: offers from employers and the answers to them. Loading them marks them as seen, so only their screen does
+- `src/reviews`, `src/reports`: reviews after completed jobs, and reports to the admins
+- `src/push`: push messages
 - `src/forms`: checking and sending a form with the contract's rules, and asking before unsaved changes are lost
 - `src/location`: the user's position and the questions around it
 - `src/map`: the area, groups and availability of the map; it is drawn by `src/components/job-map.tsx`
