@@ -37,8 +37,8 @@ test("category and job type narrow the list, and the filters stay in the address
   await expect(resultCount(page, 1)).toBeVisible();
 
   await page.getByRole("link", { name: en.home.removeFilter.replace("{name}", en.jobType.FULL_TIME) }).click();
-  await expect(resultCount(page, 2)).toBeVisible();
-  await expect(jobLink(page, "Ofisiant")).toBeVisible();
+  await expect(resultCount(page, 3)).toBeVisible();
+  await expect(jobLink(page, "Toy üçün ofisiant")).toBeVisible();
 });
 
 test("district, village and pay narrow the list", async ({ page }) => {

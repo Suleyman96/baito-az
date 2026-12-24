@@ -2,7 +2,7 @@ import { MapPin } from "lucide-react";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { formatPlace, t } from "@/lib/format";
+import { formatDateTile, formatPlace, t } from "@/lib/format";
 import { imageUrl } from "@/lib/images";
 import type { searchJobs } from "@/lib/jobs";
 import { CategoryIcon, categoryTint } from "./CategoryIcon";
@@ -32,9 +32,7 @@ function workDay(job: Job, lang: Locale) {
   return {
     iso: start.toISOString(),
     date: part({ day: "numeric", month: "short" }),
-    // Only the number: Japanese adds 日, too wide for the tile
-    day: part({ day: "numeric" }).replace(/\D/g, ""),
-    month: part({ month: "short" }).replace(".", ""),
+    ...formatDateTile(start, lang),
     time: part({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" }),
   };
 }

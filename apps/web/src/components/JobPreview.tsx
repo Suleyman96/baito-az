@@ -2,7 +2,7 @@
 
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { formatPlace, formatWorkDate, t } from "@/lib/format";
+import { formatDateTile, formatPlace, formatWorkDate, t } from "@/lib/format";
 import { parseAmount } from "@/lib/validation-rules";
 import { CategoryIcon, categoryTint } from "./CategoryIcon";
 import { JobPay } from "./JobPay";
@@ -47,7 +47,7 @@ export function readPreview(form: HTMLFormElement, categories: { id: number; slu
 
 /** The job as it will look in the list, with the facts of a one-day job. */
 export function JobPreview({ job, employer, lang, dict }: { job: Preview; employer: string; lang: Locale; dict: Dictionary }) {
-  const part = (options: Intl.DateTimeFormatOptions) => job.date && new Intl.DateTimeFormat(lang, { timeZone: "Asia/Baku", ...options }).format(job.date);
+  const tile = job.date && formatDateTile(job.date, lang);
   const facts = [
     [dict.job.date, job.date && formatWorkDate(job.date, lang)],
     [dict.job.time, [job.time, job.hours && t(dict.job.hours, { hours: job.hours })].filter(Boolean).join(" · ")],
@@ -61,10 +61,10 @@ export function JobPreview({ job, employer, lang, dict }: { job: Preview; employ
       </h2>
       <div className="flex gap-3.5 rounded-card border border-line bg-surface p-4">
         <span className="flex size-13 shrink-0 flex-col items-center justify-center rounded-control font-bold" style={categoryTint(job.category ?? "other")}>
-          {job.date ? (
+          {tile ? (
             <>
-              <span className="text-title leading-none">{part({ day: "numeric" })!.replace(/\D/g, "")}</span>
-              <span className="text-caption font-bold">{part({ month: "short" })!.replace(".", "")}</span>
+              <span className="text-title leading-none">{tile.day}</span>
+              <span className="text-caption font-bold">{tile.month}</span>
             </>
           ) : (
             <CategoryIcon slug={job.category ?? "other"} className="size-6.5" />

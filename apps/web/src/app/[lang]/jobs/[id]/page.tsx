@@ -4,7 +4,7 @@ import Link from "next/link";
 import { cache, Suspense, type ReactNode } from "react";
 import { ApplyPanel } from "@/components/ApplyPanel";
 import { Avatar } from "@/components/Avatar";
-import { CategoryIcon, categoryTint } from "@/components/CategoryIcon";
+import { CategoryIcon, categoryName, categoryTint } from "@/components/CategoryIcon";
 import { JobContact } from "@/components/JobContact";
 import { JobGallery } from "@/components/JobGallery";
 import { JobPay } from "@/components/JobPay";
@@ -60,6 +60,11 @@ export default async function JobPage({ params }: PageProps<"/[lang]/jobs/[id]">
 }
 
 const bandClass = "relative -mx-5 -mt-6 block h-37 overflow-hidden sm:-mx-8 lg:mx-0 lg:mt-0 lg:h-44 lg:rounded-sheet";
+// The drawing runs out of the band. The four squares of "other" cut like that look like a picture that did not load
+const bandIcon = {
+  cut: "-bottom-9 left-1/2 size-44 -translate-x-1/2 opacity-90 [stroke-width:1.1] lg:-bottom-12 lg:left-auto lg:right-16 lg:size-56 lg:translate-x-0",
+  whole: "left-1/2 top-1/2 size-16 -translate-x-1/2 -translate-y-1/2 opacity-90 [stroke-width:1.5] lg:size-20",
+};
 
 function JobSkeleton({ label }: { label: string }) {
   return (
@@ -138,7 +143,7 @@ async function JobDetail({ lang, dict, params }: { lang: Locale; dict: Dictionar
   return (
     <article className="pb-20 lg:pb-0">
       <div className={bandClass} style={categoryTint(job.category.slug)}>
-        <CategoryIcon slug={job.category.slug} className="absolute -bottom-9 left-1/2 size-44 -translate-x-1/2 opacity-90 [stroke-width:1.1] lg:-bottom-12 lg:left-auto lg:right-16 lg:size-56 lg:translate-x-0" />
+        <CategoryIcon slug={job.category.slug} className={`absolute ${categoryName(job.category.slug) === "other" ? bandIcon.whole : bandIcon.cut}`} />
         {!job.started && <SaveJob job={job} saved={getSaved([job.id])} lang={lang} dict={dict} look="page" className="absolute right-5 top-3 sm:right-8 lg:right-4 lg:top-4" />}
       </div>
 
