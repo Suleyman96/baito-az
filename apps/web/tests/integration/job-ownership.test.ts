@@ -138,4 +138,16 @@ describe("admin decisions", () => {
     expect((await jobNow(pending)).status).toBe("ACTIVE");
     expect((await jobNow(active)).status).toBe("CLOSED");
   });
+
+  it.each(["approve", "reject"])("%s: only the text the admin has read", async (decision) => {
+    const job = await createJob(employer, { status: "PENDING" });
+    const read = job.updatedAt.toISOString();
+    await actAs(await createAdmin());
+    // The employer saves the job again while it is open on the admin's screen
+    const changed = await db.job.update({ where: { id: job.id }, data: { description: "Something else", updatedAt: new Date(job.updatedAt.getTime() + 1) } });
+    await reviewJob(form({ id: job.id, decision, version: read }));
+    expect((await jobNow(job)).status).toBe("PENDING");
+    await reviewJob(form({ id: job.id, decision, version: changed.updatedAt.toISOString() }));
+    expect((await jobNow(job)).status).toBe(decision === "approve" ? "ACTIVE" : "REJECTED");
+  });
 });

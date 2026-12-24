@@ -136,6 +136,7 @@ async function AdminJobs({
                   <ActionForm action={reviewJob} className="mt-4 space-y-4 border-t border-line pt-4">
                     <input type="hidden" name="lang" value={lang} />
                     <input type="hidden" name="id" value={job.id} />
+                    <input type="hidden" name="version" value={job.updatedAt.toISOString()} />
                     <Field label={a.rejectReason} hint={a.rejectReasonHint}>
                       <input name="reason" maxLength={300} placeholder={a.rejectReasonPlaceholder} className={inputClass} />
                     </Field>
