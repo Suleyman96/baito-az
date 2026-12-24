@@ -1,7 +1,7 @@
 "use client";
 
 import { ImagePlus, RotateCcw, X } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ChangeEvent, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { ALLOWED_IMAGE_TYPES, imageUrl, MAX_IMAGE_BYTES, MAX_JOB_IMAGES } from "@/lib/images";
 import { resizeImage } from "@/lib/resize-image";
 import { t } from "@/lib/format";
@@ -57,12 +57,15 @@ export function ImagesField({
 }) {
   const id = useId();
   const fileInput = useRef<HTMLInputElement>(null);
+  const picker = useRef<HTMLInputElement>(null);
   const [clientError, setClientError] = useState<string | null>(null);
   const kept = existing.filter((id) => !removed.includes(id));
   const room = MAX_JOB_IMAGES - kept.length - files.length;
 
   const tooBigForForm = sizeWithForm(files) > MAX_FORM_FILES_BYTES;
-  const uploading = files.some((f) => !f.id && !f.failed);
+  /** Chosen, and being made smaller */
+  const [preparing, setPreparing] = useState(0);
+  const uploading = preparing > 0 || files.some((f) => !f.id && !f.failed);
   /** The form was sent while pictures were on their way: it goes out when they have arrived */
   const waiting = useRef(false);
 
@@ -92,6 +95,19 @@ export function ImagesField({
     return () => form?.removeEventListener("submit", hold, true);
   });
 
+  // Pictures chosen before the page's scripts had started. A form sent then was held by EARLY_FORMS_SCRIPT, and waits
+  // for them like one that is sent during an upload
+  const addEarly = useEffectEvent(() => {
+    const input = picker.current;
+    const form = input?.form;
+    if (!input?.files?.length || !form) return;
+    waiting.current = form.dataset.held !== undefined;
+    void add(input);
+    delete form.dataset.held;
+    form.removeAttribute("aria-busy");
+  });
+  useEffect(() => addEarly(), []);
+
   function drop(file: File) {
     setFiles((all) => all.filter((f) => f.file !== file));
     const image = files.find((f) => f.file === file);
@@ -106,18 +122,26 @@ export function ImagesField({
     if (upload.error === "uploadFailed") return update({ failed: true });
     // Refused: sending it again would not help
     drop(file);
-    setClientError(texts[upload.error as keyof Texts] ?? texts.uploadFailed);
+    refuse(texts[upload.error as keyof Texts] ?? texts.uploadFailed);
   }
 
-  async function add(e: ChangeEvent<HTMLInputElement>) {
-    const chosen = [...(e.target.files ?? [])];
-    e.target.value = "";
+  /** A chosen picture is left out: a form that waits for the pictures stays open, so that its owner decides */
+  function refuse(message: string) {
+    waiting.current = false;
+    setClientError(message);
+  }
+
+  async function add(input: HTMLInputElement) {
+    const chosen = [...(input.files ?? [])];
+    input.value = "";
     setClientError(null);
-    if (chosen.length > room) setClientError(t(texts.imagesTooMany, { max: MAX_JOB_IMAGES }));
+    if (chosen.length > room) refuse(t(texts.imagesTooMany, { max: MAX_JOB_IMAGES }));
+    setPreparing((n) => n + 1);
     // Shrunk in the browser: 1600 px is sharp on any screen and keeps uploads small on mobile data
     const resized = await Promise.all(chosen.slice(0, Math.max(0, room)).map((f) => resizeImage(f, 1600)));
+    setPreparing((n) => n - 1);
     const fitting = resized.filter((f) => f.size <= MAX_IMAGE_BYTES);
-    if (fitting.length < resized.length) setClientError(texts.imageTooLarge);
+    if (fitting.length < resized.length) refuse(texts.imageTooLarge);
     setFiles((all) => [...all, ...fitting.map((file) => ({ file, preview: URL.createObjectURL(file), percent: 0 }))]);
     fitting.forEach((file) => void send(file));
   }
@@ -172,7 +196,7 @@ export function ImagesField({
             <label className={`${tile} flex cursor-pointer flex-col items-center justify-center gap-1 border-dashed border-line-strong text-label text-muted hover:border-accent hover:text-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent`}>
               <ImagePlus className="size-6" aria-hidden />
               {texts.addImages}
-              <input type="file" multiple accept={ALLOWED_IMAGE_TYPES.join(",")} onChange={add} className="sr-only" />
+              <input ref={picker} type="file" multiple accept={ALLOWED_IMAGE_TYPES.join(",")} onChange={(e) => void add(e.target)} data-early-files className="sr-only" />
             </label>
           </li>
         )}
