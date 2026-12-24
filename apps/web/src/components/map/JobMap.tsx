@@ -224,7 +224,7 @@ function MapWithList({ filters, start, tabs, position, onPosition, onBroken, chi
 
       <div className="relative gap-7 max-lg:space-y-4 lg:flex lg:flex-row-reverse lg:items-start">
         {/* Behind the list on phones it keeps its size: a map without one cannot move, and the list follows the map */}
-        <section aria-label={m.label} className={`h-[calc(100dvh-25rem)] min-h-96 overflow-hidden rounded-card border border-line bg-surface-2 lg:sticky lg:top-23 lg:h-[clamp(28rem,100dvh-14rem,48rem)] lg:flex-1 ${view === "map" ? "relative" : "max-lg:invisible max-lg:absolute max-lg:inset-x-0 max-lg:top-0"}`}>
+        <section aria-label={m.label} className={`h-[calc(100dvh-25rem)] min-h-[min(24rem,70dvh)] overflow-hidden rounded-card border border-line bg-surface-2 lg:sticky lg:top-23 lg:h-[clamp(min(28rem,70dvh),100dvh-14rem,48rem)] lg:flex-1 ${view === "map" ? "relative" : "max-lg:invisible max-lg:absolute max-lg:inset-x-0 max-lg:top-0"}`}>
           <div ref={box} className="absolute inset-0" />
           <div className="pointer-events-none absolute inset-x-14 top-3 z-10 flex justify-center">
             <MapMessage

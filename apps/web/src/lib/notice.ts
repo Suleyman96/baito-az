@@ -1,8 +1,7 @@
 // A short message shown over the page (components/Notice.tsx), for a problem whose own place on the page may be gone,
-// such as a job that left the list
+// such as a job that left the list. It stays until it is closed or another page is opened: people read at different speeds
 
 let text = "";
-let timer: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();
 
 const set = (next: string) => {
@@ -10,14 +9,9 @@ const set = (next: string) => {
   listeners.forEach((listener) => listener());
 };
 
-export function showNotice(message: string) {
-  clearTimeout(timer);
-  set(message);
-  timer = setTimeout(() => set(""), 8000);
-}
+export const showNotice = (message: string) => set(message);
 
 export function hideNotice() {
-  clearTimeout(timer);
   if (text) set("");
 }
 

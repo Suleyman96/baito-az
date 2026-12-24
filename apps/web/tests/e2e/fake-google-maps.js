@@ -11,6 +11,9 @@
       window.fakeMap = this;
       window.fakeMapCount = (window.fakeMapCount ?? 0) + 1;
     }
+    setOptions(options) {
+      Object.assign(this.options, options);
+    }
     // Like Google: all of the bounds, and more on the longer side
     fitBounds({ north, south, east, west }) {
       const perPixel = Math.max((north - south) / this.element.clientHeight, (east - west) / this.element.clientWidth);

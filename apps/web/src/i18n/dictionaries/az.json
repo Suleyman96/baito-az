@@ -402,6 +402,8 @@
     "updated": "Dəyişikliklər yadda saxlandı. Elan yenidən yoxlamaya göndərildi.",
     "complete": "Tamamlandı kimi işarələ",
     "completeNote": "İş görülüb: siz və qəbul etdiyiniz işçilər bir-birinizə rəy yaza biləcəksiniz.",
+    "completeFinal": "Bunu geri qaytarmaq olmur.",
+    "completeConfirm": "Bəli, iş tamamlandı",
     "completeAcceptFirst": "İşi görən namizədi əvvəlcə qəbul edin: iş tamamlandıqdan sonra bunu etmək olmur."
   },
   "admin": {

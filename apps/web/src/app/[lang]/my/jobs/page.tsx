@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ActionForm } from "@/components/forms/ActionForm";
 import { CategoryIcon, categoryTint } from "@/components/CategoryIcon";
+import { CompleteJob } from "@/components/CompleteJob";
 import { JobPay, WorkTime } from "@/components/JobPay";
 import { PageHeader } from "@/components/PageHeader";
 import { ReactivateJob } from "@/components/ReactivateJob";
@@ -14,7 +15,7 @@ import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/auth/session";
 import { formatPlace, formatRelativeDate, t } from "@/lib/format";
 import { imageUrl } from "@/lib/images";
-import { closeOwnJob, completeOwnJob, reopenOwnJob } from "@/lib/job-actions";
+import { closeOwnJob, reopenOwnJob } from "@/lib/job-actions";
 import { bakuDate, lastListedDay } from "@/lib/job-expiry";
 import { jobToFormValues } from "@/lib/job-form";
 import { getJobsByOwner } from "@/lib/jobs";
@@ -170,20 +171,20 @@ async function MyJobs({
                     <ActionForm action={reopenOwnJob}>
                       <input type="hidden" name="lang" value={lang} />
                       <input type="hidden" name="id" value={job.id} />
-                      <button aria-describedby={`job-${job.id}`} className={buttonClass.small} title={dict.manageJob.reopenNote}>
+                      <button aria-describedby={`job-${job.id}`} className={buttonClass.small}>
                         {dict.manageJob.reopen}
                       </button>
                     </ActionForm>
                   )}
                   {/* The work is done: opens reviews between the employer and the accepted workers */}
                   {canComplete && (
-                    <ActionForm action={completeOwnJob}>
-                      <input type="hidden" name="lang" value={lang} />
-                      <input type="hidden" name="id" value={job.id} />
-                      <button aria-describedby={`job-${job.id}`} className={buttonClass.small} title={dict.manageJob.completeNote}>
-                        {dict.manageJob.complete}
-                      </button>
-                    </ActionForm>
+                    <CompleteJob
+                      lang={lang}
+                      dict={dict}
+                      id={job.id}
+                      jobTitle={job.title}
+                      unanswered={job.applications.some((x) => x.status === "NEW" || x.status === "REVIEWED")}
+                    />
                   )}
                   {completed && (
                     <Link href={`/${lang}/my/reviews`} className={`${buttonClass.small} bg-brand-soft! text-brand-strong!`}>
@@ -191,10 +192,7 @@ async function MyJobs({
                     </Link>
                   )}
                 </div>
-                {/* Once completed, nobody can be accepted, and only accepted workers can be reviewed */}
-                {canComplete && job.applications.some((x) => x.status === "NEW" || x.status === "REVIEWED") && (
-                  <p className="mt-2 text-small text-muted">{dict.manageJob.completeAcceptFirst}</p>
-                )}
+                {job.status === "CLOSED" && <p className="mt-2 text-small text-muted">{dict.manageJob.reopenNote}</p>}
                 </div>
               </li>
             );

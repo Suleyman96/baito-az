@@ -402,6 +402,8 @@
     "updated": "Changes saved. The job was sent for review again.",
     "complete": "Mark as completed",
     "completeNote": "The work is done: you and the workers you accepted can review each other.",
+    "completeFinal": "This can't be undone.",
+    "completeConfirm": "Yes, the job is completed",
     "completeAcceptFirst": "Accept the applicant who did the work first: this isn't possible once the job is completed."
   },
   "admin": {

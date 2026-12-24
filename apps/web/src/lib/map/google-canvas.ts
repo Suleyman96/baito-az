@@ -1,4 +1,4 @@
-import { loadGoogleMaps, MAP_ID, onMapsRefused } from "@/lib/google-maps";
+import { leaveRoomToScroll, loadGoogleMaps, MAP_ID, onMapsRefused } from "@/lib/google-maps";
 import type { Point } from "@/lib/geo";
 import { toBounds } from "./areas";
 import type { CreateJobCanvas, PinView } from "./canvas";
@@ -31,9 +31,11 @@ export const createGoogleCanvas: CreateJobCanvas = async (element, { region, dar
     colorScheme: dark ? "DARK" : "LIGHT",
     disableDefaultUI: true,
     zoomControl: true,
-    gestureHandling: "greedy",
+    // Buttons to move the map, for people who cannot drag it
+    cameraControl: true,
     clickableIcons: false,
   });
+  leaveRoomToScroll(map, element);
   map.fitBounds(toBounds(region), 0);
 
   const markers = new Map<string, { marker: google.maps.marker.AdvancedMarkerElement; pill: HTMLElement }>();
