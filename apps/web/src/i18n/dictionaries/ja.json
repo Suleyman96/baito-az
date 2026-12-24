@@ -165,6 +165,7 @@
       "blocked": "このアカウントは停止されています。サイト管理者にお問い合わせください。",
       "tooManyAttempts": "ログインの失敗が多すぎます。15分後にもう一度お試しください。",
       "tooManyRequests": "リクエストが多すぎます。1時間後にもう一度お試しください。",
+      "currentPasswordRequired": "メールアドレスまたは電話番号を変更するには、現在のパスワードを入力してください。",
       "currentPasswordWrong": "現在のパスワードが違います。",
       "companyNameLong": "名前が長すぎます（100文字まで）。",
       "descriptionLong": "説明が長すぎます（1000文字まで）。",
@@ -217,6 +218,11 @@
     "companyPhoneHint": "新しい求人の連絡先として提案されます。",
     "passwordSection": "パスワードの変更",
     "currentPassword": "現在のパスワード",
+    "contactPasswordHint": "メールアドレスまたは電話番号を変更する場合に必要です。",
+    "emailChangedNotice": {
+      "subject": "Baito.az：アカウントのメールアドレスが変更されました",
+      "text": "{name} 様\n\nこのメールアドレスは変更または削除されたため、Baito.az アカウントには登録されていません。\n\nご自身で変更された場合は、何もする必要はありません。\n\nお心当たりがない場合は、すぐにサイト運営者へご連絡ください：\n{link}\nまだログインできる場合は、パスワードも変更してください。他の端末はすべてログアウトされます。\n\nBaito.az"
+    },
     "newPassword": "新しいパスワード",
     "passwordNote": "パスワードを変更すると、他の端末からログアウトされます。",
     "save": "保存",

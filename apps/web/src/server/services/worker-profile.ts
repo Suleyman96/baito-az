@@ -7,7 +7,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { parseSocialLinks, type SocialKind, type SocialLinks } from "@/lib/social-links";
 import { inWeekOrder, weekParts, type WeekdayValue, type WorkerProfileData } from "@/lib/worker-profile";
-import { checkContactChange } from "./contact-change";
+import { approveContactChange, dropResetLinks, type ContactChangeKey } from "./contact-change";
 import { fail, failForm, type Failure, type Result, type Viewer } from "./result";
 import { withUploads } from "./uploads";
 
@@ -22,9 +22,11 @@ export type WorkerProfileChange = Omit<WorkerProfileData, "availableWeekdays" | 
   keepImage: (id: string) => boolean;
   /** New work photos: completed uploads with purpose PORTFOLIO */
   uploadIds: string[];
+  /** Needed when the phone is not the account's */
+  currentPassword?: string;
 };
 
-type ProfileKey = "seekersOnly" | "tooManyRequests" | "phoneTaken" | "locationInvalid" | "imagesTooMany" | "uploadInvalid";
+type ProfileKey = "seekersOnly" | ContactChangeKey | "phoneTaken" | "locationInvalid" | "imagesTooMany" | "uploadInvalid";
 
 /** The town or village of a profile must belong to its district. */
 export async function checkPlace({ district, locationId }: { district: string; locationId: number | null }): Promise<Failure<"locationInvalid"> | null> {
@@ -46,11 +48,12 @@ class Refused extends Error {
  */
 export async function saveWorkerProfile(viewer: Person, change: WorkerProfileChange): Promise<Result<null, ProfileKey>> {
   if (viewer.role !== "SEEKER") return failForm("FORBIDDEN", "seekersOnly");
-  const { name, phone, socialLinks, days, keepImage, uploadIds, ...profile } = change;
+  const { name, phone, socialLinks, days, keepImage, uploadIds, currentPassword, ...profile } = change;
   const wrongPlace = await checkPlace(profile);
   if (wrongPlace) return wrongPlace;
-  const limited = await checkContactChange(viewer, { phone });
-  if (limited) return limited;
+  const approved = await approveContactChange(viewer, { phone }, currentPassword);
+  if (!approved.ok) return approved;
+  const { contacts } = approved.data;
 
   try {
     return await withUploads(viewer, "PORTFOLIO", uploadIds, async (tx, files) => {
@@ -69,7 +72,8 @@ export async function saveWorkerProfile(viewer: Person, change: WorkerProfileCha
       const added = files.map(({ storageKey, mimeType, size }, i) => ({ storageKey, mimeType, size, position: next + i }));
       const availableDays = inWeekOrder(typeof days === "function" ? days(saved?.availableDays ?? []) : days);
       const data = { ...profile, availableDays, ...weekParts(availableDays) };
-      await tx.user.update({ where: { id: viewer.id }, data: { name, phone, ...socialLinks } });
+      await tx.user.update({ where: { id: viewer.id }, data: { name, ...contacts, ...socialLinks } });
+      await dropResetLinks(tx, viewer, contacts);
       await tx.workerProfile.upsert({
         where: { userId: viewer.id },
         create: { ...data, userId: viewer.id, portfolio: { create: added } },

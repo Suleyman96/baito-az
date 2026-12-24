@@ -4,7 +4,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { getUnseenOfferCount } from "@/lib/job-offer-queries";
 import { SOCIAL_KINDS, parseSocialLinks, type SocialKind } from "@/lib/social-links";
-import { checkContactChange } from "./contact-change";
+import { approveContactChange, dropResetLinks, type ContactChangeKey, type EmailNotice } from "./contact-change";
 import { apiImage } from "./job-view";
 import { profileShape } from "./profile-view";
 import { fail, ok, type Result, type Viewer } from "./result";
@@ -54,29 +54,39 @@ export type AccountChange = {
   phone?: string | null;
   /** As typed: a username or a link */
   socialLinks?: Partial<Record<SocialKind, string | null>>;
+  /** Needed when the email or phone really changes */
+  currentPassword?: string;
 };
 
-/** Changes the viewer's own account. An email or a phone always stays, or nobody could log in. */
+/**
+ * Changes the viewer's own account. An email or a phone always stays, or nobody could log in. When the email changed,
+ * the caller runs sendEmailChangedNotice(notice) after its answer.
+ */
 export async function updateAccount(
   viewer: Pick<Viewer, "id">,
-  { name, email, phone, socialLinks = {} }: AccountChange,
-): Promise<Result<null, "contactRequired" | "emailTaken" | "phoneTaken" | "socialInvalid" | "tooManyRequests">> {
+  { name, email, phone, socialLinks = {}, currentPassword }: AccountChange,
+): Promise<Result<{ notice: EmailNotice | null }, "contactRequired" | "emailTaken" | "phoneTaken" | "socialInvalid" | ContactChangeKey>> {
   const social = parseSocialLinks(Object.fromEntries(SOCIAL_KINDS.map((kind) => [kind, socialLinks[kind] ?? ""])));
   if (!social.success) return fail("VALIDATION", social.errors);
   const links = Object.fromEntries(SOCIAL_KINDS.filter((kind) => socialLinks[kind] !== undefined).map((kind) => [kind, social.data[kind]]));
 
   const contactRequired = fail("VALIDATION", { email: "contactRequired" });
   if (email === null && phone === null) return contactRequired;
-  const limited = await checkContactChange(viewer, { email, phone });
-  if (limited) return limited;
+  const approved = await approveContactChange(viewer, { email, phone }, currentPassword);
+  if (!approved.ok) return approved;
+  const { contacts, notice } = approved.data;
   // In the condition of the update itself, so two changes at once cannot remove one contact each
   const otherContactStays = {
-    ...(email === null && phone === undefined ? { phone: { not: null } } : {}),
-    ...(phone === null && email === undefined ? { email: { not: null } } : {}),
+    ...(contacts.email === null && contacts.phone === undefined ? { phone: { not: null } } : {}),
+    ...(contacts.phone === null && contacts.email === undefined ? { email: { not: null } } : {}),
   };
   try {
-    const { count } = await db.user.updateMany({ where: { id: viewer.id, ...otherContactStays }, data: { name, email, phone, ...links } });
-    return count > 0 ? ok(null) : contactRequired;
+    const saved = await db.$transaction(async (tx) => {
+      const { count } = await tx.user.updateMany({ where: { id: viewer.id, ...otherContactStays }, data: { name, ...contacts, ...links } });
+      if (count > 0) await dropResetLinks(tx, viewer, contacts);
+      return count > 0;
+    });
+    return saved ? ok({ notice }) : contactRequired;
   } catch (e) {
     // Unique constraint: another account already uses this email or phone
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {

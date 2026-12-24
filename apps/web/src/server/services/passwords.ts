@@ -92,7 +92,7 @@ export async function resetPassword(token: unknown, password: string): Promise<R
  * Asks a logged-in user for their password again. Limited, so someone who got hold of an open session cannot
  * guess it. `field`: where the form or request has the password.
  */
-export async function checkCurrentPassword(viewer: Viewer, password: string, field: string): Promise<Result<null, "currentPasswordWrong" | "tooManyAttempts">> {
+export async function checkCurrentPassword(viewer: Pick<Viewer, "id">, password: string, field: string): Promise<Result<null, "currentPasswordWrong" | "tooManyAttempts">> {
   const limited = await checkLimits([["currentPassword", viewer.id]], "tooManyAttempts");
   if (limited) return limited;
   const { passwordHash } = await db.user.findUniqueOrThrow({ where: { id: viewer.id }, select: { passwordHash: true } });

@@ -9,6 +9,7 @@ import { t } from "@/lib/format";
 import { saveWorkerProfile } from "@/lib/worker-profile-actions";
 import { MAX_EXTRA_PROFESSIONS, MAX_SKILLS, NEGOTIABLE } from "@/lib/worker-profile";
 import { NAME_CHARS, PHONE_CHARS } from "@/lib/validation-rules";
+import { ContactPasswordField } from "./forms/ContactPasswordField";
 import { useFormAction } from "./forms/useFormAction";
 import { useLiveValidation } from "./forms/useLiveValidation";
 import { ImagesField, type NewImage } from "./ImagesField";
@@ -127,6 +128,8 @@ export function WorkerProfileForm({
   const live = useLiveValidation(state, dict.validation.required);
   const err = (field: string) => {
     const key = state?.errors[field];
+    // The password's errors are those of the account form
+    if (key && field === "currentPassword") return live.error(field, dict.auth.errors[key as keyof typeof dict.auth.errors]);
     const server = !key ? undefined : key in p.errors ? p.errors[key as keyof typeof p.errors] : t(dict.upload[key as keyof typeof dict.upload], { max: MAX_JOB_IMAGES });
     return live.error(field, server);
   };
@@ -184,6 +187,7 @@ export function WorkerProfileForm({
             </select>
           </Field>
         </div>
+        <ContactPasswordField dict={dict} saved={{ phone: String(initial.phone) }} error={err("currentPassword")} />
         <Field label={p.bio} hint={limit(500)} error={err("bio")}>
           <textarea name="bio" rows={3} maxLength={500} defaultValue={one("bio")} placeholder={p.bioPlaceholder} className={inputClass} />
         </Field>

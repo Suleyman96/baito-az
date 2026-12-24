@@ -11,11 +11,12 @@ import { parseSocialLinks } from "@/lib/social-links";
 import type { UploadErrorKey } from "@/lib/uploads";
 import { availableDays, parseWorkerProfile, type WorkerProfileErrorKey } from "@/lib/worker-profile";
 import { getOwnWorkerProfile } from "@/lib/worker-directory";
+import type { ContactChangeKey } from "@/server/services/contact-change";
 import { deleteQueuedFiles } from "@/server/services/files";
 import * as profiles from "@/server/services/worker-profile";
 
 export type WorkerProfileState = {
-  errors: Partial<Record<string, WorkerProfileErrorKey | ImageErrorKey | UploadErrorKey | "phoneTaken" | "locationInvalid" | "socialInvalid">>;
+  errors: Partial<Record<string, WorkerProfileErrorKey | ImageErrorKey | UploadErrorKey | "phoneTaken" | "locationInvalid" | "socialInvalid" | ContactChangeKey>>;
   values: Record<string, string | string[]>;
   saved?: boolean;
 } | undefined;
@@ -29,10 +30,10 @@ export async function saveWorkerProfile(_prev: WorkerProfileState, formData: For
   if (!user) redirect(`/${hasLocale(lang) ? lang : defaultLocale}/login`);
   if (user.role !== "SEEKER") redirect(`/${hasLocale(lang) ? lang : defaultLocale}/account`);
 
-  // Echoed back so the form keeps what was typed (files cannot be echoed; the picker keeps them)
+  // Echoed back so the form keeps what was typed (files cannot be echoed; the picker keeps them), except the password
   const values: Record<string, string | string[]> = {};
   for (const [key, value] of formData.entries()) {
-    if (typeof value !== "string" || key.startsWith("$") || key === "lang" || key === "removeImage" || key === "imageUpload") continue;
+    if (typeof value !== "string" || key.startsWith("$") || key === "lang" || key === "removeImage" || key === "imageUpload" || key === "currentPassword") continue;
     if (MULTI.includes(key)) values[key] = [...((values[key] as string[]) ?? []), value];
     else values[key] = value;
   }
@@ -60,11 +61,14 @@ export async function saveWorkerProfile(_prev: WorkerProfileState, formData: For
     days: (saved) => availableDays(availableWeekdays, availableWeekends, saved),
     keepImage: (id) => !requested.has(id),
     uploadIds: images.ids,
+    currentPassword: String(formData.get("currentPassword") ?? ""),
   });
   if (!result.ok) {
-    const { form, phone, locationId, portfolioUploadIds } = result.fields ?? {};
+    const { form, phone, locationId, portfolioUploadIds, currentPassword } = result.fields ?? {};
     // Only a new number is counted, so it is shown there
     if (form === "tooManyRequests") return { errors: { phone: form }, values };
+    if (form === "tooManyAttempts") return { errors: { currentPassword: form }, values };
+    if (currentPassword) return { errors: { currentPassword: currentPassword === "currentPasswordRequired" ? currentPassword : "currentPasswordWrong" }, values };
     if (phone || locationId) return { errors: phone ? { phone: "phoneTaken" } : { locationId: "locationInvalid" }, values };
     return { errors: { images: portfolioUploadIds ? "imagesTooMany" : "uploadInvalid" }, values };
   }

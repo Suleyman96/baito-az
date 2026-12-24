@@ -165,6 +165,7 @@
       "blocked": "Your account is blocked. Contact the site administration.",
       "tooManyAttempts": "Too many failed login attempts. Please try again in 15 minutes.",
       "tooManyRequests": "Too many requests. Please try again in an hour.",
+      "currentPasswordRequired": "Enter your current password to change the email or phone.",
       "currentPasswordWrong": "The current password is wrong.",
       "companyNameLong": "The name is too long (at most 100 characters).",
       "descriptionLong": "The description is too long (at most 1000 characters).",
@@ -217,6 +218,11 @@
     "companyPhoneHint": "Offered as the contact phone for new jobs.",
     "passwordSection": "Change password",
     "currentPassword": "Current password",
+    "contactPasswordHint": "Needed when the email or phone changes.",
+    "emailChangedNotice": {
+      "subject": "Baito.az: your account's email was changed",
+      "text": "Hello, {name}!\n\nThis address is no longer the email of your Baito.az account: it was changed or removed.\n\nIf you did this, there is nothing to do.\n\nIf it wasn't you, contact the site administration right away:\n{link}\nIf you can still log in, change your password too: this logs out all other devices.\n\nBaito.az"
+    },
     "newPassword": "New password",
     "passwordNote": "Changing the password logs you out on other devices.",
     "save": "Save",

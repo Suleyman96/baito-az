@@ -8,14 +8,14 @@ import { softDeleteUser } from "@/server/services/account-deletion";
 import { deleteQueuedFiles } from "@/server/services/files";
 import { LIMITS } from "@/server/services/rate-limit";
 import { callApi, tokenOf } from "./api";
-import { createEmployer, createSeeker } from "./data";
+import { createEmployer, createSeeker, PASSWORD } from "./data";
 import { actAs, afterResponse, form } from "./request";
 import { isStored, keyOf, PHOTO, phonePhoto, uploaded } from "./upload";
 
 let lastPhone = Math.floor(Math.random() * 8_000_000) + 1_000_000;
 const newPhone = () => `+99450${lastPhone++}`;
 const body = (change: Partial<WorkerProfileBody> = {}): WorkerProfileBody => ({
-  name: "Test Person", phone: newPhone(), primaryProfession: "waiter", district: "zaqatala", workTypes: ["PART_TIME"], visible: true, ...change,
+  name: "Test Person", phone: newPhone(), primaryProfession: "waiter", district: "zaqatala", workTypes: ["PART_TIME"], visible: true, currentPassword: PASSWORD, ...change,
 });
 const save = async (user: { id: string }, data: unknown) => callApi("saveWorkerProfile", profileRoute, { token: await tokenOf(user), body: data });
 const row = (user: { id: string }) => db.workerProfile.findUniqueOrThrow({ where: { userId: user.id }, include: { portfolio: { orderBy: { position: "asc" } } } });
@@ -67,7 +67,7 @@ describe("PUT /me/worker-profile", () => {
     for (let i = 1; i < LIMITS.contactChange.max; i++) expect((await save(seeker, body({ phone: taken }))).status).toBe(409);
     expect(await save(seeker, body({ phone: newPhone() }))).toMatchObject({ status: 429, fields: { form: "tooManyRequests" } });
     await actAs(seeker);
-    const typed = { name: "Test Person", primaryProfession: "waiter", district: "zaqatala", workTypes: "PART_TIME" };
+    const typed = { name: "Test Person", primaryProfession: "waiter", district: "zaqatala", workTypes: "PART_TIME", currentPassword: PASSWORD };
     expect(await saveWorkerProfile(undefined, form({ ...typed, phone: taken }))).toMatchObject({ errors: { phone: "tooManyRequests" } });
     // Saving the rest of the profile is not limited
     expect((await save(seeker, body({ phone: own, bio: "Still works" }))).status).toBe(200);
@@ -112,7 +112,7 @@ describe("PUT /me/worker-profile", () => {
 });
 
 describe("the website's profile form", () => {
-  const fields = () => ({ name: "Test Person", phone: newPhone(), primaryProfession: "waiter", district: "zaqatala", workTypes: "PART_TIME", expectedPayPeriod: "MONTH", workplace: "ONSITE", visible: "on" });
+  const fields = () => ({ name: "Test Person", phone: newPhone(), primaryProfession: "waiter", district: "zaqatala", workTypes: "PART_TIME", expectedPayPeriod: "MONTH", workplace: "ONSITE", visible: "on", currentPassword: PASSWORD });
 
   it("sets whole weeks, and keeps exact days from the app while the answer fits them", async () => {
     const seeker = await createSeeker();

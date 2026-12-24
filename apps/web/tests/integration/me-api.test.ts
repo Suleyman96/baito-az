@@ -30,7 +30,7 @@ describe("GET and PATCH /me", () => {
     const seeker = await createSeeker();
     const token = await tokenOf(seeker);
     const phone = newPhone();
-    expect((await change(token, { phone, socialLinks: { instagram: "@baito", telegram: "t.me/baito_bot" } })).json).toMatchObject({
+    expect((await change(token, { phone, currentPassword: PASSWORD, socialLinks: { instagram: "@baito", telegram: "t.me/baito_bot" } })).json).toMatchObject({
       name: seeker.name, email: seeker.email, phone, socialLinks: { instagram: "baito", telegram: "baito_bot", facebook: null },
     });
     expect((await change(token, { name: " Yeni  Ad ", socialLinks: { instagram: null } })).json).toMatchObject({ name: "Yeni Ad", phone, socialLinks: { instagram: null, telegram: "baito_bot" } });
@@ -42,27 +42,29 @@ describe("GET and PATCH /me", () => {
     const token = await tokenOf(seeker);
     const phone = newPhone();
     await db.user.update({ where: { id: other.id }, data: { phone } });
-    expect(await change(token, { email: other.email.toUpperCase() })).toMatchObject({ status: 409, fields: { email: "emailTaken" } });
-    expect(await change(token, { phone })).toMatchObject({ status: 409, fields: { phone: "phoneTaken" } });
+    expect(await change(token, { email: other.email.toUpperCase(), currentPassword: PASSWORD })).toMatchObject({ status: 409, fields: { email: "emailTaken" } });
+    expect(await change(token, { phone, currentPassword: PASSWORD })).toMatchObject({ status: 409, fields: { phone: "phoneTaken" } });
     expect(await change(token, { name: "Yeni Ad", socialLinks: { instagram: "https://evil.example/x" } })).toMatchObject({ status: 422, fields: { instagram: "socialInvalid" } });
     expect((await read(token)).json).toMatchObject({ name: seeker.name, email: seeker.email, phone: null });
 
     await actAs(seeker);
-    expect(await updateAccount(undefined, form({ name: "Test Person", email: seeker.email, phone }))).toMatchObject({ errors: { phone: "phoneTaken" } });
+    expect(await updateAccount(undefined, form({ name: "Test Person", email: seeker.email, phone, currentPassword: PASSWORD }))).toMatchObject({ errors: { phone: "phoneTaken" } });
   });
 
   it("cannot be used to find out which contacts are registered", async () => {
     const [seeker, other] = await Promise.all([createSeeker(), createSeeker()]);
     const token = await tokenOf(seeker);
-    const guesses = await Promise.all(Array.from({ length: LIMITS.contactChange.max + 2 }, () => change(token, { email: other.email })));
+    // One after another: each right password starts the count of wrong ones over
+    const guesses = [];
+    for (let i = 0; i < LIMITS.contactChange.max + 2; i++) guesses.push(await change(token, { email: other.email, currentPassword: PASSWORD }));
     expect(guesses.filter(({ status }) => status === 409)).toHaveLength(LIMITS.contactChange.max);
     // A free one gives the same answer as a taken one
-    expect(await change(token, { phone: newPhone() })).toMatchObject({ status: 429, code: "RATE_LIMITED", fields: { form: "tooManyRequests" } });
+    expect(await change(token, { phone: newPhone(), currentPassword: PASSWORD })).toMatchObject({ status: 429, code: "RATE_LIMITED", fields: { form: "tooManyRequests" } });
     expect((await change(token, { name: "Yeni Ad", email: seeker.email, phone: null })).status).toBe(200);
 
     await actAs(seeker);
-    expect(await updateAccount(undefined, form({ name: "Test Person", email: other.email, phone: "" }))).toMatchObject({ errors: { email: "tooManyRequests" } });
-    expect(await updateAccount(undefined, form({ name: "Test Person", email: seeker.email, phone: newPhone() }))).toMatchObject({ errors: { phone: "tooManyRequests" } });
+    expect(await updateAccount(undefined, form({ name: "Test Person", email: other.email, phone: "", currentPassword: PASSWORD }))).toMatchObject({ errors: { email: "tooManyRequests" } });
+    expect(await updateAccount(undefined, form({ name: "Test Person", email: seeker.email, phone: newPhone(), currentPassword: PASSWORD }))).toMatchObject({ errors: { phone: "tooManyRequests" } });
     expect(await updateAccount(undefined, form({ name: "Test Person", email: seeker.email, phone: "" }))).toMatchObject({ saved: true });
   });
 
@@ -70,11 +72,11 @@ describe("GET and PATCH /me", () => {
     const seeker = await createSeeker();
     const token = await tokenOf(seeker);
     const refused = { status: 422, fields: { email: "contactRequired" } };
-    expect(await change(token, { email: null })).toMatchObject(refused);
+    expect(await change(token, { email: null, currentPassword: PASSWORD })).toMatchObject(refused);
     expect(await change(token, { email: null, phone: null })).toMatchObject(refused);
     for (let round = 0; round < 5; round++) {
       await db.user.update({ where: { id: seeker.id }, data: { email: seeker.email, phone: newPhone() } });
-      const answers = await Promise.all([change(token, { email: null }), change(token, { phone: null })]);
+      const answers = await Promise.all([change(token, { email: null, currentPassword: PASSWORD }), change(token, { phone: null, currentPassword: PASSWORD })]);
       expect(answers.map(({ status }) => status).sort()).toEqual([200, 422]);
     }
   });

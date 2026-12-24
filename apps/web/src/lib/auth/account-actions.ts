@@ -13,6 +13,7 @@ import type { ImageErrorKey } from "@/lib/images";
 import { parseSocialLinks, SOCIAL_KINDS } from "@/lib/social-links";
 import type { UploadErrorKey } from "@/lib/uploads";
 import { deleteOwnAccount } from "@/server/services/account-deletion";
+import { sendEmailChangedNotice } from "@/server/services/contact-change";
 import { deleteQueuedFiles } from "@/server/services/files";
 import { updateJobPositions } from "@/server/services/job-positions";
 import * as me from "@/server/services/me";
@@ -44,12 +45,17 @@ export async function updateAccount(_prev: AccountFormState, formData: FormData)
 
   // null clears a contact the user removed
   const { name, email = null, phone = null } = parsed.data;
-  const result = await me.updateAccount(user, { name, email, phone });
+  // The password is never echoed back into the form
+  const result = await me.updateAccount(user, { name, email, phone, currentPassword: String(formData.get("currentPassword") ?? "") });
   if (!result.ok) {
     const { form, ...errors } = result.fields ?? {};
-    // This form has no place for a general error, so "too many requests" is shown at a contact
-    return { errors: form ? { [phone ? "phone" : "email"]: form } : errors, values };
+    // This form has no place for a general error, so it is shown at the field it is about
+    if (form) return { errors: { [form === "tooManyAttempts" ? "currentPassword" : phone ? "phone" : "email"]: form }, values };
+    return { errors, values };
   }
+  const { notice } = result.data;
+  const lang = String(formData.get("lang") ?? "");
+  if (notice) after(() => sendEmailChangedNotice(notice, hasLocale(lang) ? lang : defaultLocale));
   refresh();
   return { errors: {}, values, saved: true };
 }
