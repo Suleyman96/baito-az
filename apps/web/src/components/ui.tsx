@@ -164,10 +164,10 @@ export function Badge({ tone = "neutral", result, children }: { tone?: BadgeTone
 }
 
 /** What a list shows when it has nothing: a sentence and, when there is one, the next step */
-export function EmptyState({ text, children }: { text: string; children?: ReactNode }) {
+export function EmptyState({ text, heading, children }: { text: string; /** It is all the page has: "job not found" */ heading?: boolean; children?: ReactNode }) {
   return (
     <div className="flex flex-col items-start gap-4 rounded-card bg-token-surface-subtle p-5 sm:p-6">
-      <p className="text-muted">{text}</p>
+      {heading ? <h1 className="tracking-normal! text-muted">{text}</h1> : <p className="text-muted">{text}</p>}
       {children}
     </div>
   );

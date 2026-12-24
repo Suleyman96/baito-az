@@ -62,7 +62,7 @@ async function Worker({ lang, dict, params }: { lang: Locale; dict: Dictionary; 
   const [worker, viewer] = await Promise.all([getWorker(id), getCurrentUser()]);
   if (!worker) {
     return (
-      <EmptyState text={dict.reviews.notFound}>
+      <EmptyState heading text={dict.reviews.notFound}>
         <Link href={`/${lang}/workers`} className={buttonClass.secondary}>
           {dict.nav.workers}
         </Link>

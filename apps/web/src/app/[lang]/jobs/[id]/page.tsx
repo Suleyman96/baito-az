@@ -118,7 +118,7 @@ async function JobDetail({ lang, dict, params }: { lang: Locale; dict: Dictionar
   if (!job) {
     return (
       <div className="pt-16 lg:pt-0">
-        <EmptyState text={dict.job.notFound}>
+        <EmptyState heading text={dict.job.notFound}>
           <Link href={`/${lang}/jobs`} className={buttonClass.secondary}>
             {dict.home.showAll}
           </Link>
