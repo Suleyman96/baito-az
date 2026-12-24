@@ -274,7 +274,9 @@ export const examples = {
 
   getJobs: { items: [salesJob, yardJob, waiterJob, orchardJob], nextCursor: "eyJjIjoiMjAyNi0xMi0xOCJ9" },
   getJobsMap: {
-    items: [salesJob, yardJob].flatMap(({ id, title, employmentType, category, position, pay }) => (position ? [{ id, title, employmentType, category, position, pay }] : [])),
+    items: [salesJob, yardJob].flatMap(({ id, title, employmentType, category, company, place, position, pay }) =>
+      position ? [{ id, title, employmentType, category, company, place, position, pay }] : [],
+    ),
     truncated: false,
   },
   getJob: salesJobDetail,

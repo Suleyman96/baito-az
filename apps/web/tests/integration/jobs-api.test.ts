@@ -234,6 +234,16 @@ describe("the map", () => {
     expect(idsOf(await mineOn(`${box}&types=FULL_TIME`))).toEqual([full.id]);
   });
 
+  it("names the place and the employer, never the street, and marks what is not exact", async () => {
+    const position = { latitude: 41.65, longitude: 46.65, geoSource: "PIN", geoExact: true } as const;
+    const [exact, village] = await Promise.all([titled("exact", position), titled("village", { ...position, geoSource: "PLACE", geoExact: false })]);
+    const { json } = await mineOn(box);
+    const pinOf = (id: string) => json.items.find((pin: JobPin) => pin.id === id);
+    expect(Object.keys(pinOf(exact.id)).sort()).toEqual(["category", "company", "employmentType", "id", "pay", "place", "position", "title"]);
+    expect(pinOf(exact.id)).toMatchObject({ company: { name: expect.any(String), isPrivatePerson: false }, place: { name: expect.any(String), district: expect.any(String) }, position: { approximate: false } });
+    expect(pinOf(village.id).position.approximate).toBe(true);
+  });
+
   it("shows at most 300 pins and says that there are more", async () => {
     const { categoryId, locationId } = await createJob(employer);
     const row = { description: "Many", employmentType: "PART_TIME" as const, status: "ACTIVE" as const, publishedAt: new Date(), expiresAt: new Date(Date.now() + DAY), companyId: employer.companyId, categoryId, locationId };

@@ -139,8 +139,8 @@ export async function getJobsMap({ north, south, east, west, ...search }: JobsMa
   });
   return ok({
     items: jobs.slice(0, MAX_MAP_PINS).flatMap((job) => {
-      const { id, title, employmentType, category, position, pay } = toJobCard(job, false);
-      return position ? [{ id, title, employmentType, category, position, pay }] : [];
+      const { id, title, employmentType, category, company, place, position, pay } = toJobCard(job, false);
+      return position ? [{ id, title, employmentType, category, company, place, position, pay }] : [];
     }),
     truncated: jobs.length > MAX_MAP_PINS,
   });

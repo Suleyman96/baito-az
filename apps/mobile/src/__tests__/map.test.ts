@@ -8,6 +8,8 @@ const pin = (id: string, latitude: number, longitude: number): JobPin => ({
   title: id,
   employmentType: "ONE_DAY",
   category: "other",
+  company: { id: "company", name: "Şirkət", logo: null, isPrivatePerson: false },
+  place: { district: "zaqatala", locationId: 1, name: "Zaqatala şəhəri" },
   position: { latitude, longitude, approximate: false },
   pay: { min: 40, max: null, period: "JOB" },
 });

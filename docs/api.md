@@ -76,7 +76,7 @@ Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `s
 | `logout` | `POST /auth/logout` | user | Also stops push messages to this phone |
 | `requestPasswordReset` | `POST /auth/password-reset` | none | Same answer whether or not the account exists. The link opens the website. 429 `tooManyRequests` |
 | `getJobs` | `GET /jobs` | optional | Filters in `jobsQuerySchema`. `sort=distance` and `radiusKm` need `X-Position` (422 `position: positionRequired`; 422 `position: locationInvalid` when the header cannot be read). Jobs without a position come last by distance and are in no radius. `sort=workStart` lists only one-day jobs that have not started. `q` also finds districts by the start of their name, in any language of the site. |
-| `getJobsMap` | `GET /jobs/map` | none | `north`, `south`, `east`, `west` and the same filters. Jobs without a position are left out. At most 300 pins, the newest; `truncated` says that there are more. |
+| `getJobsMap` | `GET /jobs/map` | none | `north`, `south`, `east`, `west` and the same filters. Jobs without a position are left out. At most 300 pins, the newest; `truncated` says that there are more. A pin has the job's title, type, category, employer, place and pay, never a street address; with `position.approximate` it must look different from an exact one. |
 | `getJob` | `GET /jobs/{id}` | optional | 404 when the job is no longer listed. `address` is null for a private person, except for the job seeker they accepted. |
 | `getCompanies` | `GET /companies` | none | Companies that hire now, most jobs first |
 | `getCompany` | `GET /companies/{id}` | none | Its jobs: `GET /jobs?companyId=`. `address` is null for a private person. |
