@@ -46,6 +46,8 @@
     "payMax": "上限 ₼",
     "results": "{count}件の求人",
     "noResults": "条件に合う求人がありません",
+    "noResultsHint": "別の言葉で探すか、条件を減らしてください。",
+    "searchAllDistricts": "すべての地区で探す",
     "clear": "条件をクリア",
     "loading": "読み込み中…",
     "prev": "前へ",

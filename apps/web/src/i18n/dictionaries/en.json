@@ -46,6 +46,8 @@
     "payMax": "Max ₼",
     "results": "{count} jobs",
     "noResults": "No matching jobs",
+    "noResultsHint": "Try another word or remove some filters.",
+    "searchAllDistricts": "Search in all districts",
     "clear": "Clear filters",
     "loading": "Loading…",
     "prev": "Previous",

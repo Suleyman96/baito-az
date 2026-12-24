@@ -46,6 +46,8 @@
     "payMax": "Maks ₼",
     "results": "{count} elan",
     "noResults": "Uyğun elan tapılmadı",
+    "noResultsHint": "Başqa söz yoxlayın və ya filtrləri azaldın.",
+    "searchAllDistricts": "Bütün rayonlarda axtar",
     "clear": "Filtrləri təmizlə",
     "loading": "Yüklənir…",
     "prev": "Əvvəlki",
