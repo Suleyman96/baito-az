@@ -26,6 +26,7 @@ import { fill, useStrings, type Strings } from "@/i18n";
 import { categoryLook } from "@/jobs/categories";
 import { formatDate, formatHours, formatPlace, type DistrictName } from "@/jobs/format-job";
 import { useDistrictName, useJob } from "@/jobs/queries";
+import { ReportButton } from "@/reports/report-button";
 import { useTheme } from "@/theme/theme";
 
 export default function JobScreen() {
@@ -117,7 +118,10 @@ function JobDetails({ job }: { job: Job }) {
         <Section title={strings.job.employer}>
           <View style={styles.employer}>
             {job.company.logo && (
-              <Image source={{ uri: job.company.logo.url }} style={[styles.logo, { backgroundColor: colors.surfaceMuted }]} />
+              <Image
+                source={{ uri: job.company.logo.url }}
+                style={[styles.logo, { backgroundColor: colors.surfaceMuted }]}
+              />
             )}
             <View style={styles.lineText}>
               <Text weight="600">{job.company.name}</Text>
@@ -136,6 +140,9 @@ function JobDetails({ job }: { job: Job }) {
             />
           )}
         </Section>
+        <View style={styles.report}>
+          <ReportButton targetType="JOB" targetId={job.id} subject={job.title} />
+        </View>
       </ScrollView>
       <Footer job={job} />
     </View>
@@ -153,7 +160,10 @@ function Footer({ job }: { job: Job }) {
 
   return (
     <View
-      style={[styles.footer, { borderTopColor: colors.borderSubtle, paddingBottom: Math.max(insets.bottom, spacing.md) }]}
+      style={[
+        styles.footer,
+        { borderTopColor: colors.borderSubtle, paddingBottom: Math.max(insets.bottom, spacing.md) },
+      ]}
     >
       {myApplication && (
         <View style={styles.applied}>
@@ -259,6 +269,7 @@ const styles = StyleSheet.create({
   footer: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, borderTopWidth: 1, gap: spacing.xs },
   applied: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: spacing.xs },
   withdraw: { alignItems: "center", marginVertical: -spacing.xs },
+  report: { alignItems: "flex-start", marginTop: spacing.lg },
   photo: { width: 220, height: 150, borderRadius: radius.tile },
   employer: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   logo: { width: 48, height: 48, borderRadius: radius.control },
