@@ -8,7 +8,9 @@ import * as ImageManipulator from "expo-image-manipulator";
 import { launchImageLibraryAsync, type ImagePickerAsset } from "expo-image-picker";
 import * as Localization from "expo-localization";
 import * as Location from "expo-location";
+import Constants from "expo-constants";
 import * as Network from "expo-network";
+import * as Notifications from "expo-notifications";
 import { renderRouter } from "expo-router/testing-library";
 import { Alert, Linking } from "react-native";
 import * as Maps from "react-native-maps";
@@ -18,7 +20,8 @@ import { clearSession, restartSession, startSession } from "@/auth/session";
 import { savedArea } from "@/jobs/area";
 import { savedConfig } from "@/jobs/queries";
 import { recentSearches } from "@/jobs/recent-searches";
-import { forgetPosition } from "@/location/position";
+import { forgetPosition, getUserPosition } from "@/location/position";
+import { leavePush, pushPermission } from "@/push/push";
 import { getSampleJob, getSamplePage } from "@/test/sample-jobs";
 
 type Answer = { status: number; body?: unknown };
@@ -66,6 +69,9 @@ async function answer(address: string, init: RequestInit): Promise<Answer> {
   if (request === "GET /me/saved-jobs") return ok(examples.getSavedJobs);
   if (request === "GET /districts/zaqatala/locations") return ok(examples.getLocations);
   if (request === "GET /me/applications") return ok(examples.getMyApplications);
+  if (request === "GET /me/notifications") return ok(examples.getNotifications);
+  if (request === "GET /me/offers") return ok(examples.getOffers);
+  if (request === "GET /me/reviews") return ok(examples.getMyReviews);
   if (request === "GET /me/sessions") return ok(examples.getSessions);
   if (request === "POST /auth/logout") return { status: 204 };
   if (request === "GET /jobs" || request.startsWith("GET /jobs/")) return answerJobs(url);
@@ -250,6 +256,17 @@ describe("login", () => {
     expect(screen).toHavePathname("/login");
     await logIn();
     expect(await findButton("Seçilmişlərdən çıxar")).toBeOnTheScreen();
+    expect(screen).toHavePathname("/job/cmjob00000ofisiant003");
+  });
+
+  it("goes on to the application of a job after the login", async () => {
+    server["POST /auth/login"] = () => ok(examples.login);
+    await openApp("/job/cmjob00000ofisiant003");
+    await press("Müraciət et");
+    await logIn();
+    await settle();
+    expect(screen).toHavePathname("/job/cmjob00000ofisiant003/apply");
+    await press("Geri");
     expect(screen).toHavePathname("/job/cmjob00000ofisiant003");
   });
 
@@ -795,6 +812,7 @@ describe("the profile", () => {
     await settle();
     expect(screen).not.toHavePathname("/account");
     // Also after the next start of the app, before the server answers
+    await cleanup();
     restartSession();
     await openApp("/profile");
     expect(await findHeading("Əli Məmmədli")).toBeOnTheScreen();
@@ -817,6 +835,28 @@ describe("the profile", () => {
     expect(upload.mock.calls[0][2].headers).toEqual(examples.createUpload.headers);
     expect(deleteFile).toHaveBeenCalledWith("file:///cache/IMG_0.HEIC");
     expect(deleteFile).toHaveBeenCalledWith(upload.mock.calls[0][0]);
+  });
+
+  it("removes the photo after asking", async () => {
+    let avatar: typeof me.avatar = examples.setAvatar.avatar;
+    let sent: unknown;
+    server["GET /me"] = () => ok({ ...me, avatar });
+    server["PUT /me/avatar"] = () => failure(500, "INTERNAL");
+    await openApp("/account");
+    await press("Şəkli sil");
+    expect(await findHeading("Profil şəkli silinsin?")).toBeOnTheScreen();
+    expect(requests).not.toContain("PUT /me/avatar");
+    await press("Ləğv et");
+    await press("Şəkli sil");
+    server["PUT /me/avatar"] = ({ body }) => {
+      sent = body;
+      avatar = null;
+      return ok({ avatar });
+    };
+    await fireEvent.press(screen.getAllByRole("button", { name: "Şəkli sil" }).at(-1)!);
+    expect(await findButton("Şəkil seç")).toBeOnTheScreen();
+    expect(sent).toEqual({ uploadId: null });
+    expect(screen.queryByRole("button", { name: "Şəkli sil" })).toBeNull();
   });
 
   it("makes a work profile, which needs a profession, a district and a job type", async () => {
@@ -906,5 +946,402 @@ describe("the profile", () => {
     await press("Saxlamadan çıx");
     await settle();
     expect(screen).toHavePathname("/profile");
+  });
+});
+
+describe("notifications", () => {
+  const [offered] = examples.getNotifications.items;
+  const page = (items: unknown[], unreadCount: number) => ok({ items, nextCursor: null, unreadCount });
+
+  beforeEach(() => startSession(examples.login));
+
+  it("says what happened, for every type and also for one it does not know", async () => {
+    const types = ["NEW_OFFER", "NEW_APPLICATION", "APPLICATION_WITHDRAWN", "OFFER_REPLY", "JOB_ARCHIVED", "SOMETHING_NEW"];
+    const answers = ["ACCEPTED", "REVIEWED", "REJECTED", "ON_HOLD"];
+    const base = { ...offered!, actorName: "Bərəkət Market", offer: null, application: null, job: null, read: true };
+    server["GET /me"] = () => ok({ ...examples.getMe, unreadNotifications: 0 });
+    server["GET /me/notifications"] = () =>
+      page(
+        [
+          ...types.map((type) => ({ ...base, id: type, type })),
+          ...answers.map((status) => ({ ...base, id: status, type: "APPLICATION_STATUS", application: { id: "a", status } })),
+        ],
+        0,
+      );
+    await openApp("/notifications");
+    expect(await screen.findByText("Bərəkət Market sənə iş təklif edir", {}, options)).toBeOnTheScreen();
+    for (const text of [
+      "Bərəkət Market elanına müraciət etdi",
+      "Bərəkət Market müraciətini geri götürdü",
+      "Bərəkət Market təklifinə cavab verdi",
+      "Elanının müddəti bitdi",
+      "Bərəkət Market müraciətini qəbul etdi",
+      "Bərəkət Market müraciətinə baxdı",
+      "Bərəkət Market müraciətinə rədd cavabı verdi",
+      "Müraciətinin statusu dəyişdi",
+    ]) {
+      expect(screen.getByText(text)).toBeOnTheScreen();
+    }
+    expect(screen.getByText("Yeni bildirişin var")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Hamısını oxunmuş et" })).toBeNull();
+    // Nothing to open for these
+    await press(/^Elanının müddəti bitdi/);
+    expect(screen).toHavePathname("/notifications");
+  });
+
+  it("leaves no gap where a name is missing", async () => {
+    server["GET /me/notifications"] = () => page([{ ...offered, actorName: null, offer: { id: "o", status: "LATER" } }], 1);
+    await openApp("/notifications");
+    expect(await screen.findByText("Yeni bildirişin var", {}, options)).toBeOnTheScreen();
+  });
+
+  it("counts the unread ones, and marks one as read when it is opened", async () => {
+    let unread = examples.getNotifications.unreadCount;
+    let sent: unknown;
+    server["GET /me"] = () => ok({ ...examples.getMe, unreadNotifications: unread });
+    server["POST /me/notifications/read"] = ({ body }) => {
+      sent = body;
+      unread = 1;
+      return ok({ unreadCount: 1 });
+    };
+    await openApp();
+    expect(await findButton("Profil. Oxunmamış: 2")).toBeOnTheScreen();
+    await press("Bildirişlər. Oxunmamış: 2");
+    expect(screen).toHavePathname("/notifications");
+    expect(await screen.findByText("Oxunmamış: 2", {}, options)).toBeOnTheScreen();
+    await press(/^Yeni\. .*müraciətinə baxdı/);
+    await settle();
+    expect(sent).toEqual({ ids: [examples.getNotifications.items.find((item) => item.application && !item.read)!.id] });
+    expect(screen).toHavePathname("/applications");
+    expect(await findButton("Profil. Oxunmamış: 1")).toBeOnTheScreen();
+  });
+
+  it("marks all as read, and says when that failed", async () => {
+    server["POST /me/notifications/read"] = () => failure(400, "VALIDATION");
+    await openApp("/notifications");
+    await press("Hamısını oxunmuş et");
+    expect(await screen.findByRole("alert", {}, options)).toBeOnTheScreen();
+    expect(await findButton(/^Yeni\. .*iş təklif edir/)).toBeOnTheScreen();
+    let sent: unknown;
+    server["POST /me/notifications/read"] = ({ body }) => {
+      sent = body;
+      return ok({ unreadCount: 0 });
+    };
+    await press("Hamısını oxunmuş et");
+    await settle();
+    expect(sent).toEqual({ all: true });
+    expect(screen.queryByText(/^Oxunmamış/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Yeni\. / })).toBeNull();
+  });
+});
+
+describe("offers", () => {
+  const [open, answered] = examples.getOffers.items;
+  const name = open!.employer.company?.name ?? open!.employer.name;
+  beforeEach(() => startSession(examples.login));
+
+  it("does not load them before their screen is open, since that marks them as seen", async () => {
+    await openApp("/profile");
+    await findButton(/^İş təklifləri/);
+    await settle();
+    expect(requests).not.toContain("GET /me/offers");
+  });
+
+  it("shows the answers, also with a status it does not know", async () => {
+    server["GET /me/offers"] = () =>
+      ok({ items: [open, answered, { ...answered, id: "c", status: "EXPIRED", job: null }], nextCursor: null });
+    await openApp("/offers");
+    expect(await screen.findByText("Cavab gözləyir", {}, options)).toBeOnTheScreen();
+    expect(screen.getByText("Statusu saytda yoxla")).toBeOnTheScreen();
+    expect(screen.getAllByText(/^Ümumi təklif · /).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("button", { name: /^Cavab ver: / })).toHaveLength(1);
+  });
+
+  it("accepts an offer with a message", async () => {
+    let sent: unknown;
+    server[`POST /me/offers/${open!.id}/reply`] = ({ body }) => {
+      sent = body;
+      return ok({ ...open, status: "ACCEPTED", reply: "Razıyam", isNew: false, respondedAt: open!.createdAt });
+    };
+    await openApp("/offers");
+    await press(`Cavab ver: ${name}`);
+    await screen.findByLabelText("Cavabın (istəyə bağlı)", {}, options);
+    await type("Cavabın (istəyə bağlı)", "Razıyam");
+    await press("Qəbul et");
+    await settle();
+    expect(sent).toEqual({ decision: "ACCEPTED", reply: "Razıyam" });
+    expect(screen).toHavePathname("/offers");
+    expect(screen.getByText("Razıyam")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /^Cavab ver: / })).toBeNull();
+  });
+
+  it("explains an offer that was closed meanwhile", async () => {
+    server[`POST /me/offers/${open!.id}/reply`] = () => failure(409, "CONFLICT", { form: "offerClosed" });
+    await openApp(`/offers/${open!.id}`);
+    await press("İmtina et");
+    expect(await screen.findByText(/^Bu təklif artıq bağlıdır: /, {}, options)).toBeOnTheScreen();
+    await cleanup();
+    await openApp("/offers/unknown");
+    expect(await findHeading("Bu təklif artıq bağlıdır")).toBeOnTheScreen();
+  });
+});
+
+describe("reviews", () => {
+  const [pending] = examples.getMyReviews.pending;
+  const [received] = examples.getMyReviews.received;
+  const [written] = examples.getMyReviews.written;
+  beforeEach(() => startSession(examples.login));
+
+  it("shows what was received and written", async () => {
+    await openApp("/reviews");
+    expect(await screen.findByText(received!.comment, {}, options)).toBeOnTheScreen();
+    expect(screen.getByText(written!.comment)).toBeOnTheScreen();
+    expect(screen.getAllByLabelText(`5 ulduzdan ${received!.rating}`).length).toBeGreaterThan(0);
+  });
+
+  it("writes a review, after saying what is missing", async () => {
+    let sent: unknown;
+    let done = false;
+    server["GET /me/reviews"] = () => ok({ ...examples.getMyReviews, pending: done ? [] : [pending] });
+    server["POST /reviews"] = ({ body }) => {
+      sent = body;
+      done = true;
+      return { status: 201, body: examples.createReview };
+    };
+    await openApp("/reviews");
+    await press(/^Rəy yaz: /);
+    await press("Rəyi göndər");
+    expect(await screen.findByText("Ulduz sayını seç (1–5).", {}, options)).toBeOnTheScreen();
+    expect(screen.getByText("Şərh yaz (ən azı 5 simvol).")).toBeOnTheScreen();
+    expect(sent).toBeUndefined();
+    await fireEvent.press(screen.getByRole("radio", { name: "5 ulduzdan 4" }));
+    await type("Şərh", "Hər şey yaxşı keçdi");
+    await press("Rəyi göndər");
+    await settle();
+    expect(sent).toEqual({ jobId: pending!.job.id, subjectId: pending!.subject.id, rating: 4, comment: "Hər şey yaxşı keçdi" });
+    expect(screen).toHavePathname("/reviews");
+    expect(await screen.findByText(/^Yazılacaq rəy yoxdur/, {}, options)).toBeOnTheScreen();
+  });
+
+  it("explains a review that was already written", async () => {
+    server["POST /reviews"] = () => failure(409, "CONFLICT", { form: "alreadyReviewed" });
+    await openApp("/reviews");
+    await press(/^Rəy yaz: /);
+    await fireEvent.press(await screen.findByRole("radio", { name: "5 ulduzdan 1" }, options));
+    await type("Şərh", "Uzun və faydalı");
+    await press("Rəyi göndər");
+    expect(await screen.findByText("Bu iş üzrə bu istifadəçiyə artıq rəy yazmısan.", {}, options)).toBeOnTheScreen();
+  });
+});
+
+describe("reporting", () => {
+  const job = "cmjob00000ofisiant003";
+
+  it("asks for a login first, then sends the reason", async () => {
+    let sent: unknown;
+    server["POST /auth/login"] = () => ok(examples.login);
+    server["POST /reports"] = ({ body }) => {
+      sent = body;
+      return { status: 204 };
+    };
+    await openApp(`/job/${job}`);
+    await press(/^Şikayət et: /);
+    expect(screen).toHavePathname("/login");
+    await logIn();
+    expect(await findHeading("Elandan şikayət")).toBeOnTheScreen();
+    expect(screen.getByText(/^Şikayəti yalnız saytın adminləri görür/)).toBeOnTheScreen();
+    await press("Şikayəti göndər");
+    expect(await screen.findByText("Səbəbi seç.", {}, options)).toBeOnTheScreen();
+    expect(sent).toBeUndefined();
+    await fireEvent.press(screen.getByText("Dələduzluq"));
+    await type("Ətraflı (istəyə bağlı)", "Əvvəlcədən pul istəyir");
+    await press("Şikayəti göndər");
+    expect(await findHeading("Şikayətin göndərildi")).toBeOnTheScreen();
+    expect(sent).toEqual({ targetType: "JOB", targetId: job, reason: "SCAM", details: "Əvvəlcədən pul istəyir" });
+    await press("Hazırdır");
+    expect(screen).toHavePathname(`/job/${job}`);
+  });
+
+  it("explains what cannot be reported", async () => {
+    await startSession(examples.login);
+    server["POST /reports"] = () => failure(404, "NOT_FOUND");
+    await openApp("/report?targetType=REVIEW&targetId=gone");
+    await fireEvent.press(await screen.findByText("Başqa səbəb", {}, options));
+    await press("Şikayəti göndər");
+    expect(await screen.findByText("Bu məzmun artıq mövcud deyil.", {}, options)).toBeOnTheScreen();
+    server["POST /reports"] = () => failure(422, "VALIDATION", { targetId: "invalid" });
+    await press("Şikayəti göndər");
+    expect(await screen.findByText("Öz məzmunundan şikayət edə bilməzsən.", {}, options)).toBeOnTheScreen();
+    await cleanup();
+    await openApp("/report?targetType=NOTHING&targetId=x");
+    expect(await findHeading("Səhifə tapılmadı")).toBeOnTheScreen();
+  });
+});
+
+describe("deleting the account", () => {
+  it("needs the password and a confirmation, then leaves nothing on the phone", async () => {
+    await startSession(examples.login);
+    recentSearches.set(["kassir"]);
+    savedArea.set({ district: "qax", locationId: null } as never);
+    let sent: unknown;
+    server["DELETE /me"] = () => failure(422, "VALIDATION", { password: "currentPasswordWrong" });
+    await openApp("/profile");
+    await press("Hesabı sil");
+    expect(await screen.findByText(/^Hesabın birdəfəlik silinəcək/, {}, options)).toBeOnTheScreen();
+    await press("Hesabı birdəfəlik sil");
+    expect(await screen.findByText("Davam etmək üçün bunu təsdiqlə.", {}, options)).toBeOnTheScreen();
+    expect(requests).not.toContain("DELETE /me");
+    await fireEvent.press(screen.getByRole("checkbox"));
+    await type("Hazırkı şifrən", "example-1234");
+    await press("Hesabı birdəfəlik sil");
+    expect(await screen.findByText("Şifrə yanlışdır.", {}, options)).toBeOnTheScreen();
+    expect(recentSearches.get()).toEqual(["kassir"]);
+
+    server["DELETE /me"] = ({ body }) => {
+      sent = body;
+      return { status: 204 };
+    };
+    await press("Hesabı birdəfəlik sil");
+    expect(await findHeading("Hesabın silindi")).toBeOnTheScreen();
+    expect(sent).toEqual({ confirm: true, password: "example-1234" });
+    await settle();
+    expect(recentSearches.get()).toEqual([]);
+    expect(savedArea.get()).toBeNull();
+    expect(getUserPosition()).toBeNull();
+    // What is left says nothing about the person
+    const { "baito.config": _config, ...kept } = Object.fromEntries(await AsyncStorage.multiGet(await AsyncStorage.getAllKeys()));
+    expect(kept).toEqual({ "baito.installed": "1", "baito.area": "null", "baito.recentSearches": "[]" });
+    await press("İşlərə bax");
+    expect(screen).toHavePathname("/");
+    await press("Profil");
+    expect(await findHeading("Hesabına daxil ol")).toBeOnTheScreen();
+  });
+});
+
+describe("push messages", () => {
+  const push = jest.mocked(Notifications);
+  const token = "ExponentPushToken[test]";
+  let sent: unknown[] = [];
+  const permission = (value: "ask" | "refused" | "granted") =>
+    ({ granted: value === "granted", canAskAgain: value === "ask" }) as Notifications.NotificationPermissionsStatus;
+  const tapped = (data: unknown) =>
+    ({ notification: { request: { identifier: JSON.stringify(data), content: { data } } } }) as Notifications.NotificationResponse;
+
+  beforeEach(async () => {
+    // As if the app had just been started
+    await leavePush();
+    jest.clearAllMocks();
+    sent = [];
+    pushPermission.set("unknown");
+    push.getPermissionsAsync.mockResolvedValue(permission("ask"));
+    push.requestPermissionsAsync.mockResolvedValue(permission("granted"));
+    push.getExpoPushTokenAsync.mockResolvedValue({ type: "expo", data: token });
+    push.getLastNotificationResponse.mockReturnValue(null);
+    server["PUT /me/push-token"] = ({ body }) => {
+      sent.push(body);
+      return { status: 204 };
+    };
+    await startSession(examples.login);
+  });
+  afterEach(() => delete Constants.expoConfig?.extra);
+
+  const turnOn = () => void (Constants.expoConfig!.extra = { eas: { projectId: "test-project" } });
+
+  it("does and asks nothing without a project id", async () => {
+    await openApp("/notifications");
+    await findButton(/iş təklif edir/);
+    await settle();
+    expect(screen.queryByRole("button", { name: "Bildirişləri aç" })).toBeNull();
+    expect(push.getPermissionsAsync).not.toHaveBeenCalled();
+    expect(push.setNotificationHandler).not.toHaveBeenCalled();
+    expect(sent).toEqual([]);
+  });
+
+  it("says why before the phone asks, then sends the token", async () => {
+    turnOn();
+    await openApp("/notifications");
+    await findButton("Bildirişləri aç");
+    expect(push.requestPermissionsAsync).not.toHaveBeenCalled();
+    push.getPermissionsAsync.mockResolvedValue(permission("granted"));
+    await press("Bildirişləri aç");
+    await settle();
+    expect(push.requestPermissionsAsync).toHaveBeenCalledTimes(1);
+    expect(sent).toEqual([{ token, platform: "IOS", locale: "az" }]);
+    expect(screen.queryByRole("button", { name: "Bildirişləri aç" })).toBeNull();
+  });
+
+  it("leads to the phone's settings after a refusal", async () => {
+    turnOn();
+    push.getPermissionsAsync.mockResolvedValue(permission("refused"));
+    const openSettings = jest.spyOn(Linking, "openSettings").mockResolvedValue(undefined);
+    await openApp("/notifications");
+    expect(await screen.findByText("Bildirişlər söndürülüb", {}, options)).toBeOnTheScreen();
+    await press("Ayarları aç");
+    expect(openSettings).toHaveBeenCalled();
+    expect(sent).toEqual([]);
+  });
+
+  it("sends a new token, but not the same one twice, and gives it up at logout", async () => {
+    turnOn();
+    push.getPermissionsAsync.mockResolvedValue(permission("granted"));
+    await openApp("/profile");
+    await settle();
+    expect(sent).toHaveLength(1);
+    const changed = push.addPushTokenListener.mock.calls.at(-1)![0];
+    await act(async () => changed({ type: "ios", data: "x" }));
+    await settle();
+    expect(sent).toHaveLength(1);
+    push.getExpoPushTokenAsync.mockResolvedValue({ type: "expo", data: "ExponentPushToken[new]" });
+    await act(async () => changed({ type: "ios", data: "y" }));
+    await settle();
+    expect(sent.at(-1)).toEqual({ token: "ExponentPushToken[new]", platform: "IOS", locale: "az" });
+
+    await press("Çıxış");
+    await fireEvent.press(screen.getAllByRole("button", { name: "Çıxış" }).at(-1)!);
+    await settle();
+    expect(push.unregisterForNotificationsAsync).toHaveBeenCalledTimes(1);
+    expect(push.dismissAllNotificationsAsync).toHaveBeenCalledTimes(1);
+    await act(() => startSession(examples.login));
+    await settle();
+    expect(sent).toHaveLength(3);
+  });
+
+  it.each([
+    [{ notificationId: "n1", type: "NEW_OFFER", offerId: "o1" }, "/offers"],
+    [{ notificationId: "n1", type: "APPLICATION_STATUS", applicationId: "a1", jobId: "j1" }, "/applications"],
+    [{ notificationId: "n1", type: "SOMETHING_NEW" }, "/notifications"],
+    [undefined, "/notifications"],
+  ])("opens the right screen when %p is tapped", async (data, path) => {
+    turnOn();
+    let read: unknown;
+    server["POST /me/notifications/read"] = ({ body }) => {
+      read = body;
+      return ok({ unreadCount: 0 });
+    };
+    await openApp("/search");
+    await settle();
+    const tap = push.addNotificationResponseReceivedListener.mock.calls.at(-1)![0];
+    await act(async () => tap(tapped(data)));
+    await settle();
+    expect(screen).toHavePathname(path);
+    expect(read).toEqual(data && { ids: ["n1"] });
+  });
+
+  it.each([
+    ["NEW_OFFER", "/offers"],
+    ["APPLICATION_STATUS", "/applications"],
+  ])("opens the screen of the message that started the app: %s", async (messageType, path) => {
+    turnOn();
+    let read: unknown;
+    server["POST /me/notifications/read"] = ({ body }) => {
+      read = body;
+      return ok({ unreadCount: 0 });
+    };
+    push.getLastNotificationResponse.mockReturnValue(tapped({ notificationId: "n1", type: messageType }));
+    await openApp();
+    await settle();
+    expect(screen).toHavePathname(path);
+    expect(read).toEqual({ ids: ["n1"] });
+    expect(push.clearLastNotificationResponse).toHaveBeenCalled();
   });
 });

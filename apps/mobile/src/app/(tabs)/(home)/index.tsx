@@ -7,10 +7,10 @@ import { Pressable, RefreshControl, StyleSheet, View } from "react-native";
 
 import { useIsOnline } from "@/api/query-client";
 import { AreaSheet } from "@/components/area-sheet";
+import { BellButton } from "@/components/bell-button";
 import { CategoryTile } from "@/components/category-tile";
 import { EmptyState } from "@/components/empty-state";
 import { Icon } from "@/components/icon";
-import { IconButton } from "@/components/icon-button";
 import { JobCard } from "@/components/job-card";
 import { JobRow } from "@/components/job-row";
 import { Logo } from "@/components/logo";
@@ -111,8 +111,7 @@ export default function DiscoverScreen() {
 const OfflineNoticeWhen = ({ shown }: { shown: boolean }) => (shown ? <OfflineNotice /> : null);
 
 function TopBar() {
-  const { discover, applications } = useStrings();
-  const router = useRouter();
+  const { discover } = useStrings();
   const { colors } = useTheme();
   const districtName = useDistrictName();
   const area = useStore(savedArea);
@@ -134,12 +133,7 @@ function TopBar() {
             {area ? areaName : discover.chooseArea}
           </Text>
         </Pressable>
-        <IconButton
-          icon="bell"
-          label={applications.title}
-          color={colors.textPrimary}
-          onPress={() => router.navigate("/applications")}
-        />
+        <BellButton />
       </View>
       <AreaSheet visible={choosing} onClose={() => setChoosing(false)} />
     </View>

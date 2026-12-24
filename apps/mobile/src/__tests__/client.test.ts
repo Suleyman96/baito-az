@@ -180,6 +180,6 @@ describe("error texts", () => {
   });
 
   it("has a text for a key this version does not know", () => {
-    expect(errorText(new ApiError("CONFLICT", { fields: { form: "offerClosed" } }), en)).toBe(en.fieldErrors.invalid);
+    expect(errorText(new ApiError("CONFLICT", { fields: { form: "addedLater" as never } }), en)).toBe(en.fieldErrors.invalid);
   });
 });

@@ -8,7 +8,7 @@ import type { LocalFile } from "./local-file";
 import { forgetFile } from "./send-file";
 import { uploadFile } from "./upload-file";
 
-const meKey = ["me", "account"];
+export const meKey = ["me", "account"];
 
 /** The user's account, CV and work profile, as the server has them now */
 export function useMe({ reload = false } = {}) {

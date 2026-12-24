@@ -1,10 +1,20 @@
-import { applicationSchema, endpoints, jobDetailSchema, pageOf, type EndpointKey, type ResponseOf } from "@baito/contracts";
+import {
+  applicationSchema,
+  endpoints,
+  jobDetailSchema,
+  notificationSchema,
+  notificationsPageSchema,
+  offerSchema,
+  pageOf,
+  type EndpointKey,
+  type ResponseOf,
+} from "@baito/contracts";
 import { z } from "zod";
 
 /**
  * An old version of the app meets statuses that were added after it. With the contract's fixed list one such
  * application would make the whole answer unreadable, so any text is accepted here and the screens show a general
- * status for what they do not know (src/applications/status.ts).
+ * status for what they do not know (src/applications/status.ts, src/offers/status.ts).
  */
 const status = z.string();
 
@@ -16,12 +26,24 @@ const jobSchema = jobDetailSchema.extend({
 });
 export type Job = z.output<typeof jobSchema>;
 
-/** Used instead of the contract's own. Every endpoint that answers with an application belongs here */
+const receivedOfferSchema = offerSchema.extend({ status });
+export type ReceivedOffer = z.output<typeof receivedOfferSchema>;
+
+const ownNotificationSchema = notificationSchema.extend({
+  application: notificationSchema.shape.application.unwrap().extend({ status }).nullable(),
+  offer: notificationSchema.shape.offer.unwrap().extend({ status }).nullable(),
+});
+export type OwnNotification = z.output<typeof ownNotificationSchema>;
+
+/** Used instead of the contract's own. Every endpoint that answers with an application or an offer belongs here */
 const tolerantSchemas = {
   getJob: jobSchema,
   apply: ownApplicationSchema,
   withdrawApplication: ownApplicationSchema,
   getMyApplications: pageOf(ownApplicationSchema),
+  getOffers: pageOf(receivedOfferSchema),
+  replyToOffer: receivedOfferSchema,
+  getNotifications: notificationsPageSchema.extend({ items: z.array(ownNotificationSchema) }),
 };
 type TolerantKey = keyof typeof tolerantSchemas;
 

@@ -22,6 +22,7 @@ import { fill, useStrings } from "@/i18n";
 import { useJob } from "@/jobs/queries";
 import { useMe } from "@/me/queries";
 import { ResumeField } from "@/me/resume-field";
+import { PushPrompt } from "@/push/push-prompt";
 
 export default function ApplyScreen() {
   const { id } = useLocalSearchParams<"/job/[id]/apply">();
@@ -136,7 +137,13 @@ function Sent() {
 
   return (
     <View accessibilityLiveRegion="polite">
-      <EmptyState icon="check" title={texts.sentTitle} text={texts.sentText} action={{ label: applications.title, onPress: openApplications }} />
+      <EmptyState
+        icon="check"
+        title={texts.sentTitle}
+        text={texts.sentText}
+        action={{ label: applications.title, onPress: openApplications }}
+      />
+      <PushPrompt onlyNew />
       <Button variant="quiet" label={texts.backToJob} onPress={goBack} />
     </View>
   );

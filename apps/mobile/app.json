@@ -69,6 +69,10 @@
           "cameraPermission": false,
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-notifications",
+        { "icon": "./assets/android-icon-monochrome.png", "color": "#2457F5", "defaultChannel": "default" }
       ]
     ],
     "experiments": {

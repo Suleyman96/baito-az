@@ -8,13 +8,14 @@ import { logOut } from "@/auth/actions";
 import { useSession, type Account } from "@/auth/session";
 import { Button } from "@/components/button";
 import { ConfirmSheet } from "@/components/confirm-sheet";
+import { CountBadge } from "@/components/count-badge";
 import { Icon } from "@/components/icon";
 import type { IconName } from "@/components/icon-paths";
 import { LoginPrompt } from "@/components/login-prompt";
 import { LoadProblem } from "@/components/problem";
 import { Screen } from "@/components/screen";
 import { Text } from "@/components/text";
-import { useStrings } from "@/i18n";
+import { fill, useStrings } from "@/i18n";
 import { Avatar } from "@/me/avatar";
 import { useMe } from "@/me/queries";
 import { ResumeField } from "@/me/resume-field";
@@ -41,7 +42,7 @@ export default function ProfileScreen() {
 }
 
 function AccountDetails({ account }: { account: Account }) {
-  const { profile, resume } = useStrings();
+  const { profile, resume, notifications, offers, reviews, deleteAccount } = useStrings();
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const leaving = useMutation({ mutationFn: logOut });
@@ -83,8 +84,24 @@ function AccountDetails({ account }: { account: Account }) {
       <Text variant="title" accessibilityRole="header" style={styles.section}>
         {profile.account}
       </Text>
+      <Row
+        icon="bell"
+        label={notifications.title}
+        count={me.data?.unreadNotifications}
+        countLabel={notifications.unread}
+        onPress={() => router.push("/notifications")}
+      />
+      <Row
+        icon="briefcase"
+        label={offers.title}
+        count={me.data?.unseenOffers}
+        countLabel={offers.unseen}
+        onPress={() => router.push("/offers")}
+      />
+      <Row icon="star" label={reviews.title} onPress={() => router.push("/reviews")} />
       <Row icon="phone" label={profile.devices} onPress={() => router.push("/devices")} />
       <Row icon="logOut" label={profile.logOut} onPress={() => setConfirming(true)} />
+      <Row icon="trash" label={deleteAccount.title} onPress={() => router.push("/delete-account")} />
       <ConfirmSheet
         visible={confirming}
         title={profile.logOutTitle}
@@ -98,12 +115,21 @@ function AccountDetails({ account }: { account: Account }) {
   );
 }
 
-function Row({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+type RowProps = {
+  icon: IconName;
+  label: string;
+  /** Something new behind it, and how to say that to screen readers */
+  count?: number;
+  countLabel?: string;
+  onPress: () => void;
+};
+
+function Row({ icon, label, count = 0, countLabel = "", onPress }: RowProps) {
   const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={count > 0 ? `${label}. ${fill(countLabel, { count })}` : label}
       onPress={onPress}
       style={({ pressed }) => [styles.row, { borderBottomColor: colors.borderSubtle }, pressed && styles.pressed]}
     >
@@ -111,6 +137,7 @@ function Row({ icon, label, onPress }: { icon: IconName; label: string; onPress:
       <Text weight="600" style={styles.rowLabel}>
         {label}
       </Text>
+      <CountBadge count={count} />
       <Icon name="chevron" size={20} color={colors.textPlaceholder} />
     </Pressable>
   );

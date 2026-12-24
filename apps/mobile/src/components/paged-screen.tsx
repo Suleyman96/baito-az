@@ -1,5 +1,5 @@
 import { spacing } from "@baito/tokens";
-import { useState, type ReactElement } from "react";
+import { useState, type ReactElement, type ReactNode } from "react";
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -8,9 +8,10 @@ import { useStrings } from "@/i18n";
 import { useTheme } from "@/theme/theme";
 
 import { Button } from "./button";
+import { IconButton } from "./icon-button";
 import { JobRowPlaceholders } from "./placeholders";
 import { LoadProblem, OfflineNotice } from "./problem";
-import { screenTitleStyle } from "./screen";
+import { screenTitleStyle, useGoBack } from "./screen";
 import { Text } from "./text";
 
 /** The part of an infinite query that the list needs */
@@ -27,6 +28,10 @@ type PagedList<Item> = {
 
 type PagedScreenProps<Item> = {
   title: string;
+  /** Shows a back button above the title */
+  back?: boolean;
+  /** Under the title */
+  header?: ReactNode;
   list: PagedList<Item>;
   keyOf: (item: Item) => string;
   renderItem: (item: Item) => ReactElement;
@@ -34,8 +39,17 @@ type PagedScreenProps<Item> = {
 };
 
 /** One of the user's own lists: loads page by page, and again when pulled down */
-export function PagedScreen<Item>({ title, list, keyOf, renderItem, empty }: PagedScreenProps<Item>) {
+export function PagedScreen<Item>({
+  title,
+  back = false,
+  header,
+  list,
+  keyOf,
+  renderItem,
+  empty,
+}: PagedScreenProps<Item>) {
   const strings = useStrings();
+  const goBack = useGoBack();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const online = useIsOnline();
@@ -73,10 +87,16 @@ export function PagedScreen<Item>({ title, list, keyOf, renderItem, empty }: Pag
       }
       ListHeaderComponent={
         <>
+          {back && (
+            <View style={styles.back}>
+              <IconButton icon="back" label={strings.back} color={colors.textPrimary} onPress={goBack} />
+            </View>
+          )}
           <Text variant="heading" accessibilityRole="header" style={screenTitleStyle}>
             {title}
           </Text>
           {list.data && <OfflineNotice />}
+          {header}
         </>
       }
       ListEmptyComponent={
@@ -90,7 +110,11 @@ export function PagedScreen<Item>({ title, list, keyOf, renderItem, empty }: Pag
       }
       ListFooterComponent={
         list.isFetchingNextPage ? (
-          <ActivityIndicator accessibilityLabel={strings.errors.loading} color={colors.actionPrimary} style={styles.more} />
+          <ActivityIndicator
+            accessibilityLabel={strings.errors.loading}
+            color={colors.actionPrimary}
+            style={styles.more}
+          />
         ) : list.isFetchNextPageError ? (
           <View style={styles.more}>
             <Text color="textSecondary" style={styles.centered}>
@@ -113,6 +137,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.xxl,
   },
+  // The arrow, not its touch area, lines up with the page margin
+  back: { marginLeft: -12, alignItems: "flex-start" },
   more: { gap: spacing.sm, paddingVertical: spacing.xl },
   centered: { textAlign: "center" },
 });
