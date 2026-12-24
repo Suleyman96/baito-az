@@ -3,11 +3,12 @@ import { MapPin } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { districtName, formatPlace, t } from "@/lib/format";
+import { JobContact } from "./JobContact";
 import { WorkTime } from "./JobPay";
 
-/** What a hired job seeker needs to know: when and where they work. Stays when the job's own page is gone. */
+/** What a hired job seeker needs to know: when and where they work, and how to reach the employer. Stays when the job's own page is gone. */
 export function AcceptedWork({ lang, dict, work, address }: { lang: Locale; dict: Dictionary; work: Work; /** A private person's, for this job seeker only */ address: string | null }) {
-  const { workStart, durationHours, place } = work;
+  const { workStart, durationHours, place, contact } = work;
   const placeName = place.name ? formatPlace({ name: place.name, district: { slug: place.district } }, dict) : districtName(dict, place.district);
   const lines = [t(dict.applications.workPlace, { place: placeName }), ...(address ? [t(dict.applications.workAddress, { address })] : [])];
   return (
@@ -20,6 +21,13 @@ export function AcceptedWork({ lang, dict, work, address }: { lang: Locale; dict
           <span className="min-w-0 break-words">{line}</span>
         </p>
       ))}
+      {contact.method === "SITE_ONLY" ? (
+        <p>{dict.applications.employerWillContact}</p>
+      ) : (
+        <div className="max-w-xs pt-1.5">
+          <JobContact contact={contact} dict={dict} />
+        </div>
+      )}
     </div>
   );
 }

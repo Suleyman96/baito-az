@@ -8,6 +8,8 @@ import { softDeleteUser } from "@/server/services/account-deletion";
 import { callApi, tokenOf } from "./api";
 import { createApplication, createEmployer, createJob, createSeeker } from "./data";
 
+const COMPANY_PHONE = "+994507654321";
+const JOB_PHONE = "+994501234567";
 const START = new Date("2026-12-27T06:00:00.000Z");
 const APPLICATION_STATUSES = ["NEW", "REVIEWED", "ACCEPTED", "REJECTED", "WITHDRAWN"] as const;
 const JOB_STATUSES = ["PENDING", "ACTIVE", "CLOSED", "REJECTED", "ARCHIVED", "COMPLETED"] as const;
@@ -29,6 +31,13 @@ async function workOf(person = seeker, personToken = token) {
   return website;
 }
 
+/** All that the website and the app read for the list of applications, as text */
+const everythingAbout = async (person: { id: string }, personToken: string) =>
+  JSON.stringify([await getSeekerApplications(person.id), (await callApi("getMyApplications", applicationsRoute, { token: personToken })).json]);
+
+/** Users' numbers are unique, and test files run on one database */
+const newOwnerPhone = () => `+99455${String(Math.floor(2_000_000 + Math.random() * 7_999_999))}`;
+
 const oneDayJob = (employer: { companyId: string }) => createJob(employer, { employmentType: "ONE_DAY", workStart: START, durationHours: 5 });
 
 describe.each([
@@ -41,10 +50,10 @@ describe.each([
 
   beforeEach(async () => {
     employer = await createEmployer({ privatePerson });
-    await db.company.update({ where: { id: employer.companyId }, data: { address: "Gizli küçə 7" } });
+    await db.company.update({ where: { id: employer.companyId }, data: { address: "Gizli küçə 7", phone: COMPANY_PHONE } });
     job = await oneDayJob(employer);
     const place = await db.location.findUniqueOrThrow({ where: { id: job.locationId }, include: { district: true } });
-    expected = { workStart: START.toISOString(), durationHours: 5, place: { district: place.district.slug, locationId: place.id, name: place.name } };
+    expected = { workStart: START.toISOString(), durationHours: 5, place: { district: place.district.slug, locationId: place.id, name: place.name }, contact: { method: "PHONE", phone: COMPANY_PHONE } };
   });
 
   it("is told to an accepted applicant until the job is completed, and to nobody else", async () => {
@@ -86,6 +95,45 @@ describe.each([
     expect(await workOf()).toEqual([expected]);
   });
 
+  it("comes with the contact that the employer chose for the job", async () => {
+    await createApplication(job, seeker, { status: "ACCEPTED" });
+    const chosen = [
+      [{ contactMethod: "PHONE", contactPhone: JOB_PHONE }, { method: "PHONE", phone: JOB_PHONE }],
+      [{ contactMethod: "WHATSAPP", contactPhone: JOB_PHONE }, { method: "WHATSAPP", phone: JOB_PHONE, url: "https://wa.me/994501234567" }],
+      // The company's number is not known to have WhatsApp
+      [{ contactMethod: "WHATSAPP", contactPhone: null }, { method: "SITE_ONLY", phone: null }],
+      [{ contactMethod: "SITE_ONLY", contactPhone: null }, { method: "SITE_ONLY", phone: null }],
+    ] as const;
+    for (const status of ["ACTIVE", "CLOSED", "ARCHIVED"] as const) {
+      for (const [data, contact] of chosen) {
+        await db.job.update({ where: { id: job.id }, data: { ...data, status } });
+        expect(await workOf()).toEqual([{ ...expected, contact }]);
+      }
+    }
+  });
+
+  it("says no number for applications only, though the company and its owner have one", async () => {
+    await db.user.update({ where: { id: employer.id }, data: { phone: newOwnerPhone() } });
+    await db.job.update({ where: { id: job.id }, data: { contactMethod: "SITE_ONLY" } });
+    await createApplication(job, seeker, { status: "ACCEPTED" });
+    expect(await workOf()).toMatchObject([{ contact: { method: "SITE_ONLY" } }]);
+    expect(await everythingAbout(seeker, token)).not.toMatch(/\+?994\d/);
+  });
+
+  it("says no number to anyone who is not accepted", async () => {
+    await db.job.update({ where: { id: job.id }, data: { contactPhone: JOB_PHONE } });
+    const other = await createSeeker();
+    const application = await createApplication(job, other);
+    await createApplication(job, seeker, { status: "ACCEPTED" });
+    const otherToken = await tokenOf(other);
+    for (const status of APPLICATION_STATUSES.filter((status) => status !== "ACCEPTED")) {
+      await db.application.update({ where: { id: application.id }, data: { status } });
+      expect(await everythingAbout(other, otherToken), status).not.toMatch(/\+?994\d/);
+    }
+    // The check itself sees a number where there is one
+    expect(await everythingAbout(seeker, token)).toContain(JOB_PHONE);
+  });
+
   it("goes with a withdrawn application", async () => {
     const application = await createApplication(job, seeker, { status: "ACCEPTED" });
     const { json } = await callApi("withdrawApplication", withdrawRoute, { token, params: { id: application.id } });
@@ -94,7 +142,7 @@ describe.each([
   });
 });
 
-it("has only the place for a job without a date", async () => {
+it("has no date or hours for a job without them", async () => {
   const job = await createJob(await createEmployer());
   await createApplication(job, seeker, { status: "ACCEPTED" });
   expect(await workOf()).toMatchObject([{ workStart: null, durationHours: null, place: { locationId: job.locationId } }]);

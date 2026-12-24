@@ -196,7 +196,7 @@ const reviewOfRestaurant = {
   jobTitle: "Toy üçün ofisiant",
 };
 
-const workOf = ({ workStart, durationHours, place }: JobCard): AcceptedWork => ({ workStart, durationHours, place });
+const workOf = ({ workStart, durationHours, place }: JobCard, contact: JobContact): AcceptedWork => ({ workStart, durationHours, place, contact });
 
 const application = {
   id: "cmapplication00000001",
@@ -356,7 +356,7 @@ export const examples = {
         resume: null,
         job: summary({ ...yardJob, id: "cmjob00000000odun0007", title: "Odun doğranması" }, { status: "CLOSED", open: false }),
         address: "Nizami küçəsi 5, Car",
-        work: workOf(yardJob),
+        work: workOf(yardJob, jobContactExamples.PHONE),
         createdAt: "2026-11-30T09:00:00.000Z",
         updatedAt: "2026-11-30T12:10:00.000Z",
       },

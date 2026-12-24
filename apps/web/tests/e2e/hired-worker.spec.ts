@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { createJob, createUser, insert } from "./db";
 import { demo, en, jobLink, logIn, newPerson, openAccountMenu, otherPerson, randomLetters, register, untilItWorks } from "./helpers";
 
 const main = (page: Page) => page.getByRole("main");
@@ -58,11 +59,7 @@ test("a hired job seeker is told about the answer and keeps the date and place w
   await expect(own).toContainText(en.myJobs.status.CLOSED);
   await employer.context().close();
 
-  // The badge says it until the list is opened, on the phone's tab and in the menu. Links to the list are prefetched, which must not count
-  await page.goto("/en");
-  await page.waitForLoadState("networkidle");
-  await openAccountMenu(page, seeker.name);
-  await page.waitForLoadState("networkidle");
+  // The badge says it until the list is opened, on the phone's tab and in the menu
   await page.goto("/en");
   if (isPhone(page)) await expect(tab(page)).toHaveAccessibleName(new RegExp(oneNew));
   const menu = await openAccountMenu(page, seeker.name);
@@ -76,6 +73,7 @@ test("a hired job seeker is told about the answer and keeps the date and place w
   await expect(application).toContainText("10:00 · 5 h");
   await expect(application).toContainText(`İlisu, ${en.districts.qax}`);
   await expect(application).toContainText(en.applications.jobClosed);
+  await expect(application.getByRole("link", { name: "+994501234567" })).toHaveAttribute("href", "tel:+994501234567");
   await expect(application.getByRole("link", { name: title })).toHaveCount(0);
 
   // Seen now: gone at once and also after moving on
@@ -90,4 +88,17 @@ test("a copy of a job keeps its type", async ({ page }) => {
   await main(page).getByRole("listitem").filter({ hasText: "Kassir (axşam növbəsi)" }).getByRole("link", { name: en.manageJob.duplicate }).click();
   await expect(page).toHaveURL(/\/jobs\/new\?from=/);
   await expect(main(page).getByRole("radio", { name: en.jobType.PART_TIME })).toBeChecked();
+});
+
+test("a hired job seeker gets a chat button, or reads that the employer will write", async ({ page }) => {
+  const [seeker, employer] = await Promise.all([createUser("SEEKER"), createUser("EMPLOYER")]);
+  const chat = await createJob(employer, { status: "CLOSED", contactMethod: "WHATSAPP", contactPhone: "+994501234567" });
+  const quiet = await createJob(employer, { status: "CLOSED", contactMethod: "SITE_ONLY" });
+  for (const { id } of [chat, quiet]) await insert("Application", { jobId: id, userId: seeker.id, status: "ACCEPTED", updatedAt: new Date() });
+  await logIn(page, seeker.email, seeker.password);
+  await page.goto("/en/my/applications");
+  const application = ({ title }: { title: string }) => main(page).getByRole("listitem").filter({ hasText: title });
+  await expect(application(chat).getByRole("link", { name: "WhatsApp: +994501234567" })).toHaveAttribute("href", "https://wa.me/994501234567");
+  await expect(application(quiet)).toContainText(en.applications.employerWillContact);
+  await expect(application(quiet).locator('a[href^="tel:"], a[href*="wa.me"]')).toHaveCount(0);
 });

@@ -824,6 +824,7 @@
     "workAddress": "Адрес: {address}",
     "hired": "Вас приняли на работу.",
     "workPlace": "Место: {place}",
+    "employerWillContact": "Работодатель свяжется с вами.",
     "seekerStatus": {
       "NEW": "Отправлен",
       "REVIEWED": "Просмотрен",

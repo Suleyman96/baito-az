@@ -87,7 +87,7 @@ Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `s
 | `unsaveJob` | `DELETE /me/saved-jobs/{jobId}` | user | Repeating it changes nothing |
 | `apply` | `POST /jobs/{id}/applications` | seeker | Sends the current CV. Applying again returns the first application with 200. After withdrawing it makes that application new again (201, same id), at most 5 times a day (429 `tooManyRequests`). 404 `jobUnavailable`, 422 `resumeRequired` (in `form`). |
 | `withdrawApplication` | `POST /me/applications/{id}/withdraw` | seeker | Until the job is completed, also after being accepted. The employer is told and loses the CV, message and contacts; the job seeker loses a private person's address. Repeating it changes nothing. 409 `notWithdrawable` once rejected or completed |
-| `getMyApplications` | `GET /me/applications` | seeker | `address` is set only when a private person accepted the application. `work` (date, hours, village or town) is set for every accepted one, also when the job is closed or archived, until it is completed; not when the employer is blocked or deleted their account |
+| `getMyApplications` | `GET /me/applications` | seeker | `address` is set only when a private person accepted the application. `work` (date, hours, village or town, and `contact`, see below) is set for every accepted one, also when the job is closed or archived, until it is completed; not when the employer is blocked or deleted their account |
 | `getMe` | `GET /me` | user | Account, CV, work profile, unread counts |
 | `updateMe` | `PATCH /me` | user | Changes only the fields sent. A new `email` or `phone`, or `null` for one, needs `currentPassword`: 422 `currentPassword: currentPasswordRequired` or `currentPasswordWrong`, 429 `tooManyAttempts`. Values that stay the same need none. The old email gets a message in `locale` when the email changes, and unused password reset links stop working when either changes. 409 `emailTaken` or `phoneTaken`, 429 `tooManyRequests` after many new ones. A link that cannot be read gives `socialInvalid` under its own name, for example `instagram` |
 | `deleteMe` | `DELETE /me` | user | JSON body with `confirm` and `password`. 403 `deleteNotAllowed` for admins. |
@@ -134,13 +134,13 @@ Employer endpoints come in a later version. Admins use the website only: they ca
 
 ### The contact of a job
 
-`contact` of `getJob` has one of three forms. Applying on the site or in the app works with each of them.
+`contact` of `getJob`, and of `work` in an accepted application, has one of three forms. Applying on the site or in the app works with each of them.
 
 | `method` | Other fields | Show |
 |---|---|---|
 | `PHONE` | `phone`: the job's number, or else the company's | A call button |
 | `WHATSAPP` | `phone`, and `url`, a `wa.me` link | A button that opens `url` |
-| `SITE_ONLY` | `phone`, always `null` | Nothing: applying is the only way |
+| `SITE_ONLY` | `phone`, always `null` | Nothing: applying is the only way. To someone accepted: that the employer will contact them |
 
 `SITE_ONLY` also stands for a job whose employer has no number. When the employer chose it, no answer about the job has a number. The company's own number stays in `getCompany`. The examples are `jobContactExamples`.
 

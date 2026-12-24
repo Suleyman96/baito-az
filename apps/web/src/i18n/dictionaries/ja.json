@@ -824,6 +824,7 @@
     "workAddress": "住所：{address}",
     "hired": "採用されました。",
     "workPlace": "勤務地：{place}",
+    "employerWillContact": "雇用主からご連絡します。",
     "seekerStatus": {
       "NEW": "送信済み",
       "REVIEWED": "確認済み",

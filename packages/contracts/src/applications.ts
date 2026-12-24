@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { dateTimeSchema, idSchema, jobSummarySchema, pageOf, placeSchema, textInput } from "./common";
 import { APPLICATION_STATUSES } from "./enums";
+import { jobContactSchema } from "./jobs";
 
 export const MAX_APPLICATION_MESSAGE = 1000;
 
@@ -8,11 +9,12 @@ export const MAX_APPLICATION_MESSAGE = 1000;
 export const applyBodySchema = z.object({ message: textInput(MAX_APPLICATION_MESSAGE, "messageLong") });
 export type ApplyBody = z.input<typeof applyBodySchema>;
 
-/** workStart and durationHours: null unless it is a one-day job */
+/** workStart and durationHours: null unless it is a one-day job. contact: as in the job, SITE_ONLY when the employer gives no number */
 export const acceptedWorkSchema = z.object({
   workStart: dateTimeSchema.nullable(),
   durationHours: z.number().int().positive().nullable(),
   place: placeSchema,
+  contact: jobContactSchema,
 });
 export type AcceptedWork = z.output<typeof acceptedWorkSchema>;
 
@@ -29,7 +31,7 @@ export const applicationSchema = z.object({
    */
   address: z.string().nullable(),
   /**
-   * When and where the accepted applicant works, also after the job was closed and its page is gone. null unless the
+   * When and where the accepted applicant works, and how to reach the employer, also after the job was closed and its page is gone. null unless the
    * application is accepted, and once the job is completed
    */
   work: acceptedWorkSchema.nullable(),
