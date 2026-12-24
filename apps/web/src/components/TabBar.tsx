@@ -27,8 +27,8 @@ export function TabBar({ lang, label, labels }: { lang: Locale; label: string; l
   return (
     <>
       {/* Keeps the end of the page clear of the bar */}
-      <div aria-hidden className="h-[calc(4.25rem+env(safe-area-inset-bottom))] shrink-0 bg-token-surface-subtle md:hidden" />
-      <nav aria-label={label} className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-background px-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] pt-1.5 md:hidden">
+      <div aria-hidden className="h-[calc(4.25rem+env(safe-area-inset-bottom))] shrink-0 bg-token-surface-subtle short:hidden md:hidden" />
+      <nav aria-label={label} className="short:static fixed inset-x-0 bottom-0 z-20 border-t border-line bg-background px-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] pt-1.5 md:hidden">
         <ul className="grid auto-cols-fr grid-flow-col">
           {TABS.map(({ label, path, icon: Icon, also }) => {
             const active = [path, ...also].some(isIn);
