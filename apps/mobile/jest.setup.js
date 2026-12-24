@@ -52,6 +52,27 @@ jest.mock("react-native-maps", () => {
   return { __esModule: true, default: MapView, Callout, Marker, Circle, animateToRegion };
 });
 
+// Push messages are off without a project id; tests that turn them on say what the phone answers
+jest.mock("expo-notifications", () => {
+  const listen = () => jest.fn(() => ({ remove: () => undefined }));
+  return {
+    AndroidImportance: { DEFAULT: 5 },
+    getPermissionsAsync: jest.fn(),
+    requestPermissionsAsync: jest.fn(),
+    getExpoPushTokenAsync: jest.fn(),
+    setNotificationChannelAsync: jest.fn(),
+    setNotificationHandler: jest.fn(),
+    addNotificationReceivedListener: listen(),
+    addNotificationResponseReceivedListener: listen(),
+    addPushTokenListener: listen(),
+    getLastNotificationResponse: jest.fn(() => null),
+    clearLastNotificationResponse: jest.fn(),
+    setAutoServerRegistrationEnabledAsync: jest.fn(async () => undefined),
+    unregisterForNotificationsAsync: jest.fn(async () => undefined),
+    dismissAllNotificationsAsync: jest.fn(async () => undefined),
+  };
+});
+
 jest.mock("expo-document-picker", () => ({ getDocumentAsync: jest.fn(async () => ({ canceled: true, assets: null })) }));
 
 jest.mock("expo-image-picker", () => ({ launchImageLibraryAsync: jest.fn(async () => ({ canceled: true, assets: null })) }));

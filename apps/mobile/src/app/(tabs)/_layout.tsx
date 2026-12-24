@@ -1,11 +1,14 @@
 import { size } from "@baito/tokens";
 import { Tabs } from "expo-router/js-tabs";
+import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { CountBadge } from "@/components/count-badge";
 import { Icon } from "@/components/icon";
 import type { IconName } from "@/components/icon-paths";
 import { Text } from "@/components/text";
-import { useStrings, type Strings } from "@/i18n";
+import { fill, useStrings, type Strings } from "@/i18n";
+import { useUnreadCount } from "@/notifications/queries";
 import { useTheme } from "@/theme/theme";
 
 const tabs: { route: string; label: keyof Strings["tabs"]; icon: IconName }[] = [
@@ -20,6 +23,7 @@ export default function TabsLayout() {
   const strings = useStrings();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const unread = useUnreadCount();
 
   return (
     <Tabs
@@ -43,12 +47,24 @@ export default function TabsLayout() {
           name={route}
           options={{
             title: strings.tabs[label],
+            // The notifications are behind the profile
+            tabBarAccessibilityLabel:
+              route === "profile" && unread > 0
+                ? `${strings.tabs[label]}. ${fill(strings.notifications.unread, { count: unread })}`
+                : undefined,
             tabBarIcon: ({ focused }) => (
-              <Icon
-                name={icon}
-                color={focused ? colors.textLink : colors.textPlaceholder}
-                strokeWidth={focused ? 2.25 : 1.75}
-              />
+              <View>
+                <Icon
+                  name={icon}
+                  color={focused ? colors.textLink : colors.textPlaceholder}
+                  strokeWidth={focused ? 2.25 : 1.75}
+                />
+                {route === "profile" && (
+                  <View style={styles.badge}>
+                    <CountBadge count={unread} />
+                  </View>
+                )}
+              </View>
             ),
             // The bar has a fixed height, so its labels grow only a little with the phone's text size
             tabBarLabel: ({ color }) => (
@@ -62,3 +78,5 @@ export default function TabsLayout() {
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({ badge: { position: "absolute", top: -6, left: 14 } });
