@@ -62,7 +62,9 @@ export async function saveWorkerProfile(_prev: WorkerProfileState, formData: For
     uploadIds: images.ids,
   });
   if (!result.ok) {
-    const { phone, locationId, portfolioUploadIds } = result.fields ?? {};
+    const { form, phone, locationId, portfolioUploadIds } = result.fields ?? {};
+    // Only a new number is counted, so it is shown there
+    if (form === "tooManyRequests") return { errors: { phone: form }, values };
     if (phone || locationId) return { errors: phone ? { phone: "phoneTaken" } : { locationId: "locationInvalid" }, values };
     return { errors: { images: portfolioUploadIds ? "imagesTooMany" : "uploadInvalid" }, values };
   }

@@ -21,6 +21,8 @@ export const LIMITS = {
   resetIp: { max: 30, seconds: HOUR },
   /** Wrong current passwords of a logged-in user, by user id: a right one starts the count over */
   currentPassword: { max: 10, seconds: 15 * MINUTE },
+  /** New emails and phones of a logged-in user, by user id: a refusal tells that one is registered */
+  contactChange: { max: 10, seconds: HOUR },
   /** Applying again after withdrawing, by application id: each time the employer gets a message */
   applyAgain: { max: 5, seconds: 24 * HOUR },
   /** Reports by one user, by user id: enough for a bad day, too few to flood the admins */
@@ -29,6 +31,8 @@ export const LIMITS = {
   /** Files a user sends, by user id, used or not */
   uploadHour: { max: 60, seconds: HOUR },
   uploadDay: { max: 150, seconds: 24 * HOUR },
+  /** Opening one sent file, by upload id: drawing a large picture anew takes seconds and much memory */
+  completeUpload: { max: 5, seconds: HOUR },
 } as const;
 export type LimitName = keyof typeof LIMITS;
 

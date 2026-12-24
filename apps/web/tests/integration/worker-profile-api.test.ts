@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { saveWorkerProfile } from "@/lib/worker-profile-actions";
 import { softDeleteUser } from "@/server/services/account-deletion";
 import { deleteQueuedFiles } from "@/server/services/files";
+import { LIMITS } from "@/server/services/rate-limit";
 import { callApi, tokenOf } from "./api";
 import { createEmployer, createSeeker } from "./data";
 import { actAs, afterResponse, form } from "./request";
@@ -56,6 +57,20 @@ describe("PUT /me/worker-profile", () => {
     expect(await save(seeker, body({ primaryProfession: "astronaut_x" }))).toMatchObject({ status: 422, fields: { primaryProfession: "professionRequired" } });
     expect(await save(seeker, body({ socialLinks: { instagram: "https://evil.example/x" } }))).toMatchObject({ status: 422, fields: { instagram: "socialInvalid" } });
     expect(await db.workerProfile.count({ where: { userId: seeker.id } })).toBe(0);
+  });
+
+  it("cannot be used to find out which numbers are registered", async () => {
+    const [seeker, other] = await Promise.all([createSeeker(), createSeeker()]);
+    const [own, taken] = [newPhone(), newPhone()];
+    await save(other, body({ phone: taken }));
+    await save(seeker, body({ phone: own }));
+    for (let i = 1; i < LIMITS.contactChange.max; i++) expect((await save(seeker, body({ phone: taken }))).status).toBe(409);
+    expect(await save(seeker, body({ phone: newPhone() }))).toMatchObject({ status: 429, fields: { form: "tooManyRequests" } });
+    await actAs(seeker);
+    const typed = { name: "Test Person", primaryProfession: "waiter", district: "zaqatala", workTypes: "PART_TIME" };
+    expect(await saveWorkerProfile(undefined, form({ ...typed, phone: taken }))).toMatchObject({ errors: { phone: "tooManyRequests" } });
+    // Saving the rest of the profile is not limited
+    expect((await save(seeker, body({ phone: own, bio: "Still works" }))).status).toBe(200);
   });
 
   it("adds, keeps and deletes work photos with their files", async () => {

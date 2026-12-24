@@ -230,26 +230,31 @@ async function requireAdmin(formData: FormData) {
   return user;
 }
 
-/** Admin approves or rejects a pending job. A rejection can carry a reason for the employer. */
+/**
+ * Admin approves or rejects a pending job. A rejection can carry a reason for the employer. `version` is the job as
+ * the admin's page showed it: if the employer has saved it since, nothing is decided and the page shows the new text.
+ */
 export async function reviewJob(formData: FormData) {
   await requireAdmin(formData);
   const id = String(formData.get("id") ?? "");
   const approve = formData.get("decision") === "approve";
   const reason = cleanText(String(formData.get("reason") ?? "")).slice(0, 300) || null;
+  const version = new Date(String(formData.get("version") ?? ""));
+  // Only pending jobs can be reviewed, so a double click cannot flip a decision
+  const reviewed = { id, status: "PENDING", ...(Number.isNaN(version.getTime()) ? {} : { updatedAt: version }) } as const;
   if (!approve) {
-    // Only pending jobs can be reviewed, so a double click cannot flip a decision
-    await db.job.updateMany({ where: { id, status: "PENDING" }, data: { status: "REJECTED", rejectReason: reason } });
+    await db.job.updateMany({ where: reviewed, data: { status: "REJECTED", rejectReason: reason } });
     refresh();
     return;
   }
-  const job = await db.job.findFirst({ where: { id, status: "PENDING" }, select: { employmentType: true, expiresAt: true } });
+  const job = await db.job.findFirst({ where: reviewed, select: { employmentType: true, expiresAt: true } });
   if (!job) return refresh();
   const now = new Date();
   // A monthly job starts its month now, unless an edit of a published job is being approved while its
   // month is still running. A one-day job's end was set from its dates when it was saved
   const renew = job.employmentType !== "ONE_DAY" && (!job.expiresAt || job.expiresAt <= now);
   await db.job.updateMany({
-    where: { id, status: "PENDING" },
+    where: reviewed,
     data: { status: "ACTIVE", rejectReason: null, archivedAt: null, ...(renew ? { publishedAt: now, expiresAt: monthlyExpiry(now) } : {}) },
   });
   refresh();

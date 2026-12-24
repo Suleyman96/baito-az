@@ -10,7 +10,7 @@ import { db } from "@/lib/db";
 import { MAX_IMAGE_BYTES } from "@/lib/images";
 import { MAX_RESUME_BYTES } from "@/lib/resumes";
 import { deleteQueuedFiles } from "@/server/services/files";
-import { LIMITS } from "@/server/services/rate-limit";
+import { LIMITS, limitKey } from "@/server/services/rate-limit";
 import { callApi, tokenOf } from "./api";
 import { createAdmin, createEmployer, createSeeker, pdf } from "./data";
 import { afterResponse } from "./request";
@@ -130,6 +130,20 @@ describe("an upload belongs to one person, one purpose and one use", () => {
     expect(answers.map(({ status }) => status)).toContain(200);
     expect(await isStored(await keyOf("upload", id))).toBe(true);
     expect((await setResume(seeker, id)).status).toBe(200);
+  });
+
+  it("is opened only a few times, however often it is asked for", async () => {
+    const seeker = await createSeeker();
+    const { id } = await sent(seeker, pdf("Many times"));
+    const answers = await Promise.all(Array.from({ length: LIMITS.completeUpload.max + 3 }, () => complete(seeker, id)));
+    expect(answers.map(({ status }) => status)).toContain(200);
+    expect((await db.rateLimit.findUniqueOrThrow({ where: { key: limitKey("completeUpload", id) } })).count).toBeGreaterThan(0);
+
+    const next = await sent(seeker, pdf("Used up"));
+    await db.rateLimit.create({ data: { key: limitKey("completeUpload", next.id), count: LIMITS.completeUpload.max, resetAt: new Date(Date.now() + 60_000) } });
+    expect(await complete(seeker, next.id)).toMatchObject({ status: 429, fields: { form: "tooManyRequests" } });
+    // A finished upload is only looked up, so that is never refused
+    expect((await complete(seeker, id)).status).toBe(200);
   });
 
   it("is given by role, and only to people who are logged in", async () => {

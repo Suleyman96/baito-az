@@ -50,7 +50,7 @@ export async function softDeleteUser(userId: string) {
     db.job.updateMany({ where: { company: { ownerId: userId } }, data: { contactPhone: null, ...NO_POSITION } }),
     db.company.updateMany({
       where: { ownerId: userId },
-      data: { nameKey: null, description: null, phone: null, address: null, latitude: null, longitude: null },
+      data: { name: DELETED_USER_NAME, nameKey: null, description: null, phone: null, address: null, latitude: null, longitude: null },
     }),
     db.workerProfile.deleteMany({ where: { userId } }),
     db.savedJob.deleteMany({ where: { userId } }),
