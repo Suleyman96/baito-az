@@ -2,7 +2,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { t } from "@/lib/format";
 import { Stars } from "./Stars";
 
-/** "★★★★★ 4.7 · 3 reviews", or "No reviews yet". */
+/** "★★★★★ 4.7 · Reviews: 3", or "No reviews yet". */
 export function RatingSummary({ summary, dict, size = "sm" }: { summary: { average: number | null; count: number }; dict: Dictionary; size?: "sm" | "md" }) {
   if (summary.average === null) return <span className="text-sm text-muted">{dict.reviews.noReviews}</span>;
   return (

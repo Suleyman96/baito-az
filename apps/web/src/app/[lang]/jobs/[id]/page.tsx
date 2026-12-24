@@ -244,19 +244,20 @@ async function ApplySection({ lang, dict, job, user }: { lang: Locale; dict: Dic
   // Coming back to a job they applied to: show where it stands instead of the form
   const formatDate = (date: Date) => new Intl.DateTimeFormat(lang, { timeZone: "Asia/Baku", dateStyle: "medium" }).format(date);
   if (application && application.status !== "WITHDRAWN") {
+    const rejected = application.status === "REJECTED";
     return (
       <>
-        <div data-result className={`${noticeClass.success} space-y-1`}>
+        <div data-result className={`${rejected ? noticeClass.info : noticeClass.success} space-y-1`}>
           <p>{a.already}</p>
           <p className="font-medium">
             {t(a.appliedOn, { date: formatDate(application.createdAt) })} · <span className="font-bold">{dict.applications.seekerStatus[application.status]}</span>
           </p>
-          <Link href={`/${lang}/my/applications`} className={`${linkClass} text-success!`}>
+          <Link href={`/${lang}/my/applications`} className={rejected ? linkClass : `${linkClass} text-success!`}>
             {a.seeAll}
           </Link>
         </div>
         {canWithdraw(application.status, job.status) && <WithdrawApplication lang={lang} dict={dict} id={application.id} />}
-        <StickyApply href={`/${lang}/my/applications`} label={a.sentStatus} done />
+        <StickyApply href={`/${lang}/my/applications`} label={a.sentStatus} tone={rejected ? "neutral" : "success"} />
       </>
     );
   }

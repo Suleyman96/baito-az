@@ -7,8 +7,17 @@ const main = (page: Page) => page.getByRole("main");
 async function setBlocked(admin: Page, person: { name: string }, block: boolean) {
   await admin.goto(`/en/admin/users?q=${encodeURIComponent(person.name)}`);
   const row = main(admin).getByRole("listitem").filter({ hasText: person.name });
-  await row.getByRole("button", { name: block ? en.admin.block : en.admin.unblock, exact: true }).click();
-  await expect(row.getByRole("button", { name: block ? en.admin.unblock : en.admin.block, exact: true })).toBeVisible();
+  const [ask, unblock] = [row.locator("summary").filter({ hasText: en.admin.block }), row.getByRole("button", { name: en.admin.unblock, exact: true })];
+  if (block) {
+    // Nothing happens before the second step
+    const confirm = row.getByRole("button", { name: en.admin.blockConfirm });
+    await expect(confirm).toBeHidden();
+    await ask.click();
+    await expect(row.getByText(en.admin.blockNote)).toBeVisible();
+    await expect(row.getByText(en.admin.blockedBadge, { exact: true })).toHaveCount(0);
+    await confirm.click();
+  } else await unblock.click();
+  await expect(block ? unblock : ask).toBeVisible();
   await expect(row.getByText(en.admin.blockedBadge, { exact: true })).toHaveCount(block ? 1 : 0);
 }
 
@@ -70,5 +79,17 @@ test("an application to a job whose page is gone says so and does not lead there
   for (const job of [hidden, ended]) {
     await expect(main(page).getByRole("listitem").filter({ hasText: job.title })).toContainText(en.applications.jobClosed);
     await expect(main(page).getByRole("link", { name: job.title })).toHaveCount(0);
+  }
+});
+
+test("an employer is not led to the profile of a blocked applicant, which is gone", async ({ page }) => {
+  const [employer, active, blocked] = await Promise.all([createUser("EMPLOYER"), createUser("SEEKER"), createUser("SEEKER", { blockedAt: new Date() })]);
+  const job = await createJob(employer);
+  await logIn(page, employer.email, employer.password);
+  for (const [seeker, links] of [[active, 1], [blocked, 0]] as const) {
+    const id = await insert("Application", { jobId: job.id, userId: seeker.id, updatedAt: new Date() });
+    await page.goto(`/en/my/applications/${id}`);
+    await expect(main(page).getByRole("heading", { level: 1, name: seeker.name })).toBeVisible();
+    await expect(main(page).getByRole("link", { name: en.applications.viewProfile })).toHaveCount(links);
   }
 });

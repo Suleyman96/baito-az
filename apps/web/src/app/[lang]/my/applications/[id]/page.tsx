@@ -67,9 +67,12 @@ async function Application({ lang, dict, params }: { lang: Locale; dict: Diction
             <p className="text-small text-muted">{t(a.memberSince, { date: new Intl.DateTimeFormat(lang, { timeZone: "Asia/Baku", dateStyle: "medium" }).format(app.user.createdAt) })}</p>
             <div className="mt-1 flex flex-wrap items-center gap-x-4">
               <RatingSummary summary={summary} dict={dict} />
-              <Link href={`/${lang}/workers/${app.user.id}`} className={linkClass}>
-                {a.viewProfile}
-              </Link>
+              {/* Blocked and deleted people have no profile page (getWorkerProfile) */}
+              {!app.user.blockedAt && !app.user.deletedAt && (
+                <Link href={`/${lang}/workers/${app.user.id}`} className={linkClass}>
+                  {a.viewProfile}
+                </Link>
+              )}
             </div>
           </div>
           <ApplicationStatusBadge status={app.status} label={a.status[app.status]} />

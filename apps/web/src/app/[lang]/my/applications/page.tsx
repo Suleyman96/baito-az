@@ -19,6 +19,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { mailer } from "@/lib/mailer";
 import { t } from "@/lib/format";
+import { getJobIdsToReview } from "@/lib/review-queries";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: getDictionary(await getLocale()).nav.applications };
@@ -49,7 +50,7 @@ const date = (lang: Locale, d: Date) => new Intl.DateTimeFormat(lang, { timeZone
 
 async function SeekerApplications({ lang, dict, userId }: { lang: Locale; dict: Dictionary; userId: string }) {
   const a = dict.applications;
-  const applications = await getSeekerApplications(userId);
+  const [applications, toReview] = await Promise.all([getSeekerApplications(userId), getJobIdsToReview(userId)]);
   const newAnswers = await markAnswersSeen(userId);
 
   return (
@@ -88,7 +89,7 @@ async function SeekerApplications({ lang, dict, userId }: { lang: Locale; dict: 
                 </p>
               </div>
               <div className="flex items-center gap-3">
-                {app.job.status === "COMPLETED" && app.status === "ACCEPTED" && (
+                {toReview.has(app.job.id) && (
                   <Link href={`/${lang}/my/reviews`} className={linkClass}>
                     {a.writeReview}
                   </Link>
