@@ -27,6 +27,7 @@ export function LocationSelect({
   villageName = "location",
   invalid = false,
   describedBy,
+  requiredError,
   onPlace,
   onInitialPlace,
 }: {
@@ -43,6 +44,8 @@ export function LocationSelect({
   /** The village has an error; `describedBy` is the id of its message */
   invalid?: boolean;
   describedBy?: string;
+  /** The village must be chosen; the message when it is not (useLiveValidation) */
+  requiredError?: string;
   /** The user picked another village, or a district (then without a village) */
   onPlace?: (district: string, place: Place | undefined) => void;
   /** The initial village (`location`), once its district's list has loaded; not called when `places` has it already */
@@ -136,6 +139,8 @@ export function LocationSelect({
         }}
         onFocus={() => failed && load(failed)}
         aria-label={labels.allVillages}
+        required={!!requiredError}
+        data-required={requiredError}
         aria-invalid={!!failed || invalid || undefined}
         aria-describedby={describedBy}
         aria-busy={loading}

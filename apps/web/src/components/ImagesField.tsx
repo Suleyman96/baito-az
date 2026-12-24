@@ -193,7 +193,7 @@ export function ImagesField({
         ))}
         {room > 0 && (
           <li>
-            <label className={`${tile} flex cursor-pointer flex-col items-center justify-center gap-1 border-dashed border-line-strong text-label text-muted hover:border-accent hover:text-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent`}>
+            <label className={`${tile} flex cursor-pointer flex-col items-center justify-center gap-1 border-dashed px-2 text-center border-line-strong text-label text-muted hover:border-accent hover:text-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent`}>
               <ImagePlus className="size-6" aria-hidden />
               {texts.addImages}
               <input ref={picker} type="file" multiple accept={ALLOWED_IMAGE_TYPES.join(",")} onChange={(e) => void add(e.target)} data-early-files className="sr-only" />

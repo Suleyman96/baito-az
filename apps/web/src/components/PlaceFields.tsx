@@ -101,6 +101,7 @@ export function PlaceFields({
             className={inputClass}
             invalid={!!error("locationId")}
             describedBy={error("locationId") ? "location-note" : undefined}
+            requiredError={t.errors.locationRequired}
             onPlace={onPlace}
             onInitialPlace={setVillage}
           />
