@@ -107,7 +107,7 @@ export function OptionPicker({
                 </fieldset>
               );
             })}
-            <p role="status" className={shown.length === 0 ? "px-2 py-3 text-sm text-muted" : undefined}>
+            <p role="status" data-field-status className={shown.length === 0 ? "px-2 py-3 text-sm text-muted" : undefined}>
               {shown.length === 0 && texts.noMatch}
             </p>
           </div>

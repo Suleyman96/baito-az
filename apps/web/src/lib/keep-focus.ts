@@ -8,8 +8,11 @@ import { announce } from "./announce";
 const WATCH_MS = 6000;
 /** The search for the answer does not go beyond the nearest of these */
 const BOUNDARY = "li, section, article, aside, dialog, main";
-/** What an action's answer looks like. data-result: a status that is always there and says how things stand now */
-const ANSWERS = ['[aria-invalid="true"]', '[role="alert"], [role="status"]', "[data-result]"];
+/**
+ * What an action's answer looks like. data-result: a status that is always there and says how things stand now.
+ * data-field-status: what a field says about itself, such as the chosen place, which answers nothing
+ */
+const ANSWERS = ['[aria-invalid="true"]', '[role="alert"], [role="status"]:not([data-field-status])', "[data-result]"];
 const HEADINGS = "h1, h2, h3";
 const CONTROLS = "a[href], button, input, select, textarea, summary";
 

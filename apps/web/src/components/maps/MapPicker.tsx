@@ -196,7 +196,7 @@ export function MapPicker({
           </p>
         </>
       )}
-      <div role="status" className="space-y-1 text-small font-semibold empty:hidden">
+      <div role="status" data-field-status className="space-y-1 text-small font-semibold empty:hidden">
         {message && <p className={message === "addressNotFound" ? "text-error" : ""}>{texts[message]}</p>}
         {point && (
           <p className="flex items-center gap-1.5 text-brand-strong">

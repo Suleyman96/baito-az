@@ -139,7 +139,7 @@ export function PlaceFields({
         </FieldGroup>
       )}
       {changed && (
-        <p role="status" className={noticeClass.warning}>
+        <p role="status" data-field-status className={noticeClass.warning}>
           {w.changed}
         </p>
       )}
