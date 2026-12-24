@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Baito.az",
+    "name": "Baito",
     "slug": "baito",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -55,7 +55,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Baito.az yaxınlıqdakı işləri və onlara qədər məsafəni göstərmək üçün mövqeyindən istifadə edir. Mövqeyin saxlanılmır.",
+          "locationWhenInUsePermission": "Baito yaxınlıqdakı işləri və onlara qədər məsafəni göstərmək üçün mövqeyindən istifadə edir. Mövqeyin saxlanılmır.",
           "locationAlwaysAndWhenInUsePermission": false,
           "locationAlwaysPermission": false,
           "locationFullAccuracyPermission": false,
@@ -65,7 +65,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Baito.az profil şəklini və işlərindən nümunə şəkilləri əlavə etmək üçün yalnız seçdiyin şəkilləri oxuyur.",
+          "photosPermission": "Baito profil şəklini və işlərindən nümunə şəkilləri əlavə etmək üçün yalnız seçdiyin şəkilləri oxuyur.",
           "cameraPermission": false,
           "microphonePermission": false
         }

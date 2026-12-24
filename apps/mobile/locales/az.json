@@ -1,6 +1,6 @@
 {
   "ios": {
-    "NSLocationWhenInUseUsageDescription": "Baito.az yaxınlıqdakı işləri və onlara qədər məsafəni göstərmək üçün mövqeyindən istifadə edir. Mövqeyin saxlanılmır.",
-    "NSPhotoLibraryUsageDescription": "Baito.az profil şəklini və işlərindən nümunə şəkilləri əlavə etmək üçün yalnız seçdiyin şəkilləri oxuyur."
+    "NSLocationWhenInUseUsageDescription": "Baito yaxınlıqdakı işləri və onlara qədər məsafəni göstərmək üçün mövqeyindən istifadə edir. Mövqeyin saxlanılmır.",
+    "NSPhotoLibraryUsageDescription": "Baito profil şəklini və işlərindən nümunə şəkilləri əlavə etmək üçün yalnız seçdiyin şəkilləri oxuyur."
   }
 }

@@ -28,7 +28,7 @@ export function buildApplicationEmail(input: { to: string; applicantName: string
       `Müraciətə baxmaq üçün (hesabınıza daxil olmaq lazımdır):`,
       input.link,
       "",
-      "Baito.az",
+      "Baito",
     ].join("\n"),
   };
 }
@@ -92,7 +92,7 @@ export function buildWithdrawalEmail(input: { to: string; applicantName: string;
       text.link,
       input.link,
       "",
-      "Baito.az",
+      "Baito",
     ].join("\n"),
   };
 }
@@ -130,7 +130,7 @@ export function buildAnswerEmail(input: { to: string; jobTitle: string; link: st
   return {
     to: input.to,
     subject: t(text.subject, { job: input.jobTitle }),
-    text: [text.hello, "", t(text.news, { job: input.jobTitle }), "", text.link, input.link, "", "Baito.az"].join("\n"),
+    text: [text.hello, "", t(text.news, { job: input.jobTitle }), "", text.link, input.link, "", "Baito"].join("\n"),
     idempotencyKey: input.idempotencyKey,
   };
 }
@@ -179,7 +179,7 @@ export function buildReviewEmail(input: { to: string; jobTitle: string; approved
   return {
     to: input.to,
     subject: t(subject, { job: input.jobTitle }),
-    text: [text.hello, "", t(news, { job: input.jobTitle }), ...more, "", text.link, input.link, "", "Baito.az"].join("\n"),
+    text: [text.hello, "", t(news, { job: input.jobTitle }), ...more, "", text.link, input.link, "", "Baito"].join("\n"),
     idempotencyKey: input.idempotencyKey,
   };
 }
@@ -204,7 +204,7 @@ export function buildArchiveEmail(input: { to: string; jobTitle: string; jobType
       "Elanı «Elanlarım» səhifəsində yenidən aktivləşdirə bilərsiniz (hesabınıza daxil olmaq lazımdır):",
       input.link,
       "",
-      "Baito.az",
+      "Baito",
     ].join("\n"),
     idempotencyKey: input.idempotencyKey,
   };

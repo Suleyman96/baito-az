@@ -3,7 +3,7 @@
 import type { Mailer } from "./notification-email";
 
 /** Resend's shared test sender: until a domain is verified, it only delivers to the Resend account's own email */
-export const RESEND_TEST_FROM = "Baito.az <onboarding@resend.dev>";
+export const RESEND_TEST_FROM = "Baito <onboarding@resend.dev>";
 
 export function createResendMailer(options: { apiKey?: string; from?: string; fetch?: typeof fetch }): Mailer {
   const apiKey = options.apiKey?.trim();

@@ -43,7 +43,6 @@
   /* Logo (components/Logo.tsx) */
   --logo-bg: var(--token-action-primary);
   --logo-fg: var(--token-on-action-primary);
-  --logo-domain: var(--token-text-link);
 }
 
 /* Tailwind's dark: variant follows the same rule as the colors above */

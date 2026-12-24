@@ -1,4 +1,4 @@
-# Baito.az mobile app
+# Baito mobile app
 
 Expo SDK 58, Expo Router and TypeScript, for iOS and Android. The plan is in `docs/architecture-plan.md`.
 

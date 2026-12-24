@@ -22,7 +22,7 @@ The job form asks "where should the job be on the map?" and offers only what is 
 `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` is part of the page, so everyone can read it. Its restrictions are what protects it:
 
 - Enable **Maps JavaScript API** (all maps) and **Geocoding API** (the address search in `MapPicker`), and restrict the key to these two.
-- Application restriction "Websites": the site's addresses, such as `https://baito.az` and `https://*.baito.az`. Use another key with `http://localhost:3000` for development.
+- Application restriction "Websites": the site's addresses, such as `https://baito.work` and `https://*.baito.work`. Use another key with `http://localhost:3000` for development.
 - Create a Map ID (type JavaScript, vector or raster) for `NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID`; without one, Google's `DEMO_MAP_ID` is used, which is meant for development.
 - Set a daily limit for both services and a budget alert.
 

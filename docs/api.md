@@ -1,4 +1,4 @@
-# Baito.az API
+# Baito API
 
 The API for the mobile app, under `/api/v1`. The exact fields are in `packages/contracts`; this page explains the rules around them. Background: `architecture-plan.md`, sections 3 to 6.
 

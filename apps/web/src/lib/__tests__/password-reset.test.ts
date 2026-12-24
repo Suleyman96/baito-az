@@ -51,11 +51,11 @@ describe("resetLinkUsable", () => {
 
 describe("buildPasswordResetEmail", () => {
   it("fills in the name, the link and the time limit", () => {
-    const email = buildPasswordResetEmail({ to: "a@example.az", name: "Əli", link: "https://baito.az/az/reset-password?token=x", t: az.passwordReset.email });
+    const email = buildPasswordResetEmail({ to: "a@example.az", name: "Əli", link: "https://baito.work/az/reset-password?token=x", t: az.passwordReset.email });
     expect(email.to).toBe("a@example.az");
-    expect(email.subject).toBe("Baito.az: şifrənin bərpası");
+    expect(email.subject).toBe("Baito: şifrənin bərpası");
     expect(email.text).toContain("Salam, Əli!");
-    expect(email.text).toContain("https://baito.az/az/reset-password?token=x");
+    expect(email.text).toContain("https://baito.work/az/reset-password?token=x");
     expect(email.text).toContain(`${RESET_LINK_MINUTES} dəqiqə`);
     expect(email.text).not.toMatch(/\{\w+\}/);
   });

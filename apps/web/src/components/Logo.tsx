@@ -1,7 +1,7 @@
 import { site } from "@/config/site";
 
 /**
- * The Baito.az mark: a map pin, for work close to home. The same drawing is in app/[lang]/icon.svg,
+ * The Baito mark: a map pin, for work close to home. The same drawing is in app/[lang]/icon.svg,
  * apple-icon.png and favicon.ico. Colors come from the --logo-* variables in globals.css.
  */
 export function LogoMark({ className }: { className?: string }) {
@@ -14,20 +14,12 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-/**
- * Mark + wordmark ("baito" and an accent ".az"), for the header and footer.
- * The name comes from site config, shown in lower case, so a rename stays in one place.
- */
+/** Mark + wordmark, for the header and footer. The name comes from site config, shown in lower case. */
 export function Logo({ size = "md" }: { size?: "md" | "lg" }) {
-  const dot = site.name.lastIndexOf(".");
-  const [word, domain] = dot > 0 ? [site.name.slice(0, dot), site.name.slice(dot)] : [site.name, ""];
   return (
     <span className="flex items-center gap-2">
       <LogoMark className={size === "lg" ? "size-9" : "size-7"} />
-      <span className="text-2xl font-extrabold lowercase leading-none tracking-[-0.04em]">
-        {word}
-        {domain && <span style={{ color: "var(--logo-domain)" }}>{domain}</span>}
-      </span>
+      <span className="text-2xl font-extrabold lowercase leading-none tracking-[-0.04em]">{site.name}</span>
     </span>
   );
 }

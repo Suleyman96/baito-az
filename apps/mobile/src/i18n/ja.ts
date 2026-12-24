@@ -371,7 +371,7 @@ export const ja: Strings = {
     submit: "完全に削除する",
     keep: "アカウントを残す",
     doneTitle: "アカウントを削除しました",
-    doneText: "Baito.azをご利用いただきありがとうございました。求人はログインなしでも見られます。",
+    doneText: "Baitoをご利用いただきありがとうございました。求人はログインなしでも見られます。",
   },
   auth: {
     loginTitle: "ログイン",
@@ -407,12 +407,12 @@ export const ja: Strings = {
     needLogin: "ログインが必要です",
     websiteOnlyTitle: "ウェブサイトをご利用ください",
     websiteOnlyText:
-      "このアプリは今のところ仕事を探す方向けです。求人の掲載や応募の確認は baito.az にログインしてご利用ください。スマートフォンでも快適に使えます。",
+      "このアプリは今のところ仕事を探す方向けです。求人の掲載や応募の確認は baito.work にログインしてご利用ください。スマートフォンでも快適に使えます。",
     websiteOnlyAdminText:
-      "管理者アカウントはウェブサイトでのみご利用いただけます。baito.az にログインしてください。スマートフォンでも快適に使えます。",
+      "管理者アカウントはウェブサイトでのみご利用いただけます。baito.work にログインしてください。スマートフォンでも快適に使えます。",
     openWebsite: "ウェブサイトを開く",
     keepBrowsing: "求人を見続ける",
-    employerHint: "人を募集していますか？ 求人は baito.az で掲載できます。",
+    employerHint: "人を募集していますか？ 求人は baito.work で掲載できます。",
   },
   devices: {
     title: "ログイン中の端末",

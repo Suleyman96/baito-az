@@ -19,7 +19,7 @@ function Column({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** Site footer: what Baito.az is, links to the pages that exist, district shortcuts and the copyright line. */
+/** Site footer: what Baito is, links to the pages that exist, district shortcuts and the copyright line. */
 export function SiteFooter({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const f = dict.footer;
   // Shortcuts to a few districts' jobs; every other city and district is one click away on the jobs page.

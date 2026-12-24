@@ -1,7 +1,7 @@
 import Constants from "expo-constants";
 import { Platform } from "react-native";
 
-export const websiteUrl = "https://baito.az";
+export const websiteUrl = "https://baito.work";
 
 /** In development requests go to Metro, which passes them on to the website's server (metro.config.js) */
 function developmentUrl(): string {
