@@ -6,7 +6,7 @@ import { formatMoney, formatSalary, formatWorkStart, t } from "@/lib/format";
 type PayFields = { salaryMin: number | null; salaryMax: number | null; payPeriod: "MONTH" | "DAY" | "HOUR" | "JOB" };
 
 /** "400–600 ₼ / ay", "40 ₼ / iş", "3,50 ₼ / saat" or "Razılaşma yolu ilə". */
-export function JobPay({ job, lang, dict, unitClassName = "text-muted" }: { job: PayFields; lang: Locale; dict: Dictionary; unitClassName?: string }) {
+export function JobPay({ job, lang, dict, unitClassName = "text-muted" }: { job: PayFields; lang: Locale; dict: Pick<Dictionary, "job">; unitClassName?: string }) {
   // A single non-monthly amount (one-day pay, or an hourly rate without a range) is exact, not a "from" lower bound
   const single = job.payPeriod !== "MONTH" && job.salaryMin && !job.salaryMax;
   const amount = single ? formatMoney(job.salaryMin!, lang) : formatSalary(job.salaryMin, job.salaryMax, dict.job, lang);

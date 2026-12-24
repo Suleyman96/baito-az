@@ -8,14 +8,14 @@ const STORAGE_KEY = "theme";
 // and the CSS follows the system setting.
 export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("${STORAGE_KEY}");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`;
 
-function currentTheme(): "light" | "dark" {
+export function currentTheme(): "light" | "dark" {
   const set = document.documentElement.getAttribute("data-theme");
   if (set === "light" || set === "dark") return set;
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
 // Re-render when the theme changes: a data-theme change on <html>, or the system setting
-function subscribe(onChange: () => void) {
+export function subscribeToTheme(onChange: () => void) {
   const observer = new MutationObserver(onChange);
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   const media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -28,7 +28,7 @@ function subscribe(onChange: () => void) {
 
 export function ThemeToggle({ label }: { label: string }) {
   // Known only in the browser; the server renders "off" and CSS shows the real knob position
-  const dark = useSyncExternalStore(subscribe, () => currentTheme() === "dark", () => false);
+  const dark = useSyncExternalStore(subscribeToTheme, () => currentTheme() === "dark", () => false);
 
   // React's dev-mode remount clears attributes on <html>; re-apply the saved theme (no-op in production)
   useLayoutEffect(() => {
