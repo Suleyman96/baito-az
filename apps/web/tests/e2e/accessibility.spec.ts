@@ -7,13 +7,16 @@ const announced = (page: Page) => page.locator("[data-announcer]");
 
 test("the first Tab leads past the header", async ({ page }) => {
   await page.goto("/en/jobs");
+  // The rest of the page streams in after its start. Nobody presses three keys before that
+  const search = page.getByRole("searchbox", { name: en.home.searchPlaceholder });
+  await expect(search).toBeVisible();
   await page.keyboard.press("Tab");
   const skip = page.getByRole("link", { name: en.nav.skip });
   await expect(skip).toBeFocused();
   await expect(skip).toBeInViewport();
   await page.keyboard.press("Enter");
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("searchbox", { name: en.home.searchPlaceholder })).toBeFocused();
+  await expect(search).toBeFocused();
 });
 
 test("a refused login brings the keyboard back to the form and is said every time", async ({ page }) => {
