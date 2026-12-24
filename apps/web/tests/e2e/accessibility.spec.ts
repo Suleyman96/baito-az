@@ -74,6 +74,30 @@ test("after applying and after withdrawing, the keyboard is at the answer", asyn
   await expect(page.getByRole("status").filter({ hasText: en.apply.withdrawn.split("{date}")[0] })).toBeFocused();
 });
 
+test("applying the moment the job opens also leads to the answer", async ({ page }) => {
+  await register(page, newPerson());
+  await page.goto("/en/jobs?type=ONE_DAY");
+  // A slow phone and a slow answer: the page is still about to take the keyboard to its start when the button is pressed
+  await page.route(/\/en\/jobs\/.+/, async (route) => {
+    if (route.request().method() === "POST") await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
+  await page.evaluate((label) => {
+    const setIntervalNow = window.setInterval.bind(window);
+    window.setInterval = ((run: () => void, ms: number) => setIntervalNow(run, ms === 50 ? 300 : ms)) as typeof window.setInterval;
+    const observer = new MutationObserver(() => {
+      const button = [...document.querySelectorAll("button")].find((el) => el.textContent === label && el.getClientRects().length > 0);
+      if (!button) return;
+      observer.disconnect();
+      button.focus();
+      button.click();
+    });
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true });
+  }, en.apply.submit);
+  await jobLink(page, "Bağda ağac budama").click();
+  await expect(page.locator("[data-result]").filter({ hasText: en.apply.already })).toBeFocused();
+});
+
 test("Tab goes from the district to its villages, although they are still loading", async ({ page }) => {
   await page.goto("/en/jobs");
   await page.route(/\/api\/districts\//, async (route) => {
