@@ -153,6 +153,8 @@
     "logoutQuestion": "Hesabdan çıxmaq istəyirsiniz?",
     "cancel": "Ləğv et",
     "loginToApply": "Müraciət etmək üçün daxil olun",
+    "loginForSaved": "Seçilmiş elanları görmək üçün daxil olun.",
+    "loginForApplications": "Müraciətlərinizi görmək üçün daxil olun.",
     "acceptTerms": "{terms} və {privacy} ilə tanış oldum və qəbul edirəm.",
     "termsLink": "İstifadə qaydaları",
     "privacyLink": "Məxfilik siyasəti",

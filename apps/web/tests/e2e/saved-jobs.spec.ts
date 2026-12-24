@@ -58,6 +58,15 @@ test("a visitor who saves a job logs in and comes back to the same search", asyn
 test("the saved jobs page asks a visitor to log in first", async ({ page }) => {
   await page.goto("/en/my/saved");
   await expect(page).toHaveURL(`/en/login?next=${encodeURIComponent("/en/my/saved")}`);
+  await expect(main(page).getByText(en.auth.loginForSaved)).toBeVisible();
+  await expect(main(page).getByRole("link", { name: en.auth.submitRegister })).toHaveAttribute("href", `/en/register?next=${encodeURIComponent("/en/my/saved")}`);
+  await page.goto("/en/my/applications");
+  await expect(main(page).getByText(en.auth.loginForApplications)).toBeVisible();
+  // Any other address gets no text, and is not repeated on the page
+  await page.goto("/en/login?next=/en/my/offers-of-someone");
+  await expect(main(page).getByRole("button", { name: en.auth.submitLogin })).toBeVisible();
+  await expect(main(page).getByText(en.auth.loginForSaved)).toHaveCount(0);
+  await expect(main(page)).not.toContainText("offers-of-someone");
 });
 
 test("a heart changes at once, and changes back with a message when saving fails", async ({ page }) => {

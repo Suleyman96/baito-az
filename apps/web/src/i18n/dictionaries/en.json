@@ -153,6 +153,8 @@
     "logoutQuestion": "Do you want to log out?",
     "cancel": "Cancel",
     "loginToApply": "Log in to apply",
+    "loginForSaved": "Log in to see your saved jobs.",
+    "loginForApplications": "Log in to see your applications.",
     "acceptTerms": "I have read and accept the {terms} and the {privacy}.",
     "termsLink": "Terms of Use",
     "privacyLink": "Privacy Policy",

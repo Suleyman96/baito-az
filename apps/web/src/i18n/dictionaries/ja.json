@@ -153,6 +153,8 @@
     "logoutQuestion": "ログアウトしますか？",
     "cancel": "キャンセル",
     "loginToApply": "ログインして応募する",
+    "loginForSaved": "保存した求人を見るにはログインしてください。",
+    "loginForApplications": "応募を見るにはログインしてください。",
     "acceptTerms": "{terms}と{privacy}を読み、同意します。",
     "termsLink": "利用規約",
     "privacyLink": "プライバシーポリシー",
