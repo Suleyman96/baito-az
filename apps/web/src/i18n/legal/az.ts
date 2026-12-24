@@ -258,7 +258,7 @@ export const termsOfUse: LegalDocument = {
             "İş təkliflərini yalnız real elanlar üçün göndərin. Sayt bir işəgötürənin bir gündə göndərə biləcəyi təkliflərin sayını məhdudlaşdırır.",
           ],
         },
-        "Yeni və redaktə edilmiş elanlar administrator yoxlanışından sonra dərc olunur. Tam ştat və yarım ştat elanlar dərc edildiyi tarixdən 1 ay, bir günlük işlər isə işəgötürənin seçdiyi bitmə tarixinədək (seçilməyibsə, iş tarixindən 3 gün sonrayadək) saytda qalır; müddət bitdikdə elan avtomatik arxivə keçirilir və yeni müraciət qəbul etmir. Arxivdəki elanı işəgötürən yenidən aktivləşdirə bilər; əvvəlki müraciətlər silinmir. Elan dərc edildikdən sonra onun məzmununa görə məsuliyyəti elanı yerləşdirən işəgötürən daşıyır.",
+        "Yeni və redaktə edilmiş elanlar administrator yoxlanışından sonra dərc olunur. Tam ştat və yarım ştat elanlar dərc edildiyi tarixdən 1 ay, bir günlük işlər isə işin başlama vaxtınadək saytda qalır; müddət bitdikdə elan avtomatik arxivə keçirilir və yeni müraciət qəbul etmir. Arxivdəki elanı işəgötürən yenidən aktivləşdirə bilər; əvvəlki müraciətlər silinmir. Elan dərc edildikdən sonra onun məzmununa görə məsuliyyəti elanı yerləşdirən işəgötürən daşıyır.",
       ],
     },
     {
