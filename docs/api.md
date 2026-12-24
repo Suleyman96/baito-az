@@ -77,7 +77,7 @@ Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `s
 | `requestPasswordReset` | `POST /auth/password-reset` | none | Same answer whether or not the account exists. The link opens the website. 429 `tooManyRequests` |
 | `getJobs` | `GET /jobs` | optional | Filters in `jobsQuerySchema`. `sort=distance` and `radiusKm` need `X-Position` (422 `position: positionRequired`; 422 `position: locationInvalid` when the header cannot be read). Jobs without a position come last by distance and are in no radius. `sort=workStart` lists only one-day jobs that have not started. `q` also finds districts by the start of their name, in any language of the site. |
 | `getJobsMap` | `GET /jobs/map` | none | `north`, `south`, `east`, `west` and the same filters. Jobs without a position are left out. At most 300 pins, the newest; `truncated` says that there are more. A pin has the job's title, type, category, employer, place and pay, never a street address; with `position.approximate` it must look different from an exact one. |
-| `getJob` | `GET /jobs/{id}` | optional | 404 when the job is no longer listed. `address` is null for a private person, except for the job seeker they accepted. `contact` is what the employer chose, see below. |
+| `getJob` | `GET /jobs/{id}` | optional | 404 when the job is no longer listed; with `form: jobStarted` for a one-day job that has just started, which is listed only until its `workStart`. `address` is null for a private person, except for the job seeker they accepted. `contact` is what the employer chose, see below. |
 | `getCompanies` | `GET /companies` | none | Companies that hire now, most jobs first |
 | `getCompany` | `GET /companies/{id}` | none | Its jobs: `GET /jobs?companyId=`. `address` is null for a private person. |
 | `getWorkers` | `GET /workers` | none | Job seekers who show their profile. Same filters and order as on the website |
@@ -85,7 +85,7 @@ Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `s
 | `getSavedJobs` | `GET /me/saved-jobs` | user | Closed jobs stay, with `open: false`. Jobs waiting for approval after a change and jobs of blocked employers are left out until they are back. No distance |
 | `saveJob` | `PUT /me/saved-jobs/{jobId}` | user | Repeating it changes nothing. 404 `jobUnavailable` for a job that is not listed |
 | `unsaveJob` | `DELETE /me/saved-jobs/{jobId}` | user | Repeating it changes nothing |
-| `apply` | `POST /jobs/{id}/applications` | seeker | Sends the current CV. Applying again returns the first application with 200. After withdrawing it makes that application new again (201, same id), at most 5 times a day (429 `tooManyRequests`). 404 `jobUnavailable`, 422 `resumeRequired` (in `form`). |
+| `apply` | `POST /jobs/{id}/applications` | seeker | Sends the current CV. Applying again returns the first application with 200. After withdrawing it makes that application new again (201, same id), at most 5 times a day (429 `tooManyRequests`). 404 `jobUnavailable`, or `jobStarted` for a one-day job that has just started, 422 `resumeRequired` (in `form`). |
 | `withdrawApplication` | `POST /me/applications/{id}/withdraw` | seeker | Until the job is completed, also after being accepted. The employer is told and loses the CV, message and contacts; the job seeker loses a private person's address. Repeating it changes nothing. 409 `notWithdrawable` once rejected or completed |
 | `getMyApplications` | `GET /me/applications` | seeker | `address` is set only when a private person accepted the application. `work` (date, hours, village or town, and `contact`, see below) is set for every accepted one, also when the job is closed or archived, until it is completed; not when the employer is blocked or deleted their account |
 | `getMe` | `GET /me` | user | Account, CV, work profile, unread counts |
@@ -127,9 +127,11 @@ Employer endpoints come in a later version. Admins use the website only: they ca
 | `NEW_OFFER` | job seeker | an employer sent an offer |
 | `OFFER_REPLY` | employer | the job seeker accepted or declined |
 | `JOB_ARCHIVED` | employer | the listing period of their job ended |
+| `JOB_APPROVED`, `JOB_REJECTED` | employer | an admin reviewed their job. Only the newest review is kept. `rejectReason` is the admin's reason, if they gave one and the job is still rejected; it is never pushed |
 
 - A push message has a title and a text in the token's `locale`, and `data` with `notificationId`, `type` and, when there is one, `jobId`, `applicationId` or `offerId`. It names the job, never a person. Read the rest from the API.
 - Notifications also become read when the user sees the matter elsewhere: `getOffers` for the offers it returns, and the website's pages for applications, offers and own jobs.
+- Accepted and rejected applications and reviewed jobs are also emailed, when the account has an email.
 - Push is best effort: a message can be missing or come late. The list is what counts, so load it when the app opens.
 
 ### The contact of a job

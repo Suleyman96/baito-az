@@ -51,6 +51,19 @@ describe("parseJobForm", () => {
     expect(errors({ workDate: "2026-10-15", startTime: "10:00", durationHours: "30" })).toEqual({ durationHours: "durationInvalid" });
   });
 
+  it("lists a one-day job until its start, which may be minutes away or at midnight in Baku", () => {
+    const start = (workDate: string, startTime: string, extra = {}) => {
+      const r = parseJobForm({ ...base, employmentType: "ONE_DAY", durationHours: "5", workDate, startTime, ...extra }, now);
+      return r.success ? [r.data.workStart, r.data.expiresAt] : r.errors;
+    };
+    const both = (moment: string) => [new Date(moment), new Date(moment)];
+    expect(start("2026-10-11", "12:00")).toEqual({ workDate: "dateInPast" });
+    expect(start("2026-10-11", "12:01")).toEqual(both("2026-10-11T08:01:00Z"));
+    expect(start("2026-10-12", "00:00")).toEqual(both("2026-10-11T20:00:00Z"));
+    // An older page may still send an end date
+    expect(start("2026-10-15", "10:00", { endDate: "2026-10-20" })).toEqual(both("2026-10-15T06:00:00Z"));
+  });
+
   it("accepts a monthly job and ignores one-day fields", () => {
     const result = parseJobForm({ ...base, employmentType: "FULL_TIME", salaryMin: "400", salaryMax: "", workDate: "nonsense", durationHours: "99" }, now);
     expect(result).toEqual({

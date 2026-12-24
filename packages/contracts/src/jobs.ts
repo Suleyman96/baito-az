@@ -85,7 +85,7 @@ export const jobCardSchema = z.object({
   /** The first photo */
   image: imageSchema.nullable(),
   createdAt: dateTimeSchema,
-  /** The last day the job is listed */
+  /** The last day the job is listed. A one-day job leaves the list at `workStart` */
   lastDay: dateSchema,
   /** Always false without a login */
   saved: z.boolean(),

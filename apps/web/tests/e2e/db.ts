@@ -9,13 +9,13 @@ import { newPerson, randomLetters } from "./helpers";
 
 const pool = new Pool({ connectionString: assertTestDatabase(process.env.DATABASE_URL), max: 2, allowExitOnIdle: true });
 
-/** Adds a row and returns its id. The table and column names come from the tests themselves. */
+/** Adds a row and returns its id. The table and column names come from the tests themselves. Times are saved as UTC, like Prisma does. */
 export async function insert(table: string, row: Record<string, unknown>) {
   const id = randomUUID();
-  const entries = Object.entries({ id, ...row });
+  const entries = Object.entries<unknown>({ id, ...row });
   const names = entries.map(([name]) => `"${name}"`).join(", ");
   const places = entries.map((_, i) => `$${i + 1}`).join(", ");
-  await pool.query(`INSERT INTO "${table}" (${names}) VALUES (${places})`, entries.map(([, value]) => value));
+  await pool.query(`INSERT INTO "${table}" (${names}) VALUES (${places})`, entries.map(([, value]) => (value instanceof Date ? value.toISOString() : value)));
   return id;
 }
 

@@ -615,6 +615,20 @@ describe("applying", () => {
     expect(await screen.findByText("Bu elan artıq bağlanıb.", {}, options)).toBeOnTheScreen();
   });
 
+  it("explains a one-day job whose work has started, on its page and when applying", async () => {
+    const text = "İş artıq başlayıb, müraciət qəbul olunmur.";
+    server[`POST /jobs/${salesJob}/applications`] = () => failure(404, "NOT_FOUND", { form: "jobStarted" });
+    await openApp(`/job/${salesJob}/apply`);
+    await findButton("Başqa CV seç");
+    await press("Müraciəti göndər");
+    expect(await screen.findByText(text, {}, options)).toBeOnTheScreen();
+    await cleanup();
+    server[`GET /jobs/${salesJob}`] = () => failure(404, "NOT_FOUND", { form: "jobStarted" });
+    await openApp(`/job/${salesJob}`);
+    expect(await screen.findByText(text, {}, options)).toBeOnTheScreen();
+    expect(screen.queryByText("Bu elan tapılmadı")).toBeNull();
+  });
+
   it("is open again after the application was withdrawn", async () => {
     const job = { ...getSampleJob(salesJob), myApplication: { id: "a", status: "WITHDRAWN", createdAt: "2026-12-24T10:00:00.000Z" } };
     server[`GET /jobs/${salesJob}`] = () => ok(job);
@@ -1131,6 +1145,23 @@ describe("notifications", () => {
     // Nothing to open for these
     await press(/^Elanının müddəti bitdi/);
     expect(screen).toHavePathname("/notifications");
+  });
+
+  it("says what an admin decided about a job, with the reason when there is one", async () => {
+    const base = { ...offered!, actorName: null, offer: null, job: { id: "j", title: "Kassir" } };
+    server["GET /me/notifications"] = () =>
+      page(
+        [
+          { ...base, id: "1", type: "JOB_APPROVED" },
+          { ...base, id: "2", type: "JOB_REJECTED" },
+          { ...base, id: "3", type: "JOB_REJECTED", rejectReason: "Maaş yazılmayıb" },
+        ],
+        3,
+      );
+    await openApp("/notifications");
+    expect(await screen.findByText("Elanın təsdiqləndi və saytda görünür", {}, options)).toBeOnTheScreen();
+    expect(screen.getByText("Elanın təsdiqlənmədi")).toBeOnTheScreen();
+    expect(screen.getByText("Elanın təsdiqlənmədi. Səbəb: Maaş yazılmayıb")).toBeOnTheScreen();
   });
 
   it("leaves no gap where a name is missing", async () => {

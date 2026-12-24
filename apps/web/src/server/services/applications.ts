@@ -7,6 +7,7 @@ import { visible } from "@/lib/jobs";
 import { notificationKey } from "@/lib/notification-key";
 import { acceptedWorkSelect, workForApplicant } from "./accepted-work";
 import { addressForApplicant } from "./company-address";
+import { unavailableReason } from "./job-search";
 import { getListedIds, jobSummarySelect, toJobSummary } from "./job-view";
 import { readCursor, toPage, type PageQuery } from "./pages";
 import { checkLimits } from "./rate-limit";
@@ -25,8 +26,9 @@ export async function applyToJob(viewer: Person, jobId: string, message: string 
   if (viewer.role !== "SEEKER") return failForm("FORBIDDEN", "seekersOnly");
 
   // Only jobs that are publicly listed right now accept applications
-  const job = await db.job.findFirst({ where: { id: jobId, ...visible(new Date()) }, select: { employmentType: true } });
-  if (!job) return failForm("NOT_FOUND", "jobUnavailable");
+  const now = new Date();
+  const job = await db.job.findFirst({ where: { id: jobId, ...visible(now) }, select: { employmentType: true } });
+  if (!job) return failForm("NOT_FOUND", await unavailableReason(jobId, now));
   const { resumeId } = await db.user.findUniqueOrThrow({ where: { id: viewer.id }, select: { resumeId: true } });
   const problem = applyProblem(job, !!resumeId);
   if (problem) return failForm("VALIDATION", problem);
@@ -141,7 +143,7 @@ export async function withdrawApplication(viewer: Person, applicationId: string)
     if (row.status === "WITHDRAWN") return "unchanged";
     if (!canWithdraw(row.status, row.jobStatus)) return "refused";
 
-    await tx.application.update({ where: { id: applicationId }, data: { status: "WITHDRAWN", resumeId: null } });
+    await tx.application.update({ where: { id: applicationId }, data: { status: "WITHDRAWN", resumeId: null, answerEmailedAt: null } });
     // Replaced since it was sent, and kept only for this employer
     if (row.resumeId) await tx.resume.deleteMany({ where: { id: row.resumeId, currentOf: null, applications: { none: {} } } });
     // The message about the withdrawal takes its place
@@ -159,7 +161,7 @@ export async function withdrawApplication(viewer: Person, applicationId: string)
 /**
  * The employer of the job sets an application's status. Someone else's application looks like one that does not exist.
  * The job seeker gets a notification about a changed answer; after its answer the caller runs
- * sendPush({ sendKey: notificationKey.applicationStatus(applicationId, status) }).
+ * notifyAnswer(applicationId, status).
  */
 export async function setApplicationStatus(viewer: Person, applicationId: string, status: EmployerStatus): Promise<Result<null>> {
   if (viewer.role !== "EMPLOYER") return fail("FORBIDDEN");
@@ -173,9 +175,11 @@ export async function setApplicationStatus(viewer: Person, applicationId: string
     // worker would take away their review of the employer, and hiring someone who never worked there would let the
     // employer review them
     const settled = status === "ACCEPTED" ? { job: { status: "COMPLETED" as const } } : { status: "ACCEPTED" as const, job: { status: "COMPLETED" as const } };
+    const seen = await tx.notification.count({ where: { applicationId, type: "APPLICATION_STATUS", readAt: { not: null } } });
     const { count } = await tx.application.updateMany({
       where: { ...own, status: { notIn: ["WITHDRAWN", status] }, NOT: settled },
-      data: { status },
+      // They saw the answer before this one, so this one may be emailed again
+      data: { status, ...(seen > 0 ? { answerEmailedAt: null } : {}) },
     });
     if (count === 0) {
       const unchanged = await tx.application.findFirst({ where: { ...own, status }, select: { id: true } });

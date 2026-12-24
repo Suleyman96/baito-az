@@ -3,16 +3,20 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
+import type { Prisma } from "@/generated/prisma/client";
 import { defaultLocale, hasLocale } from "@/i18n/config";
 import { getCurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { readImages } from "@/lib/form-files";
 import { MAX_JOB_IMAGES, type ImageErrorKey } from "@/lib/images";
-import { checkEndDate, monthlyExpiry, oneDayExpiry, type EndDateError } from "@/lib/job-expiry";
+import { monthlyExpiry, oneDayExpiry } from "@/lib/job-expiry";
 import { parseJobForm, parseWorkplace, parseWorkStart, type JobFormErrorKey, type WorkplaceErrorKey } from "@/lib/job-form";
+import { notificationKey } from "@/lib/notification-key";
+import { notifyReview } from "@/lib/notify";
 import type { UploadErrorKey } from "@/lib/uploads";
 import { cleanText } from "@/lib/validation-rules";
 import { deleteQueuedFiles } from "@/server/services/files";
+import { workStarted } from "@/server/services/job-search";
 import { isOldPin, positionOfEditedJob, positionOfJob } from "@/server/services/job-positions";
 import { withUploads } from "@/server/services/uploads";
 
@@ -24,7 +28,7 @@ export type JobFormState = {
 
 const FIELDS = [
   "employmentType", "title", "description", "requirements", "categoryId", "district", "locationId", "contactMethod", "contactPhone",
-  "salaryMin", "salaryMax", "salaryPeriod", "workDate", "startTime", "durationHours", "workersNeeded", "payAmount", "payPeriod", "endDate",
+  "salaryMin", "salaryMax", "salaryPeriod", "workDate", "startTime", "durationHours", "workersNeeded", "payAmount", "payPeriod",
   "workplace", "latitude", "longitude",
 ];
 
@@ -156,11 +160,15 @@ export async function closeOwnJob(formData: FormData) {
 /**
  * Employer reopens a closed job. It goes through admin review again: the job may
  * have been taken down by an admin, and closing must not be a way around that.
+ * Not a one-day job whose work has started: nobody could apply. Editing gives it a new date.
  */
 export async function reopenOwnJob(formData: FormData) {
   const lang = langOf(formData);
   const { company } = await requireEmployer(lang, `/${lang}/my/jobs`);
-  await db.job.updateMany({ where: { id: String(formData.get("id") ?? ""), companyId: company.id, status: "CLOSED" }, data: { status: "PENDING" } });
+  await db.job.updateMany({
+    where: { id: String(formData.get("id") ?? ""), companyId: company.id, status: "CLOSED", NOT: workStarted(new Date()) },
+    data: { status: "PENDING" },
+  });
   refresh();
 }
 
@@ -178,7 +186,7 @@ export async function completeOwnJob(formData: FormData) {
   refresh();
 }
 
-export type ReactivateState = { errors: Partial<Record<"workDate" | "endDate", JobFormErrorKey | EndDateError>>; values: Record<string, string> } | undefined;
+export type ReactivateState = { errors: Partial<Record<"workDate", JobFormErrorKey>>; values: Record<string, string> } | undefined;
 
 // Archived, or past its end and waiting for the archive run
 const expired = (now: Date) => ({ OR: [{ status: "ARCHIVED" as const }, { status: "ACTIVE" as const, expiresAt: { lte: now } }] });
@@ -186,7 +194,7 @@ const expired = (now: Date) => ({ OR: [{ status: "ARCHIVED" as const }, { status
 /**
  * Employer puts an archived job back on the site, with a new listing period. Its content was approved
  * before and is unchanged, so it goes live without a new review. Full-time / part-time: one month from now.
- * One-day: a work date in the future (the old one has usually passed) and an optional new end date.
+ * One-day: until the new start of the work, which must be in the future.
  */
 export async function reactivateJob(_prev: ReactivateState, formData: FormData): Promise<ReactivateState> {
   const lang = langOf(formData);
@@ -199,18 +207,12 @@ export async function reactivateJob(_prev: ReactivateState, formData: FormData):
     return undefined;
   }
 
-  let listing: { expiresAt: Date; workStart?: Date; endDate?: Date | null };
+  let listing: { expiresAt: Date; workStart?: Date };
   if (job.employmentType === "ONE_DAY") {
-    const values = { workDate: String(formData.get("workDate") ?? ""), startTime: String(formData.get("startTime") ?? ""), endDate: String(formData.get("endDate") ?? "") };
+    const values = { workDate: String(formData.get("workDate") ?? ""), startTime: String(formData.get("startTime") ?? "") };
     const start = parseWorkStart(values.workDate, values.startTime, now);
     if ("error" in start) return { errors: { workDate: start.error }, values };
-    const end = checkEndDate(values.endDate, start.workStart, now);
-    if ("error" in end) return { errors: { endDate: end.error }, values };
-    listing = {
-      workStart: start.workStart,
-      endDate: end.endDate ? new Date(`${end.endDate}T00:00:00Z`) : null,
-      expiresAt: oneDayExpiry(start.workStart, end.endDate),
-    };
+    listing = { workStart: start.workStart, expiresAt: oneDayExpiry(start.workStart) };
   } else {
     listing = { expiresAt: monthlyExpiry(now) };
   }
@@ -231,6 +233,25 @@ async function requireAdmin(formData: FormData) {
 }
 
 /**
+ * Writes the admin's decision, with the employer's notification in place of the one about an earlier review. Nothing
+ * happens when the job is no longer as `where` says.
+ */
+async function decide(id: string, where: Prisma.JobWhereInput, data: Prisma.JobUpdateManyMutationInput & { status: "ACTIVE" | "REJECTED" }) {
+  const decided = await db.$transaction(async (tx) => {
+    const { count } = await tx.job.updateMany({ where, data });
+    if (count === 0) return false;
+    const { expiresAt, company } = await tx.job.findUniqueOrThrow({ where: { id }, select: { expiresAt: true, company: { select: { ownerId: true } } } });
+    const sendKey = notificationKey.jobReviewed(id);
+    await tx.notification.deleteMany({ where: { sendKey } });
+    // Approved after the work started: it is not on the site, which the notice would say. The next archive run tells the employer
+    if (data.status === "ACTIVE" && expiresAt && expiresAt <= new Date()) return false;
+    await tx.notification.create({ data: { type: data.status === "ACTIVE" ? "JOB_APPROVED" : "JOB_REJECTED", sendKey, jobId: id, userId: company.ownerId } });
+    return true;
+  });
+  if (decided) after(() => notifyReview(id));
+}
+
+/**
  * Admin approves or rejects a pending job. A rejection can carry a reason for the employer. `version` is the job as
  * the admin's page showed it: if the employer has saved it since, nothing is decided and the page shows the new text.
  */
@@ -243,7 +264,7 @@ export async function reviewJob(formData: FormData) {
   // Only pending jobs can be reviewed, so a double click cannot flip a decision
   const reviewed = { id, status: "PENDING", ...(Number.isNaN(version.getTime()) ? {} : { updatedAt: version }) } as const;
   if (!approve) {
-    await db.job.updateMany({ where: reviewed, data: { status: "REJECTED", rejectReason: reason } });
+    await decide(id, reviewed, { status: "REJECTED", rejectReason: reason });
     refresh();
     return;
   }
@@ -253,10 +274,7 @@ export async function reviewJob(formData: FormData) {
   // A monthly job starts its month now, unless an edit of a published job is being approved while its
   // month is still running. A one-day job's end was set from its dates when it was saved
   const renew = job.employmentType !== "ONE_DAY" && (!job.expiresAt || job.expiresAt <= now);
-  await db.job.updateMany({
-    where: reviewed,
-    data: { status: "ACTIVE", rejectReason: null, archivedAt: null, ...(renew ? { publishedAt: now, expiresAt: monthlyExpiry(now) } : {}) },
-  });
+  await decide(id, reviewed, { status: "ACTIVE", rejectReason: null, archivedAt: null, ...(renew ? { publishedAt: now, expiresAt: monthlyExpiry(now) } : {}) });
   refresh();
 }
 

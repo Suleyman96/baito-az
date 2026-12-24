@@ -1,6 +1,7 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import type { EmploymentType, PayPeriod } from "@/generated/prisma/enums";
+import { db } from "@/lib/db";
 import { districtsNamed } from "@/lib/district-search";
 
 // Which jobs a search finds: the one place for the website's list, the API's list and the map, so they never differ
@@ -28,11 +29,22 @@ export const NEWEST_FIRST = [{ createdAt: "desc" }, { id: "desc" }] as const sat
  * it ends, whenever the archive run (src/lib/job-archive.ts) gets to it.
  */
 export function visible(now: Date) {
-  return {
-    status: "ACTIVE",
-    expiresAt: { gt: now },
-    company: { owner: { blockedAt: null, deletedAt: null } },
-  } satisfies Prisma.JobWhereInput;
+  return { ...published, expiresAt: { gt: now } } satisfies Prisma.JobWhereInput;
+}
+
+const published = {
+  status: "ACTIVE",
+  company: { owner: { blockedAt: null, deletedAt: null } },
+} satisfies Prisma.JobWhereInput;
+
+export const workStarted = (now: Date) => ({ employmentType: "ONE_DAY", workStart: { lte: now } }) satisfies Prisma.JobWhereInput;
+
+/** A one-day job from its start until the archive run: not listed any more, but whoever opens it is told why */
+export const justStarted = (now: Date) => ({ ...published, ...workStarted(now) }) satisfies Prisma.JobWhereInput;
+
+/** Why a job that is not visible() takes no applications */
+export async function unavailableReason(id: string, now: Date) {
+  return (await db.job.count({ where: { id, ...justStarted(now) } })) > 0 ? "jobStarted" : "jobUnavailable";
 }
 
 /**

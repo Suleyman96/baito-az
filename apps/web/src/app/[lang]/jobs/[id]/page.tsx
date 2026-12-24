@@ -128,14 +128,18 @@ async function JobDetail({ lang, dict, params }: { lang: Locale; dict: Dictionar
     );
   }
   const category = dict.categories[job.category.slug as keyof Dictionary["categories"]];
+  const contact = job.contact?.method === "SITE_ONLY" ? null : job.contact;
   const rating = await getRatingSummary(job.company.ownerId);
+  // Once the work has started, only someone who applied has anything left to do here
+  const application = job.started && user?.role === "SEEKER" ? await getMyApplication(job.id, user.id) : null;
+  const canAct = !job.started || (application !== null && application.status !== "WITHDRAWN");
   const requirements = job.requirements?.split("\n").filter((line) => line.trim()) ?? [];
 
   return (
     <article className="pb-20 lg:pb-0">
       <div className={bandClass} style={categoryTint(job.category.slug)}>
         <CategoryIcon slug={job.category.slug} className="absolute -bottom-9 left-1/2 size-44 -translate-x-1/2 opacity-90 [stroke-width:1.1] lg:-bottom-12 lg:left-auto lg:right-16 lg:size-56 lg:translate-x-0" />
-        <SaveJob job={job} saved={getSaved([job.id])} lang={lang} dict={dict} look="page" className="absolute right-5 top-3 sm:right-8 lg:right-4 lg:top-4" />
+        {!job.started && <SaveJob job={job} saved={getSaved([job.id])} lang={lang} dict={dict} look="page" className="absolute right-5 top-3 sm:right-8 lg:right-4 lg:top-4" />}
       </div>
 
       <div className="grid gap-8 pt-5 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-12 lg:pt-8">
@@ -151,6 +155,7 @@ async function JobDetail({ lang, dict, params }: { lang: Locale; dict: Dictionar
             <p className="mt-1.5 text-small text-muted">
               <time dateTime={job.createdAt.toISOString()}>{formatRelativeDate(job.createdAt, lang)}</time>
             </p>
+            {job.started && <p role="status" className={`${noticeClass.warning} mt-4`}>{dict.apply.errors.jobStarted}</p>}
           </header>
 
           <div className="space-y-4">
@@ -196,17 +201,19 @@ async function JobDetail({ lang, dict, params }: { lang: Locale; dict: Dictionar
           <Report viewerId={user?.id} ownerId={job.company.ownerId} targetType="JOB" targetId={job.id} subject={job.title} back={`/${lang}/jobs/${job.id}`} lang={lang} dict={dict} />
         </div>
 
-        <aside className={`${cardClass} ${cardPadding} h-fit space-y-4 lg:sticky lg:top-24 ${user || job.contact.method !== "SITE_ONLY" ? "" : "max-lg:border-0 max-lg:p-0"}`}>
-          {/* Applying needs an account; after logging in the user comes back to this job */}
-          <Suspense>
-            <ApplySection lang={lang} dict={dict} job={job} user={user} />
-          </Suspense>
-          {job.contact.method !== "SITE_ONLY" && (
-            <div className={`border-line ${user ? "border-t pt-3" : "lg:border-t lg:pt-3"}`}>
-              <JobContact contact={job.contact} dict={dict} />
-            </div>
-          )}
-        </aside>
+        {canAct && (
+          <aside className={`${cardClass} ${cardPadding} h-fit space-y-4 lg:sticky lg:top-24 ${user || contact ? "" : "max-lg:border-0 max-lg:p-0"}`}>
+            {/* Applying needs an account; after logging in the user comes back to this job */}
+            <Suspense>
+              <ApplySection lang={lang} dict={dict} job={job} user={user} />
+            </Suspense>
+            {contact && (
+              <div className={`border-line ${user ? "border-t pt-3" : "lg:border-t lg:pt-3"}`}>
+                <JobContact contact={contact} dict={dict} />
+              </div>
+            )}
+          </aside>
+        )}
       </div>
     </article>
   );

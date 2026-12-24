@@ -18,7 +18,7 @@ export function canWithdraw(status: ApplicationStatusValue, jobStatus: string) {
   return status !== "WITHDRAWN" && status !== "REJECTED" && jobStatus !== "COMPLETED";
 }
 
-export type ApplyErrorKey = ResumeErrorKey | "messageLong" | "jobUnavailable" | "seekersOnly" | "tooManyRequests";
+export type ApplyErrorKey = ResumeErrorKey | "messageLong" | "jobUnavailable" | "jobStarted" | "seekersOnly" | "tooManyRequests";
 
 /** A CV is required for full-time jobs only; part-time and one-day applications may go without. */
 export function resumeRequired(employmentType: "FULL_TIME" | "PART_TIME" | "ONE_DAY") {

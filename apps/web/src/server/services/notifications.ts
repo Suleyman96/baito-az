@@ -9,7 +9,8 @@ import { personSelect, toPerson } from "./person-view";
 import { ok, type Result, type Viewer } from "./result";
 
 // The list of what happened, for both sides. Everything is read through the notification's own user, and a
-// notification says who, which job and which status: never an address, a contact, a CV or a written message
+// notification says who, which job and which status, and why a job was rejected: never an address, a contact, a CV or
+// what the other side wrote
 
 type Person = Pick<Viewer, "id">;
 
@@ -18,7 +19,7 @@ const notificationSelect = {
   id: true, type: true, readAt: true, createdAt: true,
   application: { select: { id: true, status: true, user: { select: { name: true } }, job: { select: { ...jobSelect.select, company: { select: companySelect } } } } },
   offer: { select: { id: true, status: true, employer: { select: personSelect }, worker: { select: { name: true } }, job: jobSelect } },
-  job: jobSelect,
+  job: { select: { ...jobSelect.select, status: true, rejectReason: true } },
 } as const satisfies Prisma.NotificationSelect;
 type Row = Prisma.NotificationGetPayload<{ select: typeof notificationSelect }>;
 
@@ -41,6 +42,7 @@ function toNotification(row: Row): Notification {
     createdAt: createdAt.toISOString(),
     actorName: actorName(row),
     job: job && { id: job.id, title: job.title },
+    rejectReason: type === "JOB_REJECTED" && row.job?.status === "REJECTED" ? row.job.rejectReason : null,
     application: application && { id: application.id, status: application.status },
     offer: offer && { id: offer.id, status: offer.status },
   };
