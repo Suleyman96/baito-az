@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Download } from "@playwright/test";
 import { demo, en, jobLink, logIn, newPerson, otherPerson, register, searchFor, untilItWorks } from "./helpers";
 
 const JOB = "Satış məsləhətçisi";
@@ -40,9 +40,14 @@ test("a job seeker applies with a CV, the employer accepts, and the job seeker s
   await expect(employer.getByRole("heading", { level: 1, name: seeker.name })).toBeVisible();
   await expect(employer.getByText(message)).toBeVisible();
   await expect(employer.getByRole("link", { name: seeker.email })).toBeVisible();
-  const downloading = employer.waitForEvent("download");
-  await employer.getByRole("link", { name: en.applications.download }).click();
-  const download = await downloading;
+  // Chromium drops a click made in the moment its PDF viewer opens in the preview, so click again like a person would
+  const downloads: Download[] = [];
+  employer.on("download", (file) => downloads.push(file));
+  await untilItWorks(
+    () => employer.getByRole("link", { name: en.applications.download }).click(),
+    () => expect.poll(() => downloads.length, { timeout: 3000 }).toBeGreaterThan(0),
+  );
+  const [download] = downloads;
   expect(download.suggestedFilename()).toBe(CV.name);
 
   // The same address gives a visitor nothing
