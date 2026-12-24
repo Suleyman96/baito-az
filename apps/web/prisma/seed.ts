@@ -6,13 +6,11 @@ import { site, type DistrictSlug } from "../src/config/site";
 import { companyNameKey } from "../src/lib/company-name";
 import { pickJobPosition, type Point } from "../src/lib/geo";
 import { monthlyExpiry, oneDayExpiry } from "../src/lib/job-expiry";
+import { assertOnlyDemoAccounts, planSeed } from "./seed-guard";
 
 const db = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
 });
-
-// Demo accounts are listed in the README so reviewers can try the site
-const DEMO_PASSWORD = "demo1234";
 
 const jobs: {
   title: string;
@@ -39,11 +37,10 @@ const jobs: {
 ];
 
 async function main() {
-  // The seed deletes every user, job and application and adds demo accounts with a known password,
-  // so it refuses to run in production unless explicitly allowed
-  if (process.env.NODE_ENV === "production" && process.env.ALLOW_DEMO_SEED !== "1") {
-    throw new Error("Refusing to seed: NODE_ENV is production. Set ALLOW_DEMO_SEED=1 only for a throwaway database.");
-  }
+  // The seed deletes every user, job and application, so it first makes sure that this is the place for it
+  const plan = planSeed(process.env);
+  if (plan.remote) await assertOnlyDemoAccounts(db);
+
   // Start from a clean slate so the seed can be re-run safely
   await db.application.deleteMany();
   // Notifications and CVs go with their users and applications; listed here to keep the order obvious
@@ -63,7 +60,7 @@ async function main() {
   }
   // Districts, places and their points are loaded by the all_regions and place_points migrations, not here
 
-  const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
+  const passwordHash = await bcrypt.hash(plan.password, 10);
 
   await db.user.create({
     data: { email: "admin@baito.test", name: "Admin", role: "ADMIN", passwordHash },
@@ -174,12 +171,12 @@ async function main() {
   });
   await db.job.update({ where: { id: saved[2] }, data: { status: "CLOSED" } });
 
-  console.log(`Seeded ${jobs.length + oneDayJobs.length} jobs, ${saved.length} saved by the demo job seeker. Demo password: ${DEMO_PASSWORD}`);
+  console.log(`Seeded ${jobs.length + oneDayJobs.length} jobs, ${saved.length} saved by the demo job seeker. The demo accounts are in the README.`);
 }
 
 main()
   .catch((e) => {
-    console.error(e);
+    console.error(e instanceof Error ? e.message : e);
     process.exit(1);
   })
   .finally(() => db.$disconnect());
