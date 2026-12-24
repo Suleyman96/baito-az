@@ -22,7 +22,14 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 10_000 },
   reporter: ci ? [["github"], ["list"], ["html", { open: "never" }]] : [["list"], ["html", { open: "never" }]],
-  use: { baseURL, locale: "en", trace: "retain-on-failure", screenshot: "only-on-failure" },
+  use: {
+    baseURL,
+    locale: "en",
+    // No test talks to Google: its address does not exist here, so maps fail to load, except where a test puts
+    // fake-google-maps.js in its place
+    launchOptions: { args: ["--host-resolver-rules=MAP *.googleapis.com ~NOTFOUND, MAP *.gstatic.com ~NOTFOUND"] },
+    trace: "retain-on-failure", screenshot: "only-on-failure",
+  },
   // Files named *.phone.spec.ts or *.desktop.spec.ts run at one size only, all others at both
   projects: [
     { name: "desktop", testIgnore: /\.phone\.spec\.ts$/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, channel } },
