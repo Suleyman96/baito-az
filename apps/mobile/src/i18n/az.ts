@@ -469,6 +469,7 @@ export const az = {
     uploadInvalid: "Fayl tam göndərilmədi. Yenidən seç.",
     messageLong: "Mesaj çox uzundur (ən çox 1000 simvol).",
     jobUnavailable: "Bu elan artıq bağlanıb.",
+    jobStarted: "İş artıq başlayıb, müraciət qəbul olunmur.",
     seekersOnly: "Bunun üçün iş axtaran hesabı lazımdır.",
     notWithdrawable: "Bu müraciəti artıq geri götürmək olmaz: işəgötürən imtina edib və ya iş tamamlanıb.",
     phoneRequired: "Mobil nömrəni yaz.",

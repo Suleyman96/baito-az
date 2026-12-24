@@ -140,7 +140,6 @@ describe("sorting and pages", () => {
           createdAt: new Date(now - Math.floor(i / 3) * 60_000),
           employmentType: "ONE_DAY",
           workStart: new Date(now + (1 + (i % 4)) * DAY),
-          expiresAt: new Date(now + (2 + (i % 4)) * DAY),
           // The last three have no point; the others are 2 to 200 km away
           ...(i < count - 3 ? north([2, 2, 12, 30, 30, 90, 200][i % 7]) : {}),
         }),
@@ -170,7 +169,7 @@ describe("sorting and pages", () => {
   });
 
   it("recent: newest first; workStart: one-day jobs that have not started, soonest first", async () => {
-    const oneDay = (days: number) => ({ employmentType: "ONE_DAY" as const, workStart: new Date(Date.now() + days * DAY), expiresAt: new Date(Date.now() + (days + 2) * DAY) });
+    const oneDay = (days: number) => ({ employmentType: "ONE_DAY" as const, workStart: new Date(Date.now() + days * DAY) });
     const [old, fresh, later, soon] = await Promise.all([
       titled("old", { createdAt: new Date(Date.now() - DAY) }),
       titled("new"),

@@ -8,11 +8,12 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { readImages } from "@/lib/form-files";
 import { MAX_JOB_IMAGES, type ImageErrorKey } from "@/lib/images";
-import { checkEndDate, monthlyExpiry, oneDayExpiry, type EndDateError } from "@/lib/job-expiry";
+import { monthlyExpiry, oneDayExpiry } from "@/lib/job-expiry";
 import { parseJobForm, parseWorkplace, parseWorkStart, type JobFormErrorKey, type WorkplaceErrorKey } from "@/lib/job-form";
 import type { UploadErrorKey } from "@/lib/uploads";
 import { cleanText } from "@/lib/validation-rules";
 import { deleteQueuedFiles } from "@/server/services/files";
+import { workStarted } from "@/server/services/job-search";
 import { isOldPin, positionOfEditedJob, positionOfJob } from "@/server/services/job-positions";
 import { withUploads } from "@/server/services/uploads";
 
@@ -24,7 +25,7 @@ export type JobFormState = {
 
 const FIELDS = [
   "employmentType", "title", "description", "requirements", "categoryId", "district", "locationId", "contactMethod", "contactPhone",
-  "salaryMin", "salaryMax", "salaryPeriod", "workDate", "startTime", "durationHours", "workersNeeded", "payAmount", "payPeriod", "endDate",
+  "salaryMin", "salaryMax", "salaryPeriod", "workDate", "startTime", "durationHours", "workersNeeded", "payAmount", "payPeriod",
   "workplace", "latitude", "longitude",
 ];
 
@@ -156,11 +157,15 @@ export async function closeOwnJob(formData: FormData) {
 /**
  * Employer reopens a closed job. It goes through admin review again: the job may
  * have been taken down by an admin, and closing must not be a way around that.
+ * Not a one-day job whose work has started: nobody could apply. Editing gives it a new date.
  */
 export async function reopenOwnJob(formData: FormData) {
   const lang = langOf(formData);
   const { company } = await requireEmployer(lang, `/${lang}/my/jobs`);
-  await db.job.updateMany({ where: { id: String(formData.get("id") ?? ""), companyId: company.id, status: "CLOSED" }, data: { status: "PENDING" } });
+  await db.job.updateMany({
+    where: { id: String(formData.get("id") ?? ""), companyId: company.id, status: "CLOSED", NOT: workStarted(new Date()) },
+    data: { status: "PENDING" },
+  });
   refresh();
 }
 
@@ -178,7 +183,7 @@ export async function completeOwnJob(formData: FormData) {
   refresh();
 }
 
-export type ReactivateState = { errors: Partial<Record<"workDate" | "endDate", JobFormErrorKey | EndDateError>>; values: Record<string, string> } | undefined;
+export type ReactivateState = { errors: Partial<Record<"workDate", JobFormErrorKey>>; values: Record<string, string> } | undefined;
 
 // Archived, or past its end and waiting for the archive run
 const expired = (now: Date) => ({ OR: [{ status: "ARCHIVED" as const }, { status: "ACTIVE" as const, expiresAt: { lte: now } }] });
@@ -186,7 +191,7 @@ const expired = (now: Date) => ({ OR: [{ status: "ARCHIVED" as const }, { status
 /**
  * Employer puts an archived job back on the site, with a new listing period. Its content was approved
  * before and is unchanged, so it goes live without a new review. Full-time / part-time: one month from now.
- * One-day: a work date in the future (the old one has usually passed) and an optional new end date.
+ * One-day: until the new start of the work, which must be in the future.
  */
 export async function reactivateJob(_prev: ReactivateState, formData: FormData): Promise<ReactivateState> {
   const lang = langOf(formData);
@@ -199,18 +204,12 @@ export async function reactivateJob(_prev: ReactivateState, formData: FormData):
     return undefined;
   }
 
-  let listing: { expiresAt: Date; workStart?: Date; endDate?: Date | null };
+  let listing: { expiresAt: Date; workStart?: Date };
   if (job.employmentType === "ONE_DAY") {
-    const values = { workDate: String(formData.get("workDate") ?? ""), startTime: String(formData.get("startTime") ?? ""), endDate: String(formData.get("endDate") ?? "") };
+    const values = { workDate: String(formData.get("workDate") ?? ""), startTime: String(formData.get("startTime") ?? "") };
     const start = parseWorkStart(values.workDate, values.startTime, now);
     if ("error" in start) return { errors: { workDate: start.error }, values };
-    const end = checkEndDate(values.endDate, start.workStart, now);
-    if ("error" in end) return { errors: { endDate: end.error }, values };
-    listing = {
-      workStart: start.workStart,
-      endDate: end.endDate ? new Date(`${end.endDate}T00:00:00Z`) : null,
-      expiresAt: oneDayExpiry(start.workStart, end.endDate),
-    };
+    listing = { workStart: start.workStart, expiresAt: oneDayExpiry(start.workStart) };
   } else {
     listing = { expiresAt: monthlyExpiry(now) };
   }

@@ -84,8 +84,6 @@ export function JobForm({
   // Chosen images live here, outside the <form> below (which remounts after a server error), so they survive it
   const [files, setFiles] = useState<NewImage[]>([]);
   const [removed, setRemoved] = useState<string[]>([]);
-  // The end date cannot be before the work date, so the date picker starts there (checked on the server too)
-  const [workDate, setWorkDate] = useState<string>();
   const form = useRef<HTMLFormElement>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
   // After the fields that depend on the changed one (the villages of a district) have followed
@@ -164,7 +162,6 @@ export function JobForm({
               name="workDate"
               min={today}
               defaultValue={v.workDate}
-              onChange={(e) => setWorkDate(e.target.value)}
               required
               data-required={t.errors.dateRequired}
               data-error={t.errors.dateInPast}
@@ -205,18 +202,7 @@ export function JobForm({
             />
           </Field>
         </div>
-        {/* Optional: when the listing ends; the rule for an empty field is shown before posting */}
-        <Field label={t.endDate} hint={t.endDateNote} error={err("endDate")}>
-          <input
-            type="date"
-            name="endDate"
-            min={workDate || v.workDate || today}
-            defaultValue={v.endDate}
-            data-error={t.errors.endDateBeforeWork}
-            aria-invalid={!!err("endDate")}
-            className={inputClass}
-          />
-        </Field>
+        <p className="text-small text-muted">{t.oneDayNote}</p>
       </Section>
 
       <Section title={t.payTitle} className="hidden group-has-[#type-one-day:checked]:block">

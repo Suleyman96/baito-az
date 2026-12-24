@@ -6,7 +6,7 @@ import { DISTRICT_SLUGS } from "@/config/site";
 import type { JobFilters } from "@/lib/filters";
 import { getVisibleAddress } from "@/server/services/company-address";
 import { publicContact } from "@/server/services/job-contact";
-import { NEWEST_FIRST, searchConditions, visible } from "@/server/services/job-search";
+import { justStarted, NEWEST_FIRST, searchConditions, visible } from "@/server/services/job-search";
 import type { Viewer } from "@/server/services/result";
 
 export { visible };
@@ -46,14 +46,16 @@ export async function searchJobs(filters: JobFilters, { excludeOneDay = false } 
 }
 
 /**
- * A listed job for its page. `viewer` decides whether a private person's address is in it; without one it is not.
+ * A listed job for its page, or a one-day job whose work has just started (`started`): that page only says so and takes
+ * nobody any further, so it has no contact. `viewer` decides whether a private person's address is in it; without one it is not.
  * Numbers are only in `contact`, so the page cannot show one the employer keeps to themselves.
  */
 export async function getActiveJob(id: string, viewer: Pick<Viewer, "id" | "role"> | null = null) {
   // Whether a job is still listed depends on the current time, so this runs per request
   await connection();
+  const now = new Date();
   const job = await db.job.findFirst({
-    where: { id, ...visible(new Date()) },
+    where: { id, OR: [visible(now), justStarted(now)] },
     include: {
       company: { include: { owner: { select: { avatarId: true } } } },
       category: true,
@@ -63,10 +65,12 @@ export async function getActiveJob(id: string, viewer: Pick<Viewer, "id" | "role
   });
   if (!job) return null;
   const { contactMethod, contactPhone, company: { phone, ...company }, ...rest } = job;
+  const started = job.expiresAt !== null && job.expiresAt <= now;
   return {
     ...rest,
     company: { ...company, address: await getVisibleAddress(viewer, company, id) },
-    contact: publicContact({ contactMethod, contactPhone, company: { phone } }),
+    started,
+    contact: started ? null : publicContact({ contactMethod, contactPhone, company: { phone } }),
   };
 }
 

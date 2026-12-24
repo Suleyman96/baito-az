@@ -473,6 +473,7 @@ export const ja: Strings = {
     uploadInvalid: "ファイルが最後まで届きませんでした。もう一度選んでください。",
     messageLong: "メッセージが長すぎます（1000文字まで）。",
     jobUnavailable: "この求人は掲載が終了しています。",
+    jobStarted: "仕事はすでに始まっているため、応募は受け付けていません。",
     seekersOnly: "求職者アカウントが必要です。",
     notWithdrawable: "この応募はもう取り下げられません。不採用になったか、仕事が完了しています。",
     phoneRequired: "携帯電話番号を入力してください。",

@@ -82,6 +82,8 @@ async function MyJobs({
             // Past its listing period: archived, or due for the next archive run (already off the site)
             const archived = job.status === "ARCHIVED" || (job.status === "ACTIVE" && job.expiresAt !== null && job.expiresAt <= now);
             const live = job.status === "ACTIVE" && !archived;
+            // Reopening could not bring it back: reopenOwnJob refuses it too
+            const started = job.employmentType === "ONE_DAY" && job.workStart !== null && job.workStart <= now;
             const emailStatus = job.archiveNotices[0]?.emailStatus;
             const title = <h2 id={`job-${job.id}`} className="break-words text-body-strong lg:text-title">{job.title}</h2>;
             return (
@@ -115,7 +117,9 @@ async function MyJobs({
                   <JobPay job={job} lang={lang} dict={dict} />
                 </p>
                 {live && job.expiresAt && (
-                  <p className="mt-1 text-small text-muted">{t(dict.myJobs.activeUntil, { date: day(lastListedDay(job.expiresAt)) })}</p>
+                  <p className="mt-1 text-small text-muted">
+                    {job.employmentType === "ONE_DAY" ? dict.postJob.oneDayNote : t(dict.myJobs.activeUntil, { date: day(lastListedDay(job.expiresAt)) })}
+                  </p>
                 )}
                 {archived && (
                   <div className={`${noticeClass.info} mt-3 space-y-1`}>
@@ -167,7 +171,7 @@ async function MyJobs({
                       <button aria-describedby={`job-${job.id}`} className={buttonClass.small}>{dict.manageJob.close}</button>
                     </ActionForm>
                   )}
-                  {job.status === "CLOSED" && (
+                  {job.status === "CLOSED" && !started && (
                     <ActionForm action={reopenOwnJob}>
                       <input type="hidden" name="lang" value={lang} />
                       <input type="hidden" name="id" value={job.id} />
@@ -192,7 +196,7 @@ async function MyJobs({
                     </Link>
                   )}
                 </div>
-                {job.status === "CLOSED" && <p className="mt-2 text-small text-muted">{dict.manageJob.reopenNote}</p>}
+                {job.status === "CLOSED" && <p className="mt-2 text-small text-muted">{started ? dict.manageJob.reopenStarted : dict.manageJob.reopenNote}</p>}
                 </div>
               </li>
             );

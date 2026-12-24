@@ -615,6 +615,20 @@ describe("applying", () => {
     expect(await screen.findByText("Bu elan artıq bağlanıb.", {}, options)).toBeOnTheScreen();
   });
 
+  it("explains a one-day job whose work has started, on its page and when applying", async () => {
+    const text = "İş artıq başlayıb, müraciət qəbul olunmur.";
+    server[`POST /jobs/${salesJob}/applications`] = () => failure(404, "NOT_FOUND", { form: "jobStarted" });
+    await openApp(`/job/${salesJob}/apply`);
+    await findButton("Başqa CV seç");
+    await press("Müraciəti göndər");
+    expect(await screen.findByText(text, {}, options)).toBeOnTheScreen();
+    await cleanup();
+    server[`GET /jobs/${salesJob}`] = () => failure(404, "NOT_FOUND", { form: "jobStarted" });
+    await openApp(`/job/${salesJob}`);
+    expect(await screen.findByText(text, {}, options)).toBeOnTheScreen();
+    expect(screen.queryByText("Bu elan tapılmadı")).toBeNull();
+  });
+
   it("is open again after the application was withdrawn", async () => {
     const job = { ...getSampleJob(salesJob), myApplication: { id: "a", status: "WITHDRAWN", createdAt: "2026-12-24T10:00:00.000Z" } };
     server[`GET /jobs/${salesJob}`] = () => ok(job);

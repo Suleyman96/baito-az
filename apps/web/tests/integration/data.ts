@@ -46,7 +46,8 @@ export async function createJob(employer: { companyId: string }, data: Partial<P
       employmentType: "PART_TIME",
       status: "ACTIVE",
       publishedAt: new Date(),
-      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+      // A one-day job is listed until its work starts
+      expiresAt: (data.employmentType === "ONE_DAY" && data.workStart) || new Date(Date.now() + 24 * 60 * 60 * 1000),
       companyId: employer.companyId,
       ...(await categoryAndPlace()),
       ...data,

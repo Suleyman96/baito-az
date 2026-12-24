@@ -8,10 +8,10 @@ import { getVisibleAddress } from "./company-address";
 import { publicContact } from "./job-contact";
 import { openCursor, sealCursor } from "./cursor";
 import { getJobFlags } from "./job-flags";
-import { NEWEST_FIRST, searchConditions, visible } from "./job-search";
+import { NEWEST_FIRST, searchConditions, unavailableReason, visible } from "./job-search";
 import { apiImage, jobCardSelect, toJobCard } from "./job-view";
 import { readCursor, toPage } from "./pages";
-import { fail, ok, type Result, type Viewer } from "./result";
+import { fail, failForm, ok, type Result, type Viewer } from "./result";
 
 // The public job endpoints. A user's position is only calculated with: never saved, logged or sent back
 
@@ -148,7 +148,7 @@ export async function getJobsMap({ north, south, east, west, ...search }: JobsMa
 }
 
 /** GET /jobs/{id} */
-export async function getJob(viewer: Viewer | null, id: string, position: UserPosition | null, now = new Date()): Promise<Result<JobDetail>> {
+export async function getJob(viewer: Viewer | null, id: string, position: UserPosition | null, now = new Date()): Promise<Result<JobDetail, "jobStarted">> {
   const job = await db.job.findFirst({
     where: { id, ...visible(now) },
     select: {
@@ -161,7 +161,7 @@ export async function getJob(viewer: Viewer | null, id: string, position: UserPo
       images: { select: { id: true }, orderBy: { position: "asc" } },
     },
   });
-  if (!job) return fail("NOT_FOUND");
+  if (!job) return (await unavailableReason(id, now)) === "jobStarted" ? failForm("NOT_FOUND", "jobStarted") : fail("NOT_FOUND");
   const [flags, address] = await Promise.all([getJobFlags(viewer, [id]), getVisibleAddress(viewer, job.company, id)]);
   const { saved, application } = flags.get(id)!;
   return ok({

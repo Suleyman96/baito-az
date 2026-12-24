@@ -471,6 +471,7 @@ export const en: Strings = {
     uploadInvalid: "The file did not arrive completely. Choose it again.",
     messageLong: "The message is too long (1000 characters at most).",
     jobUnavailable: "This job is already closed.",
+    jobStarted: "The work has already started, so applications are closed.",
     seekersOnly: "You need a job seeker account for this.",
     notWithdrawable: "This application can no longer be withdrawn: the employer rejected it or the job is completed.",
     phoneRequired: "Enter your mobile number.",
