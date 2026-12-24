@@ -238,7 +238,7 @@ async function ApplySection({ lang, dict, job, user }: { lang: Locale; dict: Dic
   if (application && application.status !== "WITHDRAWN") {
     return (
       <>
-        <div className={`${noticeClass.success} space-y-1`}>
+        <div data-result className={`${noticeClass.success} space-y-1`}>
           <p>{a.already}</p>
           <p className="font-medium">
             {t(a.appliedOn, { date: formatDate(application.createdAt) })} · <span className="font-bold">{dict.applications.seekerStatus[application.status]}</span>

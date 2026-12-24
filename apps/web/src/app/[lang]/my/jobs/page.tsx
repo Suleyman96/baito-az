@@ -103,7 +103,7 @@ async function MyJobs({
                   ) : (
                     title
                   )}
-                  <Badge tone={STATUS_TONE[archived ? "ARCHIVED" : job.status]}>{dict.myJobs.status[archived ? "ARCHIVED" : job.status]}</Badge>
+                  <Badge result tone={STATUS_TONE[archived ? "ARCHIVED" : job.status]}>{dict.myJobs.status[archived ? "ARCHIVED" : job.status]}</Badge>
                 </div>
                 <p className="mt-1 text-small text-muted">
                   {dict.jobType[job.employmentType]} · {formatPlace(job.location, dict)} · {formatRelativeDate(job.createdAt, lang, now)}

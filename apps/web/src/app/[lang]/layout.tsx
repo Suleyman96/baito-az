@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Announcer } from "@/components/Announcer";
 import { EmailReminder } from "@/components/auth/EmailReminder";
 import { ErrorTextsProvider } from "@/components/errors/ErrorTexts";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -104,6 +105,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           </ErrorTextsProvider>
         </main>
         <SiteFooter lang={lang} dict={dict} />
+        <Announcer />
         <Notice closeLabel={dict.offers.close} />
         <Suspense>
           <SeekerTabBar lang={lang} dict={dict} />

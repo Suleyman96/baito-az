@@ -159,8 +159,8 @@ const BADGE = {
 export type BadgeTone = keyof typeof BADGE;
 
 /** Small colored label for a status or type */
-export function Badge({ tone = "neutral", children }: { tone?: BadgeTone; children: ReactNode }) {
-  return <span className={`inline-block shrink-0 rounded-small px-2.5 py-1 text-[13px] font-bold leading-4 ${BADGE[tone]}`}>{children}</span>;
+export function Badge({ tone = "neutral", result, children }: { tone?: BadgeTone; /** Shows what an action nearby did, see keepFocus */ result?: boolean; children: ReactNode }) {
+  return <span data-result={result || undefined} className={`inline-block shrink-0 rounded-small px-2.5 py-1 text-[13px] font-bold leading-4 ${BADGE[tone]}`}>{children}</span>;
 }
 
 /** What a list shows when it has nothing: a sentence and, when there is one, the next step */

@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown, Search, X } from "lucide-react";
+import { keepFocus } from "@/lib/keep-focus";
 import { useMemo, useState } from "react";
 
 type Group = { label: string; items: { value: string; label: string }[] };
@@ -106,7 +107,9 @@ export function OptionPicker({
                 </fieldset>
               );
             })}
-            {shown.length === 0 && <p className="px-2 py-3 text-sm text-muted">{texts.noMatch}</p>}
+            <p role="status" className={shown.length === 0 ? "px-2 py-3 text-sm text-muted" : undefined}>
+              {shown.length === 0 && texts.noMatch}
+            </p>
           </div>
         </div>
       </details>
@@ -116,7 +119,10 @@ export function OptionPicker({
             <li key={value}>
               <button
                 type="button"
-                onClick={() => toggle(value, false)}
+                onClick={() => {
+                  keepFocus().done();
+                  toggle(value, false);
+                }}
                 aria-label={`${texts.remove}: ${labels.get(value)}`}
                 className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-accent-tint pl-4 pr-3 text-small font-bold text-accent-ink hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
