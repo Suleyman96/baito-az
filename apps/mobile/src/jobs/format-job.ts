@@ -84,6 +84,12 @@ export function formatDate(moment: string, strings: Strings) {
   };
 }
 
+/** "24 dek, 19:05" */
+export function formatMoment(moment: string, strings: Strings): string {
+  const date = toAzerbaijan(moment);
+  return `${formatDate(moment, strings).short}, ${twoDigits(date.getUTCHours())}:${twoDigits(date.getUTCMinutes())}`;
+}
+
 export const isWithinDays = (moment: string, days: number, now = Date.now()) =>
   new Date(moment).getTime() - now < days * 24 * 60 * 60 * 1000;
 
