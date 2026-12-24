@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { dateTimeSchema, emailInput, idSchema, imageSchema, newPasswordInput, personNameInput, phoneInput } from "./common";
-import { ROLES, SOCIAL_KINDS } from "./enums";
+import { LOCALES, ROLES, SOCIAL_KINDS } from "./enums";
 import type { FieldErrorKey } from "./errors";
 import { resumeSchema } from "./resumes";
 import { ownWorkerProfileSchema, socialLinksInput } from "./workers";
@@ -27,10 +27,19 @@ export type Me = z.output<typeof meSchema>;
 
 /**
  * PATCH /me: only the fields sent change; null clears a contact. The server answers contactRequired when
- * the account would be left with neither email nor phone.
+ * the account would be left with neither email nor phone. A new email or phone, or removing one, needs
+ * `currentPassword`: without it the server answers currentPasswordRequired. `locale` is the language of the
+ * message that goes to the old email.
  */
 export const updateMeBodySchema = z
-  .object({ name: personNameInput.optional(), email: emailInput.optional(), phone: phoneInput.optional(), socialLinks: socialLinksInput.optional() })
+  .object({
+    name: personNameInput.optional(),
+    email: emailInput.optional(),
+    phone: phoneInput.optional(),
+    socialLinks: socialLinksInput.optional(),
+    currentPassword: z.string().optional(),
+    locale: z.enum(LOCALES).default("az"),
+  })
   .superRefine(({ email, phone }, ctx) => {
     if (email === null && phone === null) ctx.addIssue({ code: "custom", path: ["email"], message: "contactRequired" satisfies FieldErrorKey });
   });

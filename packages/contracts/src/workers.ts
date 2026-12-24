@@ -123,6 +123,8 @@ export const workerProfileBodySchema = z
   .object({
     name: personNameInput,
     phone: phoneInput.default(null).refine((phone) => phone !== null, "phoneRequired" satisfies FieldErrorKey),
+    /** Needed when `phone` is not the account's phone, as in PATCH /me */
+    currentPassword: z.string().optional(),
     socialLinks: socialLinksInput.default({}),
     ageRange: z.enum(AGE_RANGES).nullable().default(null),
     bio: textInput(500, "textTooLong"),

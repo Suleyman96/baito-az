@@ -61,7 +61,7 @@ The position is a header because web addresses are written to server logs, and t
 | `RATE_LIMITED` | 429 | Wait for the seconds in `Retry-After`. `form: tooManyAttempts` after failed logins, `tooManyRequests` for the rest. |
 | `INTERNAL` | 500 | Our mistake. Show `requestId`. |
 
-`fields` gives one key per field, and `form` for a problem of no single field. Keys are the website's own (`FIELD_ERROR_KEYS`), so translations can be shared. A wrong current password is 422 with `currentPasswordWrong`, so it never logs the user out.
+`fields` gives one key per field, and `form` for a problem of no single field. Keys are the website's own (`FIELD_ERROR_KEYS`), so translations can be shared. A wrong current password is 422 with `currentPasswordWrong`, so it never logs the user out. A missing one is 422 with `currentPasswordRequired`.
 
 ## Endpoints
 
@@ -72,7 +72,7 @@ Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `s
 | `getConfig` | `GET /config` | none | Categories, districts, professions, oldest allowed app version |
 | `getLocations` | `GET /districts/{slug}/locations` | none | Towns and villages of a district |
 | `register` | `POST /auth/register` | none | Duplicates: 409 with `emailTaken`, `phoneTaken`, `companyNameTaken`. 429 `tooManyRequests` |
-| `login` | `POST /auth/login` | none | 401 `invalidCredentials`, 403 `blocked`, 429 `tooManyAttempts` |
+| `login` | `POST /auth/login` | none | 401 `invalidCredentials`, 429 `tooManyAttempts`. After a correct password also 403 `blocked` or `adminsUseWebsite` |
 | `logout` | `POST /auth/logout` | user | Also stops push messages to this phone |
 | `requestPasswordReset` | `POST /auth/password-reset` | none | Same answer whether or not the account exists. The link opens the website. 429 `tooManyRequests` |
 | `getJobs` | `GET /jobs` | optional | Filters in `jobsQuerySchema`. `sort=distance` and `radiusKm` need `X-Position` (422 `position: positionRequired`; 422 `position: locationInvalid` when the header cannot be read). Jobs without a position come last by distance and are in no radius. `sort=workStart` lists only one-day jobs that have not started. `q` also finds districts by the start of their name, in any language of the site. |
@@ -89,9 +89,9 @@ Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `s
 | `withdrawApplication` | `POST /me/applications/{id}/withdraw` | seeker | Until the job is completed, also after being accepted. The employer is told and loses the CV, message and contacts; the job seeker loses a private person's address. Repeating it changes nothing. 409 `notWithdrawable` once rejected or completed |
 | `getMyApplications` | `GET /me/applications` | seeker | `address` is set only when a private person accepted the application |
 | `getMe` | `GET /me` | user | Account, CV, work profile, unread counts |
-| `updateMe` | `PATCH /me` | user | Changes only the fields sent. 409 `emailTaken` or `phoneTaken`, 429 `tooManyRequests` after many new ones. A link that cannot be read gives `socialInvalid` under its own name, for example `instagram` |
+| `updateMe` | `PATCH /me` | user | Changes only the fields sent. A new `email` or `phone`, or `null` for one, needs `currentPassword`: 422 `currentPassword: currentPasswordRequired` or `currentPasswordWrong`, 429 `tooManyAttempts`. Values that stay the same need none. The old email gets a message in `locale` when the email changes, and unused password reset links stop working when either changes. 409 `emailTaken` or `phoneTaken`, 429 `tooManyRequests` after many new ones. A link that cannot be read gives `socialInvalid` under its own name, for example `instagram` |
 | `deleteMe` | `DELETE /me` | user | JSON body with `confirm` and `password`. 403 `deleteNotAllowed` for admins. |
-| `saveWorkerProfile` | `PUT /me/worker-profile` | seeker | Replaces the whole profile, and saves name, phone and links. Photos not in `portfolioImageIds` are deleted. 409 `phoneTaken`, 429 `tooManyRequests` after many new numbers, 422 `locationInvalid` when the place is not in `district` |
+| `saveWorkerProfile` | `PUT /me/worker-profile` | seeker | Replaces the whole profile, and saves name, phone and links. A `phone` that is not the account's needs `currentPassword`, as in `updateMe`. Photos not in `portfolioImageIds` are deleted. 409 `phoneTaken`, 429 `tooManyRequests` after many new numbers, 422 `locationInvalid` when the place is not in `district` |
 | `setAvatar` | `PUT /me/avatar` | user | `uploadId: null` removes it |
 | `setResume` | `PUT /me/resume` | seeker | `uploadId: null` removes it |
 | `changePassword` | `PUT /me/password` | user | Logs out every other device. 429 `tooManyAttempts` |
@@ -109,7 +109,7 @@ Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `s
 | `getResumeFile` | `GET /resumes/{id}` | user | The file itself, not JSON. 404 for everyone it was not sent to. |
 | `createReport` | `POST /reports` | user | Repeating it changes nothing. 404 for what the user cannot see, 422 `targetId: invalid` for their own things, 429 `tooManyRequests`. Only admins see reports; the reported person is not told |
 
-Employer endpoints come in a later version. Admin stays on the website.
+Employer endpoints come in a later version. Admins use the website only: they cannot log in here, and the tokens of an account that becomes an admin give 401.
 
 **Sending a file:** call `createUpload`, send the file to the `url` it returns with that `method` and those `headers`, call `completeUpload`, then use the id as `uploadId` (`setAvatar`, `setResume`) or in `portfolioUploadIds` (`saveWorkerProfile`). An unusable id gives 422 `uploadInvalid`. Images: JPEG, PNG or WebP up to 3 MB. CVs: PDF, DOC or DOCX up to 5 MB.
 

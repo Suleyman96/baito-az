@@ -21,7 +21,7 @@ export const ERROR_CODES = Object.keys(ERROR_STATUS) as [ErrorCode, ...ErrorCode
 /** auth.errors */
 export const AUTH_ERROR_KEYS = [
   "nameRequired", "nameInvalid", "emailInvalid", "phoneInvalid", "contactRequired", "passwordShort", "passwordWeak", "passwordLong",
-  "emailTaken", "phoneTaken", "invalidCredentials", "blocked", "tooManyAttempts", "tooManyRequests", "currentPasswordWrong", "companyNameLong",
+  "emailTaken", "phoneTaken", "invalidCredentials", "blocked", "tooManyAttempts", "tooManyRequests", "currentPasswordRequired", "currentPasswordWrong", "companyNameLong",
   "companyNameInvalid", "descriptionLong", "addressLong", "locationInvalid", "socialInvalid", "companyNameTaken", "confirmRequired",
   "deleteNotAllowed", "termsRequired",
 ] as const;
@@ -70,6 +70,8 @@ export const API_ERROR_KEYS = [
   "uploadInvalid",
   /** The employer rejected the application, or the job is completed: it cannot be withdrawn any more */
   "notWithdrawable",
+  /** An admin logged in to the app. Admins have the website only */
+  "adminsUseWebsite",
 ] as const;
 
 export const FIELD_ERROR_KEYS = [
