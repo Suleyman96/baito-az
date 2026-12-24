@@ -1,7 +1,7 @@
 import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient, type ContactMethod, type EmploymentType } from "../src/generated/prisma/client";
+import { PrismaClient, type ContactMethod, type EmploymentType, type Prisma } from "../src/generated/prisma/client";
 import { site, type DistrictSlug } from "../src/config/site";
 import { companyNameKey } from "../src/lib/company-name";
 import { pickJobPosition, type Point } from "../src/lib/geo";
@@ -37,6 +37,97 @@ const jobs: {
   { title: "Kompüter operatoru", description: "Sənədlərin hazırlanması, Excel və Word biliyi.", type: "FULL_TIME", salary: [500, 600], category: "office", location: ["qax", "Qax şəhəri"], company: 0 },
   { title: "Veb sayt dəstəyi (uzaqdan)", description: "Mağazanın onlayn kataloqunun yenilənməsi. HTML/CSS əsas bilikləri.", type: "PART_TIME", salary: [300, 500], category: "it", location: ["zaqatala", "Car"], company: 0 },
 ];
+
+/**
+ * Made-up job seekers with a public work profile, so the directory has something to show. "Nümunə" means "sample".
+ * `review`: a job at one of the companies that they completed, and what its owner wrote about them.
+ */
+const workers: {
+  email: string;
+  name: string;
+  profile: Omit<Prisma.WorkerProfileUncheckedCreateInput, "userId" | "visible" | "district" | "locationId"> & { district: DistrictSlug };
+  village: string;
+  review?: { employer: string; job: string; category: string; rating: number; comment: string };
+}[] = [
+  {
+    email: "worker.waiter@baito.test",
+    name: "Aysel Nümunə",
+    village: "Şəki şəhəri",
+    profile: { district: "sheki", primaryProfession: "waiter", additionalProfessions: ["barista"], experienceYears: 3, ageRange: "18-24", bio: "Nümunə profil. Toy və banketlərdə ofisiant işləmişəm.", workTypes: ["ONE_DAY", "PART_TIME"], availableWeekdays: false, availableWeekends: true, availableDays: ["SAT", "SUN"], expectedPay: 6, expectedPayPeriod: "HOUR" },
+    review: { employer: "restoran@baito.test", job: "Banket üçün ofisiant", category: "service", rating: 5, comment: "Vaxtında gəldi, qonaqlarla çox nəzakətli idi." },
+  },
+  {
+    email: "worker.gardener@baito.test",
+    name: "Elvin Nümunə",
+    village: "Car",
+    profile: { district: "zaqatala", primaryProfession: "gardener", additionalProfessions: ["yard_worker"], experienceYears: 8, ageRange: "35-44", bio: "Nümunə profil. Ağac budama, həyət və bağ işləri görürəm.", workTypes: ["ONE_DAY"], preferredDistricts: ["balaken"], maxCommuteKm: 30, availableWeekdays: true, availableWeekends: true, availableDays: ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"], expectedPay: 40, expectedPayPeriod: "DAY" },
+    review: { employer: "market@baito.test", job: "Mağazanın həyətinin təmizlənməsi", category: "other", rating: 4, comment: "İşini səliqəli gördü, yenə çağırarıq." },
+  },
+  {
+    email: "worker.electrician@baito.test",
+    name: "Orxan Nümunə",
+    village: "Zaqatala şəhəri",
+    profile: { district: "zaqatala", primaryProfession: "electrician", additionalProfessions: [], experienceYears: 12, ageRange: "45-54", bio: "Nümunə profil. Evlərdə elektrik xətlərinin çəkilməsi və təmiri.", workTypes: ["FULL_TIME", "ONE_DAY"], maxCommuteKm: 50, availableWeekdays: true, availableWeekends: false, availableDays: ["MON", "TUE", "WED", "THU", "FRI"], expectedPay: 700, expectedPayPeriod: "MONTH" },
+  },
+  {
+    email: "worker.driver@baito.test",
+    name: "Tural Nümunə",
+    village: "Balakən şəhəri",
+    profile: { district: "balaken", primaryProfession: "driver", additionalProfessions: ["courier"], experienceYears: 5, ageRange: "25-34", bio: "Nümunə profil. B və C kateqoriyalı sürücülük vəsiqəm var.", workTypes: ["FULL_TIME", "PART_TIME"], preferredDistricts: ["zaqatala", "qax"], willingToRelocate: true, availableWeekdays: true, availableWeekends: true, availableDays: ["MON", "TUE", "WED", "THU", "FRI", "SAT"], expectedPay: 650, expectedPayPeriod: "MONTH" },
+  },
+  {
+    email: "worker.cleaner@baito.test",
+    name: "Sevinc Nümunə",
+    village: "Qax şəhəri",
+    profile: { district: "qax", primaryProfession: "cleaner", additionalProfessions: ["housekeeper"], experienceYears: 4, ageRange: "35-44", bio: "Nümunə profil. Ev və ofis təmizliyi.", workTypes: ["ONE_DAY", "PART_TIME"], availableWeekdays: true, availableWeekends: false, availableDays: ["MON", "WED", "FRI"], expectedPay: 30, expectedPayPeriod: "DAY" },
+  },
+  {
+    email: "worker.loader@baito.test",
+    name: "Murad Nümunə",
+    village: "İlisu",
+    profile: { district: "qax", primaryProfession: "loader", additionalProfessions: ["laborer"], ageRange: "18-24", bio: "Nümunə profil. Tələbəyəm, həftə sonu işləyə bilərəm.", workTypes: ["ONE_DAY"], availableWeekdays: false, availableWeekends: true, availableDays: ["SAT", "SUN"] },
+  },
+];
+
+/** Needs the demo companies, categories and places */
+async function seedWorkers(passwordHash: string) {
+  for (const { email, name, profile, village, review } of workers) {
+    const location = await db.location.findFirstOrThrow({ where: { name: village, district: { slug: profile.district } } });
+    const { id } = await db.user.create({
+      data: { email, name, role: "SEEKER", passwordHash, workerProfile: { create: { ...profile, visible: true, locationId: location.id } } },
+    });
+    if (!review) continue;
+
+    const [company, category] = await Promise.all([
+      db.company.findFirstOrThrow({ where: { owner: { email: review.employer } } }),
+      db.category.findUniqueOrThrow({ where: { slug: review.category } }),
+    ]);
+    const workStart = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000);
+    workStart.setUTCHours(6, 0, 0, 0);
+    await db.job.create({
+      data: {
+        title: review.job,
+        description: "Tamamlanmış nümunə iş.",
+        employmentType: "ONE_DAY",
+        workStart,
+        durationHours: 5,
+        workersNeeded: 1,
+        salaryMin: 40,
+        payPeriod: "JOB",
+        status: "COMPLETED",
+        createdAt: new Date(workStart.getTime() - 5 * 24 * 60 * 60 * 1000),
+        publishedAt: new Date(workStart.getTime() - 5 * 24 * 60 * 60 * 1000),
+        expiresAt: oneDayExpiry(workStart, null),
+        completedAt: new Date(workStart.getTime() + 24 * 60 * 60 * 1000),
+        companyId: company.id,
+        categoryId: category.id,
+        locationId: location.id,
+        applications: { create: { userId: id, status: "ACCEPTED" } },
+        reviews: { create: { authorId: company.ownerId, subjectId: id, rating: review.rating, comment: review.comment } },
+      },
+    });
+  }
+}
 
 async function main() {
   // The seed deletes every user, job and application, so it first makes sure that this is the place for it
@@ -173,6 +264,8 @@ async function main() {
     data: saved.map((jobId, i) => ({ userId: seeker.id, jobId, createdAt: new Date(Date.now() - i * 60 * 60 * 1000) })),
   });
   await db.job.update({ where: { id: saved[2] }, data: { status: "CLOSED" } });
+
+  await seedWorkers(passwordHash);
 
   console.log(`Seeded ${jobs.length + oneDayJobs.length} jobs, ${saved.length} saved by the demo job seeker. The demo accounts are in the README.`);
 }

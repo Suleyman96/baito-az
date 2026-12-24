@@ -67,10 +67,21 @@ export async function JobResults({ lang, dict, filters, page, tools, columns, ch
       {children}
       {jobs.length === 0 ? (
         <div className="space-y-4 py-10">
-          <p className="text-title">{dict.home.noResults}</p>
-          <Link href={`/${lang}/${page}`} className={buttonClass.secondary}>
-            {dict.home.showAll}
-          </Link>
+          <div className="space-y-1">
+            <p className="text-title">{dict.home.noResults}</p>
+            {hasActiveFilters(filters) && <p className="text-muted">{dict.home.noResultsHint}</p>}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {(filters.district || filters.location) && (
+              // A village goes with its district
+              <Link href={filtersHref(lang, filters, { district: undefined, location: undefined }, page)} className={buttonClass.primary}>
+                {dict.home.searchAllDistricts}
+              </Link>
+            )}
+            <Link href={`/${lang}/${page}`} className={buttonClass.secondary}>
+              {dict.home.showAll}
+            </Link>
+          </div>
         </div>
       ) : (
         <JobList jobs={jobs} lang={lang} dict={dict} now={now} columns={columns} saved={getSaved(jobs.map((job) => job.id))} next={filtersHref(lang, filters, { page: filters.page }, page)} />

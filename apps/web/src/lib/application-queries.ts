@@ -1,6 +1,9 @@
 import "server-only";
+import { connection } from "next/server";
+import { cache } from "react";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { acceptedWorkSelect, workForApplicant } from "@/server/services/accepted-work";
 import { addressForApplicant, addressRuleSelect } from "@/server/services/company-address";
 import { markRead } from "@/server/services/notifications";
 
@@ -16,7 +19,7 @@ export function getMyApplication(jobId: string, userId: string) {
   return db.application.findUnique({ where: { jobId_userId: { jobId, userId } }, select: { id: true, status: true, createdAt: true, updatedAt: true } });
 }
 
-/** A job seeker's own applications, newest first. `address`: where to go, once a private person accepted them. */
+/** A job seeker's own applications, newest first. `address`: where to go, once a private person accepted them. `work`: when and where, once anyone did. */
 export async function getSeekerApplications(userId: string) {
   const applications = await db.application.findMany({
     where: { userId },
@@ -27,12 +30,19 @@ export async function getSeekerApplications(userId: string) {
       createdAt: true,
       updatedAt: true,
       resume: { select: { fileName: true } },
-      job: { select: { id: true, title: true, status: true, company: { select: { name: true, ...addressRuleSelect.job.select.company.select } } } },
+      job: {
+        select: {
+          ...acceptedWorkSelect,
+          id: true,
+          title: true,
+          company: { select: { name: true, ...addressRuleSelect.job.select.company.select, ...acceptedWorkSelect.company.select } },
+        },
+      },
     },
   });
   return applications.map((application) => {
     const { id, title, status, company } = application.job;
-    return { ...application, address: addressForApplicant(application), job: { id, title, status, company: { name: company.name } } };
+    return { ...application, address: addressForApplicant(application), work: workForApplicant(application), job: { id, title, status, company: { name: company.name } } };
   });
 }
 
@@ -92,5 +102,14 @@ export function getCurrentResume(userId: string) {
     .then((u) => u.resume);
 }
 
-/** The job seeker opened their list of applications, which shows every answer. */
-export const markAnswersSeen = (seekerId: string) => markRead({ id: seekerId }, { type: "APPLICATION_STATUS" });
+const answers = { type: "APPLICATION_STATUS" } satisfies Prisma.NotificationWhereInput;
+
+/** The job seeker opened their list of applications, which shows every answer. Returns how many were new. */
+export async function markAnswersSeen(seekerId: string) {
+  // Next.js also makes the page in advance, when a link to it is on the screen. That stops here: nobody has seen it yet
+  await connection();
+  return markRead({ id: seekerId }, answers);
+}
+
+/** Number of the employers' answers since the job seeker last opened their list (menu and tab badge). */
+export const getUnseenAnswerCount = cache((seekerId: string) => db.notification.count({ where: { ...answers, userId: seekerId, readAt: null } }));

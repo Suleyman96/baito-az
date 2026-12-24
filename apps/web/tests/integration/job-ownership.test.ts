@@ -139,6 +139,31 @@ describe("admin decisions", () => {
     expect((await jobNow(active)).status).toBe("CLOSED");
   });
 
+  it("takes down an archived job, which its employer cannot put back without a review", async () => {
+    const job = await createJob(employer, { status: "ARCHIVED", archivedAt: new Date() });
+    for (const user of [employer, await createSeeker(), null]) {
+      await actAs(user);
+      expect(await redirectOf(closeJob(form({ id: job.id })))).toBe("/en");
+    }
+    expect((await jobNow(job)).status).toBe("ARCHIVED");
+    await actAs(await createAdmin());
+    await closeJob(form({ id: job.id }));
+    expect((await jobNow(job)).status).toBe("CLOSED");
+
+    await actAs(employer);
+    await reactivateJob(undefined, form({ id: job.id }));
+    expect((await jobNow(job)).status).toBe("CLOSED");
+    await reopenOwnJob(form({ id: job.id }));
+    expect((await jobNow(job)).status).toBe("PENDING");
+  });
+
+  it.each(["PENDING", "REJECTED", "COMPLETED"] as const)("does not close a %s job", async (status) => {
+    const job = await createJob(employer, { status });
+    await actAs(await createAdmin());
+    await closeJob(form({ id: job.id }));
+    expect((await jobNow(job)).status).toBe(status);
+  });
+
   it.each(["approve", "reject"])("%s: only the text the admin has read", async (decision) => {
     const job = await createJob(employer, { status: "PENDING" });
     const read = job.updatedAt.toISOString();

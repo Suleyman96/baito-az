@@ -78,3 +78,25 @@ test("a search without results can be cleared", async ({ page }) => {
   await expect(page.getByRole("link", { name: en.home.next })).toBeVisible();
   await expect(page.getByRole("searchbox", { name: en.home.searchPlaceholder })).toHaveValue("");
 });
+
+test("a search without results in one district goes on in all of them", async ({ page }) => {
+  await page.goto("/en/jobs?q=Kassir&district=qax&type=PART_TIME");
+  await expect(page.getByText(en.home.noResultsHint)).toBeVisible();
+  await page.getByRole("link", { name: en.home.searchAllDistricts }).click();
+  await expect(page).toHaveURL("/en/jobs?q=Kassir&type=PART_TIME");
+  await expect(jobLink(page, "Kassir")).toBeVisible();
+
+  // Nothing to widen without a district
+  await page.goto("/en/jobs?q=zzzzzz");
+  await expect(page.getByText(en.home.noResultsHint)).toBeVisible();
+  await expect(page.getByRole("link", { name: en.home.searchAllDistricts })).toHaveCount(0);
+});
+
+test("the workers page shows the sample people, and says when filters leave nobody", async ({ page }) => {
+  await page.goto("/en/workers");
+  const main = page.getByRole("main");
+  for (const name of ["Aysel", "Elvin", "Orxan", "Tural", "Sevinc", "Murad"]) await expect(main.getByText(`${name} Nümunə`)).toBeVisible();
+  await page.goto("/en/workers?q=zzzzzz");
+  await expect(main.getByText(en.workers.empty)).toBeVisible();
+  await expect(main.getByText(en.workers.emptyAll)).toHaveCount(0);
+});

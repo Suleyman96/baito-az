@@ -20,7 +20,13 @@ const TABS: { label: TabLabel; path: string; icon: LucideIcon; also: string[] }[
 ];
 
 /** The phone app-style bar at the bottom of the screen. Its links work for visitors too: private pages ask them to log in. */
-export function TabBar({ lang, label, labels }: { lang: Locale; label: string; labels: Record<TabLabel, string> }) {
+export function TabBar({ lang, label, labels, badges = {} }: {
+  lang: Locale;
+  label: string;
+  labels: Record<TabLabel, string>;
+  /** What is new behind a tab; `spoken` is said instead of the bare number */
+  badges?: Partial<Record<TabLabel, { count: number; spoken: string }>>;
+}) {
   const pathname = usePathname();
   const isIn = (path: string) => pathname === `/${lang}${path}` || (path !== "" && pathname.startsWith(`/${lang}${path}/`));
 
@@ -32,6 +38,7 @@ export function TabBar({ lang, label, labels }: { lang: Locale; label: string; l
         <ul className="grid auto-cols-fr grid-flow-col">
           {TABS.map(({ label, path, icon: Icon, also }) => {
             const active = [path, ...also].some(isIn);
+            const badge = badges[label];
             return (
               <li key={label} className="min-w-0">
                 <Link
@@ -41,8 +48,16 @@ export function TabBar({ lang, label, labels }: { lang: Locale; label: string; l
                     active ? "font-bold text-brand" : "text-muted hover:text-foreground"
                   }`}
                 >
-                  <Icon className="size-6" strokeWidth={active ? 2.1 : 1.75} aria-hidden />
+                  <span className="relative">
+                    <Icon className="size-6" strokeWidth={active ? 2.1 : 1.75} aria-hidden />
+                    {badge && (
+                      <span aria-hidden className="absolute -right-2.5 -top-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-bold leading-none text-on-brand">
+                        {badge.count}
+                      </span>
+                    )}
+                  </span>
                   <span className="max-w-full truncate px-1">{labels[label]}</span>
+                  {badge && <span className="sr-only">, {badge.spoken}</span>}
                 </Link>
               </li>
             );

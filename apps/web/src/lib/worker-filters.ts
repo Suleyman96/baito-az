@@ -45,3 +45,8 @@ export function workerFiltersHref(lang: string, filters: Partial<WorkerFilters>,
   const qs = query.toString();
   return `/${lang}/workers${qs ? `?${qs}` : ""}`;
 }
+
+/** True when anything narrows the directory; the order and the page number do not. */
+export function hasWorkerFilters({ q, group, profession, district, type, exp, pay, avail }: WorkerFilters) {
+  return [q, group, profession, district, type, exp, pay, avail].some(Boolean);
+}

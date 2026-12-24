@@ -153,7 +153,7 @@ async function AdminJobs({
                     </div>
                   </ActionForm>
                 )}
-                {query.tab === "ACTIVE" && (
+                {(query.tab === "ACTIVE" || query.tab === "ARCHIVED") && (
                   <ActionForm action={closeJob} className="mt-3">
                     <input type="hidden" name="lang" value={lang} />
                     <input type="hidden" name="id" value={job.id} />

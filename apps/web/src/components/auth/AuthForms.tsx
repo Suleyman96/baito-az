@@ -191,10 +191,11 @@ export function RegisterForm({ lang, next, role, t, checks }: { lang: Locale; ne
   );
 }
 
-/** `notice`: a success message from the step before (e.g. "password updated") */
+/** `reason`: why the page they came from needs a login. `notice`: a success message from the step before (e.g. "password updated") */
 export function LoginForm({
   lang,
   next,
+  reason,
   notice,
   forgotLink,
   t,
@@ -202,6 +203,7 @@ export function LoginForm({
 }: {
   lang: Locale;
   next?: string;
+  reason?: string;
   notice?: string;
   forgotLink: string;
   t: Texts;
@@ -218,6 +220,7 @@ export function LoginForm({
       <input type="hidden" name="lang" value={lang} />
       {next && <input type="hidden" name="next" value={next} />}
 
+      {reason && <p className="text-muted">{reason}</p>}
       {formError ? (
         <p role="alert" className={noticeClass.error}>
           {formError}
@@ -244,12 +247,12 @@ export function LoginForm({
       <button type="submit" disabled={pending} className={`${buttonClass.primary} w-full`}>
         {t.submitLogin}
       </button>
-      <p className="text-center text-small text-muted">
-        {t.noAccount}{" "}
-        <Link href={`/${lang}/register${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-bold text-token-text-link underline-offset-4 hover:underline">
+      <div className="space-y-2 border-t border-line pt-5">
+        <p className="text-center text-small text-muted">{t.noAccount}</p>
+        <Link href={`/${lang}/register${next ? `?next=${encodeURIComponent(next)}` : ""}`} className={`${buttonClass.secondary} w-full`}>
           {t.submitRegister}
         </Link>
-      </p>
+      </div>
     </form>
   );
 }

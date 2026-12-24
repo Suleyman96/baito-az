@@ -108,6 +108,7 @@ test("a job posted before the scripts arrive says what is missing and keeps the 
   const { arrive, posts } = await holdScripts(page);
   const form = page.getByRole("main");
   await open(page, "/en/jobs/new");
+  await form.getByRole("radio", { name: en.jobType.PART_TIME }).check({ force: true });
   await form.getByRole("textbox", { name: en.postJob.titleLabel }).fill("Early gardener");
   await form.getByRole("radio", { name: en.categories.other }).check({ force: true });
   await form.getByRole("textbox", { name: en.postJob.description }).fill("Water the plants every morning.");
@@ -117,6 +118,7 @@ test("a job posted before the scripts arrive says what is missing and keeps the 
   await expect(form.getByRole("textbox", { name: en.postJob.titleLabel })).toHaveValue("Early gardener");
   await expect(form.getByRole("textbox", { name: en.postJob.description })).toHaveValue("Water the plants every morning.");
   await expect(form.getByRole("radio", { name: en.categories.other })).toBeChecked();
+  await expect(form.getByRole("radio", { name: en.jobType.PART_TIME })).toBeChecked();
   await expect(page).toHaveURL("/en/jobs/new");
   expect(posts).toHaveLength(1);
 });
