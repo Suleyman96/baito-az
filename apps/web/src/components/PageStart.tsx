@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { hideNotice } from "@/lib/notice";
 
 /** The page shown last. Kept outside the component, which starts anew with another language */
 let lastPage: string | undefined;
@@ -16,7 +17,10 @@ export function PageStart() {
   useEffect(() => {
     const changed = lastPage !== undefined && lastPage !== page;
     lastPage = page;
-    if (!changed || location.hash) return;
+    if (!changed) return;
+    // It was about the page before
+    hideNotice();
+    if (location.hash) return;
     // The old page is hidden a moment after the address changes
     let tries = 20;
     const timer = setInterval(() => {

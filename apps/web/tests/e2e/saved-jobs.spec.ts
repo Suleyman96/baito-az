@@ -76,8 +76,18 @@ test("a heart changes at once, and changes back with a message when saving fails
   // Before any answer
   await expect(unsave(page)).toBeVisible();
   fail();
-  await expect(page.getByRole("alert").filter({ hasText: en.saved.failed })).toBeVisible();
+  const message = page.getByRole("alert").filter({ hasText: en.saved.failed });
+  await expect(message).toBeVisible();
   await expect(save(page)).toBeVisible();
+
+  // Nobody has to read it in a hurry, and closing it does not lose the keyboard's place
+  await page.waitForTimeout(9000);
+  await expect(message).toBeVisible();
+  await save(page).focus();
+  await message.getByRole("button", { name: en.offers.close }).focus();
+  await page.keyboard.press("Enter");
+  await expect(message).toBeHidden();
+  await expect(save(page)).toBeFocused();
 });
 
 test("hearts work while the page's scripts have not arrived", async ({ page, browser }) => {
