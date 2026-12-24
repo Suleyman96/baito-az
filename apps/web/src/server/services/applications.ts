@@ -162,10 +162,16 @@ export async function setApplicationStatus(viewer: Person, applicationId: string
   if (viewer.role !== "EMPLOYER") return fail("FORBIDDEN");
   const own = { id: applicationId, job: { company: { ownerId: viewer.id } } };
   return db.$transaction(async (tx) => {
-    // A withdrawn application has no answer any more. Once the job is completed, a hired worker stays hired: un-hiring
-    // them would take away their review of the employer
+    // Locked as in withdrawApplication, so the completion of the job happens wholly before this or wholly after
+    await tx.$queryRaw`
+      SELECT 1 FROM "Application" a JOIN "Job" j ON j."id" = a."jobId"
+      WHERE a."id" = ${applicationId} FOR UPDATE OF a FOR SHARE OF j`;
+    // A withdrawn application has no answer any more. Once the job is completed, who was hired is settled: un-hiring a
+    // worker would take away their review of the employer, and hiring someone who never worked there would let the
+    // employer review them
+    const settled = status === "ACCEPTED" ? { job: { status: "COMPLETED" as const } } : { status: "ACCEPTED" as const, job: { status: "COMPLETED" as const } };
     const { count } = await tx.application.updateMany({
-      where: { ...own, status: { notIn: ["WITHDRAWN", status] }, NOT: { status: "ACCEPTED", job: { status: "COMPLETED" } } },
+      where: { ...own, status: { notIn: ["WITHDRAWN", status] }, NOT: settled },
       data: { status },
     });
     if (count === 0) {

@@ -153,13 +153,14 @@ async function Application({ lang, dict, params }: { lang: Locale; dict: Diction
             <input type="hidden" name="id" value={app.id} />
             <Field label={a.changeStatus}>
               <select name="status" defaultValue={app.status} className={inputClass}>
-                {EMPLOYER_STATUSES.map((s) => (
+                {EMPLOYER_STATUSES.filter((s) => s !== "ACCEPTED" || app.job.status !== "COMPLETED").map((s) => (
                   <option key={s} value={s}>
                     {a.status[s]}
                   </option>
                 ))}
               </select>
             </Field>
+            {app.job.status === "COMPLETED" && <p className="text-small text-muted">{a.acceptClosed}</p>}
             <button type="submit" className={`${buttonClass.primary} w-full`}>
               {a.save}
             </button>

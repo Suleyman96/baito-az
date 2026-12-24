@@ -400,7 +400,8 @@
     "reopenNote": "A reopened job appears after admin review.",
     "updated": "Changes saved. The job was sent for review again.",
     "complete": "Mark as completed",
-    "completeNote": "The work is done: you and the workers you accepted can review each other."
+    "completeNote": "The work is done: you and the workers you accepted can review each other.",
+    "completeAcceptFirst": "Accept the applicant who did the work first: this isn't possible once the job is completed."
   },
   "admin": {
     "title": "Jobs to review",
@@ -821,6 +822,7 @@
     "wordNote": "Word files cannot be shown in the browser. Download and open it.",
     "changeStatus": "Status",
     "statusLocked": "The job is completed: a hired worker's status stays fixed so they can leave a review.",
+    "acceptClosed": "The job is completed, so an applicant can no longer be accepted.",
     "save": "Save",
     "count": "{count} applications",
     "newCount": "{count} new",

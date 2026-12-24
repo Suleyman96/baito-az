@@ -400,7 +400,8 @@
     "reopenNote": "Yenidən açılan elan admin yoxlamasından sonra görünəcək.",
     "updated": "Dəyişikliklər yadda saxlandı. Elan yenidən yoxlamaya göndərildi.",
     "complete": "Tamamlandı kimi işarələ",
-    "completeNote": "İş görülüb: siz və qəbul etdiyiniz işçilər bir-birinizə rəy yaza biləcəksiniz."
+    "completeNote": "İş görülüb: siz və qəbul etdiyiniz işçilər bir-birinizə rəy yaza biləcəksiniz.",
+    "completeAcceptFirst": "İşi görən namizədi əvvəlcə qəbul edin: iş tamamlandıqdan sonra bunu etmək olmur."
   },
   "admin": {
     "title": "Yoxlanılacaq elanlar",
@@ -821,6 +822,7 @@
     "wordNote": "Word faylını brauzerdə göstərmək olmur. Yükləyib açın.",
     "changeStatus": "Status",
     "statusLocked": "İş tamamlanıb: qəbul edilmiş işçinin statusu dəyişmir ki, rəy yaza bilsin.",
+    "acceptClosed": "İş tamamlanıb: artıq namizədi qəbul etmək olmur.",
     "save": "Yadda saxla",
     "count": "{count} müraciət",
     "newCount": "{count} yeni",
