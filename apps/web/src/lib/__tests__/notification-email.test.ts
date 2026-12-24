@@ -7,7 +7,7 @@ const email = buildApplicationEmail({
   applicantName: "Əli Məmmədov",
   jobTitle: "Ofisiant",
   appliedAt: new Date("2026-10-12T08:30:00Z"),
-  link: "https://baito.az/az/my/applications/abc",
+  link: "https://baito.work/az/my/applications/abc",
 });
 
 describe("buildApplicationEmail", () => {
@@ -15,7 +15,7 @@ describe("buildApplicationEmail", () => {
     expect(email.subject).toBe("Yeni müraciət: Ofisiant");
     expect(email.text).toContain("Əli Məmmədov");
     expect(email.text).toContain("12:30"); // Baku time
-    expect(email.text).toContain("https://baito.az/az/my/applications/abc");
+    expect(email.text).toContain("https://baito.work/az/my/applications/abc");
   });
 });
 
@@ -53,7 +53,7 @@ describe("buildArchiveEmail", () => {
     jobTitle: "Kassir",
     jobType: "Yarım ştat",
     archivedAt: new Date("2026-11-03T20:00:00Z"),
-    link: "https://baito.az/az/my/jobs",
+    link: "https://baito.work/az/my/jobs",
     idempotencyKey: "job-archive/n1",
   });
 
@@ -63,19 +63,19 @@ describe("buildArchiveEmail", () => {
     expect(archive.text).toContain("Növ: Yarım ştat");
     expect(archive.text).toContain("4 noyabr 2026"); // 20:00Z is already 4 November in Baku
     expect(archive.text).toContain("yenidən aktivləşdirə");
-    expect(archive.text).toContain("https://baito.az/az/my/jobs");
+    expect(archive.text).toContain("https://baito.work/az/my/jobs");
     expect(archive.idempotencyKey).toBe("job-archive/n1");
   });
 });
 
 describe("buildWithdrawalEmail", () => {
   const build = (lang: (typeof locales)[number]) =>
-    buildWithdrawalEmail({ to: "employer@example.az", applicantName: "Əli Məmmədov", jobTitle: "Ofisiant", withdrawnAt: new Date("2026-10-12T08:30:00Z"), link: "https://baito.az/az/my/applications/abc", lang });
+    buildWithdrawalEmail({ to: "employer@example.az", applicantName: "Əli Məmmədov", jobTitle: "Ofisiant", withdrawnAt: new Date("2026-10-12T08:30:00Z"), link: "https://baito.work/az/my/applications/abc", lang });
 
   it.each(locales)("names the job, the applicant and the Baku time, and links to the application (%s)", (lang) => {
     const { subject, text } = build(lang);
     expect(subject).toContain("Ofisiant");
-    for (const part of ["Ofisiant", "Əli Məmmədov", "12:30", "https://baito.az/az/my/applications/abc"]) expect(text).toContain(part);
+    for (const part of ["Ofisiant", "Əli Məmmədov", "12:30", "https://baito.work/az/my/applications/abc"]) expect(text).toContain(part);
     expect(subject + text).not.toMatch(/[{}]/);
   });
 
@@ -84,12 +84,12 @@ describe("buildWithdrawalEmail", () => {
 
 describe("buildAnswerEmail", () => {
   const build = (lang: (typeof locales)[number]) =>
-    buildAnswerEmail({ to: "seeker@example.az", jobTitle: "Ofisiant", link: "https://baito.az/az/my/applications", lang, idempotencyKey: "application-answer/n1" });
+    buildAnswerEmail({ to: "seeker@example.az", jobTitle: "Ofisiant", link: "https://baito.work/az/my/applications", lang, idempotencyKey: "application-answer/n1" });
 
   it("says that there is an answer, but not which", () => {
     const { subject, text, idempotencyKey } = build("az");
     expect(subject).toBe("«Ofisiant» elanına müraciətinizə cavab var");
-    expect(text).toContain("https://baito.az/az/my/applications");
+    expect(text).toContain("https://baito.work/az/my/applications");
     expect(text).not.toMatch(/qəbul|rədd/i);
     expect(idempotencyKey).toBe("application-answer/n1");
   });
@@ -106,7 +106,7 @@ describe("buildAnswerEmail", () => {
 
 describe("buildReviewEmail", () => {
   const build = (approved: boolean, reason: string | null = null, lang: (typeof locales)[number] = "az") =>
-    buildReviewEmail({ to: "employer@example.az", jobTitle: "Kassir", approved, reason, link: "https://baito.az/az/my/jobs", lang, idempotencyKey: "job-review/n1" });
+    buildReviewEmail({ to: "employer@example.az", jobTitle: "Kassir", approved, reason, link: "https://baito.work/az/my/jobs", lang, idempotencyKey: "job-review/n1" });
 
   it("tells an approved job from a rejected one, and gives the reason when there is one", () => {
     expect(build(true).subject).toBe("Elanınız təsdiqləndi: Kassir");
@@ -121,7 +121,7 @@ describe("buildReviewEmail", () => {
       const emails = locales.map((lang) => build(approved, "Why", lang));
       expect(new Set(emails.map(({ subject }) => subject)).size).toBe(locales.length);
       for (const { subject, text } of emails) {
-        expect(text).toContain("https://baito.az/az/my/jobs");
+        expect(text).toContain("https://baito.work/az/my/jobs");
         expect(subject + text).not.toMatch(/[{}]/);
       }
     }

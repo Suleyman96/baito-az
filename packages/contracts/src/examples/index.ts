@@ -10,7 +10,7 @@ import type { JobCard, JobContact, JobDetail } from "../jobs";
 import type { Me } from "../me";
 import type { OwnWorkerProfile } from "../workers";
 
-const SITE = "https://baito.az";
+const SITE = "https://baito.work";
 const image = (id: string) => ({ id, url: `${SITE}/api/images/${id}` });
 
 const market = { id: "cmcompany0bereket0001", name: "Bərəkət Market", logo: image("cmimage000market00001"), isPrivatePerson: false };

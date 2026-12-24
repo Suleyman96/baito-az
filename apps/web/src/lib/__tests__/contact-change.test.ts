@@ -24,9 +24,9 @@ describe("contactsDiffer", () => {
 });
 
 it.each(Object.entries({ az, en, ja, ru }))("the notice to the old email has nothing left to fill in: %s", (_lang, texts) => {
-  const email = buildEmailChangedNotice({ to: "old@example.az", name: "Əli", link: "https://baito.az/az/about", t: texts.account.emailChangedNotice });
+  const email = buildEmailChangedNotice({ to: "old@example.az", name: "Əli", link: "https://baito.work/az/about", t: texts.account.emailChangedNotice });
   expect(email.to).toBe("old@example.az");
   expect(email.text).toContain("Əli");
-  expect(email.text).toContain("https://baito.az/az/about");
+  expect(email.text).toContain("https://baito.work/az/about");
   expect(email.subject + email.text).not.toMatch(/[{}]/);
 });

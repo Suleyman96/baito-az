@@ -367,7 +367,7 @@ export const az = {
     submit: "Hesabı birdəfəlik sil",
     keep: "Hesabı saxla",
     doneTitle: "Hesabın silindi",
-    doneText: "Baito.az-dan istifadə etdiyin üçün təşəkkür edirik. Elanlara hesabsız da baxa bilərsən.",
+    doneText: "Baito-dan istifadə etdiyin üçün təşəkkür edirik. Elanlara hesabsız da baxa bilərsən.",
   },
   auth: {
     loginTitle: "Daxil ol",
@@ -403,12 +403,12 @@ export const az = {
     needLogin: "Əvvəlcə daxil ol",
     websiteOnlyTitle: "Hesabın saytda səni gözləyir",
     websiteOnlyText:
-      "Bu tətbiq hələlik iş axtaranlar üçündür. Elan yerləşdirmək və müraciətlərə baxmaq üçün baito.az saytına daxil ol: telefonda da rahat işləyir.",
+      "Bu tətbiq hələlik iş axtaranlar üçündür. Elan yerləşdirmək və müraciətlərə baxmaq üçün baito.work saytına daxil ol: telefonda da rahat işləyir.",
     websiteOnlyAdminText:
-      "Admin hesabları yalnız saytda işləyir. baito.az saytına daxil ol: telefonda da rahat işləyir.",
+      "Admin hesabları yalnız saytda işləyir. baito.work saytına daxil ol: telefonda da rahat işləyir.",
     openWebsite: "Saytı aç",
     keepBrowsing: "Elanlara baxmağa davam et",
-    employerHint: "İşçi axtarırsan? Elanı baito.az saytında yerləşdir.",
+    employerHint: "İşçi axtarırsan? Elanı baito.work saytında yerləşdir.",
   },
   devices: {
     title: "Daxil olduğun cihazlar",

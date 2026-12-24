@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Baito.az — bir günlük və yarım ştat iş elanları",
+    "title": "Baito — bir günlük və yarım ştat iş elanları",
     "description": "Bir günlük, yarım ştat və tam ştat işlər. İş axtaranlar və işəgötürənlər üçün."
   },
   "nav": {
@@ -208,8 +208,8 @@
     "requestNew": "Yeni link istə",
     "doneNotice": "Şifrəniz yeniləndi. Yeni şifrə ilə daxil olun.",
     "email": {
-      "subject": "Baito.az: şifrənin bərpası",
-      "text": "Salam, {name}!\n\nBaito.az hesabınız üçün şifrənin bərpası istənildi. Yeni şifrə təyin etmək üçün bu linkə keçin:\n{link}\n\nLink {minutes} dəqiqə etibarlıdır və yalnız bir dəfə istifadə oluna bilər.\n\nBunu siz istəməmisinizsə, bu məktubu nəzərə almayın: şifrəniz dəyişməyəcək.\n\nBaito.az"
+      "subject": "Baito: şifrənin bərpası",
+      "text": "Salam, {name}!\n\nBaito hesabınız üçün şifrənin bərpası istənildi. Yeni şifrə təyin etmək üçün bu linkə keçin:\n{link}\n\nLink {minutes} dəqiqə etibarlıdır və yalnız bir dəfə istifadə oluna bilər.\n\nBunu siz istəməmisinizsə, bu məktubu nəzərə almayın: şifrəniz dəyişməyəcək.\n\nBaito"
     }
   },
   "account": {
@@ -225,8 +225,8 @@
     "currentPassword": "Hazırkı şifrə",
     "contactPasswordHint": "Email və ya telefon dəyişəndə lazımdır.",
     "emailChangedNotice": {
-      "subject": "Baito.az: hesabınızın emaili dəyişdirildi",
-      "text": "Salam, {name}!\n\nBu ünvan artıq Baito.az hesabınızın emaili deyil: o, dəyişdirilib və ya silinib.\n\nBunu siz etmisinizsə, heç nə etmək lazım deyil.\n\nBunu siz etməmisinizsə, dərhal sayt administrasiyasına yazın və ya zəng edin:\n{link}\nHesabınıza hələ daxil ola bilirsinizsə, şifrənizi də dəyişin: digər cihazlarda hesabdan çıxılacaq.\n\nBaito.az"
+      "subject": "Baito: hesabınızın emaili dəyişdirildi",
+      "text": "Salam, {name}!\n\nBu ünvan artıq Baito hesabınızın emaili deyil: o, dəyişdirilib və ya silinib.\n\nBunu siz etmisinizsə, heç nə etmək lazım deyil.\n\nBunu siz etməmisinizsə, dərhal sayt administrasiyasına yazın və ya zəng edin:\n{link}\nHesabınıza hələ daxil ola bilirsinizsə, şifrənizi də dəyişin: digər cihazlarda hesabdan çıxılacaq.\n\nBaito"
     },
     "newPassword": "Yeni şifrə",
     "passwordNote": "Şifrə dəyişəndə digər cihazlarda hesabdan çıxılacaq.",
@@ -268,7 +268,7 @@
       "submit": "Profili birdəfəlik sil",
       "deleting": "Silinir…",
       "goodbyeTitle": "Profiliniz silindi",
-      "goodbyeText": "Hesabınızdan çıxdınız. Baito.az-dan istifadə etdiyiniz üçün təşəkkür edirik.",
+      "goodbyeText": "Hesabınızdan çıxdınız. Baito-dan istifadə etdiyiniz üçün təşəkkür edirik.",
       "goodbyeHome": "Ana səhifəyə qayıt"
     },
     "emailReminder": "Hesabınıza email əlavə edin: şifrəni unutsanız, onu özünüz bərpa edə biləcəksiniz.",
@@ -586,11 +586,11 @@
     "none": "Hələ elan yoxdur"
   },
   "about": {
-    "title": "Baito.az haqqında",
-    "lead": "Baito.az bir günlük, yarım ştat və tam ştat iş, eləcə də uyğun işçi tapmaq üçün elan platformasıdır.",
+    "title": "Baito haqqında",
+    "lead": "Baito bir günlük, yarım ştat və tam ştat iş, eləcə də uyğun işçi tapmaq üçün elan platformasıdır.",
     "whoTitle": "Biz kimik?",
     "who": [
-      "Baito.az Azərbaycan üçün onlayn iş platformasıdır. Məqsədimiz iş imkanlarını hər kəs üçün əlçatan etməkdir.",
+      "Baito Azərbaycan üçün onlayn iş platformasıdır. Məqsədimiz iş imkanlarını hər kəs üçün əlçatan etməkdir.",
       "Azərbaycanın bütün kəndləri də daxil, şəhər və rayonlar üzrə elan yerləşdirmək və axtarmaq olar. Həmçinin iş axtaranlar öz profillərini yaradaraq iş tapmaq imkanı əldə edə bilərlər. Mağaza, restoran, tikinti, kənd təsərrüfatı və digər sahələrin işləri bir platformadadır — sosial şəbəkə qruplarında axtarmağa ehtiyac yoxdur."
     ],
     "missionTitle": "Missiyamız",
@@ -1028,7 +1028,7 @@
     "terms": "İstifadə qaydaları",
     "districts": "Rayonlar üzrə",
     "allDistricts": "Bütün şəhər və rayonlar",
-    "copyright": "© {year} Baito.az. Bütün hüquqlar qorunur."
+    "copyright": "© {year} Baito. Bütün hüquqlar qorunur."
   },
   "social": {
     "title": "Sosial şəbəkələr",

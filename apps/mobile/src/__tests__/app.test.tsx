@@ -323,7 +323,7 @@ describe("login", () => {
     expect(await findHeading("Hesabın saytda səni gözləyir")).toBeOnTheScreen();
     expect(used).toEqual([`Bearer ${examples.login.token}`]);
     await press("Saytı aç");
-    expect(openUrl).toHaveBeenCalledWith("https://baito.az/az/login");
+    expect(openUrl).toHaveBeenCalledWith("https://baito.work/az/login");
     await press("Elanlara baxmağa davam et");
     await press("Profil");
     expect(heading("Hesabına daxil ol")).toBeOnTheScreen();

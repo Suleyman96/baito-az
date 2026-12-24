@@ -1,4 +1,4 @@
-# Baito.az: Architecture Plan
+# Baito: Architecture Plan
 
 **Status:** draft for the owner's approval. No code has been changed.
 **Based on:** `main` plus the two branches about to merge, and the approved design "Concept E".
@@ -307,7 +307,7 @@ We send no reply, so there is nothing to pay: Meta doesn't charge for messages f
 **Rules**
 - Only for sign-up with a phone number and for changing the number, never at each login.
 - The code is random, stored as a hash, tied to the browser that asked for it, works once and expires after 10 minutes.
-- The message says in plain words that the sender is confirming a Baito.az account, so nobody confirms a stranger's account unknowingly.
+- The message says in plain words that the sender is confirming a Baito account, so nobody confirms a stranger's account unknowingly.
 - The webhook checks Meta's signature, and message texts and numbers are never logged.
 - Requests are limited per number and per IP address, like sign-up. The paid fallback also gets a daily spending limit.
 - Accounts that exist already keep working; they are asked to verify later.

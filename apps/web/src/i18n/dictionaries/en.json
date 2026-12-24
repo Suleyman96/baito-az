@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Baito.az — one-day and part-time jobs",
+    "title": "Baito — one-day and part-time jobs",
     "description": "One-day, part-time and full-time jobs. For job seekers and employers."
   },
   "nav": {
@@ -208,8 +208,8 @@
     "requestNew": "Ask for a new link",
     "doneNotice": "Your password has been updated. Log in with your new password.",
     "email": {
-      "subject": "Baito.az: reset your password",
-      "text": "Hello, {name}!\n\nA password reset was requested for your Baito.az account. To set a new password, open this link:\n{link}\n\nThe link is valid for {minutes} minutes and can be used only once.\n\nIf you did not ask for this, ignore this email: your password will not change.\n\nBaito.az"
+      "subject": "Baito: reset your password",
+      "text": "Hello, {name}!\n\nA password reset was requested for your Baito account. To set a new password, open this link:\n{link}\n\nThe link is valid for {minutes} minutes and can be used only once.\n\nIf you did not ask for this, ignore this email: your password will not change.\n\nBaito"
     }
   },
   "account": {
@@ -225,8 +225,8 @@
     "currentPassword": "Current password",
     "contactPasswordHint": "Needed when the email or phone changes.",
     "emailChangedNotice": {
-      "subject": "Baito.az: your account's email was changed",
-      "text": "Hello, {name}!\n\nThis address is no longer the email of your Baito.az account: it was changed or removed.\n\nIf you did this, there is nothing to do.\n\nIf it wasn't you, contact the site administration right away:\n{link}\nIf you can still log in, change your password too: this logs out all other devices.\n\nBaito.az"
+      "subject": "Baito: your account's email was changed",
+      "text": "Hello, {name}!\n\nThis address is no longer the email of your Baito account: it was changed or removed.\n\nIf you did this, there is nothing to do.\n\nIf it wasn't you, contact the site administration right away:\n{link}\nIf you can still log in, change your password too: this logs out all other devices.\n\nBaito"
     },
     "newPassword": "New password",
     "passwordNote": "Changing the password logs you out on other devices.",
@@ -268,7 +268,7 @@
       "submit": "Delete permanently",
       "deleting": "Deleting…",
       "goodbyeTitle": "Your profile was deleted",
-      "goodbyeText": "You have been logged out. Thank you for using Baito.az.",
+      "goodbyeText": "You have been logged out. Thank you for using Baito.",
       "goodbyeHome": "Back to home"
     },
     "emailReminder": "Add an email to your account: if you forget your password, you will be able to reset it yourself.",
@@ -586,11 +586,11 @@
     "none": "No jobs yet"
   },
   "about": {
-    "title": "About Baito.az",
-    "lead": "Baito.az is a job platform for finding one-day, part-time and full-time work, and for finding the right worker.",
+    "title": "About Baito",
+    "lead": "Baito is a job platform for finding one-day, part-time and full-time work, and for finding the right worker.",
     "whoTitle": "Who we are",
     "who": [
-      "Baito.az is an online job platform for Azerbaijan. Our goal is to make work opportunities easy to reach for everyone.",
+      "Baito is an online job platform for Azerbaijan. Our goal is to make work opportunities easy to reach for everyone.",
       "Jobs can be posted and found in every city and district of Azerbaijan, including all its villages. Job seekers can also create their own profile and get the chance to find work. Jobs in shops, restaurants, construction, farming and other fields are on one platform — no need to search social media groups."
     ],
     "missionTitle": "Our mission",
@@ -1028,7 +1028,7 @@
     "terms": "Terms of Use",
     "districts": "By district",
     "allDistricts": "All cities and districts",
-    "copyright": "© {year} Baito.az. All rights reserved."
+    "copyright": "© {year} Baito. All rights reserved."
   },
   "social": {
     "title": "Social media",

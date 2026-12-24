@@ -24,7 +24,7 @@ describe("chooseStorage", () => {
       { ...e2e, DATABASE_URL: remote.replace("baito", "baito_e2e") },
       { ...e2e, DATABASE_URL: `${e2e.DATABASE_URL}&host=db.example.com` },
       { ...e2e, DATABASE_URL: local },
-      { ...e2e, APP_URL: "https://baito.az" },
+      { ...e2e, APP_URL: "https://baito.work" },
       { ...e2e, APP_URL: undefined },
       { NODE_ENV: "development", DATABASE_URL: remote },
       {},

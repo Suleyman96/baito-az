@@ -12,7 +12,7 @@ describe("createResendMailer", () => {
 
   it("posts the email to Resend with the key and the sender", async () => {
     const fetch = reply(200, { id: "abc" });
-    const mailer = createResendMailer({ apiKey: "re_test", from: "Baito.az <no-reply@baito.az>", fetch });
+    const mailer = createResendMailer({ apiKey: "re_test", from: "Baito <no-reply@baito.work>", fetch });
     expect(mailer.configured).toBe(true);
     await mailer.send(email);
 
@@ -20,7 +20,7 @@ describe("createResendMailer", () => {
     expect(url).toBe("https://api.resend.com/emails");
     expect(init.method).toBe("POST");
     expect((init.headers as Record<string, string>).Authorization).toBe("Bearer re_test");
-    expect(JSON.parse(String(init.body))).toEqual({ from: "Baito.az <no-reply@baito.az>", to: ["employer@example.az"], subject: email.subject, text: "Salam" });
+    expect(JSON.parse(String(init.body))).toEqual({ from: "Baito <no-reply@baito.work>", to: ["employer@example.az"], subject: email.subject, text: "Salam" });
   });
 
   it("sends an idempotency key only when the email has one", async () => {

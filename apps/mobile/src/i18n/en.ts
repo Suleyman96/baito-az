@@ -369,7 +369,7 @@ export const en: Strings = {
     submit: "Delete permanently",
     keep: "Keep my account",
     doneTitle: "Your account was deleted",
-    doneText: "Thank you for using Baito.az. You can still browse jobs without an account.",
+    doneText: "Thank you for using Baito. You can still browse jobs without an account.",
   },
   auth: {
     loginTitle: "Log in",
@@ -405,12 +405,12 @@ export const en: Strings = {
     needLogin: "Log in first",
     websiteOnlyTitle: "Your account is ready on the website",
     websiteOnlyText:
-      "For now this app is for job seekers. To post jobs and read applications, log in at baito.az. It works well on a phone too.",
+      "For now this app is for job seekers. To post jobs and read applications, log in at baito.work. It works well on a phone too.",
     websiteOnlyAdminText:
-      "Admin accounts work only on the website. Log in at baito.az. It works well on a phone too.",
+      "Admin accounts work only on the website. Log in at baito.work. It works well on a phone too.",
     openWebsite: "Open the website",
     keepBrowsing: "Keep browsing jobs",
-    employerHint: "Hiring? Post your job at baito.az.",
+    employerHint: "Hiring? Post your job at baito.work.",
   },
   devices: {
     title: "Logged-in devices",
