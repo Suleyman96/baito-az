@@ -835,6 +835,7 @@
     "save": "保存",
     "count": "応募 {count}件",
     "newCount": "新着 {count}件",
+    "newAnswers": "新しい回答 {count}件",
     "memberSince": "登録日：{date}",
     "appliedFor": "求人",
     "appliedOn": "応募日：{date}",

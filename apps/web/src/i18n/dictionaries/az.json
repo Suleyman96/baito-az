@@ -835,6 +835,7 @@
     "save": "Yadda saxla",
     "count": "{count} müraciət",
     "newCount": "{count} yeni",
+    "newAnswers": "{count} yeni cavab",
     "memberSince": "Saytda: {date}",
     "appliedFor": "Elan",
     "appliedOn": "Müraciət: {date}",

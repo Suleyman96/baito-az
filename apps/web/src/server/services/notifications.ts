@@ -64,9 +64,10 @@ export async function listNotifications(viewer: Person, query: PageQuery): Promi
   return ok({ ...toPage(rows, query.limit, (row) => row, toNotification), unreadCount });
 }
 
-/** Marks the viewer's notifications as read, those that match */
+/** Marks the viewer's notifications as read, those that match. Returns how many were unread. */
 export async function markRead({ id }: Person, which: Omit<Prisma.NotificationWhereInput, "userId" | "readAt"> = {}) {
-  await db.notification.updateMany({ where: { ...which, userId: id, readAt: null }, data: { readAt: new Date() } });
+  const { count } = await db.notification.updateMany({ where: { ...which, userId: id, readAt: null }, data: { readAt: new Date() } });
+  return count;
 }
 
 /** Some of the viewer's notifications, or all. Ids of someone else are ignored. */

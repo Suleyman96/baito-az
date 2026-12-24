@@ -835,6 +835,7 @@
     "save": "Сохранить",
     "count": "{count} откликов",
     "newCount": "{count} новых",
+    "newAnswers": "Новых ответов: {count}",
     "memberSince": "На сайте с {date}",
     "appliedFor": "Объявление",
     "appliedOn": "Отклик {date}",

@@ -7,6 +7,7 @@ import { AcceptedWork } from "@/components/AcceptedWork";
 import { ApplicationStatusBadge } from "@/components/ApplicationStatusBadge";
 import { Avatar } from "@/components/Avatar";
 import { PageHeader } from "@/components/PageHeader";
+import { RefreshOnce } from "@/components/RefreshOnce";
 import { PanelsSkeleton } from "@/components/Skeletons";
 import { buttonClass, EmptyState, Field, inputClass, linkClass, noticeClass, pageClass, titleLinkClass } from "@/components/ui";
 import { WithdrawApplication } from "@/components/WithdrawApplication";
@@ -49,10 +50,11 @@ const date = (lang: Locale, d: Date) => new Intl.DateTimeFormat(lang, { timeZone
 async function SeekerApplications({ lang, dict, userId }: { lang: Locale; dict: Dictionary; userId: string }) {
   const a = dict.applications;
   const applications = await getSeekerApplications(userId);
-  await markAnswersSeen(userId);
+  const newAnswers = await markAnswersSeen(userId);
 
   return (
     <div className={pageClass}>
+      {newAnswers > 0 && <RefreshOnce />}
       <PageHeader title={a.titleSeeker} />
       {applications.length === 0 ? (
         <EmptyState text={a.emptySeeker}>

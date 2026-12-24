@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { getPendingCount } from "@/lib/admin";
-import { getUnseenApplicationCount } from "@/lib/application-queries";
+import { getUnseenAnswerCount, getUnseenApplicationCount } from "@/lib/application-queries";
 import { getUnseenOfferCount } from "@/lib/job-offer-queries";
 import { logout } from "@/lib/auth/actions";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -12,8 +12,16 @@ import { Avatar } from "./Avatar";
 import { LogoutButton } from "./LogoutButton";
 import { buttonClass } from "./ui";
 
-const badge = (count: number) =>
-  count > 0 && <span className="ml-1.5 rounded-full bg-accent px-1.5 py-0.5 text-xs font-bold text-on-brand">{count}</span>;
+/** `spoken`: said instead of the bare number */
+const badge = (count: number, spoken?: string) =>
+  count > 0 && (
+    <>
+      <span aria-hidden={spoken ? true : undefined} className="ml-1.5 rounded-full bg-accent px-1.5 py-0.5 text-xs font-bold text-on-brand">
+        {count}
+      </span>
+      {spoken && <span className="sr-only">, {spoken}</span>}
+    </>
+  );
 
 /**
  * Account links. "row" is the desktop header: the main action plus an account dropdown, so the
@@ -51,7 +59,9 @@ export async function UserMenu({ lang, dict, layout }: { lang: Locale; dict: Dic
   const pending = user.role === "ADMIN" ? await getPendingCount() : 0;
   const unseen = user.role === "EMPLOYER" ? await getUnseenApplicationCount(user.id) : 0;
   const offers = await getUnseenOfferCount(user.id, user.role);
-  const waiting = pending + unseen + offers;
+  // Job seekers see how many of their applications have a new answer
+  const answers = user.role === "SEEKER" ? await getUnseenAnswerCount(user.id) : 0;
+  const waiting = pending + unseen + offers + answers;
 
   const accountLinks = (
     <form action={logout} className="flex flex-col items-stretch gap-1">
@@ -88,6 +98,7 @@ export async function UserMenu({ lang, dict, layout }: { lang: Locale; dict: Dic
           </Link>
           <Link href={`/${lang}/my/applications`} className={link}>
             {dict.nav.myApplications}
+            {badge(answers, t(dict.applications.newAnswers, { count: answers }))}
           </Link>
           <Link href={`/${lang}/my/offers`} className={link}>
             {dict.nav.offersReceived}

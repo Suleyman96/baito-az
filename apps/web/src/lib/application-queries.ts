@@ -1,4 +1,6 @@
 import "server-only";
+import { connection } from "next/server";
+import { cache } from "react";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { acceptedWorkSelect, workForApplicant } from "@/server/services/accepted-work";
@@ -100,5 +102,14 @@ export function getCurrentResume(userId: string) {
     .then((u) => u.resume);
 }
 
-/** The job seeker opened their list of applications, which shows every answer. */
-export const markAnswersSeen = (seekerId: string) => markRead({ id: seekerId }, { type: "APPLICATION_STATUS" });
+const answers = { type: "APPLICATION_STATUS" } satisfies Prisma.NotificationWhereInput;
+
+/** The job seeker opened their list of applications, which shows every answer. Returns how many were new. */
+export async function markAnswersSeen(seekerId: string) {
+  // Next.js also makes the page in advance, when a link to it is on the screen. That stops here: nobody has seen it yet
+  await connection();
+  return markRead({ id: seekerId }, answers);
+}
+
+/** Number of the employers' answers since the job seeker last opened their list (menu and tab badge). */
+export const getUnseenAnswerCount = cache((seekerId: string) => db.notification.count({ where: { ...answers, userId: seekerId, readAt: null } }));

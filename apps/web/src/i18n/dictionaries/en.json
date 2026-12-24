@@ -835,6 +835,7 @@
     "save": "Save",
     "count": "{count} applications",
     "newCount": "{count} new",
+    "newAnswers": "New answers: {count}",
     "memberSince": "Member since {date}",
     "appliedFor": "Job",
     "appliedOn": "Applied {date}",
