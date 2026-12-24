@@ -974,6 +974,7 @@
     "sortLabel": "並び替え",
     "found": "求職者 {count}人",
     "empty": "条件に合う求職者はいません。",
+    "emptyAll": "求職者のプロフィールはまだありません。求人を掲載して、応募を待ちましょう。",
     "experience": "経験{years}年",
     "availableNow": "すぐ働ける",
     "availableFrom": "{date}から",

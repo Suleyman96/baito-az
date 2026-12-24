@@ -11,7 +11,7 @@ import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { t } from "@/lib/format";
 import { searchWorkers } from "@/lib/worker-directory";
-import { parseWorkerFilters, workerFiltersHref, type WorkerFilters as Filters } from "@/lib/worker-filters";
+import { hasWorkerFilters, parseWorkerFilters, workerFiltersHref, type WorkerFilters as Filters } from "@/lib/worker-filters";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { title, subtitle } = getDictionary(await getLocale()).workers;
@@ -60,7 +60,13 @@ async function Directory({ lang, dict, searchParams }: { lang: Locale; dict: Dic
             ))}
           </nav>
         </div>
-        {workers.length === 0 ? (
+        {total === 0 && !hasWorkerFilters(filters) ? (
+          <EmptyState text={w.emptyAll}>
+            <Link href={`/${lang}/jobs/new`} className={buttonClass.primary}>
+              {dict.nav.postJob}
+            </Link>
+          </EmptyState>
+        ) : workers.length === 0 ? (
           <EmptyState text={w.empty}>
             <Link href={`/${lang}/workers`} className={buttonClass.secondary}>
               {dict.home.clear}

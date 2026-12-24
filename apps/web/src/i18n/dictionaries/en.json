@@ -974,6 +974,7 @@
     "sortLabel": "Sort",
     "found": "{count} job seekers found",
     "empty": "No job seekers match these filters.",
+    "emptyAll": "There are no job seeker profiles yet. Post a job and let candidates apply to you.",
     "experience": "{years} years experience",
     "availableNow": "Available now",
     "availableFrom": "From {date}",

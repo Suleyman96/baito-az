@@ -974,6 +974,7 @@
     "sortLabel": "Sırala",
     "found": "{count} iş axtaran tapıldı",
     "empty": "Bu filtrlərə uyğun iş axtaran tapılmadı.",
+    "emptyAll": "Hələ iş axtaran profili yoxdur. Elan yerləşdirin, namizədlər sizə müraciət etsin.",
     "experience": "{years} il təcrübə",
     "availableNow": "İndi hazırdır",
     "availableFrom": "{date} tarixindən",
