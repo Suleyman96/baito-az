@@ -1,4 +1,5 @@
 import "server-only";
+import { connection } from "next/server";
 import type { Notification, NotificationsPage, ReadNotificationsBody } from "@baito/contracts";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
@@ -64,8 +65,14 @@ export async function listNotifications(viewer: Person, query: PageQuery): Promi
   return ok({ ...toPage(rows, query.limit, (row) => row, toNotification), unreadCount });
 }
 
-/** Marks the viewer's notifications as read, those that match. Returns how many were unread. */
+/**
+ * Marks the viewer's notifications as read, those that match. Returns how many were unread.
+ *
+ * Next.js also makes a page in advance, when a link to it is on the screen. That stops here, because nobody has seen
+ * the page yet. So a page calls this before anything else that it marks as seen.
+ */
 export async function markRead({ id }: Person, which: Omit<Prisma.NotificationWhereInput, "userId" | "readAt"> = {}) {
+  await connection();
   const { count } = await db.notification.updateMany({ where: { ...which, userId: id, readAt: null }, data: { readAt: new Date() } });
   return count;
 }
