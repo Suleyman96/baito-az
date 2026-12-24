@@ -63,7 +63,7 @@ One repository with npm workspaces. Run every command from the root.
 | `packages/tokens` | Colours, sizes and category icons shared by the website and the app |
 | `docs` | Plans and sprint notes |
 
-On Vercel, set the project's root directory to `apps/web` and connect a private Blob store (`docs/files.md`).
+How to put the site on Vercel, step by step: `docs/deploy.md`.
 
 ## Architecture notes
 
@@ -109,7 +109,7 @@ npm run dev                   # http://localhost:3000
 
 ### Demo accounts
 
-All demo accounts use the password `demo1234`. The job seeker can also log in with the phone number `050 111 00 01`.
+On your computer, all demo accounts use the password `demo1234`; a test site gets its own (`docs/deploy.md`). The job seeker can also log in with the phone number `050 111 00 01`.
 
 | Role | Email |
 |---|---|
@@ -128,4 +128,5 @@ All demo accounts use the password `demo1234`. The job seeker can also log in wi
 | `npm test` | Unit tests |
 | `npm run test:integration` / `npm run test:e2e` | Tests that need a test database (`docs/testing.md`) |
 | `npm run lint` / `npm run typecheck` | Static checks |
-| `npm run db:migrate` / `npm run db:seed` | Database migrations / demo data |
+| `npm run db:migrate` / `npm run db:seed` | Database migrations / demo data, while developing |
+| `npm run db:deploy` / `npm run db:setup` | Migrations / categories and the first admin, for a site online (`docs/deploy.md`) |
