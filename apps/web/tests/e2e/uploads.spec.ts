@@ -83,6 +83,7 @@ test("a job's photos are sent while the form is filled in, and wait for a slow c
   ]);
   await expect(form.getByText(en.upload.uploading, { exact: true })).toBeVisible();
   await form.getByRole("textbox", { name: en.postJob.titleLabel }).fill(title);
+  await form.getByRole("radio", { name: en.jobType.PART_TIME }).check({ force: true });
   await form.getByRole("radio", { name: en.categories.other }).check({ force: true });
   await form.getByRole("textbox", { name: en.postJob.description }).fill("Clear the leaves and branches from a large yard.");
   await form.getByRole("textbox", { name: en.postJob.contactPhone }).fill("050 123 45 67");

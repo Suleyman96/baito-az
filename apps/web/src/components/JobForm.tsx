@@ -90,7 +90,7 @@ export function JobForm({
   const updatePreview = () => void requestAnimationFrame(() => form.current && setPreview(readPreview(form.current, categories, dict)));
   // Also what was typed before the page's scripts had started
   useEffect(updatePreview, [state, categories, dict]);
-  const type = TYPES.find((x) => x === v.employmentType) ?? "FULL_TIME";
+  const type = TYPES.find((x) => x === v.employmentType) ?? "ONE_DAY";
   const hasErrors = !!state && Object.keys(state.errors).length > 0;
   const payLabel = { MONTH: t.payMonth, DAY: t.payDay, HOUR: t.payHour, JOB: t.payJob };
 
