@@ -53,6 +53,12 @@ function bodyProblem(fields: ReturnType<typeof toFieldErrors>) {
   return fail(tooLarge ? "TOO_LARGE" : "VALIDATION", fields);
 }
 
+/** Did PostgreSQL refuse a text because of a zero character? Our own texts never have one, so it came with the request */
+function hasZeroCharacter(error: unknown) {
+  const { meta } = error as { meta?: { driverAdapterError?: { cause?: { originalCode?: string } } } };
+  return error instanceof Error && meta?.driverAdapterError?.cause?.originalCode === "22021";
+}
+
 /** Who asks. Only the Authorization header counts: cookies are never read, so other sites cannot act for a user. */
 async function authenticate(headers: Headers, auth: Endpoints[EndpointKey]["auth"]): Promise<{ ok: true; data: Viewer | null } | ReturnType<typeof fail>> {
   if (auth === "none") return { ok: true, data: null };
@@ -106,6 +112,7 @@ export function endpoint<Key extends EndpointKey>(key: Key, handle: (context: Co
       const status = "existing" in result ? 200 : definition.status;
       return dataResponse(definition.response?.parse(result.data), status, publicCache);
     } catch (error) {
+      if (hasZeroCharacter(error)) return errorResponse(fail("VALIDATION", { [FORM_FIELD]: "invalid" }), requestId);
       // Never the request itself: it can hold a password, a token or the user's position
       console.error(`API error ${requestId} ${key}:`, describeError(error));
       return errorResponse(fail("INTERNAL"), requestId);

@@ -171,10 +171,15 @@ describe("stored files are deleted", () => {
     const unused = await uploaded(seeker);
     const keys = [cv.key, await keyOf("image", avatarId!), await keyOf("upload", unused)];
     expect(await Promise.all(keys.map(isStored))).toEqual([true, true, true]);
+    const showPhoto = () => imagesRoute.GET(new Request("http://test"), { params: Promise.resolve({ id: avatarId! }) });
+    // A shared cache would go on serving the photo after the account is gone
+    const shown = await showPhoto();
+    expect([shown.status, shown.headers.get("Cache-Control")]).toEqual([200, expect.stringMatching(/^private,/)]);
     await redirectOf(deleteAccount(undefined, form({ password: PASSWORD, confirm: "on" })));
     await settled();
     expect(await Promise.all(keys.map(isStored))).toEqual([false, false, false]);
     expect(await db.upload.count({ where: { userId: seeker.id } })).toBe(0);
+    expect((await showPhoto()).status).toBe(404);
   });
 
   it("later, when storage does not answer now", async () => {

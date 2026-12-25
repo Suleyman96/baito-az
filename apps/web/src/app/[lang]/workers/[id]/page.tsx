@@ -28,7 +28,8 @@ const getWorker = cache(getWorkerProfile);
 export async function generateMetadata({ params }: PageProps<"/[lang]/workers/[id]">): Promise<Metadata> {
   const dict = getDictionary(await getLocale());
   const worker = await getWorker((await params).id);
-  return { title: worker?.name ?? dict.errorPage.notFoundTitle };
+  if (!worker) return { title: dict.errorPage.notFoundTitle, robots: { index: false } };
+  return { title: worker.name };
 }
 
 /**
