@@ -1,30 +1,12 @@
 import "dotenv/config";
-import { createInterface } from "node:readline/promises";
-import { Writable } from "node:stream";
 import { db } from "../src/lib/db";
+import { ask } from "./ask";
 import { databaseTarget } from "./database-target";
 import { addCategories, adminEmail, assertNoDemoAccounts, checkAdminPassword, createFirstAdmin, hasAdmin } from "./first-setup";
 
 // Prepares a new site's database after the migrations: categories and the first admin (docs/deploy.md).
 // ADMIN_EMAIL=... npm run db:setup
 // Asks for the admin's password without showing it, so it is never in a file or in the shell's history.
-
-/** Asks in the terminal. `hidden`: what is typed is not shown. */
-async function ask(question: string, { hidden = false } = {}) {
-  process.stdout.write(question);
-  const silent = new Writable({ write: (_chunk, _encoding, done) => done() });
-  const terminal = createInterface({ input: process.stdin, output: hidden ? silent : process.stdout, terminal: true });
-  const stopped = new AbortController();
-  terminal.on("SIGINT", () => stopped.abort());
-  try {
-    return await terminal.question("", { signal: stopped.signal });
-  } catch {
-    throw new Error("Stopped.");
-  } finally {
-    terminal.close();
-    if (hidden) process.stdout.write("\n");
-  }
-}
 
 async function main() {
   const target = databaseTarget(process.env.DATABASE_URL);
