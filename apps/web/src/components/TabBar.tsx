@@ -4,6 +4,7 @@ import { Heart, House, Map, Send, User, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Locale } from "@/i18n/config";
+import { HAS_MAP } from "@/lib/google-maps";
 
 type TabLabel = "discover" | "map" | "saved" | "applications" | "profile";
 
@@ -13,7 +14,7 @@ type TabLabel = "discover" | "map" | "saved" | "applications" | "profile";
  */
 const TABS: { label: TabLabel; path: string; icon: LucideIcon; also: string[] }[] = [
   { label: "discover", path: "", icon: House, also: ["/jobs", "/workers", "/companies", "/categories"] },
-  { label: "map", path: "/map", icon: Map, also: [] },
+  ...(HAS_MAP ? [{ label: "map" as const, path: "/map", icon: Map, also: [] }] : []),
   { label: "saved", path: "/my/saved", icon: Heart, also: [] },
   { label: "applications", path: "/my/applications", icon: Send, also: [] },
   { label: "profile", path: "/account", icon: User, also: ["/my/profile", "/my/offers", "/my/reviews", "/login", "/register"] },

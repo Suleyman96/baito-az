@@ -11,6 +11,7 @@ import { buttonClass } from "@/components/ui";
 import { hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { filtersHref, hasActiveFilters, parseJobFilters } from "@/lib/filters";
+import { HAS_MAP } from "@/lib/google-maps";
 import { getUpcomingOneDayJobs, searchJobs } from "@/lib/jobs";
 
 const LATEST_COUNT = 8;
@@ -33,10 +34,12 @@ export default async function HomePage({ params, searchParams }: PageProps<"/[la
         <h1 className="text-display lg:mb-6 lg:text-hero">{dict.home.title}</h1>
         <HomeSearch lang={lang} dict={dict} />
         {/* Phones have the map in the bar at the bottom */}
-        <Link href={`/${lang}/map`} className={`${buttonClass.small} max-md:hidden`}>
-          <Map className="size-5" aria-hidden />
-          {dict.map.open}
-        </Link>
+        {HAS_MAP && (
+          <Link href={`/${lang}/map`} className={`${buttonClass.small} max-md:hidden`}>
+            <Map className="size-5" aria-hidden />
+            {dict.map.open}
+          </Link>
+        )}
         <CategoryTiles lang={lang} dict={dict} />
       </section>
 

@@ -100,3 +100,13 @@ test("the workers page shows the sample people, and says when filters leave nobo
   await expect(main.getByText(en.workers.empty)).toBeVisible();
   await expect(main.getByText(en.workers.emptyAll)).toHaveCount(0);
 });
+
+test("search engines find the sitemap, and its pages open", async ({ request }) => {
+  const robots = await (await request.get("/robots.txt")).text();
+  const address = robots.match(/^Sitemap: (.+)$/m)![1];
+  const sitemap = await request.get(address);
+  expect(sitemap.headers()["content-type"]).toContain("xml");
+  const pages = [...(await sitemap.text()).matchAll(/<loc>(.+?)<\/loc>/g)].map(([, page]) => page).filter((page) => new URL(page).pathname.startsWith("/az"));
+  expect(pages.some((page) => page.includes("/az/jobs/"))).toBe(true);
+  for (const page of pages.slice(0, 10)) expect((await request.get(page)).status(), page).toBe(200);
+});

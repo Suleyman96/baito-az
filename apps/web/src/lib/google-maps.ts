@@ -2,6 +2,8 @@
 // Needs NEXT_PUBLIC_GOOGLE_MAPS_API_KEY; without it the site shows addresses and links instead of maps.
 
 export const MAPS_API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ?? "";
+/** Without a key nothing leads to the map page, which could only show a list */
+export const HAS_MAP = MAPS_API_KEY !== "";
 // Advanced markers need a Map ID; "DEMO_MAP_ID" is Google's documented id for development
 export const MAP_ID = process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID || "DEMO_MAP_ID";
 
