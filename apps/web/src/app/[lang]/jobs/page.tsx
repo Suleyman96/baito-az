@@ -8,6 +8,7 @@ import { buttonClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { filtersHref, parseJobFilters } from "@/lib/filters";
+import { HAS_MAP } from "@/lib/google-maps";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: getDictionary(await getLocale()).jobsPage.title };
@@ -36,10 +37,12 @@ async function JobSearch({ lang, dict, searchParams }: { lang: Locale; dict: Dic
   const tools = (
     <div className="flex flex-col gap-x-4 gap-y-3 lg:flex-row lg:items-center">
       <JobTypeTabs {...search} />
-      <Link href={filtersHref(lang, filters, {}, "map")} className={`${buttonClass.small} self-start`}>
-        <Map className="size-5" aria-hidden />
-        {dict.map.open}
-      </Link>
+      {HAS_MAP && (
+        <Link href={filtersHref(lang, filters, {}, "map")} className={`${buttonClass.small} self-start`}>
+          <Map className="size-5" aria-hidden />
+          {dict.map.open}
+        </Link>
+      )}
     </div>
   );
   return (

@@ -37,10 +37,17 @@ test("a visitor who does not share the position keeps the list", async ({ page }
   await expect(jobLink(page, "Kassir")).toBeVisible();
 });
 
-test("the filters go along from the job list to the map", async ({ page }) => {
-  await page.goto("/en/jobs?type=PART_TIME");
-  await page.getByRole("main").getByRole("link", { name: m.open }).click();
-  await expect(page).toHaveURL("/en/map?type=PART_TIME");
+test("nothing leads to a map that cannot be shown", async ({ page }) => {
+  for (const address of ["/en", "/en/jobs"]) {
+    await page.goto(address);
+    // Any job: other tests add new ones all the time
+    await expect(page.locator('main a[href^="/en/jobs/"]:not([href$="/new"])').first()).toBeVisible();
+    await expect(page.locator('a[href*="/map"]')).toHaveCount(0);
+  }
+});
+
+test("a filter stays on the page without a map", async ({ page }) => {
+  await page.goto("/en/map?type=PART_TIME");
   await page.getByRole("navigation", { name: en.home.typeLabel }).getByRole("link", { name: en.jobType.FULL_TIME }).click();
   await expect(page).toHaveURL("/en/map?type=FULL_TIME");
   await expect(jobLink(page, "Satış məsləhətçisi")).toBeVisible();

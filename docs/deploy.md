@@ -76,7 +76,8 @@ unset DATABASE_URL
    `db:setup` adds the categories and asks for the first admin's password. It deletes nothing and can be repeated.
 5. Connect the domain, set `APP_URL` to it and verify the domain in Resend.
 6. Deploy again. Repeat the checks of the test site, and one email. Make a [backup](#backups) and restore it once, to know that it works.
-7. Set protection back to its standard level, so that the domain is open to everyone. `curl -I https://<domain>/az` must not show `x-robots-tag`.
+7. Add the site in Google Search Console and give it `https://<domain>/sitemap.xml`, so that new jobs are found sooner.
+8. Set protection back to its standard level, so that the domain is open to everyone. `curl -I https://<domain>/az` must not show `x-robots-tag`.
 
 ## Plans
 
