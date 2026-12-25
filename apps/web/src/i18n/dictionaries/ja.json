@@ -10,7 +10,7 @@
     "postJob": "求人を掲載",
     "skip": "本文へ移動",
     "theme": "ダークモード",
-    "myJobs": "掲載中の求人",
+    "myJobs": "あなたの求人",
     "admin": "管理",
     "language": "言語",
     "menu": "メニュー",
@@ -22,7 +22,7 @@
     "myApplications": "応募履歴",
     "reviews": "レビュー",
     "workers": "求職者",
-    "myProfile": "職業プロフィール",
+    "myProfile": "仕事のプロフィール",
     "offersReceived": "仕事のオファー",
     "offersSent": "送信したオファー",
     "tabs": "下部メニュー",
@@ -37,7 +37,7 @@
     "searchPlaceholder": "職種・会社名・地区",
     "searchExample": "例：ホールスタッフ",
     "search": "検索",
-    "allCategories": "すべてのカテゴリ",
+    "allCategories": "すべてのカテゴリー",
     "allDistricts": "すべての地区",
     "allVillages": "すべての村",
     "allTypes": "すべての雇用形態",
@@ -52,7 +52,7 @@
     "loading": "読み込み中…",
     "prev": "前へ",
     "next": "次へ",
-    "oneDayTitle": "今週の1日バイト",
+    "oneDayTitle": "今週の単発バイト",
     "seeAll": "すべて見る",
     "latest": "新着の求人",
     "removeFilter": "条件を外す：{name}",
@@ -160,7 +160,7 @@
     "privacyLink": "プライバシーポリシー",
     "errors": {
       "nameRequired": "氏名を入力してください。",
-      "emailInvalid": "メールアドレスが正しくありません。例: name@mail.az",
+      "emailInvalid": "メールアドレスが正しくありません。例：name@mail.az",
       "phoneInvalid": "携帯電話番号が正しくありません。例：050 123 45 67",
       "contactRequired": "メールアドレスか携帯電話番号を入力してください。",
       "passwordShort": "パスワードは8文字以上にしてください。",
@@ -177,7 +177,7 @@
       "addressLong": "住所が長すぎます（200文字まで）。",
       "locationInvalid": "地図上の位置が正しくありません。もう一度選んでください。",
       "socialInvalid": "リンクまたはユーザー名が正しくありません。",
-      "companyNameTaken": "この会社名はすでに登録されています。その会社で働いている場合は会社名を空欄に（個人の雇用主として）。別の支店や会社なら名前を具体的に:「Bərəkət Market — Qax」。",
+      "companyNameTaken": "この会社名はすでに登録されています。その会社で働いている方は、会社名を空欄にしてください（個人の雇用主として登録されます）。別の支店や会社の場合は、「Bərəkət Market — Qax」のように名前を具体的にしてください。",
       "confirmRequired": "削除を確認するにはチェックを入れてください。",
       "deleteNotAllowed": "管理者アカウントはここでは削除できません。",
       "termsRequired": "続行するには、利用規約とプライバシーポリシーに同意してください。",
@@ -209,7 +209,7 @@
     "doneNotice": "パスワードを更新しました。新しいパスワードでログインしてください。",
     "email": {
       "subject": "Baito：パスワードの再設定",
-      "text": "{name} 様\n\nBaito アカウントのパスワード再設定がリクエストされました。新しいパスワードを設定するには、次のリンクを開いてください：\n{link}\n\nリンクの有効期限は{minutes}分で、一度だけ使用できます。\n\nお心当たりがない場合は、このメールを無視してください。パスワードは変更されません。\n\nBaito"
+      "text": "{name} 様\n\nBaitoアカウントのパスワード再設定がリクエストされました。新しいパスワードを設定するには、次のリンクを開いてください：\n{link}\n\nリンクの有効期限は{minutes}分で、一度だけ使用できます。\n\nお心当たりがない場合は、このメールを無視してください。パスワードは変更されません。\n\nBaito"
     }
   },
   "account": {
@@ -226,7 +226,7 @@
     "contactPasswordHint": "メールアドレスまたは電話番号を変更する場合に必要です。",
     "emailChangedNotice": {
       "subject": "Baito：アカウントのメールアドレスが変更されました",
-      "text": "{name} 様\n\nこのメールアドレスは変更または削除されたため、Baito アカウントには登録されていません。\n\nご自身で変更された場合は、何もする必要はありません。\n\nお心当たりがない場合は、すぐにサイト運営者へご連絡ください：\n{link}\nまだログインできる場合は、パスワードも変更してください。他の端末はすべてログアウトされます。\n\nBaito"
+      "text": "{name} 様\n\nこのメールアドレスは変更または削除されたため、Baitoアカウントには登録されていません。\n\nご自身で変更された場合は、何もする必要はありません。\n\nお心当たりがない場合は、すぐにサイト運営者へご連絡ください：\n{link}\nまだログインできる場合は、パスワードも変更してください。他の端末はすべてログアウトされます。\n\nBaito"
     },
     "newPassword": "新しいパスワード",
     "passwordNote": "パスワードを変更すると、他の端末からログアウトされます。",
@@ -251,14 +251,14 @@
       "dialogTitle": "本当にプロフィールを削除しますか？",
       "irreversible": "この操作は元に戻せません。",
       "whatSeeker": [
-        "求職者プロフィール、履歴書、写真、SNS リンクが削除されます。",
+        "仕事のプロフィール、履歴書、写真、SNSリンクが削除されます。",
         "メールアドレスと電話番号はアカウントから削除され、後で再登録に使えます。",
         "送った応募と書いたレビューは、名前を伏せて雇用主側に残ります。",
         "返信待ちの仕事のオファーは削除されます。"
       ],
       "whatEmployer": [
         "公開中・審査中の求人はすべて締め切られ、会社ページは非表示になります。",
-        "会社の連絡先、写真、SNS リンクが削除され、会社名は再登録できるようになります。",
+        "会社の連絡先、写真、SNSリンクが削除され、会社名は再登録できるようになります。",
         "メールアドレスと電話番号はアカウントから削除されます。",
         "受け取った応募と書いたレビューは、名前を伏せて履歴に残ります。"
       ],
@@ -268,7 +268,7 @@
       "submit": "完全に削除する",
       "deleting": "削除中…",
       "goodbyeTitle": "プロフィールを削除しました",
-      "goodbyeText": "ログアウトしました。Baito をご利用いただきありがとうございました。",
+      "goodbyeText": "ログアウトしました。Baitoをご利用いただきありがとうございました。",
       "goodbyeHome": "ホームに戻る"
     },
     "emailReminder": "アカウントにメールアドレスを追加してください。パスワードを忘れた場合に、ご自身で再設定できるようになります。",
@@ -295,7 +295,7 @@
     "chooseVillage": "村・町を選択",
     "salaryMin": "給与（下限）₼",
     "salaryMax": "給与（上限）₼",
-    "salaryHint": "空欄の場合は「応相談」と表示されます。小数も入力できます: 3.50",
+    "salaryHint": "空欄の場合は「応相談」と表示されます。小数も入力できます：3.50",
     "workDate": "日付",
     "startTime": "開始時刻",
     "durationHours": "作業時間（時間）",
@@ -329,7 +329,7 @@
       "categoryRequired": "カテゴリーを選択してください。",
       "locationRequired": "村・町を選択してください。",
       "phoneInvalid": "携帯電話番号が正しくありません。例：050 123 45 67",
-      "salaryInvalid": "金額は0より大きく、小数点以下2桁までです。例: 3.50",
+      "salaryInvalid": "金額は0より大きく、小数点以下2桁までです。例：3.50",
       "salaryRange": "上限は下限以上にしてください。",
       "dateRequired": "日付と時刻を選択してください。",
       "dateInPast": "この日時はすでに過ぎています。",
@@ -341,7 +341,7 @@
       "tooManyJobs": "求人の掲載は1日{max}件までです。明日もう一度お試しください。"
     },
     "monthlyNote": "求人は掲載日から1か月間公開されます。期間が終了すると自動的にアーカイブされます。",
-    "oneDayNote": "求人は仕事の開始時刻にサイトから削除されます。",
+    "oneDayNote": "仕事の開始時刻になると、求人はサイトに表示されなくなります。",
     "whenTitle": "日時",
     "payTitle": "報酬",
     "previewTitle": "応募者にはこう表示されます",
@@ -375,7 +375,7 @@
     "moveFirst": "先に地図を正確な場所まで動かすか、その場所をクリックしてください。"
   },
   "myJobs": {
-    "title": "掲載中の求人",
+    "title": "あなたの求人",
     "empty": "まだ求人がありません。",
     "created": "求人を審査に送りました。承認後に掲載されます。",
     "status": {
@@ -457,7 +457,7 @@
     "noJobs": "求人が見つかりません。",
     "rejectReason": "却下の理由（任意）",
     "rejectReasonPlaceholder": "例：電話番号が間違っています",
-    "rejectReasonHint": "雇用主は「掲載中の求人」ページでこの理由を確認できます。",
+    "rejectReasonHint": "雇用主は「あなたの求人」ページでこの理由を確認できます。",
     "close": "掲載を停止",
     "searchUsers": "氏名・電話番号・メール・会社名",
     "allRoles": "すべての種別",
@@ -500,8 +500,8 @@
       "reasons": {
         "SPAM": "スパム",
         "SCAM": "詐欺",
-        "MISLEADING": "誤解を招く情報",
-        "OFFENSIVE": "不快な内容",
+        "MISLEADING": "事実と異なる情報",
+        "OFFENSIVE": "侮辱的な内容",
         "OTHER": "その他の理由"
       },
       "about": "通報された人",
@@ -596,7 +596,7 @@
     "missionTitle": "ミッション",
     "mission": "求職者と雇用主の距離を縮めること。求人の掲載も、仕事や人材探しも、誰にとっても簡単に。",
     "offerTitle": "提供している機能",
-    "offerLead": "現在の主な機能:",
+    "offerLead": "現在の主な機能：",
     "offers": [
       {
         "title": "求人の掲載",
@@ -612,7 +612,7 @@
       },
       {
         "title": "求職者一覧",
-        "text": "求職者は職種・スキル・経験を載せたプロフィールを作成します。雇用主は職種、地区、雇用形態で探せます。"
+        "text": "求職者は職業・スキル・経験を載せたプロフィールを作成します。雇用主は職業、地区、雇用形態で探せます。"
       },
       {
         "title": "仕事のオファー",
@@ -646,7 +646,7 @@
       },
       {
         "title": "透明性",
-        "text": "求人には雇用形態、勤務地、給与(または「応相談」)がはっきり表示されます。"
+        "text": "求人には雇用形態、勤務地、給与（または「応相談」）がはっきり表示されます。"
       },
       {
         "title": "手軽さ",
@@ -658,13 +658,13 @@
       }
     ],
     "ctaSeekers": {
-      "title": "仕事をお探しですか?",
+      "title": "仕事をお探しですか？",
       "text": "プロフィールを作成して雇用主に見つけてもらうか、求人を見てみましょう。",
       "register": "新規登録",
       "browse": "求人を見る"
     },
     "ctaEmployers": {
-      "title": "人材をお探しですか?",
+      "title": "人材をお探しですか？",
       "text": "求人を掲載するか、「求職者」から人材を探せます。",
       "post": "求人を掲載",
       "workers": "求職者を見る"
@@ -823,7 +823,7 @@
     "workAddress": "住所：{address}",
     "hired": "採用されました。",
     "workPlace": "勤務地：{place}",
-    "employerWillContact": "雇用主からご連絡します。",
+    "employerWillContact": "雇用主から連絡があります。",
     "seekerStatus": {
       "NEW": "送信済み",
       "REVIEWED": "確認済み",
@@ -847,7 +847,7 @@
     "save": "保存",
     "count": "応募 {count}件",
     "newCount": "新着 {count}件",
-    "newAnswers": "新しい回答 {count}件",
+    "newAnswers": "新しい返答 {count}件",
     "memberSince": "登録日：{date}",
     "appliedFor": "求人",
     "appliedOn": "応募日：{date}",
@@ -866,8 +866,8 @@
   "reviews": {
     "title": "レビュー",
     "subtitle": "仕事の完了後、雇用主と働き手がお互いにレビューします。",
-    "pendingTitle": "書くべきレビュー",
-    "pendingEmpty": "書くべきレビューはありません。求人が「完了」になるとレビューできます。",
+    "pendingTitle": "これから書くレビュー",
+    "pendingEmpty": "書くレビューはありません。仕事が「完了」になると書けます。",
     "writtenTitle": "書いたレビュー",
     "writtenEmpty": "まだレビューを書いていません。",
     "receivedTitle": "自分へのレビュー",
@@ -897,7 +897,7 @@
     }
   },
   "workerProfile": {
-    "title": "職業プロフィール",
+    "title": "仕事のプロフィール",
     "subtitle": "「求職者」ページで雇用主に見つけてもらいましょう。電話番号は公開されません。",
     "personal": "基本情報",
     "profession": "職業・スキル",
@@ -911,13 +911,13 @@
     "ageRange": "年齢（任意）",
     "ageNone": "表示しない",
     "bio": "自己紹介（任意）",
-    "bioPlaceholder": "自分について数文で…",
+    "bioPlaceholder": "簡単な自己紹介…",
     "primaryProfession": "主な職業",
     "choose": "選択",
     "additionalProfessions": "その他の職業（任意・5つまで）",
     "skills": "スキル（任意・15個まで）",
     "search": "検索…",
-    "selectedCount": "{count}件選択",
+    "selectedCount": "{count}件選択中",
     "noMatch": "見つかりません",
     "experienceYears": "経験年数（任意）",
     "workHistory": "職歴（任意）",
@@ -925,7 +925,7 @@
     "certificates": "資格（任意）",
     "certificatesPlaceholder": "例：普通免許、応急手当講習",
     "district": "地区",
-    "village": "村・集落（任意）",
+    "village": "村・町（任意）",
     "preferredDistricts": "働きたい地区（任意）",
     "districtGroups": {
       "city": "市",
@@ -968,7 +968,7 @@
       "textTooLong": "文章が長すぎます。",
       "locationInvalid": "村が選択した地区にありません。",
       "nameInvalid": "名前には文字のみ使用できます（スペースとハイフンは可）。",
-      "payInvalid": "金額は0より大きく、小数点以下2桁までです。例: 3.50"
+      "payInvalid": "金額は0より大きく、小数点以下2桁までです。例：3.50"
     }
   },
   "workers": {
@@ -977,9 +977,9 @@
     "searchPlaceholder": "氏名・職業・スキル",
     "allGroups": "すべての分野",
     "allProfessions": "すべての職業",
-    "anyExperience": "経験不問",
+    "anyExperience": "経験年数の指定なし",
     "experienceAtLeast": "経験{years}年以上",
-    "anyAvailability": "いつでも",
+    "anyAvailability": "時期の指定なし",
     "availNow": "すぐ働ける",
     "availWeekdays": "平日",
     "availWeekends": "週末",
@@ -995,7 +995,7 @@
     "availableFrom": "{date}から",
     "completedJobs": "完了した仕事 {count}件",
     "hiddenNote": "プロフィールは非公開で、「求職者」ページに表示されていません。",
-    "noProfileYet": "職業プロフィールがまだありません。",
+    "noProfileYet": "仕事のプロフィールがまだありません。",
     "fillProfile": "プロフィールを入力",
     "about": "自己紹介",
     "professions": "職業",
@@ -1051,9 +1051,9 @@
     },
     "errors": {
       "instagram": "Instagram のユーザー名またはリンクが正しくありません。",
-      "facebook": "Facebook のリンクが正しくありません。例: facebook.com/your.name",
+      "facebook": "Facebook のリンクが正しくありません。例：facebook.com/your.name",
       "tiktok": "TikTok のユーザー名またはリンクが正しくありません。",
-      "whatsapp": "国番号付きの番号（例: +994 50 123 45 67）または wa.me のリンクを入力してください。",
+      "whatsapp": "国番号付きの番号（例：+994 50 123 45 67）または wa.me のリンクを入力してください。",
       "telegram": "Telegram のユーザー名（5文字以上）または t.me のリンクが正しくありません。"
     }
   },
@@ -1064,9 +1064,9 @@
     "siteTitle": "サイトから仕事のオファーを送る",
     "siteHint": "会社名で送信されます。求職者は「仕事のオファー」ページで確認し、返信できます。",
     "job": "求人（任意）",
-    "noJob": "特定の求人なし",
+    "noJob": "求人を指定しない",
     "message": "メッセージ",
-    "messagePlaceholder": "例: こんにちは。ザカタラでの電気工事のお仕事についてお話ししたいです。",
+    "messagePlaceholder": "例：こんにちは。ザカタラでの電気工事のお仕事についてお話ししたいです。",
     "send": "オファーを送る",
     "sending": "送信中…",
     "sent": "オファーを送信しました。返信は「送信したオファー」ページで確認できます。",
@@ -1074,7 +1074,7 @@
     "guestText": "サイトからオファーを送るには、雇用主アカウントでログインしてください。",
     "login": "ログイン",
     "othersText": "サイトからオファーを送れるのは雇用主のみです。",
-    "socialTitle": "SNS で連絡",
+    "socialTitle": "SNSで連絡",
     "socialHint": "求職者本人が追加したリンクです。新しいタブで開きます。",
     "titleSeeker": "仕事のオファー",
     "subtitleSeeker": "雇用主がプロフィールを通して送ったオファーです。",
@@ -1090,10 +1090,10 @@
       "DECLINED": "辞退"
     },
     "new": "新着",
-    "about": "求人: {title}",
-    "generalOffer": "一般的なオファー",
+    "about": "求人：{title}",
+    "generalOffer": "求人の指定なし",
     "replyLabel": "返信（任意）",
-    "replyPlaceholder": "例: 興味があります。詳しくお話ししましょう。",
+    "replyPlaceholder": "例：興味があります。詳しくお話ししましょう。",
     "accept": "承諾する",
     "decline": "辞退する",
     "answered": "返信を送信しました。",

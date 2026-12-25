@@ -111,7 +111,7 @@ const ANSWER_TEXTS: Record<Locale, { subject: string; hello: string; news: strin
     link: "See the answer (you need to log in):",
   },
   ru: {
-    subject: "Есть ответ на ваш отклик на объявление «{job}»",
+    subject: "Ответ на ваш отклик: {job}",
     hello: "Здравствуйте!",
     news: "Работодатель ответил на ваш отклик на объявление «{job}».",
     link: "Посмотреть ответ (нужно войти в аккаунт):",
