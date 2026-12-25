@@ -10,12 +10,13 @@ import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { RatingSummary } from "@/components/reviews/RatingSummary";
 import { getCompaniesWithJobs } from "@/lib/companies";
+import { pageAddress } from "@/lib/page-address";
 import { getRatingSummaries } from "@/lib/review-queries";
 import { districtName, t } from "@/lib/format";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { title, subtitle } = getDictionary(await getLocale()).companies;
-  return { title, description: subtitle };
+  return { title, description: subtitle, alternates: await pageAddress("/companies") };
 }
 
 export default async function CompaniesPage() {

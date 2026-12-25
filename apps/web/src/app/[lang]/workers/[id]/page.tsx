@@ -14,6 +14,7 @@ import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/auth/session";
 import { districtName, t } from "@/lib/format";
+import { pageAddress } from "@/lib/page-address";
 import { getRatingSummary, getReviewsAbout, getWorkerProfile } from "@/lib/review-queries";
 import { SocialLinksList } from "@/components/SocialLinksList";
 import { ContactWorker } from "@/components/offers/ContactWorker";
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/workers/[i
   const dict = getDictionary(await getLocale());
   const worker = await getWorker((await params).id);
   if (!worker) return { title: dict.errorPage.notFoundTitle, robots: { index: false } };
-  return { title: worker.name };
+  return { title: worker.name, alternates: await pageAddress(`/workers/${worker.id}`) };
 }
 
 /**

@@ -12,10 +12,11 @@ import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { getCategoryCounts } from "@/lib/companies";
 import { filtersHref } from "@/lib/filters";
 import { t } from "@/lib/format";
+import { pageAddress } from "@/lib/page-address";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { title, subtitle } = getDictionary(await getLocale()).categoriesPage;
-  return { title, description: subtitle };
+  return { title, description: subtitle, alternates: await pageAddress("/categories") };
 }
 
 export default async function CategoriesPage() {

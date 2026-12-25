@@ -1,4 +1,5 @@
 import { Map } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -13,11 +14,16 @@ import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { filtersHref, hasActiveFilters, parseJobFilters } from "@/lib/filters";
 import { HAS_MAP } from "@/lib/google-maps";
 import { getUpcomingOneDayJobs, searchJobs } from "@/lib/jobs";
+import { pageAddress } from "@/lib/page-address";
 
 const LATEST_COUNT = 8;
 // The phone strip scrolls through all of them; wide screens show one row of four
 const ONE_DAY_COUNT = 8;
 const ONE_DAY_STRIP = "-mx-5 flex gap-3 overflow-x-auto px-5 py-1 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-4 lg:overflow-visible lg:px-0";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { alternates: await pageAddress("") };
+}
 
 export default async function HomePage({ params, searchParams }: PageProps<"/[lang]">) {
   const { lang } = await params;

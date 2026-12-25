@@ -110,3 +110,26 @@ test("search engines find the sitemap, and its pages open", async ({ request }) 
   expect(pages.some((page) => page.includes("/az/jobs/"))).toBe(true);
   for (const page of pages.slice(0, 10)) expect((await request.get(page)).status(), page).toBe(200);
 });
+
+test("a shared link has a preview, and every public page names its official address", async ({ request, baseURL }) => {
+  // WhatsApp and Facebook read only the first part of a page, without running its scripts
+  const headers = { "user-agent": "facebookexternalhit/1.1" };
+  const head = async (path: string) => (await (await request.get(path, { headers })).text()).split("</head>")[0];
+  const tag = (html: string, pattern: RegExp) => html.match(pattern)?.[1];
+
+  const job = (await (await request.get("/sitemap.xml")).text()).match(/\/en(\/jobs\/[^<"]+)</)![1];
+  for (const path of ["", "/jobs", "/categories", "/companies", "/workers", "/about", "/terms", "/privacy-policy", job]) {
+    const html = await head(`/en${path}?from=share`);
+    const canonical = tag(html, /<link rel="canonical" href="([^"]+)"/);
+    expect(canonical && new URL(canonical, baseURL).pathname, path).toBe(`/en${path}`);
+    expect(canonical, path).not.toContain("?");
+    for (const lang of ["az", "en", "ja", "ru"]) expect(html, path).toMatch(new RegExp(`hrefLang="${lang}" href="[^"]+/${lang}${path}"`, "i"));
+    expect(tag(html, /<meta property="og:title" content="([^"]+)"/), path).toBe(tag(html, /<title>([^<]+)</));
+    expect(tag(html, /<meta property="og:description" content="([^"]+)"/), path).toBeTruthy();
+    const image = new URL(tag(html, /<meta property="og:image" content="([^"]+)"/)!);
+    const picture = await request.get(image.pathname + image.search);
+    expect(picture.headers()["content-type"], path).toBe("image/png");
+  }
+  // Not a page to find by searching
+  expect(await head("/en/login")).not.toContain('rel="canonical"');
+});
