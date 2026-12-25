@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { Pool } from "pg";
 import { assertTestDatabase } from "../test-database";
@@ -44,6 +44,8 @@ export async function createJob(employer: { companyId?: string }, data: Record<s
     `SELECT (SELECT id FROM "Category" ORDER BY id LIMIT 1) AS "categoryId", (SELECT id FROM "Location" ORDER BY id LIMIT 1) AS "locationId"`,
   );
   const now = new Date();
+  // Below the demo jobs in every list: enough new ones would push those off the first page, where other tests look for them
+  const createdAt = new Date(now.getTime() - 60 * 24 * 60 * 60 * 1000);
   const title = `Helper ${randomLetters()}`;
   const id = await insert("Job", {
     ...rows[0],
@@ -51,6 +53,7 @@ export async function createJob(employer: { companyId?: string }, data: Record<s
     description: "Help for a few hours a week.",
     employmentType: "PART_TIME",
     status: "ACTIVE",
+    createdAt,
     publishedAt: now,
     updatedAt: now,
     expiresAt: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000),
@@ -70,4 +73,16 @@ export async function useUpLimit(name: "jobDay" | "applicationDay", user: { id: 
 export async function unreadNotifications(user: { id: string }) {
   const { rows } = await pool.query(`SELECT count(*)::int AS count FROM "Notification" WHERE "userId" = $1 AND "readAt" IS NULL`, [user.id]);
   return rows[0].count as number;
+}
+
+/** The address of a password reset link as in the email, which the tests never send. It ends in so many minutes, or ended so many ago */
+export async function resetLink(user: { id: string; email: string }, minutes: number) {
+  const token = randomBytes(32).toString("base64url");
+  await pool.query(`INSERT INTO "PasswordResetToken" ("id", "userId", "email", "expiresAt") VALUES ($1, $2, $3, $4)`, [
+    createHash("sha256").update(token).digest("hex"),
+    user.id,
+    user.email,
+    new Date(Date.now() + minutes * 60 * 1000).toISOString(),
+  ]);
+  return `/en/reset-password?token=${token}`;
 }
