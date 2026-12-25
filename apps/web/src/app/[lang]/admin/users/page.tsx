@@ -3,11 +3,12 @@ import { Suspense } from "react";
 import { ActionForm } from "@/components/forms/ActionForm";
 import { PageHeader } from "@/components/PageHeader";
 import { PanelsSkeleton } from "@/components/Skeletons";
-import { Badge, buttonClass, dangerHover, EmptyState, inputClass } from "@/components/ui";
+import { Badge, buttonClass, EmptyState, inputClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { Avatar } from "@/components/Avatar";
 import { AdminResetLink } from "@/components/admin/AdminResetLink";
+import { BlockUser } from "@/components/admin/BlockUser";
 import { getAdminUsers, parseAdminUsersQuery } from "@/lib/admin";
 import { requireAdminPage } from "@/lib/admin-guard";
 import { ADMIN_LINK_HOURS } from "@/lib/auth/password-reset";
@@ -76,7 +77,7 @@ async function AdminUsers({
                 <p className="flex flex-wrap items-center gap-1.5 text-body-strong">
                   <span id={`user-${u.id}`}>{u.name}</span>
                   <Badge>{a.roles[u.role]}</Badge>
-                  {u.blockedAt && <Badge tone="error">{a.blockedBadge}</Badge>}
+                  {u.blockedAt && <Badge result tone="error">{a.blockedBadge}</Badge>}
                   {u.deletedAt && <Badge>{a.deletedBadge}</Badge>}
                 </p>
                 <p className="break-words text-small text-muted">{[u.phone, u.email].filter(Boolean).join(" · ")}</p>
@@ -91,16 +92,14 @@ async function AdminUsers({
                 <AdminResetLink lang={lang} userId={u.id} hours={ADMIN_LINK_HOURS} t={a.resetLink} />
               )}
               {/* Admins cannot be blocked (also enforced in the action) */}
-              {u.role !== "ADMIN" && (
+              {u.role !== "ADMIN" && !u.blockedAt && <BlockUser lang={lang} dict={dict} id={u.id} name={u.name} />}
+              {u.role !== "ADMIN" && u.blockedAt && (
                 <ActionForm action={setUserBlocked}>
                   <input type="hidden" name="lang" value={lang} />
                   <input type="hidden" name="id" value={u.id} />
-                  <input type="hidden" name="block" value={u.blockedAt ? "0" : "1"} />
-                  <button
-                    aria-describedby={`user-${u.id}`}
-                    className={`${buttonClass.small} ${u.blockedAt ? "" : dangerHover}`}
-                  >
-                    {u.blockedAt ? a.unblock : a.block}
+                  <input type="hidden" name="block" value="0" />
+                  <button aria-describedby={`user-${u.id}`} className={buttonClass.small}>
+                    {a.unblock}
                   </button>
                 </ActionForm>
               )}

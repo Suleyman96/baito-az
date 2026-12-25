@@ -30,6 +30,15 @@ export function ReviewForm({ lang, dict, jobId, subjectId }: { lang: Locale; dic
     );
   }
 
+  // Written in another tab: there is nothing left to fill in
+  if (state?.error === "alreadyReviewed") {
+    return (
+      <p role="alert" className={noticeClass.error}>
+        {r.errors.alreadyReviewed}
+      </p>
+    );
+  }
+
   const shown = hover || rating;
   return (
     // key: mounted anew after an answer, the fields take the returned values (useFormAction)

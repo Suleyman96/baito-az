@@ -22,6 +22,7 @@ import { bakuDate, lastListedDay } from "@/lib/job-expiry";
 import { jobToFormValues } from "@/lib/job-form";
 import { markReviewsSeen } from "@/lib/job-review-queries";
 import { getJobsByOwner } from "@/lib/jobs";
+import { getJobIdsToReview } from "@/lib/review-queries";
 import { isNew } from "@/lib/seen";
 import { markRead } from "@/server/services/notifications";
 
@@ -60,7 +61,7 @@ async function MyJobs({
 }) {
   const user = await getCurrentUser();
   if (!user) redirect(`/${lang}/login?next=${encodeURIComponent(`/${lang}/my/jobs`)}`);
-  const [{ created, updated }, jobs] = await Promise.all([searchParams, getJobsByOwner(user.id)]);
+  const [{ created, updated }, jobs, toReview] = await Promise.all([searchParams, getJobsByOwner(user.id), getJobIdsToReview(user.id)]);
   const newReviews = await markReviewsSeen(user.id);
   // Archived jobs say so in this list
   await markRead(user, { type: "JOB_ARCHIVED" });
@@ -201,7 +202,7 @@ async function MyJobs({
                       unanswered={job.applications.some((x) => x.status === "NEW" || x.status === "REVIEWED")}
                     />
                   )}
-                  {completed && (
+                  {toReview.has(job.id) && (
                     <Link href={`/${lang}/my/reviews`} className={`${buttonClass.small} bg-brand-soft! text-brand-strong!`}>
                       {dict.applications.writeReview}
                     </Link>

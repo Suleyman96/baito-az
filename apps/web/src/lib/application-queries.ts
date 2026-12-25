@@ -85,7 +85,7 @@ export async function getEmployerApplication(employerId: string, applicationId: 
       createdAt: true,
       updatedAt: true,
       resume: { select: { id: true, fileName: true, mimeType: true, size: true } },
-      user: { select: { id: true, name: true, avatarId: true, email: true, phone: true, createdAt: true } },
+      user: { select: { id: true, name: true, avatarId: true, email: true, phone: true, createdAt: true, blockedAt: true, deletedAt: true } },
       job: { select: { id: true, title: true, employmentType: true, status: true } },
     },
   });

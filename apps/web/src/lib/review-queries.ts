@@ -75,6 +75,11 @@ export async function getPendingReviews(userId: string) {
   });
 }
 
+/** The completed jobs for which this user still has a review to write. */
+export async function getJobIdsToReview(userId: string) {
+  return new Set((await getPendingReviews(userId)).map(({ job }) => job.id));
+}
+
 /** A job seeker's public profile: no contacts, no CV. Null for other roles and blocked users. */
 export function getWorkerProfile(id: string) {
   return db.user.findFirst({

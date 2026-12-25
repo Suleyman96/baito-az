@@ -473,6 +473,8 @@
     "unblock": "Blokdan çıxar",
     "blockedBadge": "Bloklanıb",
     "blockHint": "Bloklanan istifadəçi sayta daxil ola bilmir və onun elanları saytdan gizlənir.",
+    "blockNote": "İstifadəçi dərhal hesabından çıxarılacaq və yenidən daxil ola bilməyəcək. Elanları varsa, saytdan gizlənəcək.",
+    "blockConfirm": "Bəli, blokla",
     "limitNote": "Ən çox 100 nəticə göstərilir. Daha dəqiq axtarış edin.",
     "deletedBadge": "Silinib",
     "resetLink": {

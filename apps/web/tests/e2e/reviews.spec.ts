@@ -53,6 +53,10 @@ test("once the job is completed both sides review each other, once, and everyone
   await expect(page.getByText(r.pendingEmpty)).toBeVisible();
   await write(secondTab, 1, "A second opinion");
   await expect(secondTab.getByRole("main").getByRole("alert")).toHaveText(r.errors.alreadyReviewed);
+  await expect(secondTab.getByRole("button", { name: r.submit })).toHaveCount(0);
+  await page.goto("/en/my/jobs");
+  await expect(page.getByRole("main").getByRole("listitem").filter({ hasText: job.title })).toContainText(en.myJobs.status.COMPLETED);
+  await expect(page.getByRole("main").getByRole("link", { name: en.applications.writeReview })).toHaveCount(0);
 
   const worker = await otherPerson(browser, page);
   await logIn(worker, seeker.email, seeker.password);
@@ -61,6 +65,9 @@ test("once the job is completed both sides review each other, once, and everyone
   await expect(worker.getByText("Punctual and careful")).toBeVisible();
   await write(worker, 2, "Paid a week late");
   await expect(worker.getByText(r.pendingEmpty)).toBeVisible();
+  await worker.goto("/en/my/applications");
+  await expect(worker.getByRole("main").getByRole("listitem").filter({ hasText: job.title })).toContainText(en.applications.seekerStatus.ACCEPTED);
+  await expect(worker.getByRole("main").getByRole("link", { name: en.applications.writeReview })).toHaveCount(0);
 
   const visitor = await otherPerson(browser, page);
   for (const [address, stars, text] of [[`/en/workers/${seeker.id}`, "5 / 5", "Punctual and careful"], [`/en/companies/${employer.companyId}`, "2 / 5", "Paid a week late"]]) {
