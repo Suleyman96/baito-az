@@ -8,6 +8,7 @@ import { EmployerHome } from "@/components/home/EmployerHome";
 import { HomeSearch } from "@/components/home/HomeSearch";
 import { ProfileReminder } from "@/components/home/ProfileReminder";
 import { SectionHeading } from "@/components/home/SectionHeading";
+import { VisitorQuestion, VisitorSwitch } from "@/components/home/VisitorChoice";
 import { JobCard, JobList } from "@/components/JobCard";
 import { getSaved } from "@/components/SaveJob";
 import { HomeSkeleton, JobCardsSkeleton, JobRowsSkeleton } from "@/components/Skeletons";
@@ -16,6 +17,7 @@ import { hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/auth/session";
 import { filtersHref, hasActiveFilters, parseJobFilters } from "@/lib/filters";
+import { getHomeChoice } from "@/lib/home-choice";
 import { HAS_MAP } from "@/lib/google-maps";
 import { getUpcomingOneDayJobs, searchJobs } from "@/lib/jobs";
 import { pageAddress } from "@/lib/page-address";
@@ -49,20 +51,31 @@ export default async function HomePage({ params, searchParams }: PageProps<"/[la
   );
 }
 
-/** Employers see workers and their own jobs; everyone else sees vacancies. */
+/** Employers see workers and their own jobs, other accounts vacancies. A visitor says which of the two they want. */
 async function RoleHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const user = await getCurrentUser();
-  if (user?.role === "EMPLOYER") return <EmployerHome userId={user.id} lang={lang} dict={dict} />;
+  if (!user) {
+    const choice = await getHomeChoice();
+    if (!choice) return <JobsHome question={<VisitorQuestion dict={dict} />} lang={lang} dict={dict} />;
+    return (
+      <>
+        <VisitorSwitch current={choice} dict={dict} />
+        {choice === "workers" ? <EmployerHome lang={lang} dict={dict} /> : <JobsHome lang={lang} dict={dict} />}
+      </>
+    );
+  }
+  if (user.role === "EMPLOYER") return <EmployerHome userId={user.id} lang={lang} dict={dict} />;
   // Known before the page shows, so the reminder does not push the jobs down later
-  const profile = user?.role === "SEEKER" ? await getOwnProfileState(user.id) : "visible";
+  const profile = user.role === "SEEKER" ? await getOwnProfileState(user.id) : "visible";
   return <JobsHome reminder={profile !== "visible" && <ProfileReminder profile={profile} lang={lang} dict={dict} />} lang={lang} dict={dict} />;
 }
 
-function JobsHome({ reminder, lang, dict }: { /** Below the search */ reminder: ReactNode; lang: Locale; dict: Dictionary }) {
+function JobsHome({ question, reminder, lang, dict }: { /** Below the title */ question?: ReactNode; /** Below the search */ reminder?: ReactNode; lang: Locale; dict: Dictionary }) {
   return (
     <>
       <section className="space-y-4">
         <h1 className="text-display lg:mb-6 lg:text-hero">{dict.home.title}</h1>
+        {question}
         <HomeSearch lang={lang} dict={dict} />
         {/* Phones have the map in the bar at the bottom */}
         {HAS_MAP && (

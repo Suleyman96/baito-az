@@ -24,8 +24,11 @@ const JOB_COUNT = 3;
 
 type Props = { lang: Locale; dict: Dictionary };
 
-/** The home page of an employer: who can work for them, who has applied, and their own jobs. It marks nothing as seen. */
-export function EmployerHome({ userId, lang, dict }: Props & { userId: string }) {
+/**
+ * The home page of an employer: who can work for them, who has applied, and their own jobs. It marks nothing as seen.
+ * A visitor who looks for workers has no `userId`: they are invited to post a job instead.
+ */
+export function EmployerHome({ userId, lang, dict }: Props & { userId?: string }) {
   return (
     <>
       <section className="space-y-4">
@@ -42,24 +45,35 @@ export function EmployerHome({ userId, lang, dict }: Props & { userId: string })
             ))}
           </ul>
         </nav>
-        <Suspense>
-          <NewApplications userId={userId} lang={lang} dict={dict} />
-        </Suspense>
+        {userId ? (
+          <Suspense>
+            <NewApplications userId={userId} lang={lang} dict={dict} />
+          </Suspense>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-card bg-accent-tint p-5">
+            <p className="min-w-60 flex-1 text-body-strong">{dict.home.visitorPost}</p>
+            <Link href={`/${lang}/jobs/new`} className={buttonClass.primary}>
+              {dict.nav.postJob}
+            </Link>
+          </div>
+        )}
       </section>
 
       <section className="space-y-1.5 lg:space-y-3">
         <SectionHeading title={dict.nav.workers} href={`/${lang}/workers`} seeAll={dict.home.seeAll} />
         <Suspense fallback={<CardGridSkeleton label={dict.home.loading} />}>
-          <Workers lang={lang} dict={dict} />
+          <Workers invited={!userId} lang={lang} dict={dict} />
         </Suspense>
       </section>
 
-      <section className="space-y-1.5 lg:space-y-3">
-        <SectionHeading title={dict.myJobs.title} href={`/${lang}/my/jobs`} seeAll={dict.home.seeAll} />
-        <Suspense fallback={<PanelsSkeleton label={dict.home.loading} heading={false} />}>
-          <OwnJobs userId={userId} lang={lang} dict={dict} />
-        </Suspense>
-      </section>
+      {userId && (
+        <section className="space-y-1.5 lg:space-y-3">
+          <SectionHeading title={dict.myJobs.title} href={`/${lang}/my/jobs`} seeAll={dict.home.seeAll} />
+          <Suspense fallback={<PanelsSkeleton label={dict.home.loading} heading={false} />}>
+            <OwnJobs userId={userId} lang={lang} dict={dict} />
+          </Suspense>
+        </section>
+      )}
     </>
   );
 }
@@ -80,14 +94,17 @@ async function NewApplications({ userId, lang, dict }: Props & { userId: string 
   );
 }
 
-async function Workers({ lang, dict }: Props) {
+/** `invited`: the invitation to post a job is already above */
+async function Workers({ invited, lang, dict }: Props & { invited: boolean }) {
   const workers = await getLatestWorkers(WORKER_COUNT);
   if (workers.length === 0) {
     return (
       <EmptyState text={dict.workers.emptyAll}>
-        <Link href={`/${lang}/jobs/new`} className={buttonClass.primary}>
-          {dict.nav.postJob}
-        </Link>
+        {!invited && (
+          <Link href={`/${lang}/jobs/new`} className={buttonClass.primary}>
+            {dict.nav.postJob}
+          </Link>
+        )}
       </EmptyState>
     );
   }

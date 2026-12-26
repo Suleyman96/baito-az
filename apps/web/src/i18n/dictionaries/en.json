@@ -38,6 +38,10 @@
   "home": {
     "title": "What are you looking for?",
     "titleEmployer": "Looking for workers?",
+    "choiceLabel": "What do you need?",
+    "choiceJobsHint": "See the job listings",
+    "choiceWorkersHint": "See workers or post a job",
+    "visitorPost": "Need a worker? Post a job and let job seekers apply to you.",
     "profileTitle": "Let employers find you",
     "profileMissing": "Fill in your profile: your profession, where you are and which days you can work.",
     "profileFill": "Fill in profile",

@@ -8,8 +8,8 @@ import { HAS_MAP } from "@/lib/google-maps";
 
 type TabLabel = "discover" | "map" | "saved" | "applications" | "myJobs" | "post" | "applicants" | "admin" | "profile";
 type Tab = { label: TabLabel; path: string; icon: LucideIcon; also: string[] };
-/** Visitors see the job seekers' tabs */
-export type TabRole = "SEEKER" | "EMPLOYER" | "ADMIN";
+/** Visitors see the job seekers' tabs, or VISITOR_EMPLOYER's after saying that they look for workers */
+export type TabRole = "SEEKER" | "EMPLOYER" | "ADMIN" | "VISITOR_EMPLOYER";
 
 /*
  * To add a tab, add it here and its label in layout.tsx: the columns adjust by themselves.
@@ -30,6 +30,12 @@ const TABS: Record<TabRole, Tab[]> = {
     { label: "post", path: "/jobs/new", icon: CirclePlus, also: [] },
     { label: "applicants", path: "/my/applications", icon: Inbox, also: [] },
     { label: "profile", path: "/account", icon: User, also: ["/my/offers", "/my/reviews", "/my/saved"] },
+  ],
+  // Their own jobs and applications would only ask them to log in
+  VISITOR_EMPLOYER: [
+    DISCOVER,
+    { label: "post", path: "/jobs/new", icon: CirclePlus, also: [] },
+    { label: "profile", path: "/account", icon: User, also: ["/login", "/register"] },
   ],
   ADMIN: [
     DISCOVER,
