@@ -127,8 +127,9 @@ async function OneDayJobs({ lang, dict }: { lang: Locale; dict: Dictionary }) {
 }
 
 async function LatestJobs({ lang, dict }: { lang: Locale; dict: Dictionary }) {
-  // One-day jobs have their own section above, so the latest list shows the other kinds
-  const { jobs } = await searchJobs(parseJobFilters({}), { excludeOneDay: true });
+  // One-day jobs too, although they have their own section above: that one starts with the soonest, so a new job
+  // for a later day may not be in it
+  const { jobs } = await searchJobs(parseJobFilters({}));
   if (jobs.length === 0) return <p className="rounded-card bg-token-surface-subtle p-5 text-muted">{dict.home.latestEmpty}</p>;
   const latest = jobs.slice(0, LATEST_COUNT);
   return <JobList jobs={latest} lang={lang} dict={dict} saved={getSaved(latest.map((job) => job.id))} next={`/${lang}`} />;

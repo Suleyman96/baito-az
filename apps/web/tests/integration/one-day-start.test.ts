@@ -46,6 +46,13 @@ const start = (job: { id: string }) => {
 const detail = (id: string) => callApi("getJob", jobRoute, { params: { id } });
 const apply = (id: string) => callApi("apply", applyRoute, { token, params: { id }, body: {} });
 
+it("the home page has a one-day job however far ahead it is", async () => {
+  const job = await oneDay(inMinutes(20 * 24 * 60));
+  expect(await placesOf(job)).toContain("home");
+  // The newest of all jobs, whatever their kind
+  expect((await searchJobs(parseJobFilters({}))).jobs.map(({ id }) => id)).toContain(job.id);
+});
+
 /** Every public place where the job can be found */
 async function placesOf(job: { id: string }) {
   const query = `?companyId=${employer.companyId}`;
