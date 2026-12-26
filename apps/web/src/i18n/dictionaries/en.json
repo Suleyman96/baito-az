@@ -37,6 +37,7 @@
   },
   "home": {
     "title": "What are you looking for?",
+    "titleEmployer": "Looking for workers?",
     "searchPlaceholder": "Job, company or district",
     "searchExample": "For example, waiter",
     "search": "Search",

@@ -37,6 +37,7 @@
   },
   "home": {
     "title": "Какую работу ищете?",
+    "titleEmployer": "Ищете работников?",
     "searchPlaceholder": "Должность, компания или район",
     "searchExample": "Например, официант",
     "search": "Найти",

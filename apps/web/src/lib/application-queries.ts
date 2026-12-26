@@ -98,10 +98,8 @@ export async function markApplicationSeen(employerId: string, applicationId: str
   await markRead({ id: employerId }, { ...toEmployer, applicationId });
 }
 
-/** Number of applications that are new or withdrawn since the employer last looked (header badge). */
-export function getUnseenApplicationCount(employerId: string) {
-  return db.notification.count({ where: { ...toEmployer, userId: employerId, readAt: null } });
-}
+/** Number of applications that are new or withdrawn since the employer last looked (menu, tab and home page). */
+export const getUnseenApplicationCount = cache((employerId: string) => db.notification.count({ where: { ...toEmployer, userId: employerId, readAt: null } }));
 
 /** The seeker's current CV, for the profile page and the apply form. */
 export function getCurrentResume(userId: string) {

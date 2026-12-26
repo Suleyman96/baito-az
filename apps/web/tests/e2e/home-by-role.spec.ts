@@ -1,0 +1,56 @@
+import { expect, test, type Page } from "@playwright/test";
+import { createJob, createUser, insert, placeIn } from "./db";
+import { demo, en, logIn } from "./helpers";
+
+const main = (page: Page) => page.getByRole("main");
+const heading = (page: Page, name: string) => main(page).getByRole("heading", { name, exact: true });
+
+/** A work profile, changed later than all others: it is the first in the list */
+async function createWorker(visible: boolean) {
+  const [seeker, place] = await Promise.all([createUser("SEEKER"), placeIn("qax", "İlisu")]);
+  await insert("WorkerProfile", { userId: seeker.id, primaryProfession: "waiter", locationId: place.id, district: "qax", workTypes: "{PART_TIME}", expectedPayPeriod: "HOUR", visible, updatedAt: new Date() });
+  return seeker;
+}
+
+test("an employer's home shows workers, new applications and their own jobs, not vacancies", async ({ page }) => {
+  const [employer, shown, hidden] = await Promise.all([createUser("EMPLOYER"), createWorker(true), createWorker(false)]);
+  const job = await createJob(employer);
+  const applicationId = await insert("Application", { jobId: job.id, userId: shown.id, updatedAt: new Date() });
+  await insert("Notification", { userId: employer.id, type: "NEW_APPLICATION", applicationId, sendKey: `NEW_APPLICATION:${applicationId}` });
+  await logIn(page, employer.email, employer.password);
+
+  await expect(heading(page, en.home.titleEmployer)).toBeVisible();
+  await expect(heading(page, en.home.title)).toHaveCount(0);
+  await expect(heading(page, en.home.latest)).toHaveCount(0);
+  await expect(main(page).getByRole("link", { name: shown.name })).toBeVisible();
+  await expect(main(page).getByText(hidden.name)).toHaveCount(0);
+  await expect(main(page).getByRole("listitem").filter({ hasText: job.title })).toContainText(en.applications.count.replace("{count}", "1"));
+  // Looking at the home page does not count as having seen the application
+  const news = main(page).getByRole("link", { name: `${en.applications.titleEmployer} ${en.applications.newCount.replace("{count}", "1")}` });
+  await page.reload();
+  await expect(news).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+
+  await main(page).getByRole("searchbox", { name: en.workers.searchPlaceholder }).fill(shown.name);
+  await main(page).getByRole("button", { name: en.home.search }).click();
+  await expect(page).toHaveURL(/\/en\/workers\?/);
+  await expect(main(page).getByRole("link", { name: shown.name })).toBeVisible();
+});
+
+test("a new employer is told that they have no jobs yet", async ({ page }) => {
+  const employer = await createUser("EMPLOYER");
+  await logIn(page, employer.email, employer.password);
+  await expect(main(page).getByText(en.myJobs.empty)).toBeVisible();
+  await expect(main(page).getByRole("link", { name: en.nav.postJob })).toHaveAttribute("href", "/en/jobs/new");
+  await expect(main(page).getByRole("link", { name: en.applications.titleEmployer })).toHaveCount(0);
+});
+
+test("job seekers and visitors see vacancies on the home page", async ({ page }) => {
+  await page.goto("/en");
+  for (const who of ["visitor", "seeker"]) {
+    if (who === "seeker") await logIn(page, demo.seeker);
+    await expect(heading(page, en.home.title), who).toBeVisible();
+    await expect(heading(page, en.home.latest), who).toBeVisible();
+    await expect(heading(page, en.home.titleEmployer), who).toHaveCount(0);
+  }
+});

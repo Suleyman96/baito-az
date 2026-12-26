@@ -37,6 +37,7 @@
   },
   "home": {
     "title": "Nə axtarırsan?",
+    "titleEmployer": "İşçi axtarırsınız?",
     "searchPlaceholder": "Vəzifə, şirkət və ya rayon",
     "searchExample": "Məsələn, ofisiant",
     "search": "Axtar",

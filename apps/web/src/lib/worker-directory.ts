@@ -4,7 +4,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { socialSelect } from "@/lib/social-links";
 import type { WorkerFilters } from "@/lib/worker-filters";
-import { rankWorkers } from "@/server/services/worker-search";
+import { latestWorkers, rankWorkers } from "@/server/services/worker-search";
 
 export const DIRECTORY_PAGE_SIZE = 12;
 
@@ -65,6 +65,9 @@ export async function getDirectoryProfiles(userIds: string[]) {
   const byUser = new Map(profiles.map((profile) => [profile.user.id, { ...profile, ...trust(profile.user.id) }]));
   return userIds.flatMap((id) => byUser.get(id) ?? []);
 }
+
+/** The first people of the directory, for an employer's home page. */
+export const getLatestWorkers = async (count: number) => getDirectoryProfiles(await latestWorkers(count));
 
 /** The website's directory, by page number. The API's list (services/workers.ts) finds the same people. */
 export async function searchWorkers(filters: WorkerFilters) {

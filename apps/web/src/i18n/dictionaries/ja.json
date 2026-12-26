@@ -37,6 +37,7 @@
   },
   "home": {
     "title": "どんな仕事を探していますか？",
+    "titleEmployer": "人材をお探しですか？",
     "searchPlaceholder": "職種・会社名・地区",
     "searchExample": "例：ホールスタッフ",
     "search": "検索",

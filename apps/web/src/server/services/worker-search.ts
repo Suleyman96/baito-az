@@ -54,6 +54,12 @@ function conditions(search: WorkerSearch, now: Date): Prisma.WorkerProfileWhereI
   return { AND: and };
 }
 
+/** The user ids of the profiles changed last: the start of the directory without a search, read without the rest of it. */
+export async function latestWorkers(take: number) {
+  const profiles = await db.workerProfile.findMany({ where: listed, orderBy: [{ updatedAt: "desc" }, { userId: "desc" }], take, select: { userId: true } });
+  return profiles.map(({ userId }) => userId);
+}
+
 /** Where a job seeker is in the list: higher numbers first, then the id */
 export type WorkerRank = { userId: string; rank: number[] };
 

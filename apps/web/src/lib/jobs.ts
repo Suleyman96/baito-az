@@ -127,6 +127,16 @@ export function getJobsByOwner(userId: string) {
 }
 
 
+/** The employer's latest jobs in short, for their home page. */
+export function getLatestOwnJobs(userId: string, take: number) {
+  return db.job.findMany({
+    where: { company: { ownerId: userId } },
+    orderBy: { createdAt: "desc" },
+    take,
+    select: { id: true, title: true, status: true, expiresAt: true, applications: { select: { status: true } } },
+  });
+}
+
 /** A job of this employer (any status), or null if it is someone else's. */
 export function getOwnedJob(userId: string, id: string) {
   return db.job.findFirst({

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { ActionForm } from "@/components/forms/ActionForm";
 import { CategoryIcon, categoryTint } from "@/components/CategoryIcon";
 import { CompleteJob } from "@/components/CompleteJob";
+import { shownStatus, STATUS_TONE } from "@/components/jobs/job-status";
 import { JobPay, WorkTime } from "@/components/JobPay";
 import { NewBadge } from "@/components/NewBadge";
 import { PageHeader } from "@/components/PageHeader";
@@ -29,8 +30,6 @@ import { markRead } from "@/server/services/notifications";
 export async function generateMetadata(): Promise<Metadata> {
   return { title: getDictionary(await getLocale()).myJobs.title };
 }
-
-const STATUS_TONE = { PENDING: "warning", ACTIVE: "success", CLOSED: "neutral", REJECTED: "error", COMPLETED: "info", ARCHIVED: "neutral" } as const;
 
 export default async function MyJobsPage({ searchParams }: PageProps<"/[lang]/my/jobs">) {
   const lang = await getLocale();
@@ -86,8 +85,8 @@ async function MyJobs({
           {jobs.map((job) => {
             const completed = job.status === "COMPLETED";
             const canComplete = job.status === "ACTIVE" || job.status === "CLOSED" || job.status === "ARCHIVED";
-            // Past its listing period: archived, or due for the next archive run (already off the site)
-            const archived = job.status === "ARCHIVED" || (job.status === "ACTIVE" && job.expiresAt !== null && job.expiresAt <= now);
+            const status = shownStatus(job, now);
+            const archived = status === "ARCHIVED";
             // After an edit the decision is no longer about this text
             const newReview = job.status !== "PENDING" && job.notifications.some(({ readAt }) => isNew(readAt, now));
             const live = job.status === "ACTIVE" && !archived;
@@ -118,7 +117,7 @@ async function MyJobs({
                   )}
                   <div className="flex items-center gap-2">
                     {newReview && <NewBadge dict={dict} />}
-                    <Badge result tone={STATUS_TONE[archived ? "ARCHIVED" : job.status]}>{dict.myJobs.status[archived ? "ARCHIVED" : job.status]}</Badge>
+                    <Badge result tone={STATUS_TONE[status]}>{dict.myJobs.status[status]}</Badge>
                   </div>
                 </div>
                 <p className="mt-1 text-small text-muted">
