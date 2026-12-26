@@ -953,7 +953,7 @@
       "ANY": "Fərqi yoxdur"
     },
     "portfolioHint": "İşlərinizdən nümunə şəkillər (istəyə bağlı). Ən çox {max} şəkil.",
-    "visible": "Profilimi «İş axtaranlar» səhifəsində göstər",
+    "visible": "Profilimi «İş axtaranlar» səhifəsində və işəgötürənlərin ana səhifəsində göstər",
     "visibleHint": "Söndürülübsə, profil siyahıda görünmür. Telefon və email heç vaxt göstərilmir.",
     "save": "Yadda saxla",
     "saved": "Profil yadda saxlandı.",
