@@ -68,6 +68,8 @@ function ExpectedPayField({ dict, amount, period, error }: { dict: Dictionary; a
           id="expectedPayPeriod"
           name="expectedPayPeriod"
           value={current}
+          // On "input" already, see LocationSelect
+          onInput={(e) => setCurrent(e.currentTarget.value)}
           onChange={(e) => setCurrent(e.target.value)}
           aria-label={dict.postJob.payType}
           aria-describedby={negotiable ? "expectedPayNote" : undefined}

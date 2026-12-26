@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { forgetPostedJobs } from "./db";
-import { demo, en, logIn, randomLetters, untilItWorks } from "./helpers";
+import { createUser, forgetPostedJobs } from "./db";
+import { chooseLikeAPerson, demo, en, logIn, randomLetters, untilItWorks } from "./helpers";
 
 test.beforeEach(forgetPostedJobs);
 
@@ -42,6 +42,27 @@ test("an employer says that the work is at the company, and moving the job to an
   await choosePlace(page, en.districts.zaqatala, "Car");
   await expect(main.getByText(w.changed)).toBeVisible();
   await expect(main.getByRole("radio", { name: w.place })).toBeChecked();
+});
+
+test("the first choice of a district, a village and a kind of pay is kept", async ({ page }) => {
+  await logIn(page, demo.restaurant);
+  await page.goto("/en/jobs/new", { waitUntil: "networkidle" });
+  const main = page.getByRole("main");
+  const district = main.getByRole("combobox", { name: en.postJob.chooseDistrict });
+  const village = main.getByRole("combobox", { name: en.postJob.chooseVillage });
+  await chooseLikeAPerson(district, en.districts.qax);
+  await expect(village.getByRole("option", { name: "İlisu" })).toBeAttached();
+  await expect(district).toHaveValue("qax");
+  await chooseLikeAPerson(village, "İlisu");
+  await expect(village.getByRole("option", { name: "İlisu" })).toHaveJSProperty("selected", true);
+
+  const seeker = await createUser("SEEKER");
+  await page.context().clearCookies();
+  await logIn(page, seeker.email, seeker.password);
+  await page.goto("/en/my/profile", { waitUntil: "networkidle" });
+  const pay = main.getByRole("combobox", { name: en.postJob.payType });
+  await chooseLikeAPerson(pay, en.postJob.payDay);
+  await expect(pay).toHaveValue("DAY");
 });
 
 test("an employer without a point reads that the village is used", async ({ page }) => {
