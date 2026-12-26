@@ -38,6 +38,11 @@
   "home": {
     "title": "What are you looking for?",
     "titleEmployer": "Looking for workers?",
+    "profileTitle": "Let employers find you",
+    "profileMissing": "Fill in your profile: your profession, where you are and which days you can work.",
+    "profileFill": "Fill in profile",
+    "profileHidden": "Your profile is ready but hidden. If you allow it to be shown, employers can find you.",
+    "profileOpen": "Go to profile",
     "searchPlaceholder": "Job, company or district",
     "searchExample": "For example, waiter",
     "search": "Search",

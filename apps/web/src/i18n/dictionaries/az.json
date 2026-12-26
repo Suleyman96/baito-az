@@ -38,6 +38,11 @@
   "home": {
     "title": "Nə axtarırsan?",
     "titleEmployer": "İşçi axtarırsınız?",
+    "profileTitle": "İşəgötürənlər sizi tapsın",
+    "profileMissing": "Profilinizi doldurun: peşənizi, yerinizi və hansı günlər işləyə bildiyinizi yazın.",
+    "profileFill": "Profili doldur",
+    "profileHidden": "Profiliniz hazırdır, amma gizlidir. Görünməsinə icazə versəniz, işəgötürənlər sizi tapa bilər.",
+    "profileOpen": "Profilə keç",
     "searchPlaceholder": "Vəzifə, şirkət və ya rayon",
     "searchExample": "Məsələn, ofisiant",
     "search": "Axtar",

@@ -103,6 +103,13 @@ export async function getPublicWorkerProfile(userId: string, viewerId: string | 
 }
 
 /** The owner's own profile for the edit form (no public/private split needed: it is their data). */
+/** Whether employers can find the job seeker: no work profile yet, a hidden one, or one that is shown */
+export async function getOwnProfileState(userId: string): Promise<"missing" | "hidden" | "visible"> {
+  const profile = await db.workerProfile.findUnique({ where: { userId }, select: { visible: true } });
+  if (!profile) return "missing";
+  return profile.visible ? "visible" : "hidden";
+}
+
 export function getOwnWorkerProfile(userId: string) {
   return db.workerProfile.findUnique({
     where: { userId },

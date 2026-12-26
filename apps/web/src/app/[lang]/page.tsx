@@ -2,10 +2,11 @@ import { Map } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { CategoryTiles } from "@/components/home/CategoryTiles";
 import { EmployerHome } from "@/components/home/EmployerHome";
 import { HomeSearch } from "@/components/home/HomeSearch";
+import { ProfileReminder } from "@/components/home/ProfileReminder";
 import { SectionHeading } from "@/components/home/SectionHeading";
 import { JobCard, JobList } from "@/components/JobCard";
 import { getSaved } from "@/components/SaveJob";
@@ -18,6 +19,7 @@ import { filtersHref, hasActiveFilters, parseJobFilters } from "@/lib/filters";
 import { HAS_MAP } from "@/lib/google-maps";
 import { getUpcomingOneDayJobs, searchJobs } from "@/lib/jobs";
 import { pageAddress } from "@/lib/page-address";
+import { getOwnProfileState } from "@/lib/worker-directory";
 
 const LATEST_COUNT = 8;
 // The phone strip scrolls through all of them; wide screens show one row of four
@@ -50,10 +52,13 @@ export default async function HomePage({ params, searchParams }: PageProps<"/[la
 /** Employers see workers and their own jobs; everyone else sees vacancies. */
 async function RoleHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const user = await getCurrentUser();
-  return user?.role === "EMPLOYER" ? <EmployerHome userId={user.id} lang={lang} dict={dict} /> : <JobsHome lang={lang} dict={dict} />;
+  if (user?.role === "EMPLOYER") return <EmployerHome userId={user.id} lang={lang} dict={dict} />;
+  // Known before the page shows, so the reminder does not push the jobs down later
+  const profile = user?.role === "SEEKER" ? await getOwnProfileState(user.id) : "visible";
+  return <JobsHome reminder={profile !== "visible" && <ProfileReminder profile={profile} lang={lang} dict={dict} />} lang={lang} dict={dict} />;
 }
 
-function JobsHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+function JobsHome({ reminder, lang, dict }: { /** Below the search */ reminder: ReactNode; lang: Locale; dict: Dictionary }) {
   return (
     <>
       <section className="space-y-4">
@@ -68,6 +73,8 @@ function JobsHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         )}
         <CategoryTiles lang={lang} dict={dict} />
       </section>
+
+      {reminder}
 
       {/* One-day jobs are the site's main offer, so they come first */}
       <section className="space-y-1.5 lg:space-y-3">
