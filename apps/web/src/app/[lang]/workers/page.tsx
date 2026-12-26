@@ -10,12 +10,13 @@ import { WorkerFilters } from "@/components/workers/WorkerFilters";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { t } from "@/lib/format";
+import { pageAddress } from "@/lib/page-address";
 import { searchWorkers } from "@/lib/worker-directory";
 import { hasWorkerFilters, parseWorkerFilters, workerFiltersHref, type WorkerFilters as Filters } from "@/lib/worker-filters";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { title, subtitle } = getDictionary(await getLocale()).workers;
-  return { title, description: subtitle };
+  return { title, description: subtitle, alternates: await pageAddress("/workers") };
 }
 
 type SearchParams = PageProps<"/[lang]/workers">["searchParams"];

@@ -24,6 +24,7 @@ import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { getUnseenAnswerCount } from "@/lib/application-queries";
 import { getCurrentUser } from "@/lib/auth/session";
 import { t } from "@/lib/format";
+import { appUrl } from "@/lib/notification-email";
 import "./globals.css";
 
 export function generateStaticParams() {
@@ -37,6 +38,10 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   return {
     title: { default: dict.meta.title, template: `%s · ${site.name}` },
     description: dict.meta.description,
+    // Prerendered pages read it while building: a new address needs a new deployment
+    metadataBase: new URL(appUrl()),
+    // For the preview of a shared link: Next.js adds each page's own title and description, and opengraph-image.png
+    openGraph: { type: "website", siteName: site.name },
   };
 }
 

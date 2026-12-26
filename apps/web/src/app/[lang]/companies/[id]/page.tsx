@@ -15,6 +15,7 @@ import { SocialLinksList } from "@/components/SocialLinksList";
 import { ReviewList } from "@/components/reviews/ReviewList";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getCompany } from "@/lib/companies";
+import { pageAddress } from "@/lib/page-address";
 import { getRatingSummary, getReviewsAbout } from "@/lib/review-queries";
 import { buttonClass, EmptyState } from "@/components/ui";
 import { formatPlace, t } from "@/lib/format";
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/companies/
   const dict = getDictionary(await getLocale());
   const company = await getCompanyOnce((await params).id);
   if (!company) return { title: dict.errorPage.notFoundTitle, robots: { index: false } };
-  return { title: company.name };
+  return { title: company.name, alternates: await pageAddress(`/companies/${company.id}`) };
 }
 
 export default async function CompanyPage({ params }: PageProps<"/[lang]/companies/[id]">) {

@@ -9,9 +9,10 @@ import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { filtersHref, parseJobFilters } from "@/lib/filters";
 import { HAS_MAP } from "@/lib/google-maps";
+import { pageAddress } from "@/lib/page-address";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: getDictionary(await getLocale()).jobsPage.title };
+  return { title: getDictionary(await getLocale()).jobsPage.title, alternates: await pageAddress("/jobs") };
 }
 
 type SearchParams = PageProps<"/[lang]/jobs">["searchParams"];

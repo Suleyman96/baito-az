@@ -22,6 +22,7 @@ import { canWithdraw, resumeRequired } from "@/lib/applications";
 import { getCurrentUser } from "@/lib/auth/session";
 import { formatPlace, formatRelativeDate, formatWorkDate, formatWorkTime, t } from "@/lib/format";
 import { getActiveJob } from "@/lib/jobs";
+import { pageAddress } from "@/lib/page-address";
 import { getRatingSummary } from "@/lib/review-queries";
 
 type Params = PageProps<"/[lang]/jobs/[id]">["params"];
@@ -35,7 +36,11 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/jobs/[id]"
   const dict = getDictionary(await getLocale());
   const job = await getJob((await params).id);
   if (!job) return { title: dict.errorPage.notFoundTitle, robots: { index: false } };
-  return { title: `${job.title}, ${formatPlace(job.location, dict)}`, description: job.description.replace(/\s+/g, " ").slice(0, 160) };
+  return {
+    title: `${job.title}, ${formatPlace(job.location, dict)}`,
+    description: job.description.replace(/\s+/g, " ").slice(0, 160),
+    alternates: await pageAddress(`/jobs/${job.id}`),
+  };
 }
 
 export default async function JobPage({ params }: PageProps<"/[lang]/jobs/[id]">) {

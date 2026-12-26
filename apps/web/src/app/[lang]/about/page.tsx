@@ -26,10 +26,11 @@ import { PageHeader } from "@/components/PageHeader";
 import { buttonClass } from "@/components/ui";
 import { site } from "@/config/site";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
+import { pageAddress } from "@/lib/page-address";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { title, lead } = getDictionary(await getLocale()).about;
-  return { title, description: lead };
+  return { title, description: lead, alternates: await pageAddress("/about") };
 }
 
 const icon = "size-5";
