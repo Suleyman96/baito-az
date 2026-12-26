@@ -37,6 +37,7 @@
   },
   "home": {
     "title": "What are you looking for?",
+    "titleEmployer": "Looking for workers?",
     "searchPlaceholder": "Job, company or district",
     "searchExample": "For example, waiter",
     "search": "Search",
@@ -952,7 +953,7 @@
       "ANY": "Either"
     },
     "portfolioHint": "Sample photos of your work (optional). Up to {max} images.",
-    "visible": "Show my profile on the “Job seekers” page",
+    "visible": "Show my profile on the “Job seekers” page and on employers’ home page",
     "visibleHint": "When off, your profile is not listed. Phone and email are never shown.",
     "save": "Save",
     "saved": "Profile saved.",

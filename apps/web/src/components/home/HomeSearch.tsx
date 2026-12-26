@@ -5,11 +5,12 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { districtName } from "@/lib/format";
 import { SearchField } from "../SearchField";
 
-/** The home page's search: what, and in which city or district. All other filters are on the jobs page it opens. */
-export function HomeSearch({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+/** The home page's search: what (or, for employers, who), and in which city or district. All other filters are on the page it opens. */
+export function HomeSearch({ lang, dict, find = "jobs" }: { lang: Locale; dict: Dictionary; find?: "jobs" | "workers" }) {
+  const text = find === "workers" ? dict.workers.searchPlaceholder : undefined;
   return (
-    <form action={`/${lang}/jobs`} role="search" className="flex flex-col gap-2.5 lg:flex-row">
-      <SearchField dict={dict} />
+    <form action={`/${lang}/${find}`} role="search" className="flex flex-col gap-2.5 lg:flex-row">
+      <SearchField dict={dict} placeholder={text} label={text} />
       <div className="relative lg:w-60 lg:shrink-0">
         <MapPin className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-brand lg:left-5" aria-hidden />
         <select

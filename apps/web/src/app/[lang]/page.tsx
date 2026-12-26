@@ -4,13 +4,16 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { CategoryTiles } from "@/components/home/CategoryTiles";
+import { EmployerHome } from "@/components/home/EmployerHome";
 import { HomeSearch } from "@/components/home/HomeSearch";
+import { SectionHeading } from "@/components/home/SectionHeading";
 import { JobCard, JobList } from "@/components/JobCard";
 import { getSaved } from "@/components/SaveJob";
-import { JobCardsSkeleton, JobRowsSkeleton } from "@/components/Skeletons";
+import { HomeSkeleton, JobCardsSkeleton, JobRowsSkeleton } from "@/components/Skeletons";
 import { buttonClass } from "@/components/ui";
 import { hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
+import { getCurrentUser } from "@/lib/auth/session";
 import { filtersHref, hasActiveFilters, parseJobFilters } from "@/lib/filters";
 import { HAS_MAP } from "@/lib/google-maps";
 import { getUpcomingOneDayJobs, searchJobs } from "@/lib/jobs";
@@ -36,6 +39,23 @@ export default async function HomePage({ params, searchParams }: PageProps<"/[la
         <OldSearchLinks lang={lang} searchParams={searchParams} />
       </Suspense>
 
+      {/* Neither view is the fallback: an employer would see vacancies flash by, a job seeker the workers */}
+      <Suspense fallback={<HomeSkeleton label={dict.home.loading} />}>
+        <RoleHome lang={lang} dict={dict} />
+      </Suspense>
+    </div>
+  );
+}
+
+/** Employers see workers and their own jobs; everyone else sees vacancies. */
+async function RoleHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+  const user = await getCurrentUser();
+  return user?.role === "EMPLOYER" ? <EmployerHome userId={user.id} lang={lang} dict={dict} /> : <JobsHome lang={lang} dict={dict} />;
+}
+
+function JobsHome({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+  return (
+    <>
       <section className="space-y-4">
         <h1 className="text-display lg:mb-6 lg:text-hero">{dict.home.title}</h1>
         <HomeSearch lang={lang} dict={dict} />
@@ -63,7 +83,7 @@ export default async function HomePage({ params, searchParams }: PageProps<"/[la
           <LatestJobs lang={lang} dict={dict} />
         </Suspense>
       </section>
-    </div>
+    </>
   );
 }
 
@@ -72,18 +92,6 @@ async function OldSearchLinks({ lang, searchParams }: { lang: Locale; searchPara
   const filters = parseJobFilters(await searchParams);
   if (hasActiveFilters(filters)) redirect(filtersHref(lang, filters, { page: filters.page }));
   return null;
-}
-
-function SectionHeading({ title, href, seeAll }: { title: string; href: string; seeAll: string }) {
-  return (
-    <div className="flex items-center justify-between gap-4">
-      <h2 className="text-title lg:text-heading">{title}</h2>
-      {/* The section's name tells screen readers which of the page's "See all" links this is */}
-      <Link href={href} aria-label={`${seeAll}: ${title}`} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-end rounded-small text-label text-brand hover:underline focus-visible:outline-2 focus-visible:outline-accent">
-        {seeAll}
-      </Link>
-    </div>
-  );
 }
 
 async function OneDayJobs({ lang, dict }: { lang: Locale; dict: Dictionary }) {

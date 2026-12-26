@@ -33,6 +33,21 @@ export function PanelsSkeleton({ label, heading = true }: { label: string; headi
   );
 }
 
+/** The home page before it is known whose it is: a heading, the search and cards, as in both of its views. */
+export function HomeSkeleton({ label }: { label: string }) {
+  return (
+    <div role="status" aria-label={label} className="space-y-4">
+      <span className={`${block} block h-9 w-56 lg:mb-6 lg:h-14 lg:w-96`} />
+      <div className="flex flex-col gap-2.5 lg:flex-row">
+        <span className={`${block} h-14.5 lg:h-16 lg:flex-1`} />
+        <span className={`${block} h-12 lg:h-16 lg:w-60`} />
+      </div>
+      <span className={`${block} block h-28`} />
+      <span className={`${block} block h-60`} />
+    </div>
+  );
+}
+
 /** Matches a strip of JobCards; `className` is the strip's own layout. */
 export function JobCardsSkeleton({ label, className }: { label: string; className: string }) {
   return (

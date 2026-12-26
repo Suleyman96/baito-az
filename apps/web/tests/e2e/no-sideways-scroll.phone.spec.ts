@@ -54,7 +54,7 @@ test("a job seeker's pages fit a phone", async ({ page }) => {
 
 test("an employer's pages fit a phone", async ({ page }) => {
   await logIn(page, demo.market);
-  await expectToFit(page, ["/en/account", "/en/jobs/new", "/en/my/jobs", "/en/my/applications"]);
+  await expectToFit(page, ["/en", "/en/account", "/en/jobs/new", "/en/my/jobs", "/en/my/applications"]);
 });
 
 test("the admin pages fit a phone", async ({ page }) => {
