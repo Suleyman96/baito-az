@@ -70,3 +70,12 @@ test("a job seeker whom employers cannot find is reminded of their profile", asy
   await expect(heading(page, en.home.latest)).toBeVisible();
   await expect(heading(page, en.home.profileTitle)).toHaveCount(0);
 });
+
+test("a visitor sees a new one-day job for a later day on the home page", async ({ page }) => {
+  const employer = await createUser("EMPLOYER");
+  const workStart = new Date(Date.now() + 20 * 24 * 60 * 60 * 1000);
+  const job = await createJob(employer, { employmentType: "ONE_DAY", workStart, durationHours: 3, payPeriod: "JOB", expiresAt: workStart, createdAt: new Date() });
+  await page.goto("/en");
+  const latest = main(page).locator("section").filter({ has: page.getByRole("heading", { name: en.home.latest, exact: true }) });
+  await expect(latest.getByRole("link", { name: job.title })).toBeVisible();
+});

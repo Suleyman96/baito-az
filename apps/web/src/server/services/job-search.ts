@@ -18,7 +18,6 @@ export type JobSearch = {
   pay?: PayPeriod;
   payMin?: number;
   payMax?: number;
-  excludeOneDay?: boolean;
 };
 
 export const NEWEST_FIRST = [{ createdAt: "desc" }, { id: "desc" }] as const satisfies Prisma.JobOrderByWithRelationInput[];
@@ -72,12 +71,11 @@ function mentions(text: string): Prisma.JobWhereInput {
 }
 
 /** The listed jobs that match every filter given. */
-export function searchConditions({ q, types, categories, districts, locationId, companyId, pay, payMin, payMax, excludeOneDay }: JobSearch, now: Date): Prisma.JobWhereInput {
+export function searchConditions({ q, types, categories, districts, locationId, companyId, pay, payMin, payMax }: JobSearch, now: Date): Prisma.JobWhereInput {
   return {
     AND: [
       visible(now),
       ...payOverlaps(payMin, payMax),
-      ...(excludeOneDay ? [{ employmentType: { not: "ONE_DAY" as const } }] : []),
       ...(q ? [mentions(q)] : []),
     ],
     payPeriod: pay,

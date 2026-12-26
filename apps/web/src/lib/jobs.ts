@@ -22,7 +22,7 @@ export const cardInclude = {
 } as const satisfies Prisma.JobInclude;
 
 /** The website's list, by page number. The API's list (services/jobs.ts) has the same conditions and order. */
-export async function searchJobs(filters: JobFilters, { excludeOneDay = false } = {}) {
+export async function searchJobs(filters: JobFilters) {
   await connection();
   const { type, category, district, location, page, ...rest } = filters;
   const where = searchConditions(
@@ -32,7 +32,6 @@ export async function searchJobs(filters: JobFilters, { excludeOneDay = false } 
       categories: category !== undefined ? [category] : undefined,
       districts: district && [district],
       locationId: location,
-      excludeOneDay,
     },
     new Date(),
   );
@@ -145,15 +144,13 @@ export function getOwnedJob(userId: string, id: string) {
   });
 }
 
-const WEEK = 7 * 24 * 60 * 60 * 1000;
-
-/** One-day jobs starting within the next week, soonest first (home page strip). */
+/** One-day jobs that have not started, soonest first (home page strip). Without an end: an approved job is always on the home page. */
 export async function getUpcomingOneDayJobs(limit = 4) {
   // Listings depend on the current time, so this runs per request, never at build time
   await connection();
   const now = new Date();
   return db.job.findMany({
-    where: { ...visible(now), employmentType: "ONE_DAY", workStart: { gt: now, lt: new Date(now.getTime() + WEEK) } },
+    where: { ...visible(now), employmentType: "ONE_DAY", workStart: { gt: now } },
     orderBy: { workStart: "asc" },
     take: limit,
     include: cardInclude,
