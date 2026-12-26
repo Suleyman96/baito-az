@@ -54,3 +54,19 @@ test("job seekers and visitors see vacancies on the home page", async ({ page })
     await expect(heading(page, en.home.titleEmployer), who).toHaveCount(0);
   }
 });
+
+test("a job seeker whom employers cannot find is reminded of their profile", async ({ page }) => {
+  const [missing, hidden, shown] = await Promise.all([createUser("SEEKER"), createWorker(false), createWorker(true)]);
+  const { profileMissing, profileFill, profileHidden, profileOpen } = en.home;
+  for (const [who, text, action] of [[missing, profileMissing, profileFill], [hidden, profileHidden, profileOpen]] as const) {
+    await page.context().clearCookies();
+    await logIn(page, who.email, who.password);
+    await expect(main(page).getByText(text)).toBeVisible();
+    await expect(main(page).getByRole("link", { name: action })).toHaveAttribute("href", "/en/my/profile");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  }
+  await page.context().clearCookies();
+  await logIn(page, shown.email, shown.password);
+  await expect(heading(page, en.home.latest)).toBeVisible();
+  await expect(heading(page, en.home.profileTitle)).toHaveCount(0);
+});

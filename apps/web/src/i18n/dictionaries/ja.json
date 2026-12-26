@@ -38,6 +38,11 @@
   "home": {
     "title": "どんな仕事を探していますか？",
     "titleEmployer": "人材をお探しですか？",
+    "profileTitle": "雇用主に見つけてもらいましょう",
+    "profileMissing": "プロフィールに職種、場所、働ける曜日を入力してください。",
+    "profileFill": "プロフィールを入力",
+    "profileHidden": "プロフィールは作成済みですが、非公開です。公開すると、雇用主があなたを見つけられます。",
+    "profileOpen": "プロフィールへ",
     "searchPlaceholder": "職種・会社名・地区",
     "searchExample": "例：ホールスタッフ",
     "search": "検索",
