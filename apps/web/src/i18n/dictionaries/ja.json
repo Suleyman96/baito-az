@@ -775,6 +775,31 @@
     "sentStatus": "応募済み・状況を見る",
     "withdrawn": "{date}に応募を取り下げました。もう一度応募することもできます。"
   },
+  "notifications": {
+    "title": "お知らせ",
+    "unread": "未読：{count}件",
+    "readAll": "すべて既読にする",
+    "older": "以前のお知らせ",
+    "newest": "最新のお知らせ",
+    "empty": "お知らせはまだありません",
+    "emptySeeker": "雇用主から応募への返事や仕事のオファーが届くと、ここに表示されます。",
+    "emptyEmployer": "求人への応募やオファーへの返事が届くと、ここに表示されます。",
+    "events": {
+      "ACCEPTED": "{name}への応募が採用されました",
+      "REVIEWED": "{name}が応募を確認しました",
+      "REJECTED": "{name}への応募は不採用となりました",
+      "APPLICATION_STATUS": "応募の状況が変わりました",
+      "NEW_OFFER": "{name}から仕事のオファーが届きました",
+      "NEW_APPLICATION": "{name}さんが求人に応募しました",
+      "APPLICATION_WITHDRAWN": "{name}さんが応募を取り下げました",
+      "OFFER_REPLY": "{name}さんがオファーに返信しました",
+      "JOB_ARCHIVED": "求人の掲載期間が終了しました",
+      "JOB_APPROVED": "求人が承認され、サイトに掲載されました",
+      "JOB_REJECTED": "求人が承認されませんでした",
+      "JOB_REJECTED_REASON": "求人が承認されませんでした。理由：{reason}",
+      "UNKNOWN": "新しいお知らせがあります"
+    }
+  },
   "saved": {
     "title": "保存した求人",
     "count": "保存した求人：{count}件",

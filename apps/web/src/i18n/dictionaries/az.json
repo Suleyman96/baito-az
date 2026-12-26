@@ -775,6 +775,31 @@
     "sentStatus": "Müraciət göndərilib · Statusa bax",
     "withdrawn": "Bu müraciəti {date} tarixində geri götürmüsünüz. İstəsəniz, yenidən müraciət edə bilərsiniz."
   },
+  "notifications": {
+    "title": "Bildirişlər",
+    "unread": "Oxunmamış: {count}",
+    "readAll": "Hamısını oxunmuş edin",
+    "older": "Əvvəlki bildirişlər",
+    "newest": "Ən yeni bildirişlər",
+    "empty": "Hələ bildiriş yoxdur",
+    "emptySeeker": "İşəgötürən müraciətinizə cavab verəndə və ya sizə iş təklif edəndə burada görəcəksiniz.",
+    "emptyEmployer": "Kimsə elanınıza müraciət edəndə və ya təklifinizə cavab verəndə burada görəcəksiniz.",
+    "events": {
+      "ACCEPTED": "{name} müraciətinizi qəbul etdi",
+      "REVIEWED": "{name} müraciətinizə baxdı",
+      "REJECTED": "{name} müraciətinizə rədd cavabı verdi",
+      "APPLICATION_STATUS": "Müraciətinizin statusu dəyişdi",
+      "NEW_OFFER": "{name} sizə iş təklif edir",
+      "NEW_APPLICATION": "{name} elanınıza müraciət etdi",
+      "APPLICATION_WITHDRAWN": "{name} müraciətini geri götürdü",
+      "OFFER_REPLY": "{name} təklifinizə cavab verdi",
+      "JOB_ARCHIVED": "Elanınızın müddəti bitdi",
+      "JOB_APPROVED": "Elanınız təsdiqləndi və saytda görünür",
+      "JOB_REJECTED": "Elanınız təsdiqlənmədi",
+      "JOB_REJECTED_REASON": "Elanınız təsdiqlənmədi. Səbəb: {reason}",
+      "UNKNOWN": "Yeni bildirişiniz var"
+    }
+  },
   "saved": {
     "title": "Seçilmişlər",
     "count": "{count} elan saxlanılıb",

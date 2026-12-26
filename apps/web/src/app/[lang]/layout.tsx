@@ -11,6 +11,7 @@ import { Logo } from "@/components/Logo";
 import { EARLY_FORMS_SCRIPT } from "@/components/forms/early-forms";
 import { MobileMenu } from "@/components/MobileMenu";
 import { Notice } from "@/components/Notice";
+import { NotificationBell } from "@/components/NotificationBell";
 import { PageStart } from "@/components/PageStart";
 import { SiteFooter } from "@/components/SiteFooter";
 import { TabBar } from "@/components/TabBar";
@@ -28,6 +29,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { getHomeChoice } from "@/lib/home-choice";
 import { t } from "@/lib/format";
 import { appUrl } from "@/lib/notification-email";
+import { countUnread } from "@/server/services/notifications";
 import "./globals.css";
 
 export function generateStaticParams() {
@@ -94,9 +96,15 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
               <div className="hidden lg:block">{nav(sections, "row")}</div>
             </div>
             <div className="flex items-center gap-1 sm:gap-2">
-              <ThemeToggle label={dict.nav.theme} />
+              {/* The narrowest phones have no room for it next to the bell; there it is in the menu */}
+              <span className="flex max-[359px]:hidden">
+                <ThemeToggle label={dict.nav.theme} />
+              </span>
               <Suspense>
                 <LanguageSwitcher current={lang} label={dict.nav.language} />
+              </Suspense>
+              <Suspense>
+                <Bell lang={lang} dict={dict} />
               </Suspense>
               <div className="hidden lg:flex">
                 <Suspense>
@@ -105,6 +113,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
               </div>
               <MobileMenu label={dict.nav.menu}>
                 {nav(allSections, "column")}
+                <div data-keep-open className="flex min-h-11 items-center justify-between px-3 font-semibold min-[360px]:hidden">
+                  <span aria-hidden>{dict.nav.theme}</span>
+                  <ThemeToggle label={dict.nav.theme} />
+                </div>
                 <hr className="my-3 border-line" />
                 <Suspense>
                   <UserMenu lang={lang} dict={dict} layout="column" />
@@ -134,6 +146,15 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       </body>
     </html>
   );
+}
+
+/** What happened to the person's applications, offers and jobs. Admins and visitors have no notifications */
+async function Bell({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+  const user = await getCurrentUser();
+  if (!user || user.role === "ADMIN") return null;
+  const count = await countUnread(user);
+  const n = dict.notifications;
+  return <NotificationBell href={`/${lang}/my/notifications`} label={n.title} spoken={t(n.unread, { count })} userId={user.id} count={count} />;
 }
 
 /** The phone tab bar, with the tabs of the person's role, or of what a visitor said they look for */

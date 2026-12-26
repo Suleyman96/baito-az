@@ -13,6 +13,7 @@ import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { updateApplicationStatus } from "@/lib/application-actions";
 import { RatingSummary } from "@/components/reviews/RatingSummary";
+import { RefreshOnce } from "@/components/RefreshOnce";
 import { getEmployerApplication, markApplicationSeen } from "@/lib/application-queries";
 import { getRatingSummary } from "@/lib/review-queries";
 import { EMPLOYER_STATUSES } from "@/lib/applications";
@@ -49,7 +50,7 @@ async function Application({ lang, dict, params }: { lang: Locale; dict: Diction
   // Only the employer of the job may see an application; for everyone else it does not exist
   const app = user.role === "EMPLOYER" ? await getEmployerApplication(user.id, id) : null;
   if (!app) notFound();
-  const [summary] = await Promise.all([getRatingSummary(app.user.id), markApplicationSeen(user.id, app.id)]);
+  const [summary, newHere] = await Promise.all([getRatingSummary(app.user.id), markApplicationSeen(user.id, app.id)]);
 
   const a = dict.applications;
   const withdrawn = app.status === "WITHDRAWN";
@@ -57,6 +58,7 @@ async function Application({ lang, dict, params }: { lang: Locale; dict: Diction
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-12">
+      {newHere > 0 && <RefreshOnce />}
       <div className="min-w-0 space-y-8">
         {/* Applicant profile */}
         <section className="flex flex-wrap items-start gap-4 sm:gap-6">

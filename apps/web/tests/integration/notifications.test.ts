@@ -19,7 +19,7 @@ import { db } from "@/lib/db";
 import { setUserBlocked } from "@/lib/job-actions";
 import { archiveExpiredJobs } from "@/lib/job-archive";
 import { sendJobOffer } from "@/lib/job-offer-actions";
-import { markOffersSeen } from "@/lib/job-offer-queries";
+import { getUnseenOfferCount, markOffersSeen } from "@/lib/job-offer-queries";
 import { notificationKey } from "@/lib/notification-key";
 import { DEVICE_GONE, type PushMessage, type PushReceipt, type PushTicketResult } from "@/server/push/types";
 import { softDeleteUser } from "@/server/services/account-deletion";
@@ -235,6 +235,24 @@ describe("the list", () => {
     expect((await callApi("getMe", meRoute, { token })).json.unreadNotifications).toBe(0);
     expect((await list(await tokenOf(other))).json.unreadCount).toBe(1);
     for (const body of [{}, { ids: [] }, { all: false }]) expect((await read(token, body)).status).toBe(422);
+  });
+
+  it("marks offers and their answers as seen together with their notifications, and nobody else's", async () => {
+    const [token, other] = [await tokenOf(seeker), await createWorker()];
+    await offer(employer, seeker);
+    await offer(await createEmployer(), seeker);
+    await offer(employer, other);
+    const [newest] = (await list(token)).json.items;
+    await read(token, { ids: [newest.id] });
+    expect(await getUnseenOfferCount(seeker.id, "SEEKER")).toBe(1);
+    const { id } = await db.jobOffer.findFirstOrThrow({ where: { workerId: seeker.id, employerId: employer.id } });
+    await replyToOffer(seeker, id, { status: "ACCEPTED", reply: null });
+    await read(token, { all: true });
+    expect(await getUnseenOfferCount(seeker.id, "SEEKER")).toBe(0);
+    expect(await getUnseenOfferCount(other.id, "SEEKER")).toBe(1);
+    expect(await getUnseenOfferCount(employer.id, "EMPLOYER")).toBe(1);
+    await read(await tokenOf(employer), { all: true });
+    expect(await getUnseenOfferCount(employer.id, "EMPLOYER")).toBe(0);
   });
 
   it("becomes read where the matter itself is seen", async () => {

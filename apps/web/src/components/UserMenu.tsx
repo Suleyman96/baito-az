@@ -64,7 +64,6 @@ export async function UserMenu({ lang, dict, layout }: { lang: Locale; dict: Dic
   const offers = await getUnseenOfferCount(user.id, user.role);
   // Job seekers see how many of their applications have a new answer
   const answers = user.role === "SEEKER" ? await getUnseenAnswerCount(user.id) : 0;
-  const waiting = pending + unseen + reviews + offers + answers;
 
   const accountLinks = (
     <form action={logout} className="flex flex-col items-stretch gap-1">
@@ -144,15 +143,15 @@ export async function UserMenu({ lang, dict, layout }: { lang: Locale; dict: Dic
       {user.role === "EMPLOYER" && postJob}
       <AccountMenu
         label={user.name}
-        note={waiting > 0 ? t(dict.applications.newCount, { count: waiting }) : undefined}
+        note={pending > 0 ? t(dict.applications.newCount, { count: pending }) : undefined}
         trigger={
           <span className="relative flex items-center gap-2">
             <Avatar name={user.name} imageId={user.avatarId} size="sm" />
             <span className="hidden max-w-36 truncate text-label xl:inline">{user.name}</span>
-            {/* Waiting items stay visible while the menu is closed */}
-            {waiting > 0 && (
+            {/* An admin's waiting jobs stay visible while the menu is closed; everyone else has the bell for that */}
+            {pending > 0 && (
               <span className="absolute -left-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-accent text-[11px] font-bold text-on-brand">
-                {waiting}
+                {pending}
               </span>
             )}
           </span>

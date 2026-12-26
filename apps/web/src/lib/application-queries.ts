@@ -93,10 +93,8 @@ export async function getEmployerApplication(employerId: string, applicationId: 
   return { ...application, message: null, resume: null, user: { ...application.user, email: null, phone: null } };
 }
 
-/** The employer opened this application: its notifications no longer count as new. */
-export async function markApplicationSeen(employerId: string, applicationId: string) {
-  await markRead({ id: employerId }, { ...toEmployer, applicationId });
-}
+/** The employer opened this application: its notifications no longer count as new. Returns how many did. */
+export const markApplicationSeen = (employerId: string, applicationId: string) => markRead({ id: employerId }, { ...toEmployer, applicationId });
 
 /** Number of applications that are new or withdrawn since the employer last looked (menu, tab and home page). */
 export const getUnseenApplicationCount = cache((employerId: string) => db.notification.count({ where: { ...toEmployer, userId: employerId, readAt: null } }));
