@@ -96,7 +96,7 @@ export function PlaceFields({
             district={v.district || undefined}
             location={v.locationId ? Number(v.locationId) : undefined}
             places={places}
-            labels={{ allDistricts: t.chooseDistrict, allVillages: t.chooseVillage, loadFailed: dict.errorPage.placesFailed }}
+            labels={{ allDistricts: t.chooseDistrict, allVillages: t.chooseVillage, loading: dict.home.loading, loadFailed: dict.errorPage.placesFailed }}
             villageName="locationId"
             className={inputClass}
             invalid={!!error("locationId")}

@@ -36,8 +36,8 @@ export function LocationSelect({
   location?: number;
   /** Places of the initial district, when the server already has them */
   places?: Place[];
-  /** loadFailed: shown in the village select when its list could not be loaded */
-  labels: { allDistricts: string; allVillages: string; loadFailed: string };
+  /** loading, loadFailed: shown in the village select while its list loads, or when it could not be loaded */
+  labels: { allDistricts: string; allVillages: string; loading: string; loadFailed: string };
   className: string;
   /** Form field name of the village select */
   villageName?: string;
@@ -54,7 +54,8 @@ export function LocationSelect({
   const [district, setDistrict] = useState(initialDistrict ?? "");
   const [village, setVillage] = useState(location ? String(location) : "");
   const [places, setPlaces] = useState<Place[]>(initialPlaces ?? []);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(!!initialDistrict && !initialPlaces);
+  const districtSelect = useRef<HTMLSelectElement>(null);
   // The district whose places failed to load; opening the village select tries again
   const [failed, setFailed] = useState("");
   // Loaded lists, so switching back to a district does not fetch again; the latest choice wins a race
@@ -67,8 +68,10 @@ export function LocationSelect({
     const cached = cache.current.get(slug);
     if (!slug || cached) {
       setPlaces(cached ?? []);
+      setLoading(false);
       return;
     }
+    setPlaces([]);
     setLoading(true);
     fetchPlaces(slug).then(
       (list) => {
@@ -87,6 +90,31 @@ export function LocationSelect({
     );
   }
 
+  function pick(slug: string) {
+    setDistrict(slug);
+    setVillage("");
+    load(slug);
+    onPlace?.(slug, undefined);
+  }
+
+  // React hears no change event for a district picked before the page's scripts had started, or put back by the
+  // browser when the person returns to the page: the district showed, but its villages never came
+  const catchUp = useEffectEvent(() => {
+    const shown = districtSelect.current?.value ?? "";
+    if (shown !== latest.current) pick(shown);
+  });
+  useEffect(() => {
+    catchUp();
+    // The browser may put the fields back after React has started
+    const later = () => setTimeout(catchUp);
+    if (document.readyState !== "complete") addEventListener("load", later);
+    addEventListener("pageshow", later);
+    return () => {
+      removeEventListener("load", later);
+      removeEventListener("pageshow", later);
+    };
+  }, []);
+
   const foundInitial = useEffectEvent((place: Place | undefined) => {
     // Unless another one was picked meanwhile
     if (place && village === String(place.id)) onInitialPlace?.(place);
@@ -100,10 +128,13 @@ export function LocationSelect({
           cache.current.set(initialDistrict, list);
           if (latest.current !== initialDistrict) return;
           setPlaces(list);
+          setLoading(false);
           foundInitial(list.find((p) => p.id === location));
         },
         () => {
-          if (latest.current === initialDistrict) setFailed(initialDistrict);
+          if (latest.current !== initialDistrict) return;
+          setFailed(initialDistrict);
+          setLoading(false);
         },
       );
     }
@@ -112,14 +143,10 @@ export function LocationSelect({
   return (
     <>
       <select
+        ref={districtSelect}
         name="district"
         value={district}
-        onChange={(e) => {
-          setDistrict(e.target.value);
-          setVillage("");
-          load(e.target.value);
-          onPlace?.(e.target.value, undefined);
-        }}
+        onChange={(e) => pick(e.target.value)}
         aria-label={labels.allDistricts}
         className={className}
       >
@@ -147,7 +174,7 @@ export function LocationSelect({
         aria-busy={loading}
         className={className}
       >
-        <option value="">{failed ? labels.loadFailed : labels.allVillages}</option>
+        <option value="">{loading ? labels.loading : failed ? labels.loadFailed : labels.allVillages}</option>
         {places.map((l) => (
           <option key={l.id} value={l.id}>
             {l.name}

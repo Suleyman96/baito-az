@@ -30,7 +30,10 @@
     "tabMap": "Map",
     "tabSaved": "Saved",
     "tabApplications": "Applied",
-    "tabProfile": "Profile"
+    "tabProfile": "Profile",
+    "tabMyJobs": "My jobs",
+    "tabPost": "Post",
+    "tabApplicants": "Applicants"
   },
   "home": {
     "title": "What are you looking for?",

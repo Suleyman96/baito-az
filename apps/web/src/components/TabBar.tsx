@@ -1,28 +1,47 @@
 "use client";
 
-import { Heart, House, Map, Send, User, type LucideIcon } from "lucide-react";
+import { BriefcaseBusiness, CirclePlus, Heart, House, Inbox, Map, Send, ShieldCheck, User, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import { HAS_MAP } from "@/lib/google-maps";
 
-type TabLabel = "discover" | "map" | "saved" | "applications" | "profile";
+type TabLabel = "discover" | "map" | "saved" | "applications" | "myJobs" | "post" | "applicants" | "admin" | "profile";
+type Tab = { label: TabLabel; path: string; icon: LucideIcon; also: string[] };
+/** Visitors see the job seekers' tabs */
+export type TabRole = "SEEKER" | "EMPLOYER" | "ADMIN";
 
 /*
  * To add a tab, add it here and its label in layout.tsx: the columns adjust by themselves.
  * `path` comes after /{lang}. `also`: other sections during which the tab stays highlighted.
  */
-const TABS: { label: TabLabel; path: string; icon: LucideIcon; also: string[] }[] = [
-  { label: "discover", path: "", icon: House, also: ["/jobs", "/workers", "/companies", "/categories"] },
-  ...(HAS_MAP ? [{ label: "map" as const, path: "/map", icon: Map, also: [] }] : []),
-  { label: "saved", path: "/my/saved", icon: Heart, also: [] },
-  { label: "applications", path: "/my/applications", icon: Send, also: [] },
-  { label: "profile", path: "/account", icon: User, also: ["/my/profile", "/my/offers", "/my/reviews", "/login", "/register"] },
-];
+const DISCOVER: Tab = { label: "discover", path: "", icon: House, also: ["/jobs", "/workers", "/companies", "/categories"] };
+const TABS: Record<TabRole, Tab[]> = {
+  SEEKER: [
+    DISCOVER,
+    ...(HAS_MAP ? [{ label: "map" as const, path: "/map", icon: Map, also: [] }] : []),
+    { label: "saved", path: "/my/saved", icon: Heart, also: [] },
+    { label: "applications", path: "/my/applications", icon: Send, also: [] },
+    { label: "profile", path: "/account", icon: User, also: ["/my/profile", "/my/offers", "/my/reviews", "/login", "/register"] },
+  ],
+  EMPLOYER: [
+    DISCOVER,
+    { label: "myJobs", path: "/my/jobs", icon: BriefcaseBusiness, also: [] },
+    { label: "post", path: "/jobs/new", icon: CirclePlus, also: [] },
+    { label: "applicants", path: "/my/applications", icon: Inbox, also: [] },
+    { label: "profile", path: "/account", icon: User, also: ["/my/offers", "/my/reviews", "/my/saved"] },
+  ],
+  ADMIN: [
+    DISCOVER,
+    { label: "admin", path: "/admin", icon: ShieldCheck, also: [] },
+    { label: "profile", path: "/account", icon: User, also: ["/my/saved"] },
+  ],
+};
 
 /** The phone app-style bar at the bottom of the screen. Its links work for visitors too: private pages ask them to log in. */
-export function TabBar({ lang, label, labels, badges = {} }: {
+export function TabBar({ lang, role, label, labels, badges = {} }: {
   lang: Locale;
+  role: TabRole;
   label: string;
   labels: Record<TabLabel, string>;
   /** What is new behind a tab; `spoken` is said instead of the bare number */
@@ -30,6 +49,9 @@ export function TabBar({ lang, label, labels, badges = {} }: {
 }) {
   const pathname = usePathname();
   const isIn = (path: string) => pathname === `/${lang}${path}` || (path !== "" && pathname.startsWith(`/${lang}${path}/`));
+  const tabs = TABS[role];
+  // The closest one: "/jobs/new" is a tab of its own and also inside "/jobs"
+  const closest = tabs.flatMap((tab) => [tab.path, ...tab.also].filter(isIn).map((path) => ({ tab, length: path.length }))).sort((a, b) => b.length - a.length)[0];
 
   return (
     <>
@@ -37,8 +59,9 @@ export function TabBar({ lang, label, labels, badges = {} }: {
       <div aria-hidden className="h-[calc(4.25rem+env(safe-area-inset-bottom))] shrink-0 bg-token-surface-subtle short:hidden md:hidden" />
       <nav aria-label={label} className="short:static fixed inset-x-0 bottom-0 z-20 border-t border-line bg-background px-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] pt-1.5 md:hidden">
         <ul className="grid auto-cols-fr grid-flow-col">
-          {TABS.map(({ label, path, icon: Icon, also }) => {
-            const active = [path, ...also].some(isIn);
+          {tabs.map((tab) => {
+            const { label, path, icon: Icon } = tab;
+            const active = closest?.tab === tab;
             const badge = badges[label];
             return (
               <li key={label} className="min-w-0">

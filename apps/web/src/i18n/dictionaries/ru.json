@@ -30,7 +30,10 @@
     "tabMap": "Карта",
     "tabSaved": "Избранное",
     "tabApplications": "Отклики",
-    "tabProfile": "Профиль"
+    "tabProfile": "Профиль",
+    "tabMyJobs": "Вакансии",
+    "tabPost": "Создать",
+    "tabApplicants": "Отклики"
   },
   "home": {
     "title": "Какую работу ищете?",
