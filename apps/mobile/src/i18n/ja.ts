@@ -9,7 +9,7 @@ export const ja: Strings = {
     searchLabel: "仕事を検索",
     searchPlaceholder: "職種・会社・地区",
     clearSearch: "検索をクリア",
-    oneDayThisWeek: "今週の単発バイト",
+    oneDayJobs: "単発バイト",
     nearby: "近くの仕事",
     openMap: "地図を開く",
     newJobs: "新着求人",

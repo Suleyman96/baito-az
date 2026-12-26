@@ -7,7 +7,7 @@ export const en: Strings = {
     searchLabel: "Search jobs",
     searchPlaceholder: "Job, company or district",
     clearSearch: "Clear search",
-    oneDayThisWeek: "One-day jobs this week",
+    oneDayJobs: "One-day jobs",
     nearby: "Nearby",
     openMap: "Open map",
     newJobs: "New jobs",

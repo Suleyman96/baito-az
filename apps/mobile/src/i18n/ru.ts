@@ -7,7 +7,7 @@ export const ru: Strings = {
     searchLabel: "Поиск работы",
     searchPlaceholder: "Должность, компания, район",
     clearSearch: "Очистить поиск",
-    oneDayThisWeek: "На один день, на этой неделе",
+    oneDayJobs: "Работа на один день",
     nearby: "Рядом",
     openMap: "Открыть карту",
     newJobs: "Новые вакансии",
