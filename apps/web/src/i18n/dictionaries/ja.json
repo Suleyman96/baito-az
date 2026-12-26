@@ -38,6 +38,10 @@
   "home": {
     "title": "どんな仕事を探していますか？",
     "titleEmployer": "人材をお探しですか？",
+    "choiceLabel": "何をお探しですか？",
+    "choiceJobsHint": "求人を見る",
+    "choiceWorkersHint": "働き手を見る、または求人を掲載する",
+    "visitorPost": "人手が必要ですか？求人を掲載すると、求職者から応募が届きます。",
     "profileTitle": "雇用主に見つけてもらいましょう",
     "profileMissing": "プロフィールに職種、場所、働ける曜日を入力してください。",
     "profileFill": "プロフィールを入力",

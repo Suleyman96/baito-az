@@ -79,3 +79,46 @@ test("a visitor sees a new one-day job for a later day on the home page", async 
   const latest = main(page).locator("section").filter({ has: page.getByRole("heading", { name: en.home.latest, exact: true }) });
   await expect(latest.getByRole("link", { name: job.title })).toBeVisible();
 });
+
+test("a visitor says what they look for and gets that home page", async ({ page }) => {
+  const employer = await createUser("EMPLOYER");
+  await page.goto("/en");
+  const choice = main(page).getByRole("group", { name: en.home.choiceLabel });
+  const seeker = choice.getByRole("button", { name: en.auth.roleSeeker });
+  const hiring = choice.getByRole("button", { name: en.auth.roleEmployer });
+  const tabs = page.getByRole("navigation", { name: en.nav.tabs });
+  const phone = await tabs.isVisible();
+  // The jobs are there without an answer
+  await expect(heading(page, en.home.latest)).toBeVisible();
+  await expect(seeker).not.toHaveAttribute("aria-pressed");
+
+  await hiring.focus();
+  await page.keyboard.press("Enter");
+  await expect(heading(page, en.home.titleEmployer)).toBeVisible();
+  await expect(heading(page, en.home.latest)).toHaveCount(0);
+  await expect(heading(page, en.myJobs.title)).toHaveCount(0);
+  await expect(hiring).toHaveAttribute("aria-pressed", "true");
+  // The pressed button is gone; the keyboard stays in the page's content
+  await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest("main"))).toBe(true);
+  if (phone) await expect(tabs.getByRole("link")).toHaveText([en.nav.tabDiscover, en.nav.tabPost, en.nav.tabProfile]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+
+  // Kept, also for the registration
+  await page.reload();
+  await expect(heading(page, en.home.titleEmployer)).toBeVisible();
+  await page.goto("/en/register");
+  await expect(main(page).getByRole("radio", { name: en.auth.roleEmployer })).toBeChecked();
+  await page.goto("/en/register?next=/en/jobs");
+  await expect(main(page).getByRole("radio", { name: en.auth.roleSeeker })).toBeChecked();
+
+  await page.goto("/en");
+  await seeker.click();
+  await expect(heading(page, en.home.latest)).toBeVisible();
+  await expect(seeker).toHaveAttribute("aria-pressed", "true");
+  await expect(seeker).toBeFocused();
+
+  // An account's role wins
+  await logIn(page, employer.email, employer.password);
+  await expect(heading(page, en.home.titleEmployer)).toBeVisible();
+  await expect(choice).toHaveCount(0);
+});

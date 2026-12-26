@@ -7,6 +7,7 @@ import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/auth/session";
 import { safeNext } from "@/lib/auth/validation";
+import { getHomeChoice } from "@/lib/home-choice";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: getDictionary(await getLocale()).auth.registerTitle };
@@ -38,5 +39,7 @@ async function Register({
   const nextPath = safeNext(next, "") || undefined;
   if (await getCurrentUser()) redirect(nextPath ?? `/${lang}`);
 
-  return <RegisterForm lang={lang} next={nextPath} role={role === "EMPLOYER" ? "EMPLOYER" : "SEEKER"} t={dict.auth} checks={dict.validation} />;
+  // A link that says it, or one from an application or the like, knows better than the choice on the home page
+  const employer = role === "EMPLOYER" || (!role && !nextPath && (await getHomeChoice()) === "workers");
+  return <RegisterForm lang={lang} next={nextPath} role={employer ? "EMPLOYER" : "SEEKER"} t={dict.auth} checks={dict.validation} />;
 }

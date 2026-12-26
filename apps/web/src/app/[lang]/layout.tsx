@@ -25,6 +25,7 @@ import { getPendingCount } from "@/lib/admin";
 import { getUnseenAnswerCount, getUnseenApplicationCount } from "@/lib/application-queries";
 import { getUnseenReviewCount } from "@/lib/job-review-queries";
 import { getCurrentUser } from "@/lib/auth/session";
+import { getHomeChoice } from "@/lib/home-choice";
 import { t } from "@/lib/format";
 import { appUrl } from "@/lib/notification-email";
 import "./globals.css";
@@ -135,10 +136,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   );
 }
 
-/** The phone tab bar, with the tabs of the person's role. Visitors get the job seekers' */
+/** The phone tab bar, with the tabs of the person's role, or of what a visitor said they look for */
 async function RoleTabBar({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const user = await getCurrentUser();
-  const role = user?.role ?? "SEEKER";
+  const role = user?.role ?? ((await getHomeChoice()) === "workers" ? "VISITOR_EMPLOYER" : "SEEKER");
   const [answers, applications, reviewed, pending] = await Promise.all([
     user && role === "SEEKER" ? getUnseenAnswerCount(user.id) : 0,
     user && role === "EMPLOYER" ? getUnseenApplicationCount(user.id) : 0,

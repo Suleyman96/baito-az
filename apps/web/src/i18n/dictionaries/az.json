@@ -38,6 +38,10 @@
   "home": {
     "title": "Nə axtarırsan?",
     "titleEmployer": "İşçi axtarırsınız?",
+    "choiceLabel": "Sizə nə lazımdır?",
+    "choiceJobsHint": "İş elanlarına baxın",
+    "choiceWorkersHint": "İşçilərə baxın və ya elan yerləşdirin",
+    "visitorPost": "İşçi lazımdır? Elan yerləşdirin, iş axtaranlar sizə müraciət etsin.",
     "profileTitle": "İşəgötürənlər sizi tapsın",
     "profileMissing": "Profilinizi doldurun: peşənizi, yerinizi və hansı günlər işləyə bildiyinizi yazın.",
     "profileFill": "Profili doldur",
