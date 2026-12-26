@@ -3,7 +3,7 @@
 
 /*
  * The site's color names, pointing at the design tokens (packages/tokens). The tokens change with the
- * theme, so nothing here is repeated for dark: see ThemeToggle and tokens.css for how a theme is picked.
+ * theme, so only the logo is repeated for dark: see ThemeToggle and tokens.css for how a theme is picked.
  */
 :root {
   --background: var(--token-background);
@@ -40,9 +40,24 @@
   --warning-soft: var(--token-status-review-background);
   --info: var(--token-status-new-text);
   --info-soft: var(--token-status-new-background);
-  /* Logo (components/Logo.tsx) */
-  --logo-bg: var(--token-action-primary);
-  --logo-fg: var(--token-on-action-primary);
+  /* Logo (components/Logo.tsx). Its own colors, not the buttons' */
+  --logo-bg: #173b65;
+  --logo-fg: #ffffff;
+  --logo-dot: #6ea3f7;
+}
+
+/* The logo on dark pages: the same rule as in tokens.css */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --logo-bg: #8ab4f8;
+    --logo-fg: #0d1626;
+    --logo-dot: #2563eb;
+  }
+}
+:root[data-theme="dark"] {
+  --logo-bg: #8ab4f8;
+  --logo-fg: #0d1626;
+  --logo-dot: #2563eb;
 }
 
 /* Tailwind's dark: variant follows the same rule as the colors above */
