@@ -48,7 +48,8 @@ function toNotification(row: Row): Notification {
   };
 }
 
-const countUnread = ({ id }: Person) => db.notification.count({ where: { userId: id, readAt: null } });
+/** How many of the viewer's notifications are unread: the number on the bell */
+export const countUnread = ({ id }: Person) => db.notification.count({ where: { userId: id, readAt: null } });
 
 /** The viewer's notifications, newest first. */
 export async function listNotifications(viewer: Person, query: PageQuery): Promise<Result<NotificationsPage>> {
@@ -81,6 +82,12 @@ export async function markRead({ id }: Person, which: Omit<Prisma.NotificationWh
 
 /** Some of the viewer's notifications, or all. Ids of someone else are ignored. */
 export async function readNotifications(viewer: Person, body: ReadNotificationsBody): Promise<Result<{ unreadCount: number }>> {
-  await markRead(viewer, "ids" in body ? { id: { in: body.ids } } : {});
+  const which = "ids" in body ? { id: { in: body.ids } } : {};
+  // Offers have their own mark, which the number next to them in the menu counts
+  const unreadOffers = (type: "NEW_OFFER" | "OFFER_REPLY") => ({ notifications: { some: { ...which, type, userId: viewer.id, readAt: null } } });
+  const seenAt = new Date();
+  await db.jobOffer.updateMany({ where: { workerId: viewer.id, seenAt: null, ...unreadOffers("NEW_OFFER") }, data: { seenAt } });
+  await db.jobOffer.updateMany({ where: { employerId: viewer.id, replySeenAt: null, ...unreadOffers("OFFER_REPLY") }, data: { replySeenAt: seenAt } });
+  await markRead(viewer, which);
   return ok({ unreadCount: await countUnread(viewer) });
 }

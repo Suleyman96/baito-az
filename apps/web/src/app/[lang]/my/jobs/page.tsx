@@ -63,7 +63,7 @@ async function MyJobs({
   const [{ created, updated }, jobs, toReview] = await Promise.all([searchParams, getJobsByOwner(user.id), getJobIdsToReview(user.id)]);
   const newReviews = await markReviewsSeen(user.id);
   // Archived jobs say so in this list
-  await markRead(user, { type: "JOB_ARCHIVED" });
+  const newlyArchived = await markRead(user, { type: "JOB_ARCHIVED" });
   const now = new Date();
   const today = bakuDate(now);
   const longDate = new Intl.DateTimeFormat(lang, { timeZone: "Asia/Baku", dateStyle: "long" });
@@ -72,7 +72,7 @@ async function MyJobs({
 
   return (
     <>
-      {newReviews > 0 && <RefreshOnce />}
+      {newReviews + newlyArchived > 0 && <RefreshOnce />}
       {(created || updated) && (
         <p role="status" className={noticeClass.success}>
           ✓ {created ? dict.myJobs.created : dict.manageJob.updated}

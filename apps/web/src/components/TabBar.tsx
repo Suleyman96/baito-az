@@ -22,14 +22,14 @@ const TABS: Record<TabRole, Tab[]> = {
     ...(HAS_MAP ? [{ label: "map" as const, path: "/map", icon: Map, also: [] }] : []),
     { label: "saved", path: "/my/saved", icon: Heart, also: [] },
     { label: "applications", path: "/my/applications", icon: Send, also: [] },
-    { label: "profile", path: "/account", icon: User, also: ["/my/profile", "/my/offers", "/my/reviews", "/login", "/register"] },
+    { label: "profile", path: "/account", icon: User, also: ["/my/profile", "/my/offers", "/my/reviews", "/my/notifications", "/login", "/register"] },
   ],
   EMPLOYER: [
     DISCOVER,
     { label: "myJobs", path: "/my/jobs", icon: BriefcaseBusiness, also: [] },
     { label: "post", path: "/jobs/new", icon: CirclePlus, also: [] },
     { label: "applicants", path: "/my/applications", icon: Inbox, also: [] },
-    { label: "profile", path: "/account", icon: User, also: ["/my/offers", "/my/reviews", "/my/saved"] },
+    { label: "profile", path: "/account", icon: User, also: ["/my/offers", "/my/reviews", "/my/saved", "/my/notifications"] },
   ],
   // Their own jobs and applications would only ask them to log in
   VISITOR_EMPLOYER: [

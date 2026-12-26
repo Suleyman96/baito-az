@@ -775,6 +775,31 @@
     "sentStatus": "Applied · See the status",
     "withdrawn": "You withdrew your application on {date}. You can apply again if you like."
   },
+  "notifications": {
+    "title": "Notifications",
+    "unread": "Unread: {count}",
+    "readAll": "Mark all as read",
+    "older": "Older notifications",
+    "newest": "Newest notifications",
+    "empty": "No notifications yet",
+    "emptySeeker": "When an employer answers your application or offers you a job, you’ll see it here.",
+    "emptyEmployer": "When someone applies to your job or answers your offer, you’ll see it here.",
+    "events": {
+      "ACCEPTED": "{name} accepted your application",
+      "REVIEWED": "{name} viewed your application",
+      "REJECTED": "{name} declined your application",
+      "APPLICATION_STATUS": "The status of your application changed",
+      "NEW_OFFER": "{name} offers you a job",
+      "NEW_APPLICATION": "{name} applied to your job",
+      "APPLICATION_WITHDRAWN": "{name} withdrew their application",
+      "OFFER_REPLY": "{name} replied to your offer",
+      "JOB_ARCHIVED": "Your job post has expired",
+      "JOB_APPROVED": "Your job post was approved and is on the site",
+      "JOB_REJECTED": "Your job post was not approved",
+      "JOB_REJECTED_REASON": "Your job post was not approved. Reason: {reason}",
+      "UNKNOWN": "You have a new notification"
+    }
+  },
   "saved": {
     "title": "Saved jobs",
     "count": "Saved jobs: {count}",
