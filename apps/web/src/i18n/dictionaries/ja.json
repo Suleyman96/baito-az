@@ -30,7 +30,10 @@
     "tabMap": "地図",
     "tabSaved": "保存済み",
     "tabApplications": "応募",
-    "tabProfile": "マイページ"
+    "tabProfile": "マイページ",
+    "tabMyJobs": "掲載中",
+    "tabPost": "掲載する",
+    "tabApplicants": "応募者"
   },
   "home": {
     "title": "どんな仕事を探していますか？",

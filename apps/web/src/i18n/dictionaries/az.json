@@ -30,7 +30,10 @@
     "tabMap": "Xəritə",
     "tabSaved": "Seçilmiş",
     "tabApplications": "Müraciət",
-    "tabProfile": "Profil"
+    "tabProfile": "Profil",
+    "tabMyJobs": "Elanlarım",
+    "tabPost": "Elan ver",
+    "tabApplicants": "Müraciət"
   },
   "home": {
     "title": "Nə axtarırsan?",

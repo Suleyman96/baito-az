@@ -65,7 +65,7 @@ export function JobFilters({
             district={filters.district}
             location={filters.location}
             places={places}
-            labels={{ allDistricts: h.allDistricts, allVillages: h.allVillages, loadFailed: dict.errorPage.placesFailed }}
+            labels={{ allDistricts: h.allDistricts, allVillages: h.allVillages, loading: dict.home.loading, loadFailed: dict.errorPage.placesFailed }}
             className={filterFieldClass}
           />
           {/* Pay: a period plus an optional range; amounts without a period count as monthly */}

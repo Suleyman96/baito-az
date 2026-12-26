@@ -167,3 +167,41 @@ test("a form sent early with a photo that is refused stays open and says so", as
   await expect(page.locator('form[aria-busy="true"]')).toHaveCount(0);
   expect(new URL(page.url()).pathname).toBe("/en/jobs/new");
 });
+
+const villages = (page: Page) => page.getByRole("main").getByRole("combobox", { name: en.postJob.chooseVillage });
+const pickDistrict = (page: Page, name: string) => page.getByRole("main").getByRole("combobox", { name: en.postJob.chooseDistrict }).selectOption({ label: name });
+
+test("a district picked before the scripts arrive gets its villages", async ({ page }) => {
+  await logIn(page, demo.restaurant);
+  const { arrive } = await holdScripts(page);
+  await open(page, "/en/jobs/new");
+  await pickDistrict(page, en.districts.qax);
+  await expect(villages(page).getByRole("option")).toHaveCount(1);
+  arrive();
+  await villages(page).selectOption({ label: "İlisu" });
+  await expect(page.getByRole("main").getByRole("combobox", { name: en.postJob.chooseDistrict })).toHaveValue("qax");
+});
+
+test("a district that the browser puts back has its villages, and a slow list says that it is loading", async ({ page }) => {
+  await logIn(page, demo.restaurant);
+  await page.goto("/en/jobs/new", { waitUntil: "networkidle" });
+  let answer = () => {};
+  const answered = new Promise<void>((resolve) => (answer = resolve));
+  await page.route("**/api/districts/*/locations", async (route) => {
+    await answered;
+    await route.continue();
+  });
+  await pickDistrict(page, en.districts.qax);
+  await expect(villages(page).getByRole("option")).toHaveText([en.home.loading]);
+  answer();
+  await expect(villages(page).getByRole("option", { name: "İlisu" })).toBeAttached();
+
+  // Another document, so the page is loaded again on the way back
+  await page.goto("/robots.txt");
+  await page.goBack();
+  const district = page.getByRole("main").getByRole("combobox", { name: en.postJob.chooseDistrict });
+  await expect(district).toBeVisible();
+  // Not every browser keeps the choice; if it is shown, its villages are there
+  if ((await district.inputValue()) === "") await pickDistrict(page, en.districts.qax);
+  await villages(page).selectOption({ label: "İlisu" });
+});

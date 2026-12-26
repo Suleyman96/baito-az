@@ -21,7 +21,9 @@ import { site } from "@/config/site";
 import { fontVariables } from "@/fonts";
 import { hasLocale, locales, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
-import { getUnseenAnswerCount } from "@/lib/application-queries";
+import { getPendingCount } from "@/lib/admin";
+import { getUnseenAnswerCount, getUnseenApplicationCount } from "@/lib/application-queries";
+import { getUnseenReviewCount } from "@/lib/job-review-queries";
 import { getCurrentUser } from "@/lib/auth/session";
 import { t } from "@/lib/format";
 import "./globals.css";
@@ -121,25 +123,47 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         </Suspense>
         <Notice closeLabel={dict.offers.close} />
         <Suspense>
-          <SeekerTabBar lang={lang} dict={dict} />
+          <RoleTabBar lang={lang} dict={dict} />
         </Suspense>
       </body>
     </html>
   );
 }
 
-/** The phone tab bar is for people looking for work: visitors and job seekers. Employers and admins use the menu. */
-async function SeekerTabBar({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+/** The phone tab bar, with the tabs of the person's role. Visitors get the job seekers' */
+async function RoleTabBar({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const user = await getCurrentUser();
-  if (user && user.role !== "SEEKER") return null;
-  const answers = user ? await getUnseenAnswerCount(user.id) : 0;
-  const { tabs, tabDiscover, tabMap, tabSaved, tabApplications, tabProfile } = dict.nav;
+  const role = user?.role ?? "SEEKER";
+  const [answers, applications, reviewed, pending] = await Promise.all([
+    user && role === "SEEKER" ? getUnseenAnswerCount(user.id) : 0,
+    user && role === "EMPLOYER" ? getUnseenApplicationCount(user.id) : 0,
+    user && role === "EMPLOYER" ? getUnseenReviewCount(user.id) : 0,
+    role === "ADMIN" ? getPendingCount() : 0,
+  ]);
+  const badge = (count: number, text = dict.applications.newCount) => (count > 0 ? { count, spoken: t(text, { count }) } : undefined);
+  const n = dict.nav;
   return (
     <TabBar
       lang={lang}
-      label={tabs}
-      labels={{ discover: tabDiscover, map: tabMap, saved: tabSaved, applications: tabApplications, profile: tabProfile }}
-      badges={answers > 0 ? { applications: { count: answers, spoken: t(dict.applications.newAnswers, { count: answers }) } } : undefined}
+      role={role}
+      label={n.tabs}
+      labels={{
+        discover: n.tabDiscover,
+        map: n.tabMap,
+        saved: n.tabSaved,
+        applications: n.tabApplications,
+        myJobs: n.tabMyJobs,
+        post: n.tabPost,
+        applicants: n.tabApplicants,
+        admin: n.admin,
+        profile: n.tabProfile,
+      }}
+      badges={{
+        applications: badge(answers, dict.applications.newAnswers),
+        applicants: badge(applications),
+        myJobs: badge(reviewed),
+        admin: badge(pending),
+      }}
     />
   );
 }
