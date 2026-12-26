@@ -90,9 +90,6 @@ export function formatMoment(moment: string, strings: Strings): string {
   return `${formatDate(moment, strings).short}, ${twoDigits(date.getUTCHours())}:${twoDigits(date.getUTCMinutes())}`;
 }
 
-export const isWithinDays = (moment: string, days: number, now = Date.now()) =>
-  new Date(moment).getTime() - now < days * 24 * 60 * 60 * 1000;
-
 export type DistrictName = (slug: string) => string;
 
 const azerbaijaniDistricts: Record<string, string | undefined> = dictionaries.az.district;

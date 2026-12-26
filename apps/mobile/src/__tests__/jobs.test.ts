@@ -5,7 +5,7 @@ import { examples } from "@baito/contracts/examples";
 import { foldForSearch } from "@/components/option-list";
 import { dictionaries } from "@/i18n";
 import { categoryLook } from "@/jobs/categories";
-import { formatDate, formatDistance, formatFileSize, formatHours, formatPay, formatPlace, formatWalk, isWithinDays } from "@/jobs/format-job";
+import { formatDate, formatDistance, formatFileSize, formatHours, formatPay, formatPlace, formatWalk } from "@/jobs/format-job";
 import { changeFilters, countFilters, noFilters, readSearchParams, toJobsQuery, type JobFilters } from "@/jobs/job-filters";
 import { forgetSearch, recentSearches, rememberSearch } from "@/jobs/recent-searches";
 
@@ -73,12 +73,6 @@ describe("job formatting", () => {
     expect(formatFileSize(245_000, az)).toBe("239 KB");
     expect(formatFileSize(1_300_000, az)).toBe("1,2 MB");
     expect(formatFileSize(1_300_000, en)).toBe("1.2 MB");
-  });
-
-  it("knows what is this week", () => {
-    const now = Date.parse("2026-12-24T12:00:00.000Z");
-    expect(isWithinDays("2026-12-31T11:00:00.000Z", 7, now)).toBe(true);
-    expect(isWithinDays("2026-12-31T13:00:00.000Z", 7, now)).toBe(false);
   });
 
   it("draws categories newer than the app as other", () => {

@@ -24,7 +24,6 @@ import { Text } from "@/components/text";
 import { fill, useStrings } from "@/i18n";
 import { savedArea } from "@/jobs/area";
 import { categorySlugs } from "@/jobs/categories";
-import { isWithinDays } from "@/jobs/format-job";
 import type { SearchParams } from "@/jobs/job-filters";
 import { useDistrictName, useJobSection } from "@/jobs/queries";
 import { useStore } from "@/storage/store";
@@ -44,7 +43,8 @@ export default function DiscoverScreen() {
 
   const districts = area ? [area] : undefined;
   const oneDay = useJobSection({ types: ["ONE_DAY"], sort: "workStart", districts });
-  const recent = useJobSection({ types: ["FULL_TIME", "PART_TIME"], districts });
+  // One-day jobs too: the section above starts with the soonest, so a new job for a later day may not be in it
+  const recent = useJobSection({ districts });
 
   const openJob = (job: Job) => router.push({ pathname: "/job/[id]", params: { id: job.id } });
   const search = (params: SearchParams & { focus?: string } = {}) =>
@@ -151,10 +151,11 @@ type SectionsProps = {
 
 function Sections({ oneDayJobs, recentJobs, onOpenJob, onSearch, onOpenMap }: SectionsProps) {
   const { discover } = useStrings();
-  const thisWeek = oneDayJobs?.filter((job) => job.workStart && isWithinDays(job.workStart, 7)) ?? null;
-  const onMap = [...(recentJobs ?? []), ...(oneDayJobs ?? [])].filter((job) => job.position);
+  // A one-day job can be in both lists
+  const all = new Map([...(recentJobs ?? []), ...(oneDayJobs ?? [])].map((job) => [job.id, job]));
+  const onMap = [...all.values()].filter((job) => job.position);
 
-  if (thisWeek?.length === 0 && recentJobs?.length === 0) {
+  if (oneDayJobs?.length === 0 && recentJobs?.length === 0) {
     return (
       <EmptyState
         icon="search"
@@ -167,15 +168,15 @@ function Sections({ oneDayJobs, recentJobs, onOpenJob, onSearch, onOpenMap }: Se
 
   return (
     <>
-      {thisWeek?.length !== 0 && (
+      {oneDayJobs?.length !== 0 && (
         <>
           <SectionHeader
-            title={discover.oneDayThisWeek}
+            title={discover.oneDayJobs}
             action={{ label: discover.seeAll, onPress: () => onSearch({ types: "ONE_DAY" }) }}
           />
           <SidewaysList>
-            {thisWeek ? (
-              thisWeek.map((job) => <JobCard key={job.id} job={job} onPress={() => onOpenJob(job)} />)
+            {oneDayJobs ? (
+              oneDayJobs.map((job) => <JobCard key={job.id} job={job} onPress={() => onOpenJob(job)} />)
             ) : (
               <JobCardPlaceholders />
             )}

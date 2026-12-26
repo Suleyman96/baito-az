@@ -5,7 +5,7 @@ export const az = {
     searchLabel: "İş axtar",
     searchPlaceholder: "Vəzifə, şirkət və ya rayon",
     clearSearch: "Axtarışı təmizlə",
-    oneDayThisWeek: "Bu həftə, bir günlük",
+    oneDayJobs: "Bir günlük işlər",
     nearby: "Yaxınlıqda",
     openMap: "Xəritəni aç",
     newJobs: "Yeni elanlar",

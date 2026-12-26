@@ -186,6 +186,18 @@ describe("without an account", () => {
     expect(screen.queryByText(/994|Zəng et|WhatsApp/)).toBeNull();
   });
 
+  it("shows a one-day job on the home screen however far ahead it is", async () => {
+    const [sample] = getSamplePage({ types: ["ONE_DAY"] }).items;
+    const workStart = new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString();
+    server["GET /jobs"] = () => ok({ items: [{ ...sample, title: "Peyin çıxarmağa fəhlə", workStart }], nextCursor: null });
+    await openApp();
+    await findHeading("Bir günlük işlər");
+    // Among the one-day jobs and among the new ones
+    expect(await screen.findAllByRole("button", { name: /Peyin çıxarmağa fəhlə/ }, options)).toHaveLength(2);
+    // Both lists are asked for, the new jobs of every kind
+    expect(requests.filter((request) => request.startsWith("GET /jobs?") && !request.includes("types="))).not.toHaveLength(0);
+  });
+
   it("explains a job that does not exist, with back leading home", async () => {
     await openApp("/job/unknown");
     expect(await findHeading("Bu elan tapılmadı")).toBeOnTheScreen();
