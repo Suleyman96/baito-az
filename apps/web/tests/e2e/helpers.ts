@@ -91,3 +91,16 @@ export const resultCount = (page: Page, count: number) => page.getByRole("headin
 
 /** A job in a list. The address tells it apart from the "remove filter" link, which can carry the same words. */
 export const jobLink = (page: Page, title: string) => main(page).getByRole("link", { name: title }).and(page.locator('[href*="/jobs/"]'));
+
+/**
+ * Chooses in a select the way a person's browser does: the page may draw itself anew between "input" and "change".
+ * Playwright's selectOption sends both at once, which hides a select that loses the choice in between.
+ */
+export async function chooseLikeAPerson(select: Locator, label: string) {
+  await select.evaluate(async (el: HTMLSelectElement, wanted) => {
+    el.value = [...el.options].find((option) => option.label === wanted)!.value;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  }, label);
+}

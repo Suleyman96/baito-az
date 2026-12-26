@@ -61,6 +61,7 @@ export function LocationSelect({
   // Loaded lists, so switching back to a district does not fetch again; the latest choice wins a race
   const cache = useRef(new Map<string, Place[]>(initialDistrict && initialPlaces ? [[initialDistrict, initialPlaces]] : []));
   const latest = useRef(initialDistrict ?? "");
+  const latestVillage = useRef(village);
 
   function load(slug: string) {
     latest.current = slug;
@@ -93,8 +94,22 @@ export function LocationSelect({
   function pick(slug: string) {
     setDistrict(slug);
     setVillage("");
+    latestVillage.current = "";
     load(slug);
     onPlace?.(slug, undefined);
+  }
+
+  // The browser reports a choice twice: "input", then "change". A form that draws itself anew on "input"
+  // (useLiveValidation, the job's preview) set these selects back to their old value before "change" came, so the
+  // choice was lost. They take it on "input"; "change" is for browsers that send only that
+  function chooseDistrict(slug: string) {
+    if (slug !== latest.current) pick(slug);
+  }
+  function chooseVillage(id: string) {
+    if (id === latestVillage.current) return;
+    latestVillage.current = id;
+    setVillage(id);
+    onPlace?.(district, places.find((p) => String(p.id) === id));
   }
 
   // React hears no change event for a district picked before the page's scripts had started, or put back by the
@@ -146,7 +161,8 @@ export function LocationSelect({
         ref={districtSelect}
         name="district"
         value={district}
-        onChange={(e) => pick(e.target.value)}
+        onInput={(e) => chooseDistrict(e.currentTarget.value)}
+        onChange={(e) => chooseDistrict(e.target.value)}
         aria-label={labels.allDistricts}
         className={className}
       >
@@ -160,10 +176,8 @@ export function LocationSelect({
       <select
         name={villageName}
         value={village}
-        onChange={(e) => {
-          setVillage(e.target.value);
-          onPlace?.(district, places.find((p) => String(p.id) === e.target.value));
-        }}
+        onInput={(e) => chooseVillage(e.currentTarget.value)}
+        onChange={(e) => chooseVillage(e.target.value)}
         onFocus={() => failed && load(failed)}
         aria-label={labels.allVillages}
         required={!!requiredError}
