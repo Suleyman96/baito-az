@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CirclePlus } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { shownStatus, STATUS_TONE } from "@/components/jobs/job-status";
@@ -46,9 +46,16 @@ export function EmployerHome({ userId, lang, dict }: Props & { userId?: string }
           </ul>
         </nav>
         {userId ? (
-          <Suspense>
-            <NewApplications userId={userId} lang={lang} dict={dict} />
-          </Suspense>
+          <>
+            <Suspense>
+              <NewApplications userId={userId} lang={lang} dict={dict} />
+            </Suspense>
+            {/* Wide screens have it in the header */}
+            <Link href={`/${lang}/jobs/new`} className={`${buttonClass.strong} w-full lg:hidden`}>
+              <CirclePlus className="size-5" aria-hidden />
+              {dict.nav.postJob}
+            </Link>
+          </>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-card bg-accent-tint p-5">
             <p className="min-w-60 flex-1 text-body-strong">{dict.home.visitorPost}</p>
@@ -123,7 +130,7 @@ async function OwnJobs({ userId, lang, dict }: Props & { userId: string }) {
     return (
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-card bg-token-surface-subtle p-5">
         <p className="text-muted">{dict.myJobs.empty}</p>
-        <Link href={`/${lang}/jobs/new`} className={buttonClass.secondary}>
+        <Link href={`/${lang}/jobs/new`} className={`${buttonClass.secondary} max-lg:hidden`}>
           {dict.nav.postJob}
         </Link>
       </div>

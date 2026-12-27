@@ -33,7 +33,9 @@
     "tabProfile": "マイページ",
     "tabMyJobs": "掲載中",
     "tabPost": "掲載する",
-    "tabApplicants": "応募者"
+    "tabApplicants": "応募者",
+    "tabWork": "仕事",
+    "tabHired": "採用者"
   },
   "home": {
     "title": "どんな仕事を探していますか？",

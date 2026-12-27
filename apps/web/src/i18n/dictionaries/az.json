@@ -33,7 +33,9 @@
     "tabProfile": "Profil",
     "tabMyJobs": "Elanlarım",
     "tabPost": "Elan ver",
-    "tabApplicants": "Müraciət"
+    "tabApplicants": "Müraciət",
+    "tabWork": "İşlərim",
+    "tabHired": "İşçilərim"
   },
   "home": {
     "title": "Nə axtarırsan?",

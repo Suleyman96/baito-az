@@ -33,7 +33,9 @@
     "tabProfile": "Профиль",
     "tabMyJobs": "Вакансии",
     "tabPost": "Создать",
-    "tabApplicants": "Отклики"
+    "tabApplicants": "Отклики",
+    "tabWork": "Работа",
+    "tabHired": "Работники"
   },
   "home": {
     "title": "Какую работу ищете?",

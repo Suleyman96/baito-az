@@ -33,7 +33,9 @@
     "tabProfile": "Profile",
     "tabMyJobs": "My jobs",
     "tabPost": "Post",
-    "tabApplicants": "Applicants"
+    "tabApplicants": "Applicants",
+    "tabWork": "My work",
+    "tabHired": "Hired"
   },
   "home": {
     "title": "What are you looking for?",
