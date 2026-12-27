@@ -32,7 +32,7 @@ The code can only reach the phone that wrote to us, so nobody gets a code for so
 Needs a phone number that can receive an SMS or a call and is not used in WhatsApp, and the app in [Meta for Developers](https://developers.facebook.com/apps).
 
 1. In the Meta app → WhatsApp, add the number and confirm it. Note its **Phone number ID**.
-2. In Meta Business settings → System users, make a user with the app and the WhatsApp account, and a token for it with only `whatsapp_business_messaging` and `whatsapp_business_management`.
+2. In Meta Business settings → System users, make a user and a token for it with only `whatsapp_business_messaging` and `whatsapp_business_management`. Give the user the app, and full access to **both** the WhatsApp account and the Messaging account of the number: Meta lists them separately, and only full access can send.
 3. Add these to the Vercel project (Production), and deploy:
 
    | Variable | Value |
@@ -45,6 +45,13 @@ Needs a phone number that can receive an SMS or a call and is not used in WhatsA
 
    If one is missing, or the last has fewer than 16 characters, the site doesn't offer WhatsApp.
 4. In the Meta app → WhatsApp → Configuration, set the callback address `https://<domain>/api/whatsapp` and the same verify token. Subscribe to **messages** only.
-5. Try it with a real phone: confirm a number, then reset a password.
+5. Where the app lists the number, turn on **Subscribe webhooks** for its account.
+6. Give the app the address of our privacy policy (App settings → Basic), then publish it. Until then Meta sends only test reports, and real messages never reach the site.
+7. Try it with a real phone: confirm a number, then reset a password.
+
+If no code comes, look for `/api/whatsapp` in the Vercel logs:
+
+- **Error 10**: the message came, but the system user may not answer it. Check step 2, the Messaging account first.
+- **Nothing at all**: Meta didn't report the message. Check steps 4 to 6. A number over its limit and a hidden number leave no line either.
 
 To switch it off, delete `WHATSAPP_TOKEN` and deploy again.
