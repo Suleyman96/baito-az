@@ -33,7 +33,9 @@
     "tabProfile": "マイページ",
     "tabMyJobs": "掲載中",
     "tabPost": "掲載する",
-    "tabApplicants": "応募者"
+    "tabApplicants": "応募者",
+    "tabWork": "仕事",
+    "tabHired": "採用者"
   },
   "home": {
     "title": "どんな仕事を探していますか？",
@@ -902,6 +904,39 @@
     "withdrawNote": "取り下げたことは雇用主に表示されます。履歴書、メッセージ、連絡先は雇用主に表示されなくなります。求人の掲載中は、もう一度応募できます。",
     "withdrawConfirm": "はい、取り下げます",
     "withdrawnNotice": "応募者は{date}にこの応募を取り下げました。履歴書、メッセージ、連絡先は表示されなくなりました。"
+  },
+  "work": {
+    "title": "決まった仕事",
+    "views": "仕事の一覧",
+    "seeker": {
+      "title": "決まった仕事",
+      "subtitle": "採用された仕事の日時と場所です。",
+      "current": "現在の仕事（{count}）",
+      "past": "過去の仕事（{count}）",
+      "emptyCurrent": "現在、決まった仕事はありません。採用されるとここに表示されます。",
+      "emptyPast": "過去の仕事はまだありません。"
+    },
+    "employer": {
+      "title": "採用した人",
+      "subtitle": "求人とオファーで採用した人の一覧です。",
+      "current": "現在の採用者（{count}）",
+      "past": "過去の採用者（{count}）",
+      "emptyCurrent": "現在、採用した人はいません。応募を採用するか、オファーが承諾されるとここに表示されます。",
+      "emptyPast": "過去に採用した人はまだいません。"
+    },
+    "workerCount": "{count}人",
+    "ended": "日時が過ぎました",
+    "hiredOn": "採用日：{date}",
+    "openApplication": "応募を見る",
+    "openOffer": "オファーを見る",
+    "seeApplications": "応募一覧を見る",
+    "completeReminder": "仕事が終わっていたら、完了にしてください。その後、お互いにレビューを書けます。",
+    "reviewLater": "レビューを書くには、雇用主が仕事を完了にする必要があります。",
+    "seeDetails": "日時・場所・連絡先：決まった仕事",
+    "agreements": "求人なしの合意",
+    "agreementsNoteSeeker": "承諾した一般的なオファーです。日時と場所は雇用主に確認してください。",
+    "agreementsNoteEmployer": "承諾された一般的なオファーです。日時と場所は相手に確認してください。",
+    "agreedOn": "合意日：{date}"
   },
   "reviews": {
     "title": "レビュー",

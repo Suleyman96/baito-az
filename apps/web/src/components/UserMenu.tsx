@@ -88,6 +88,9 @@ export async function UserMenu({ lang, dict, layout }: { lang: Locale; dict: Dic
             {dict.nav.myJobs}
             {badge(reviews)}
           </Link>
+          <Link href={`/${lang}/my/work`} className={link}>
+            {dict.work.employer.title}
+          </Link>
           <Link href={`/${lang}/my/offers`} className={link}>
             {dict.nav.offersSent}
             {badge(offers)}
@@ -102,6 +105,9 @@ export async function UserMenu({ lang, dict, layout }: { lang: Locale; dict: Dic
           <Link href={`/${lang}/my/applications`} className={link}>
             {dict.nav.myApplications}
             {badge(answers, t(dict.applications.newAnswers, { count: answers }))}
+          </Link>
+          <Link href={`/${lang}/my/work`} className={link}>
+            {dict.work.seeker.title}
           </Link>
           <Link href={`/${lang}/my/offers`} className={link}>
             {dict.nav.offersReceived}

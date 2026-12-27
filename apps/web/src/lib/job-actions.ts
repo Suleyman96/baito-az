@@ -115,7 +115,7 @@ export async function updateJob(jobId: string, _prev: JobFormState, formData: Fo
   // companyId in the filter: employers can only change their own jobs
   const job = await db.job.findFirst({
     where: { id: jobId, companyId: company.id, status: { not: "COMPLETED" } },
-    select: { employmentType: true, locationId: true, latitude: true, longitude: true, geoSource: true, images: { select: { id: true, position: true }, orderBy: { position: "asc" } } },
+    select: { employmentType: true, workStart: true, locationId: true, latitude: true, longitude: true, geoSource: true, images: { select: { id: true, position: true }, orderBy: { position: "asc" } } },
   });
   if (!job) redirect(`/${lang}/my/jobs`);
 
@@ -141,6 +141,8 @@ export async function updateJob(jobId: string, _prev: JobFormState, formData: Fo
         ...form.data,
         // A one-day job turned into a monthly one starts its month at approval; a monthly one keeps its month
         ...(job.employmentType === "ONE_DAY" && form.data.employmentType !== "ONE_DAY" ? { expiresAt: null, publishedAt: null } : {}),
+        // Another day for work that has started, as in reactivateJob: whoever was hired before worked on the earlier one (src/lib/hires.ts)
+        ...(job.employmentType === "ONE_DAY" && form.data.employmentType === "ONE_DAY" && job.workStart && job.workStart <= new Date() ? { publishedAt: new Date() } : {}),
         ...position,
         status: "PENDING",
         rejectReason: null,

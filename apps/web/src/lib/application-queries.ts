@@ -20,7 +20,7 @@ export function getMyApplication(jobId: string, userId: string) {
 }
 
 /** Which of these jobs have a page that opens, as in getActiveJob: not once the listing ended or the employer is gone or blocked. */
-async function getIdsWithPage(jobIds: string[]) {
+export async function getIdsWithPage(jobIds: string[]) {
   const now = new Date();
   const jobs = await db.job.findMany({ where: { id: { in: jobIds }, OR: [visible(now), justStarted(now)] }, select: { id: true } });
   return new Set(jobs.map(({ id }) => id));

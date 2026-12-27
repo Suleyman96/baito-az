@@ -179,9 +179,11 @@ async function RoleTabBar({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         map: n.tabMap,
         saved: n.tabSaved,
         applications: n.tabApplications,
+        work: n.tabWork,
         myJobs: n.tabMyJobs,
         post: n.tabPost,
         applicants: n.tabApplicants,
+        hired: n.tabHired,
         admin: n.admin,
         profile: n.tabProfile,
       }}

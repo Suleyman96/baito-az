@@ -45,7 +45,7 @@ test("a private employer's exact map point and address are not public; the accep
   await seeker.getByRole("button", { name: en.apply.submit, exact: true }).click();
   await expect(seeker.getByText(en.apply.already)).toBeVisible();
   const readAsSeeker = async (url: string) => (await seeker.request.get(url)).text();
-  for (const url of [...pages, "/en/my/applications"]) expect(await readAsSeeker(url)).not.toContain("Gizli");
+  for (const url of [...pages, "/en/my/applications", "/en/my/work"]) expect(await readAsSeeker(url)).not.toContain("Gizli");
 
   await page.goto("/en/my/applications");
   await page.getByRole("link", { name: person.name }).click();
@@ -53,7 +53,7 @@ test("a private employer's exact map point and address are not public; the accep
   await page.getByRole("button", { name: en.applications.save, exact: true }).click();
   await expect(page.getByText(en.applications.status.ACCEPTED, { exact: true }).filter({ visible: true }).first()).toBeVisible();
 
-  await seeker.goto("/en/my/applications");
+  await seeker.goto("/en/my/work");
   await expect(seeker.getByRole("listitem").filter({ hasText: JOB })).toContainText(ADDRESS);
   await seeker.goto(pages[0]);
   await expect(seeker.getByText(ADDRESS)).toBeVisible();

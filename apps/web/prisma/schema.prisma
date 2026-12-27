@@ -308,7 +308,8 @@ model Job {
   /// When the listing ends (src/lib/job-expiry.ts). Full-time / part-time: one month after publishedAt.
   /// One-day: workStart (a CHECK constraint in the migration). Listings hide a job from this moment
   expiresAt      DateTime?
-  /// Start of the current listing period: approval, or reactivation
+  /// Start of the current listing period: approval, or reactivation. A one-day job has it only once it got a new date
+  /// after its work had started (src/lib/hires.ts)
   publishedAt    DateTime?
   /// When the listing period ended and the job was archived
   archivedAt     DateTime?

@@ -1,12 +1,12 @@
 "use client";
 
-import { BriefcaseBusiness, CirclePlus, Heart, House, Inbox, Map, Send, ShieldCheck, User, type LucideIcon } from "lucide-react";
+import { BriefcaseBusiness, CalendarCheck, CirclePlus, Heart, House, Inbox, Map, Send, ShieldCheck, User, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import { HAS_MAP } from "@/lib/google-maps";
 
-type TabLabel = "discover" | "map" | "saved" | "applications" | "myJobs" | "post" | "applicants" | "admin" | "profile";
+type TabLabel = "discover" | "map" | "saved" | "applications" | "work" | "myJobs" | "post" | "applicants" | "hired" | "admin" | "profile";
 type Tab = { label: TabLabel; path: string; icon: LucideIcon; also: string[] };
 /** Visitors see the job seekers' tabs, or VISITOR_EMPLOYER's after saying that they look for workers */
 export type TabRole = "SEEKER" | "EMPLOYER" | "ADMIN" | "VISITOR_EMPLOYER";
@@ -22,13 +22,15 @@ const TABS: Record<TabRole, Tab[]> = {
     ...(HAS_MAP ? [{ label: "map" as const, path: "/map", icon: Map, also: [] }] : []),
     { label: "saved", path: "/my/saved", icon: Heart, also: [] },
     { label: "applications", path: "/my/applications", icon: Send, also: [] },
+    { label: "work", path: "/my/work", icon: CalendarCheck, also: [] },
     { label: "profile", path: "/account", icon: User, also: ["/my/profile", "/my/offers", "/my/reviews", "/my/notifications", "/login", "/register"] },
   ],
   EMPLOYER: [
     DISCOVER,
-    { label: "myJobs", path: "/my/jobs", icon: BriefcaseBusiness, also: [] },
-    { label: "post", path: "/jobs/new", icon: CirclePlus, also: [] },
+    // Posting a job is the main button of the home page, of this one and of the menu: a sixth tab would cut off the labels
+    { label: "myJobs", path: "/my/jobs", icon: BriefcaseBusiness, also: ["/jobs/new"] },
     { label: "applicants", path: "/my/applications", icon: Inbox, also: [] },
+    { label: "hired", path: "/my/work", icon: Users, also: [] },
     { label: "profile", path: "/account", icon: User, also: ["/my/offers", "/my/reviews", "/my/saved", "/my/notifications"] },
   ],
   // Their own jobs and applications would only ask them to log in
@@ -86,7 +88,7 @@ export function TabBar({ lang, role, label, labels, badges = {} }: {
                       </span>
                     )}
                   </span>
-                  <span className="max-w-full truncate px-1">{labels[label]}</span>
+                  <span className="max-w-full truncate">{labels[label]}</span>
                   {badge && <span className="sr-only">, {badge.spoken}</span>}
                 </Link>
               </li>
