@@ -22,6 +22,7 @@ Set them in the Vercel project → Settings → Environment Variables, for **Pro
 | `CURSOR_SECRET` | Random, at least 32 characters | Another one |
 | `SITE_INDEXABLE` | Leave out | `1` |
 | `RESEND_API_KEY`, `MAIL_FROM` | Leave out: no email is sent | From Resend, with the verified domain |
+| The five `WHATSAPP_…` | Leave out: WhatsApp is not offered | [whatsapp.md](whatsapp.md) |
 | `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, `NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID` | Optional | Optional |
 | `EXPO_ACCESS_TOKEN` | Leave out | When the app is released |
 

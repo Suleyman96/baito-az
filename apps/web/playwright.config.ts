@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 import { assertTestDatabase } from "./tests/test-database";
+import { testWhatsApp } from "./tests/whatsapp-env";
 
 const databaseUrl = assertTestDatabase(process.env.DATABASE_URL);
 const port = 3984;
@@ -49,6 +50,7 @@ export default defineConfig({
       // No email or push message may leave the tests, even if a developer's .env has a key
       RESEND_API_KEY: "",
       EXPO_ACCESS_TOKEN: "",
+      ...testWhatsApp,
       // And no file may reach a real store
       FILE_STORAGE: "local",
       LOCAL_FILES_DIR: join(tmpdir(), "baito-e2e-files"),

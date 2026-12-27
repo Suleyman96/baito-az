@@ -73,6 +73,8 @@ model User {
   email        String?       @unique
   /// Normalized mobile number, e.g. +994501234567
   phone        String?       @unique
+  /// When its owner proved with a code from WhatsApp that this number is theirs. Emptied when the number changes
+  phoneVerifiedAt DateTime?
   passwordHash String
   name         String
   role         Role          @default(SEEKER)
@@ -102,6 +104,7 @@ model User {
   resumes      Resume[]      @relation("ResumeOwner")
   reviewsWritten  Review[]   @relation("ReviewAuthor")
   reviewsReceived Review[]   @relation("ReviewSubject")
+  phoneCode     PhoneCode?
   notifications Notification[]
   /// Phones that receive this user's push messages
   pushTokens   DevicePushToken[]
@@ -210,6 +213,22 @@ model PasswordResetToken {
   createdAt   DateTime @default(now())
 
   @@index([userId, createdAt])
+}
+
+/// The one-time code sent as the answer to a WhatsApp message from the account's own number
+/// (src/server/services/phone-codes.ts). One per account: a new one replaces the last. Deleted once used
+model PhoneCode {
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String   @id
+  /// The number it was sent to: the code ends when the account's number changes
+  phone     String
+  /// Keyed hash (HMAC): six digits alone could be guessed from a plain hash in a leaked database copy
+  codeHash  String
+  /// Codes typed so far, right or wrong
+  attempts  Int      @default(0)
+  expiresAt DateTime
+
+  @@index([expiresAt])
 }
 
 /// Requests counted for a limit, e.g. failed logins of one account (src/server/services/rate-limit.ts).

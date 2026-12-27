@@ -11,6 +11,8 @@ export type Viewer = {
   avatarId: string | null;
   /** false for accounts with a phone only, which cannot reset their password by email */
   hasEmail: boolean;
+  /** "none": the account has no phone; "confirmed": its owner showed with a WhatsApp code that it is theirs */
+  phone: "none" | "unconfirmed" | "confirmed";
   /** The session of this request, kept when the user logs out their other devices */
   sessionId: string;
 };

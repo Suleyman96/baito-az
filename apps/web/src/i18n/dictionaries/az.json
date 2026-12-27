@@ -226,6 +226,38 @@
       "text": "Salam, {name}!\n\nBaito hesabınız üçün şifrənin bərpası istənildi. Yeni şifrə təyin etmək üçün bu linkə keçin:\n{link}\n\nLink {minutes} dəqiqə etibarlıdır və yalnız bir dəfə istifadə oluna bilər.\n\nBunu siz istəməmisinizsə, bu məktubu nəzərə almayın: şifrəniz dəyişməyəcək.\n\nBaito"
     }
   },
+  "phoneCode": {
+    "title": "Şifrəni WhatsApp ilə yenilə",
+    "getCode": "WhatsApp ilə kod al",
+    "step1": "WhatsApp-ı açın və hazır mesajı göndərin. Mesaj hesabınızdakı nömrədən getməlidir.",
+    "open": "WhatsApp-ı aç",
+    "openHint": "Açılmırsa, WhatsApp-da {number} nömrəsinə bunu yazın: «{message}»",
+    "step2": "Cavabda gələn 6 rəqəmli kodu buraya yazın. Kod {minutes} dəqiqə etibarlıdır.",
+    "phone": "Hesabınızın nömrəsi",
+    "code": "Kod",
+    "codeInvalid": "Kod 6 rəqəmdən ibarətdir.",
+    "next": "Davam et",
+    "noCode": "Kod gəlmirsə, şifrəni email ilə yeniləyin və ya sayt administrasiyasına yazın.",
+    "byEmail": "Email ilə yenilə",
+    "confirmTitle": "Nömrənizi təsdiqləyin",
+    "confirmText": "{phone} nömrəsinin sizin olduğunu WhatsApp ilə təsdiqləyin. Şifrəni unutsanız, onu bu nömrə ilə özünüz yeniləyə biləcəksiniz.",
+    "confirm": "Nömrəni təsdiqlə",
+    "later": "Sonra",
+    "confirmNoCode": "Kod gəlmirsə, bunu sonra profilinizdə edə bilərsiniz.",
+    "section": "Telefon nömrəsi",
+    "confirmed": "{phone} təsdiqlənib.",
+    "notConfirmed": "{phone} hələ təsdiqlənməyib.",
+    "reminder": "Nömrənizi təsdiqləyin: şifrəni unutsanız, onu WhatsApp ilə özünüz yeniləyə biləcəksiniz.",
+    "errors": {
+      "codeWrong": "Kod və ya nömrə səhvdir, yaxud kodun vaxtı keçib. Yenidən yoxlayın və ya yeni kod alın.",
+      "useEmail": "Bu hesabın şifrəsi yalnız email ilə yenilənir, çünki nömrə əvvəlcədən təsdiqlənməyib.",
+      "tooManyRequests": "Çox sayda cəhd oldu. Bir saatdan sonra yenidən yoxlayın."
+    },
+    "message": "Baito hesabım üçün kod istəyirəm",
+    "answer": "Baito kodunuz: {code}\n\nKod {minutes} dəqiqə etibarlıdır. Onu yalnız baito.work saytında yazın və heç kimə deməyin: kodu bilən hesabınıza daxil ola bilər.\n\nKodu siz istəməmisinizsə, bu mesajı nəzərə almayın.",
+    "noAccount": "Bu nömrə ilə Baito hesabı yoxdur. Hesabınızda başqa nömrə varsa, həmin nömrədən yazın və ya şifrəni email ilə yeniləyin.",
+    "or": "və ya"
+  },
   "account": {
     "title": "Profil",
     "accountSection": "Hesab məlumatları",

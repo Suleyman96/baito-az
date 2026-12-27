@@ -1,0 +1,50 @@
+# Codes over WhatsApp
+
+For two things only: setting a new password with a phone number, and confirming that a number belongs to its account. No other message is sent over WhatsApp.
+
+## How it works
+
+1. The site opens WhatsApp with a ready message to our number.
+2. The person sends it. Meta reports it to `/api/whatsapp`.
+3. We answer with a six-digit code. The person types it on the site.
+
+The code can only reach the phone that wrote to us, so nobody gets a code for somebody else's number.
+
+**It is free** because the person writes first. Meta doesn't charge for the first 1,000 such answers a month. The site stops at 900 a month and writes this to the log.
+
+## Rules
+
+- A code works once, for 10 minutes and 5 tries. A new one replaces it. The database keeps only a keyed hash.
+- One number gets at most 5 codes an hour and 10 a day.
+- An account with an email **and** a number that was never confirmed resets its password only by email: a mistyped number would otherwise open the account to a stranger. Admins always use email.
+- A changed number has to be confirmed again.
+- Confirming is never forced. Someone who gets no code goes on without it.
+- Numbers and texts are never logged.
+
+## Known limits
+
+- WhatsApp hides the number of some people with a username who never wrote to us. They get no answer and use email.
+- Meta asks *mobile apps* that offer codes over WhatsApp to use its paid authentication messages. It doesn't mention websites, so this could be read differently one day.
+- The mobile app has no such page yet.
+
+## Setting it up
+
+Needs a phone number that can receive an SMS or a call and is not used in WhatsApp, and the app in [Meta for Developers](https://developers.facebook.com/apps).
+
+1. In the Meta app → WhatsApp, add the number and confirm it. Note its **Phone number ID**.
+2. In Meta Business settings → System users, make a user with the app and the WhatsApp account, and a token for it with only `whatsapp_business_messaging` and `whatsapp_business_management`.
+3. Add these to the Vercel project (Production), and deploy:
+
+   | Variable | Value |
+   |---|---|
+   | `WHATSAPP_NUMBER` | The number, digits only |
+   | `WHATSAPP_PHONE_NUMBER_ID` | From step 1 |
+   | `WHATSAPP_TOKEN` | From step 2, as a sensitive value |
+   | `WHATSAPP_APP_SECRET` | Meta app → Settings → Basic, as a sensitive value |
+   | `WHATSAPP_VERIFY_TOKEN` | `openssl rand -hex 16`, as a sensitive value |
+
+   If one is missing, or the last has fewer than 16 characters, the site doesn't offer WhatsApp.
+4. In the Meta app → WhatsApp → Configuration, set the callback address `https://<domain>/api/whatsapp` and the same verify token. Subscribe to **messages** only.
+5. Try it with a real phone: confirm a number, then reset a password.
+
+To switch it off, delete `WHATSAPP_TOKEN` and deploy again.

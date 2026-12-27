@@ -129,7 +129,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         {/* Focusable for the link above */}
         <main id="main" tabIndex={-1} className={`${containerClass} flex-1 py-6 focus:outline-none`}>
           <Suspense>
-            <EmailReminder lang={lang} t={dict.account} />
+            <EmailReminder lang={lang} t={dict.account} phoneCode={dict.phoneCode} />
           </Suspense>
           <ErrorTextsProvider lang={lang} t={dict.errorPage}>
             {children}

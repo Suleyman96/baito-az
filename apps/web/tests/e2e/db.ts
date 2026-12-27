@@ -1,7 +1,8 @@
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { Pool } from "pg";
 import { assertTestDatabase } from "../test-database";
+import { testWhatsApp } from "../whatsapp-env";
 import { newPerson, randomLetters } from "./helpers";
 
 // For what the site itself cannot bring about in a test, such as a job whose time ran out.
@@ -85,4 +86,13 @@ export async function resetLink(user: { id: string; email: string }, minutes: nu
     new Date(Date.now() + minutes * 60 * 1000).toISOString(),
   ]);
   return `/en/reset-password?token=${token}`;
+}
+
+/** The code as WhatsApp would bring it to this number, which the tests never use (src/lib/phone-code.ts) */
+export async function phoneCode(user: { id?: string }, phone: string) {
+  const id = user.id ?? (await pool.query(`SELECT "id" FROM "User" WHERE "phone" = $1`, [phone])).rows[0].id;
+  const code = String(Math.floor(Math.random() * 1_000_000)).padStart(6, "0");
+  const hash = createHmac("sha256", testWhatsApp.WHATSAPP_APP_SECRET).update(`${id}:${phone}:${code}`).digest("hex");
+  await pool.query(`INSERT INTO "PhoneCode" ("userId", "phone", "codeHash", "expiresAt") VALUES ($1, $2, $3, $4)`, [id, phone, hash, new Date(Date.now() + 10 * 60 * 1000).toISOString()]);
+  return code;
 }

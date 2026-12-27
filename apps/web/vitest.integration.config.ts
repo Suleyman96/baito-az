@@ -1,6 +1,7 @@
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { defineConfig } from "vitest/config";
+import { testWhatsApp } from "./tests/whatsapp-env";
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
@@ -11,6 +12,6 @@ export default defineConfig({
     fileParallelism: false,
     setupFiles: "tests/integration/setup.ts",
     // No email or push message may leave the tests and no file may reach a real store, even if a developer's .env has the keys
-    env: { RESEND_API_KEY: "", EXPO_ACCESS_TOKEN: "", FILE_STORAGE: "local", LOCAL_FILES_DIR: join(tmpdir(), "baito-integration-files") },
+    env: { ...testWhatsApp, RESEND_API_KEY: "", EXPO_ACCESS_TOKEN: "", FILE_STORAGE: "local", LOCAL_FILES_DIR: join(tmpdir(), "baito-integration-files") },
   },
 });

@@ -39,6 +39,6 @@ export const getViewer = cache(async (): Promise<Viewer | null> => getViewerByTo
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const viewer = await getViewer();
   if (!viewer) return null;
-  const { id, name, role, avatarId, hasEmail } = viewer;
-  return { id, name, role, avatarId, hasEmail };
+  const { id, name, role, avatarId, hasEmail, phone } = viewer;
+  return { id, name, role, avatarId, hasEmail, phone };
 });

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { AccountForms } from "@/components/auth/AccountForms";
 import { AvatarForm } from "@/components/auth/AvatarForm";
 import { DeleteAccount } from "@/components/auth/DeleteAccount";
+import { PhoneStatus } from "@/components/auth/PhoneCode";
 import { ResumeForm } from "@/components/auth/ResumeForm";
 import { PageHeader } from "@/components/PageHeader";
 import { PanelsSkeleton } from "@/components/Skeletons";
@@ -41,6 +42,7 @@ async function Account({ lang, dict }: { lang: Locale; dict: Dictionary }) {
       name: true,
       email: true,
       phone: true,
+      phoneVerifiedAt: true,
       avatarId: true,
       role: true,
       ...socialSelect,
@@ -72,6 +74,7 @@ async function Account({ lang, dict }: { lang: Locale; dict: Dictionary }) {
           />
         </div>
       )}
+      {user.phone && <PhoneStatus lang={lang} t={dict.phoneCode} phone={user.phone} confirmed={!!user.phoneVerifiedAt} />}
       <AccountForms
         lang={lang}
         dict={dict}

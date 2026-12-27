@@ -226,6 +226,38 @@
       "text": "Hello, {name}!\n\nA password reset was requested for your Baito account. To set a new password, open this link:\n{link}\n\nThe link is valid for {minutes} minutes and can be used only once.\n\nIf you did not ask for this, ignore this email: your password will not change.\n\nBaito"
     }
   },
+  "phoneCode": {
+    "title": "Reset your password with WhatsApp",
+    "getCode": "Get a code on WhatsApp",
+    "step1": "Open WhatsApp and send the message that is ready there. It must come from the number of your account.",
+    "open": "Open WhatsApp",
+    "openHint": "Doesn't it open? Write this to {number} on WhatsApp: “{message}”",
+    "step2": "Type the 6-digit code from our answer here. It is valid for {minutes} minutes.",
+    "phone": "Your account's number",
+    "code": "Code",
+    "codeInvalid": "The code has 6 digits.",
+    "next": "Continue",
+    "noCode": "No code? Reset your password by email or write to the site administration.",
+    "byEmail": "Reset by email",
+    "confirmTitle": "Confirm your number",
+    "confirmText": "Confirm on WhatsApp that {phone} is your number. If you forget your password, you will be able to reset it yourself with this number.",
+    "confirm": "Confirm number",
+    "later": "Later",
+    "confirmNoCode": "No code? You can do this later in your profile.",
+    "section": "Phone number",
+    "confirmed": "{phone} is confirmed.",
+    "notConfirmed": "{phone} is not confirmed yet.",
+    "reminder": "Confirm your number: if you forget your password, you will be able to reset it yourself on WhatsApp.",
+    "errors": {
+      "codeWrong": "The code or number is wrong, or the code has expired. Check them or get a new code.",
+      "useEmail": "This account's password can only be reset by email, because the number was not confirmed before.",
+      "tooManyRequests": "Too many attempts. Try again in an hour."
+    },
+    "message": "I want a code for my Baito account",
+    "answer": "Your Baito code: {code}\n\nIt is valid for {minutes} minutes. Type it only on baito.work and tell it to no one: whoever knows it can get into your account.\n\nIf you did not ask for a code, ignore this message.",
+    "noAccount": "There is no Baito account with this number. If your account has another number, write from that one, or reset your password by email.",
+    "or": "or"
+  },
   "account": {
     "title": "Profile",
     "accountSection": "Account details",

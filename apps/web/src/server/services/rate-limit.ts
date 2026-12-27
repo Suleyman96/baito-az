@@ -35,6 +35,15 @@ export const LIMITS = {
   reportDay: { max: 30, seconds: 24 * HOUR },
   /** Messages of one user, by user id: no person writes this fast, only a program does */
   messageMinute: { max: 60, seconds: MINUTE },
+  /** Codes sent to one phone over WhatsApp, by its number: each is a message of ours */
+  phoneCodeHour: { max: 5, seconds: HOUR },
+  phoneCodeDay: { max: 10, seconds: 24 * HOUR },
+  /** Codes typed on the site. Each code has its own, smaller limit too */
+  phoneCodeIp: { max: 30, seconds: HOUR },
+  /** WhatsApp can report one message several times, by message id */
+  whatsappMessage: { max: 1, seconds: 24 * HOUR },
+  /** All our WhatsApp answers, by calendar month: the first 1,000 a month are free, and we never go beyond them */
+  whatsappMonth: { max: 900, seconds: 32 * 24 * HOUR },
   /** Files a user sends, by user id, used or not */
   uploadHour: { max: 60, seconds: HOUR },
   uploadDay: { max: 150, seconds: 24 * HOUR },
