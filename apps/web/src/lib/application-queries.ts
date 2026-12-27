@@ -42,7 +42,7 @@ export async function getSeekerApplications(userId: string) {
           ...acceptedWorkSelect,
           id: true,
           title: true,
-          company: { select: { name: true, ...addressRuleSelect.job.select.company.select, ...acceptedWorkSelect.company.select } },
+          company: { select: { name: true, ownerId: true, ...addressRuleSelect.job.select.company.select, ...acceptedWorkSelect.company.select } },
         },
       },
     },
@@ -50,7 +50,7 @@ export async function getSeekerApplications(userId: string) {
   const withPage = await getIdsWithPage(applications.map(({ job }) => job.id));
   return applications.map((application) => {
     const { id, title, status, company } = application.job;
-    return { ...application, address: addressForApplicant(application), work: workForApplicant(application), job: { id, title, status, hasPage: withPage.has(id), company: { name: company.name } } };
+    return { ...application, address: addressForApplicant(application), work: workForApplicant(application), job: { id, title, status, hasPage: withPage.has(id), company: { name: company.name, ownerId: company.ownerId } } };
   });
 }
 

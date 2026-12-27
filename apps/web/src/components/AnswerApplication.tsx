@@ -6,6 +6,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { updateApplicationStatus, type AnswerState } from "@/lib/application-actions";
 import type { ApplicationStatusValue } from "@/lib/applications";
 import { useFormAction } from "./forms/useFormAction";
+import { MessageLink } from "./messages/MessageLink";
 import { buttonClass, dangerHover, noticeClass } from "./ui";
 
 type AnswerApplicationProps = {
@@ -15,12 +16,14 @@ type AnswerApplicationProps = {
   status: Exclude<ApplicationStatusValue, "WITHDRAWN">;
   /** The job is completed: who was hired is settled, see setApplicationStatus */
   completed: boolean;
+  /** null: they cannot be written to any more */
+  applicant: { id: string; name: string } | null;
 };
 
 const summaryClass = "cursor-pointer list-none [&::-webkit-details-marker]:hidden";
 
 /** The employer's answer to an application: accept or reject, what was answered, and a way to change it. */
-export function AnswerApplication({ lang, dict, id, status, completed }: AnswerApplicationProps) {
+export function AnswerApplication({ lang, dict, id, status, completed, applicant }: AnswerApplicationProps) {
   const a = dict.applications;
   const [state, action, pending] = useFormAction<NonNullable<AnswerState>>(async (_prev, formData) => {
     try {
@@ -59,6 +62,7 @@ export function AnswerApplication({ lang, dict, id, status, completed }: AnswerA
           <p data-result className={noticeClass.success}>
             {a.accepted}
           </p>
+          {applicant && <MessageLink lang={lang} dict={dict} to={applicant.id} name={applicant.name} className={`${buttonClass.primary} w-full`} />}
           {completed ? (
             <p className="text-small text-muted">{a.statusLocked}</p>
           ) : (

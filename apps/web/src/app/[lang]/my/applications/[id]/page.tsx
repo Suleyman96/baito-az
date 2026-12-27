@@ -86,7 +86,7 @@ async function Application({ lang, dict, params }: { lang: Locale; dict: Diction
           </Link>
           <p className="text-small text-muted">{t(a.appliedOn, { date: date(lang, app.createdAt) })}</p>
         </div>
-        {app.status !== "WITHDRAWN" && <AnswerApplication lang={lang} dict={dict} id={app.id} status={app.status} completed={app.job.status === "COMPLETED"} />}
+        {app.status !== "WITHDRAWN" && <AnswerApplication lang={lang} dict={dict} id={app.id} status={app.status} completed={app.job.status === "COMPLETED"} applicant={app.user.blockedAt || app.user.deletedAt ? null : { id: app.user.id, name: app.user.name }} />}
         {/* Contact details are shown to the employer this person applied to */}
         {!withdrawn && (
           <div className="border-t border-line pt-4">

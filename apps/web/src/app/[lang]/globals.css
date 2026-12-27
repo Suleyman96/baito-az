@@ -297,3 +297,11 @@ form[aria-busy="true"] button:not([type="button"]) {
   cursor: progress;
   opacity: 0.6;
 }
+
+/* A conversation takes the whole screen of a phone (components/messages/Chat.tsx): what lies behind it is not there for
+   the keyboard and screen readers either */
+@media (max-width: 47.99rem) and (min-height: 22.01rem) {
+  body[data-chat] > :is(header, footer, nav) {
+    display: none;
+  }
+}

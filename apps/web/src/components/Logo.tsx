@@ -18,12 +18,12 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-/** Mark + wordmark, for the header and footer. The name comes from site config. */
-export function Logo({ size = "md" }: { size?: "md" | "lg" }) {
+/** Mark + wordmark, for the header and footer. The name comes from site config. `narrow`: the narrowest phones get only the mark */
+export function Logo({ size = "md", narrow }: { size?: "md" | "lg"; narrow?: boolean }) {
   return (
     <span className="flex items-center gap-2.5">
       <LogoMark className={size === "lg" ? "size-10" : "size-9"} />
-      <span className="text-xl font-extrabold leading-none tracking-tight">{site.name}</span>
+      <span className={`text-xl font-extrabold leading-none tracking-tight ${narrow ? "max-[359px]:hidden" : ""}`}>{site.name}</span>
     </span>
   );
 }

@@ -116,6 +116,9 @@ model User {
   /// Job offers an employer sent to job seekers, and those a job seeker received
   offersSent     JobOffer[]  @relation("OfferEmployer")
   offersReceived JobOffer[]  @relation("OfferWorker")
+  /// Written conversations with the people they hired, or who hired them
+  conversationsAsEmployer Conversation[] @relation("ConversationEmployer")
+  conversationsAsSeeker   Conversation[] @relation("ConversationSeeker")
   /// Job seekers' public work profile (directory)
   workerProfile WorkerProfile?
   company      Company?
@@ -385,6 +388,7 @@ model Application {
 
   // One application per seeker and job: a retried or repeated submit cannot create a second one
   @@unique([jobId, userId])
+  @@index([userId])
   @@index([resumeId])
 }
 
@@ -723,6 +727,8 @@ model Report {
   offerId       String?
   reason        ReportReason
   details       String?      @db.Text
+  /// A report from a conversation: a copy of the latest messages of the reported person
+  messageText   String?      @db.Text
   status        ReportStatus @default(OPEN)
   /// When an admin resolved or dismissed it
   handledAt     DateTime?
@@ -735,4 +741,41 @@ model Report {
   @@unique([offerId, reporterId])
   @@index([reporterId])
   @@index([status, createdAt])
+}
+
+/// What an employer and a job seeker write to each other. One per pair, made with the first message. It may start once
+/// an application or an offer between them was accepted, and then stays open (src/server/services/messages.ts)
+model Conversation {
+  id              String    @id @default(cuid())
+  employer        User      @relation("ConversationEmployer", fields: [employerId], references: [id], onDelete: Cascade)
+  employerId      String
+  seeker          User      @relation("ConversationSeeker", fields: [seekerId], references: [id], onDelete: Cascade)
+  seekerId        String
+  /// Number of the newest message. What each side has read is a number too: times would race with new messages
+  lastSeq         Int       @default(0)
+  employerReadSeq Int       @default(0)
+  seekerReadSeq   Int       @default(0)
+  lastMessageAt   DateTime  @default(now())
+  createdAt       DateTime  @default(now())
+  messages        Message[]
+
+  @@unique([employerId, seekerId])
+  @@index([seekerId])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  conversationId String
+  /// 1, 2, 3… within the conversation, without gaps
+  seq            Int
+  fromEmployer   Boolean
+  /// Empty once its author deleted their account
+  text           String?      @db.Text
+  /// Made by the browser for each message, so that one sent twice is saved once
+  clientKey      String
+  createdAt      DateTime     @default(now())
+
+  @@unique([conversationId, seq])
+  @@unique([conversationId, fromEmployer, clientKey])
 }

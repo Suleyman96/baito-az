@@ -34,6 +34,7 @@ export async function deleteOwnAccount(
  * - email and phone are freed, so the person can register again with them;
  * - the employer's open jobs are closed and lose their map point, the company page is hidden and its name freed;
  * - open offers to or from the user are withdrawn; every session and password reset link ends;
+ * - the texts of their messages are cleared; what the other person wrote stays with that person;
  * - reports by and about them stay for the admins, without their name.
  * One transaction: either all of it happens or none. The stored files of what is deleted are queued in it; the
  * caller runs deleteQueuedFiles() after its answer.
@@ -77,5 +78,8 @@ export async function softDeleteUser(userId: string) {
     db.session.deleteMany({ where: { userId } }),
     db.passwordResetToken.deleteMany({ where: { userId } }),
     discardUploadsOf(userId),
+    // The other person keeps the conversation with their own messages; it goes when both are gone
+    db.message.updateMany({ where: { OR: [{ fromEmployer: true, conversation: { employerId: userId } }, { fromEmployer: false, conversation: { seekerId: userId } }] }, data: { text: null } }),
+    db.conversation.deleteMany({ where: { OR: [{ employerId: userId, seeker: { deletedAt: { not: null } } }, { seekerId: userId, employer: { deletedAt: { not: null } } }] } }),
   ]);
 }

@@ -8,6 +8,7 @@ import { getUnseenReviewCount } from "@/lib/job-review-queries";
 import { logout } from "@/lib/auth/actions";
 import { getCurrentUser } from "@/lib/auth/session";
 import { t } from "@/lib/format";
+import { countUnreadChats } from "@/server/services/messages";
 import { AccountMenu } from "./AccountMenu";
 import { Avatar } from "./Avatar";
 import { LogoutButton } from "./LogoutButton";
@@ -65,6 +66,8 @@ export async function UserMenu({ lang, dict, layout }: { lang: Locale; dict: Dic
   // Job seekers see how many of their applications have a new answer
   const answers = user.role === "SEEKER" ? await getUnseenAnswerCount(user.id) : 0;
 
+  const chats = await countUnreadChats(user);
+
   const accountLinks = (
     <form action={logout} className="flex flex-col items-stretch gap-1">
       <input type="hidden" name="lang" value={lang} />
@@ -75,6 +78,12 @@ export async function UserMenu({ lang, dict, layout }: { lang: Locale; dict: Dic
           <span className="block text-xs font-normal text-muted">{dict.account.title}</span>
         </span>
       </Link>
+      {user.role !== "ADMIN" && (
+        <Link href={`/${lang}/my/messages`} className={link}>
+          {dict.messages.title}
+          {badge(chats, t(dict.messages.unreadChats, { count: chats }))}
+        </Link>
+      )}
       <Link href={`/${lang}/my/saved`} className={link}>
         {dict.saved.title}
       </Link>

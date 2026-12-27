@@ -33,6 +33,8 @@ export const LIMITS = {
   /** Reports by one user, by user id: enough for a bad day, too few to flood the admins */
   reportHour: { max: 10, seconds: HOUR },
   reportDay: { max: 30, seconds: 24 * HOUR },
+  /** Messages of one user, by user id: no person writes this fast, only a program does */
+  messageMinute: { max: 60, seconds: MINUTE },
   /** Files a user sends, by user id, used or not */
   uploadHour: { max: 60, seconds: HOUR },
   uploadDay: { max: 150, seconds: 24 * HOUR },

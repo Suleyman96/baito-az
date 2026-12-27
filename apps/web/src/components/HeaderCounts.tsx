@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell } from "lucide-react";
+import { Bell, MessageCircle, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
@@ -13,17 +13,17 @@ const IDLE_AFTER = 3 * 60 * 1000;
 
 /**
  * The header stays as it was at the last full load, also when a link opens another page. This asks now and then whether
- * the number is still right, and draws the page anew only when it is not: every badge then changes together.
+ * the numbers are still right, and draws the page anew only when they are not: every badge then changes together.
  */
-function useFreshCount(userId: string, count: number) {
+function useFreshCount(userId: string, count: number, chats: number) {
   const { refresh } = useRouter();
   const pathname = usePathname();
-  const shown = useRef(count);
+  const shown = useRef({ count, chats });
   const check = useRef<() => Promise<void>>(undefined);
 
   useEffect(() => {
-    shown.current = count;
-  }, [count]);
+    shown.current = { count, chats };
+  }, [count, chats]);
 
   useEffect(() => {
     // The page itself has just been made with the right number
@@ -37,9 +37,9 @@ function useFreshCount(userId: string, count: number) {
       try {
         const response = await fetch("/api/unread", { cache: "no-store" });
         if (!response.ok) return;
-        const unread: { userId: string; count: number } | null = await response.json();
+        const unread: { userId: string; count: number; chats: number } | null = await response.json();
         // Logged out or someone else meanwhile: a refresh would take away what they were writing here
-        if (unread?.userId === userId && unread.count !== shown.current && visible()) refresh();
+        if (unread?.userId === userId && (unread.count !== shown.current.count || unread.chats !== shown.current.chats) && visible()) refresh();
       } catch {
         // No internet: the next time will do
       }
@@ -76,12 +76,23 @@ function useFreshCount(userId: string, count: number) {
   }, [pathname]);
 }
 
-/** The bell in the header, with how many notifications are unread */
-export function NotificationBell({ href, label, spoken, userId, count }: { href: string; label: string; /** Said instead of the bare number */ spoken: string; userId: string; count: number }) {
-  useFreshCount(userId, count);
+type Counted = { href: string; label: string; /** Said instead of the bare number */ spoken: string; count: number };
+
+/** Messages and notifications in the header, each with how much is unread */
+export function HeaderCounts({ userId, messages, notifications }: { userId: string; messages: Counted; notifications: Counted }) {
+  useFreshCount(userId, notifications.count, messages.count);
+  return (
+    <>
+      <CountLink icon={MessageCircle} {...messages} />
+      <CountLink icon={Bell} {...notifications} />
+    </>
+  );
+}
+
+function CountLink({ icon: Icon, href, label, spoken, count }: Counted & { icon: LucideIcon }) {
   return (
     <Link href={href} title={label} className="relative flex size-11 shrink-0 items-center justify-center rounded-control hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent">
-      <Bell className="size-6" strokeWidth={1.75} aria-hidden />
+      <Icon className="size-6" strokeWidth={1.75} aria-hidden />
       <span className="sr-only">{count > 0 ? `${label}, ${spoken}` : label}</span>
       {count > 0 && (
         <span aria-hidden className="absolute right-0.5 top-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-bold leading-none text-on-brand">

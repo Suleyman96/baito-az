@@ -5,14 +5,14 @@ import { useEffect, useId, useRef, useState } from "react";
 import { MAX_REPORT_DETAILS, REPORT_REASONS, type ReportTarget } from "@baito/contracts";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { sendReport, type ReportErrorKey, type ReportFormState } from "@/lib/report-actions";
+import { sendChatReport, sendReport, type ReportErrorKey, type ReportFormState } from "@/lib/report-actions";
 import { useFormAction } from "./forms/useFormAction";
 import { useLiveValidation } from "./forms/useLiveValidation";
 import { reportLinkClass } from "./report-link";
 import { buttonClass, dialogClass, Field, FieldGroup, inputClass, noticeClass } from "./ui";
 
-type ReportTexts = { report: Dictionary["report"]; close: string; required: string; maxChars: string };
-type Props = { lang: Locale; targetType: ReportTarget; targetId: string; /** What is reported, for screen readers */ subject: string; texts: ReportTexts };
+export type ReportTexts = { report: Dictionary["report"]; close: string; required: string; maxChars: string };
+type Props = { lang: Locale; targetType: ReportTarget; targetId: string; /** What is reported, for screen readers */ subject: string; texts: ReportTexts; /** In a conversation: says that the messages of the other person go with the report. Shows only the icon */ chatNote?: string };
 
 /** "Report" and its dialog, for someone who is logged in. Use Report, which also handles visitors and one's own content. */
 export function ReportButton(props: Props) {
@@ -28,9 +28,9 @@ export function ReportButton(props: Props) {
   return (
     // One box, so that the closed dialog does not add space in lists
     <div>
-      <button type="button" onClick={() => setAsked((n) => n + 1)} aria-label={`${r.button}: ${props.subject}`} className={reportLinkClass}>
-        <Flag className="size-4 shrink-0" aria-hidden />
-        {r.button}
+      <button type="button" onClick={() => setAsked((n) => n + 1)} aria-label={`${r.button}: ${props.subject}`} title={props.chatNote && r.button} className={props.chatNote ? "flex size-11 items-center justify-center rounded-control text-muted hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent" : reportLinkClass}>
+        <Flag className={props.chatNote ? "size-5" : "size-4 shrink-0"} aria-hidden />
+        {!props.chatNote && r.button}
       </button>
       <dialog
         ref={dialog}
@@ -64,11 +64,11 @@ export function ReportButton(props: Props) {
 
 type State = Omit<NonNullable<ReportFormState>, "errors"> & { errors: Partial<Record<"form" | "reason" | "details", ReportErrorKey | "failed">> };
 
-function ReportForm({ lang, targetType, targetId, texts, onClose }: Props & { onClose: () => void }) {
+function ReportForm({ lang, targetType, targetId, texts, chatNote, onClose }: Props & { onClose: () => void }) {
   const r = texts.report;
   const [state, action, pending, answers] = useFormAction<State>(async (_previous, formData) => {
     try {
-      return await sendReport(targetType, targetId, undefined, formData);
+      return await (chatNote ? sendChatReport(targetId, formData) : sendReport(targetType, targetId, undefined, formData));
     } catch {
       // Network or server failure: keep what was typed and say so
       return { errors: { form: "failed" }, values: { reason: String(formData.get("reason") ?? ""), details: String(formData.get("details") ?? "") } };
@@ -102,7 +102,9 @@ function ReportForm({ lang, targetType, targetId, texts, onClose }: Props & { on
   return (
     <form key={answers} action={action} className="space-y-5" {...live.formProps}>
       <input type="hidden" name="lang" value={lang} />
-      <p className="text-small text-muted">{r.note}</p>
+      <p className="text-small text-muted">
+        {r.note} {chatNote}
+      </p>
       {error("form") && (
         <p role="alert" className={noticeClass.error}>
           {error("form")}
