@@ -72,16 +72,20 @@ test("a hired job seeker is told about the answer and keeps the date and place w
   await expect(page).toHaveURL("/en/my/applications");
   const application = main(page).getByRole("listitem").filter({ hasText: title });
   await expect(application).toContainText(en.applications.hired);
-  await expect(application).toContainText("10:00 · 5 h");
-  await expect(application).toContainText(`İlisu, ${en.districts.qax}`);
   await expect(application).toContainText(en.applications.jobClosed);
-  await expect(application.getByRole("link", { name: "+994501234567" })).toHaveAttribute("href", "tel:+994501234567");
-  await expect(application.getByRole("link", { name: title })).toHaveCount(0);
+  await expect(application.getByRole("link", { name: title, exact: true })).toHaveCount(0);
 
   // Seen now: gone at once and also after moving on
   await expect(page.getByText(oneNew)).toHaveCount(0);
   await page.goto("/en");
   await expect(page.getByText(oneNew)).toHaveCount(0);
+
+  await page.goto("/en/my/applications");
+  await application.getByRole("link", { name: en.work.seeDetails }).click();
+  await expect(page).toHaveURL("/en/my/work");
+  await expect(application).toContainText("10:00 · 5 h");
+  await expect(application).toContainText(`İlisu, ${en.districts.qax}`);
+  await expect(application.getByRole("link", { name: "+994501234567" })).toHaveAttribute("href", "tel:+994501234567");
 });
 
 test("a copy of a job keeps its type", async ({ page }) => {
@@ -98,7 +102,7 @@ test("a hired job seeker gets a chat button, or reads that the employer will wri
   const quiet = await createJob(employer, { status: "CLOSED", contactMethod: "SITE_ONLY" });
   for (const { id } of [chat, quiet]) await insert("Application", { jobId: id, userId: seeker.id, status: "ACCEPTED", updatedAt: new Date() });
   await logIn(page, seeker.email, seeker.password);
-  await page.goto("/en/my/applications");
+  await page.goto("/en/my/work");
   const application = ({ title }: { title: string }) => main(page).getByRole("listitem").filter({ hasText: title });
   await expect(application(chat).getByRole("link", { name: "WhatsApp: +994501234567" })).toHaveAttribute("href", "https://wa.me/994501234567");
   await expect(application(quiet)).toContainText(en.applications.employerWillContact);

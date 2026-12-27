@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { AcceptedWork } from "@/components/AcceptedWork";
 import { ApplicationStatusBadge } from "@/components/ApplicationStatusBadge";
 import { Avatar } from "@/components/Avatar";
 import { PageHeader } from "@/components/PageHeader";
@@ -96,7 +95,15 @@ async function SeekerApplications({ lang, dict, userId }: { lang: Locale; dict: 
                 )}
                 <ApplicationStatusBadge status={app.status} label={a.seekerStatus[app.status]} />
               </div>
-              {app.work && <AcceptedWork lang={lang} dict={dict} work={app.work} address={app.address} />}
+              {app.work && (
+                <div className="flex basis-full flex-wrap items-center gap-x-4 rounded-control bg-success-soft px-4 py-1.5 text-small">
+                  <p className="py-1.5 font-semibold text-success">{a.hired}</p>
+                  <Link href={`/${lang}/my/work`} className={linkClass}>
+                    {dict.work.seeDetails}
+                    <span className="sr-only">: {app.job.title}</span>
+                  </Link>
+                </div>
+              )}
               {canWithdraw(app.status, app.job.status) && (
                 <div className="basis-full">
                   <WithdrawApplication lang={lang} dict={dict} id={app.id} jobTitle={app.job.title} />
@@ -121,7 +128,13 @@ async function EmployerApplications({ lang, dict, userId, searchParams }: { lang
 
   return (
     <div className={pageClass}>
-      <PageHeader title={a.titleEmployer} subtitle={a.subtitleEmployer} />
+      <PageHeader title={a.titleEmployer} subtitle={a.subtitleEmployer}>
+        {applications.some(({ status }) => status === "ACCEPTED") && (
+          <Link href={`/${lang}/my/work`} className={buttonClass.secondary}>
+            {dict.work.employer.title}
+          </Link>
+        )}
+      </PageHeader>
       {!mailer.configured && (
         <p className={`${noticeClass.info} flex items-start gap-2`}>
           <Mail className="mt-0.5 size-4 shrink-0" aria-hidden />

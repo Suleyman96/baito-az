@@ -192,7 +192,12 @@ describe("putting a one-day job back", () => {
       form({ employmentType: "ONE_DAY", title: "Edited title", description: "An edited description", categoryId: String(categoryId), locationId: String(locationId), contactPhone: "050 123 45 67", durationHours: "5", ...typed(moment) });
     expect(await updateJob(started.id, undefined, edited(inMinutes(-1)))).toMatchObject({ errors: { workDate: "dateInPast" } });
     expect((await jobNow(started)).status).toBe("CLOSED");
+    const before = new Date();
     expect(await redirectOf(updateJob(started.id, undefined, edited(inMinutes(60))))).toBe("/en/my/jobs?updated=1");
+    // Whoever was hired before this worked on the earlier day (src/lib/hires.ts). Not so when only the text changed
+    expect((await jobNow(started)).publishedAt!.getTime()).toBeGreaterThanOrEqual(before.getTime());
+    await redirectOf(updateJob(ahead.id, undefined, edited(inMinutes(60))));
+    expect((await jobNow(ahead)).publishedAt).toEqual(ahead.publishedAt);
     const now = await jobNow(started);
     expect(now.status).toBe("PENDING");
     expect(now.expiresAt).toEqual(now.workStart);

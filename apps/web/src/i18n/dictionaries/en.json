@@ -903,6 +903,39 @@
     "withdrawConfirm": "Yes, withdraw",
     "withdrawnNotice": "The candidate withdrew this application on {date}. Their CV, message and contact details are no longer shown."
   },
+  "work": {
+    "title": "My work",
+    "views": "Lists of work",
+    "seeker": {
+      "title": "My work",
+      "subtitle": "The jobs you got: when and where you work.",
+      "current": "Current jobs ({count})",
+      "past": "Past jobs ({count})",
+      "emptyCurrent": "You have no job at the moment. It will be here once an employer accepts you.",
+      "emptyPast": "You have no past jobs yet."
+    },
+    "employer": {
+      "title": "Hired workers",
+      "subtitle": "The workers you hired through your jobs and offers.",
+      "current": "Current workers ({count})",
+      "past": "Past workers ({count})",
+      "emptyCurrent": "You have no workers at the moment. They will be here once you accept an application or your offer is accepted.",
+      "emptyPast": "You have no past workers yet."
+    },
+    "workerCount": "Workers: {count}",
+    "ended": "Date has passed",
+    "hiredOn": "Hired: {date}",
+    "openApplication": "See the application",
+    "openOffer": "See the offer",
+    "seeApplications": "See applications",
+    "completeReminder": "If the work is done, mark it as completed. You can then review each other.",
+    "reviewLater": "To write a review, the employer has to mark the job as completed first.",
+    "seeDetails": "Time, place and contact: My work",
+    "agreements": "Agreements without a job post",
+    "agreementsNoteSeeker": "General offers you accepted. Agree on the time and place with the employer.",
+    "agreementsNoteEmployer": "Your general offers that were accepted. Agree on the time and place with the worker.",
+    "agreedOn": "Agreed: {date}"
+  },
   "reviews": {
     "title": "Reviews",
     "subtitle": "After a job is completed, the employer and the worker review each other.",

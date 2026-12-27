@@ -903,6 +903,39 @@
     "withdrawConfirm": "Bəli, geri götür",
     "withdrawnNotice": "Namizəd bu müraciəti {date} tarixində geri götürüb. CV-si, mesajı və əlaqə məlumatları artıq göstərilmir."
   },
+  "work": {
+    "title": "İşlərim",
+    "views": "İşlərin siyahısı",
+    "seeker": {
+      "title": "İşlərim",
+      "subtitle": "Qəbul olunduğunuz işlər: nə vaxt və harada işləyirsiniz.",
+      "current": "Cari işlər ({count})",
+      "past": "Keçmiş işlər ({count})",
+      "emptyCurrent": "Hazırda işiniz yoxdur. İşəgötürən sizi qəbul edəndə iş burada görünəcək.",
+      "emptyPast": "Hələ keçmiş işiniz yoxdur."
+    },
+    "employer": {
+      "title": "İşə götürdüklərim",
+      "subtitle": "Elanlarınız və təklifləriniz üzrə işə götürdüyünüz işçilər.",
+      "current": "Cari işçilər ({count})",
+      "past": "Keçmiş işçilər ({count})",
+      "emptyCurrent": "Hazırda işçiniz yoxdur. Müraciəti qəbul edəndə və ya təklifiniz qəbul olunanda işçi burada görünəcək.",
+      "emptyPast": "Hələ keçmiş işçiniz yoxdur."
+    },
+    "workerCount": "{count} işçi",
+    "ended": "Vaxtı keçib",
+    "hiredOn": "İşə qəbul: {date}",
+    "openApplication": "Müraciətə bax",
+    "openOffer": "Təklifə bax",
+    "seeApplications": "Müraciətlərə bax",
+    "completeReminder": "İş görülübsə, onu tamamlandı kimi işarələyin. Bundan sonra bir-birinizə rəy yaza bilərsiniz.",
+    "reviewLater": "Rəy yazmaq üçün işəgötürən işi tamamlandı kimi işarələməlidir.",
+    "seeDetails": "Vaxt, yer və əlaqə: İşlərim",
+    "agreements": "Elansız razılaşmalar",
+    "agreementsNoteSeeker": "Qəbul etdiyiniz ümumi təkliflər. Vaxtı və yeri işəgötürənlə dəqiqləşdirin.",
+    "agreementsNoteEmployer": "Qəbul olunmuş ümumi təklifləriniz. Vaxtı və yeri işçi ilə dəqiqləşdirin.",
+    "agreedOn": "Razılaşma tarixi: {date}"
+  },
   "reviews": {
     "title": "Rəylər",
     "subtitle": "İş tamamlanandan sonra işəgötürən və işçi bir-birinə rəy yazır.",
