@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { defaultLocale, hasLocale } from "@/i18n/config";
 import { clientIp } from "@/server/client-ip";
 import * as auth from "@/server/services/auth";
+import { whatsApp } from "@/server/whatsapp";
 import { deleteSession, setSessionCookie } from "./session";
 import { fieldErrors, loginSchema, registerSchema, safeNext, type AuthErrorKey } from "./validation";
 
@@ -34,7 +35,8 @@ export async function register(_prev: AuthFormState, formData: FormData): Promis
     return { errors: result.fields ?? {}, values };
   }
   await setSessionCookie(result.data.session);
-  redirect(safeNext(formData.get("next"), homeFor(formData)));
+  const next = safeNext(formData.get("next"), homeFor(formData));
+  redirect(whatsApp && parsed.data.phone ? `${homeFor(formData)}/account/confirm-phone?next=${encodeURIComponent(next)}` : next);
 }
 
 export async function login(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {

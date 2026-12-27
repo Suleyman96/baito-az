@@ -33,11 +33,12 @@ In small districts, job openings are usually shared in Facebook groups and Whats
 
 - An admin approves every new or edited job, handles reports and can block accounts
 - After a completed job, the employer and the workers review each other
+- A code over WhatsApp confirms a phone number or sets a new password (`docs/whatsapp.md`)
 - A private person's address is shown only to the person they accepted, and their place on the map is always rounded
 
 **Mobile app** (iOS and Android, for job seekers): search, map, applying, saved jobs, offers, reviews, notifications and the profile. Details: `apps/mobile/README.md`.
 
-**Next:** opening the website, checking phone numbers over WhatsApp, and putting the app into the stores (`docs/architecture-plan.md`).
+**Next:** putting the app into the stores (`docs/architecture-plan.md`).
 
 ## Tech stack
 

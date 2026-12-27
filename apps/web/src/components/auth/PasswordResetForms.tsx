@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { buttonClass, Field, inputClass, linkClass, noticeClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
@@ -22,8 +23,8 @@ function BackToLogin({ lang, t }: { lang: Locale; t: Texts["t"] }) {
   );
 }
 
-/** "Forgot password": asks for the email; the answer is the same whether or not the account exists */
-export function ForgotPasswordForm({ lang, minutes, t, auth, checks }: { lang: Locale; minutes: number } & Texts) {
+/** "Forgot password": asks for the email; the answer is the same whether or not the account exists. `children`: the way for a phone */
+export function ForgotPasswordForm({ lang, minutes, t, auth, checks, children }: { lang: Locale; minutes: number; children: ReactNode } & Texts) {
   const [state, action, pending] = useFormAction(requestPasswordReset);
   const live = useLiveValidation(state, checks.required);
 
@@ -69,7 +70,7 @@ export function ForgotPasswordForm({ lang, minutes, t, auth, checks }: { lang: L
       <button type="submit" disabled={pending} className={`${buttonClass.primary} w-full`}>
         {t.submitRequest}
       </button>
-      <p className="text-small text-muted">{t.phoneOnly}</p>
+      {children}
       <BackToLogin lang={lang} t={t} />
     </form>
   );

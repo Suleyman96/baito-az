@@ -37,7 +37,7 @@ export async function sendPasswordResetLink(email: string, lang: Locale): Promis
     if (!user || user.blockedAt || user.deletedAt) return;
 
     const since = new Date(Date.now() - RESET_LINK_MINUTES * 60 * 1000);
-    const recent = await db.passwordResetToken.count({ where: { userId: user.id, createdById: null, createdAt: { gte: since } } });
+    const recent = await db.passwordResetToken.count({ where: { userId: user.id, email: { not: null }, createdAt: { gte: since } } });
     if (recent >= MAX_RESET_EMAILS) return;
 
     const { token, hash } = newResetToken();

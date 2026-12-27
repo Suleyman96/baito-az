@@ -64,6 +64,7 @@ export async function softDeleteUser(userId: string) {
         name: DELETED_USER_NAME,
         email: null,
         phone: null,
+        phoneVerifiedAt: null,
         passwordHash,
         resumeId: null,
         instagram: null,
@@ -77,6 +78,7 @@ export async function softDeleteUser(userId: string) {
     db.resume.deleteMany({ where: { ownerId: userId } }),
     db.session.deleteMany({ where: { userId } }),
     db.passwordResetToken.deleteMany({ where: { userId } }),
+    db.phoneCode.deleteMany({ where: { userId } }),
     discardUploadsOf(userId),
     // The other person keeps the conversation with their own messages; it goes when both are gone
     db.message.updateMany({ where: { OR: [{ fromEmployer: true, conversation: { employerId: userId } }, { fromEmployer: false, conversation: { seekerId: userId } }] }, data: { text: null } }),

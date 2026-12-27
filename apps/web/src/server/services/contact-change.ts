@@ -48,11 +48,13 @@ export async function approveContactChange(
 }
 
 /**
- * Unused password reset links end with the contacts they were made for: the old inbox or phone may be someone else's
- * now. Part of the transaction that saves the contacts.
+ * Unused password reset links and codes end with the contacts they were made for: the old inbox or phone may be someone
+ * else's now. Part of the transaction that saves the contacts.
  */
 export async function dropResetLinks(tx: Prisma.TransactionClient, { id }: Pick<Viewer, "id">, contacts: Contacts) {
-  if (Object.keys(contacts).length > 0) await tx.passwordResetToken.deleteMany({ where: { userId: id } });
+  if (Object.keys(contacts).length === 0) return;
+  await tx.passwordResetToken.deleteMany({ where: { userId: id } });
+  await tx.phoneCode.deleteMany({ where: { userId: id } });
 }
 
 /** Tells the old email that it was changed or removed, without the new one. Runs after the answer and never throws. */

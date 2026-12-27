@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FocusEvent, type FormEvent } from "react";
+import { readCode } from "@/lib/code-input";
 import { EMAIL, isCompanyName, isJobTitle, isPersonName, normalizePhone, parseAmount, passwordProblem } from "@/lib/validation-rules";
 
 // Live checks for a form, in the browser, on top of the server's (which still decide). A field is checked
@@ -25,6 +26,7 @@ const CHECKS: Record<string, (value: string) => boolean> = {
   jobTitle: (v) => !v.trim() || isJobTitle(v),
   phone: (v) => !v.trim() || normalizePhone(v) !== null,
   email: (v) => !v.trim() || EMAIL.test(v.trim()),
+  code: (v) => !v.trim() || readCode(v) !== null,
   amount: (v) => parseAmount(v) !== undefined,
   password: (v) => !v || passwordProblem(v) === null,
 };

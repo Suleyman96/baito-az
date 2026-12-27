@@ -34,7 +34,8 @@ test("a company signs up with a phone only, after every mistake was shown at onc
   await field(page, en.auth.email).fill("");
   await main(page).getByLabel(en.auth.password).fill(person.password);
   await signUp(page).dblclick();
-  await expect(page).toHaveURL("/en");
+  // Confirming the number is offered first (phone-code.spec.ts)
+  await expect(page).toHaveURL("/en/account/confirm-phone?next=%2Fen");
   await page.goto("/en/account");
   await expect(field(page, en.auth.companyName)).toHaveValue(company);
 

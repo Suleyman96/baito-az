@@ -192,7 +192,7 @@ describe("password reset links made before a change", () => {
   };
   const adminLink = async (user: { id: string }) => {
     const admin = await createAdmin();
-    const made = await createAdminResetLink({ ...admin, hasEmail: true, sessionId: "none" }, user.id, "az");
+    const made = await createAdminResetLink({ ...admin, hasEmail: true, phone: "none", sessionId: "none" }, user.id, "az");
     if (!made.ok) throw new Error(made.code);
     return linkToken(made.data.link);
   };

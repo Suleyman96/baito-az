@@ -82,7 +82,7 @@ export async function updateAccount(
   };
   try {
     const saved = await db.$transaction(async (tx) => {
-      const { count } = await tx.user.updateMany({ where: { id: viewer.id, ...otherContactStays }, data: { name, ...contacts, ...links } });
+      const { count } = await tx.user.updateMany({ where: { id: viewer.id, ...otherContactStays }, data: { name, ...contacts, ...(contacts.phone !== undefined ? { phoneVerifiedAt: null } : {}), ...links } });
       if (count > 0) await dropResetLinks(tx, viewer, contacts);
       return count > 0;
     });
