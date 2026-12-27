@@ -28,6 +28,22 @@ export async function sendReport(targetType: ReportTarget, targetId: string, _pr
   return { errors: { form }, values };
 }
 
+/** Reports the other person of a conversation. The same form as sendReport. */
+export async function sendChatReport(partnerId: string, formData: FormData): Promise<ReportFormState> {
+  const values = { reason: String(formData.get("reason") ?? ""), details: String(formData.get("details") ?? "") };
+  const user = await getCurrentUser();
+  if (!user) return { errors: { form: "loginRequired" }, values };
+  const parsed = reportBodySchema.safeParse({ targetType: "USER", targetId: partnerId, ...values });
+  if (!parsed.success) {
+    const wrong = new Set(parsed.error.issues.map(({ path }) => path[0]));
+    if (wrong.has("targetId")) return { errors: { form: "notAvailable" }, values };
+    return { errors: { ...(wrong.has("reason") && { reason: "reasonRequired" }), ...(wrong.has("details") && { details: "textTooLong" }) }, values };
+  }
+  const result = await reports.reportChat(user, partnerId, parsed.data);
+  if (result.ok) return { errors: {}, values: {}, sent: true };
+  return { errors: { form: result.code === "RATE_LIMITED" ? "tooManyRequests" : "notAvailable" }, values };
+}
+
 /** An admin marks a report as handled. Fields: id, decision (RESOLVED or DISMISSED). */
 export async function handleReport(formData: FormData) {
   const user = await getCurrentUser();

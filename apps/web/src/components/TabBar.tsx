@@ -23,7 +23,7 @@ const TABS: Record<TabRole, Tab[]> = {
     { label: "saved", path: "/my/saved", icon: Heart, also: [] },
     { label: "applications", path: "/my/applications", icon: Send, also: [] },
     { label: "work", path: "/my/work", icon: CalendarCheck, also: [] },
-    { label: "profile", path: "/account", icon: User, also: ["/my/profile", "/my/offers", "/my/reviews", "/my/notifications", "/login", "/register"] },
+    { label: "profile", path: "/account", icon: User, also: ["/my/profile", "/my/messages", "/my/offers", "/my/reviews", "/my/notifications", "/login", "/register"] },
   ],
   EMPLOYER: [
     DISCOVER,
@@ -31,7 +31,7 @@ const TABS: Record<TabRole, Tab[]> = {
     { label: "post", path: "/jobs/new", icon: CirclePlus, also: [] },
     // Who applied and who was hired, joined by HiringNav: a sixth tab would cut off the labels
     { label: "hiring", path: "/my/applications", icon: Users, also: ["/my/work"] },
-    { label: "profile", path: "/account", icon: User, also: ["/my/offers", "/my/reviews", "/my/saved", "/my/notifications"] },
+    { label: "profile", path: "/account", icon: User, also: ["/my/messages", "/my/offers", "/my/reviews", "/my/saved", "/my/notifications"] },
   ],
   // Their own jobs and applications would only ask them to log in
   VISITOR_EMPLOYER: [

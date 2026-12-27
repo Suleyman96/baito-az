@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { ApplicationStatusBadge } from "@/components/ApplicationStatusBadge";
 import { Avatar } from "@/components/Avatar";
 import { HiringNav } from "@/components/HiringNav";
+import { MessageLink } from "@/components/messages/MessageLink";
 import { PageHeader } from "@/components/PageHeader";
 import { RefreshOnce } from "@/components/RefreshOnce";
 import { PanelsSkeleton } from "@/components/Skeletons";
@@ -99,6 +100,7 @@ async function SeekerApplications({ lang, dict, userId }: { lang: Locale; dict: 
               {app.work && (
                 <div className="flex basis-full flex-wrap items-center gap-x-4 rounded-control bg-success-soft px-4 py-1.5 text-small">
                   <p className="py-1.5 font-semibold text-success">{a.hired}</p>
+                  <MessageLink lang={lang} dict={dict} to={app.job.company.ownerId} name={app.job.company.name} />
                   <Link href={`/${lang}/my/work`} className={linkClass}>
                     {dict.work.seeDetails}
                     <span className="sr-only">: {app.job.title}</span>

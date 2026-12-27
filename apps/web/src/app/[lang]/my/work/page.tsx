@@ -8,6 +8,7 @@ import { CompleteJob } from "@/components/CompleteJob";
 import { HiringNav } from "@/components/HiringNav";
 import { JobContact } from "@/components/JobContact";
 import { JobPay, WorkTime } from "@/components/JobPay";
+import { MessageLink } from "@/components/messages/MessageLink";
 import { PageHeader } from "@/components/PageHeader";
 import { Pagination } from "@/components/Pagination";
 import { PanelsSkeleton } from "@/components/Skeletons";
@@ -92,13 +93,14 @@ async function Work({ lang, dict, searchParams }: Texts & { searchParams: Search
           <h2 className="text-title">{w.agreements}</h2>
           <p className="text-small text-muted">{employer ? w.agreementsNoteEmployer : w.agreementsNoteSeeker}</p>
           <ul className={`${cardClass} divide-y divide-line`}>
-            {agreements.map(({ id, name, avatarId, agreedAt }) => (
+            {agreements.map(({ id, personId, name, avatarId, agreedAt }) => (
               <li key={id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 sm:px-6">
                 <Avatar name={name} imageId={avatarId} size="md" />
                 <div className="min-w-0 flex-1 basis-40">
                   <p className="break-words text-body-strong">{name}</p>
                   <p className="text-small text-muted">{t(w.agreedOn, { date: date(lang, agreedAt) })}</p>
                 </div>
+                {personId && <MessageLink lang={lang} dict={dict} to={personId} name={name} />}
                 <OfferLink lang={lang} dict={dict} name={name} />
               </li>
             ))}
@@ -200,6 +202,7 @@ function OwnWork({ lang, dict, item, past }: Texts & { item: WorkItem; past: boo
           <JobContact contact={contact} dict={dict} />
         </div>
       )}
+      {company.hasPage && <MessageLink lang={lang} dict={dict} to={company.ownerId} name={company.name} />}
       {hire.source === "offer" && <OfferLink lang={lang} dict={dict} name={item.title} />}
       {hire.canReview && <ReviewLink lang={lang} dict={dict} name={item.title} />}
       {hire.source === "application" && item.ended && !item.completed && company.hasPage && <p className="text-small text-muted">{dict.work.reviewLater}</p>}
@@ -237,6 +240,7 @@ function HiredWorkers({ lang, dict, item, past }: Texts & { item: WorkItem; past
                     {worker.phone}
                   </a>
                 )}
+                {worker.hasPage && <MessageLink lang={lang} dict={dict} to={worker.id} name={worker.name} />}
                 {canReview && <ReviewLink lang={lang} dict={dict} name={worker.name} />}
                 {source === "application" ? (
                   <Link href={`/${lang}/my/applications/${id}`} className={linkClass}>

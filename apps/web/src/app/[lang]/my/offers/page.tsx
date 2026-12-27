@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { Avatar } from "@/components/Avatar";
 import { OfferReplyForm } from "@/components/offers/OfferReplyForm";
 import { NewBadge } from "@/components/NewBadge";
+import { MessageLink } from "@/components/messages/MessageLink";
 import { PageHeader } from "@/components/PageHeader";
 import { Report } from "@/components/Report";
 import { RefreshOnce } from "@/components/RefreshOnce";
@@ -115,6 +116,7 @@ async function ReceivedOffers({ lang, dict, userId }: { lang: Locale; dict: Dict
                     </p>
                   )
                 )}
+                {offer.status === "ACCEPTED" && <MessageLink lang={lang} dict={dict} to={offer.employer.id} name={company?.name ?? offer.employer.name} />}
                 <Report viewerId={userId} ownerId={offer.employer.id} targetType="OFFER" targetId={offer.id} subject={company?.name ?? offer.employer.name} back={`/${lang}/my/offers`} lang={lang} dict={dict} />
               </li>
             );
@@ -164,6 +166,7 @@ async function SentOffers({ lang, dict, userId }: { lang: Locale; dict: Dictiona
                   </div>
                 </div>
                 <p className="max-w-prose whitespace-pre-line break-words leading-relaxed text-muted">{offer.message}</p>
+                {offer.status === "ACCEPTED" && <MessageLink lang={lang} dict={dict} to={offer.worker.id} name={offer.worker.name} />}
                 {offer.reply && (
                   <div className="space-y-1">
                     <p className="rounded-control bg-token-surface-subtle px-4 py-3 text-small">

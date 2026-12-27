@@ -113,7 +113,7 @@ export async function listWork(viewer: Person, { past, page }: { past: boolean; 
         canComplete: viewer.role === "EMPLOYER" && dated && started && (job.status === "ACTIVE" || job.status === "CLOSED" || job.status === "ARCHIVED"),
         ended: dated && !!end && end <= now,
         unanswered: job._count.applications > 0,
-        company: { id: job.company.id, name: job.company.name, avatarId: owner.avatarId, hasPage: !owner.blockedAt && !owner.deletedAt },
+        company: { id: job.company.id, ownerId: owner.id, name: job.company.name, avatarId: owner.avatarId, hasPage: !owner.blockedAt && !owner.deletedAt },
         hires: group.map((hire) => {
           const application = hire.source === "application" ? { status: "ACCEPTED" as const, job } : null;
           const worker = workerById.get(hire.workerId);
@@ -144,14 +144,20 @@ export async function listGeneralAgreements({ id, role }: Person) {
     distinct: ["employerId", "workerId"],
     select: {
       id: true, createdAt: true, respondedAt: true,
-      worker: { select: { name: true, avatarId: true } },
-      employer: { select: { name: true, avatarId: true, deletedAt: true, company: { select: { name: true } } } },
+      worker: { select: { id: true, name: true, avatarId: true, blockedAt: true, deletedAt: true } },
+      employer: { select: { id: true, name: true, avatarId: true, blockedAt: true, deletedAt: true, company: { select: { name: true } } } },
     },
   });
-  return offers.map(({ id, createdAt, respondedAt, worker, employer }) => ({
-    id,
-    agreedAt: respondedAt ?? createdAt,
-    ...(role === "EMPLOYER" ? worker : { name: (!employer.deletedAt && employer.company?.name) || employer.name, avatarId: employer.avatarId }),
-  }));
+  return offers.map(({ id, createdAt, respondedAt, worker, employer }) => {
+    const person = role === "EMPLOYER" ? worker : employer;
+    return {
+      id,
+      agreedAt: respondedAt ?? createdAt,
+      /** null: blocked or deleted, no one to write to */
+      personId: person.blockedAt || person.deletedAt ? null : person.id,
+      name: (person === employer && !employer.deletedAt && employer.company?.name) || person.name,
+      avatarId: person.avatarId,
+    };
+  });
 }
 export type WorkItem = Awaited<ReturnType<typeof listWork>>["items"][number];

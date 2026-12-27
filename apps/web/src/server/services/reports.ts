@@ -76,6 +76,36 @@ export async function createReport(viewer: Person, { targetType, targetId, reaso
   return ok(null);
 }
 
+/** How many of the reported person's messages the admins get to see */
+export const REPORTED_MESSAGES = 20;
+
+/**
+ * Reports the other person of a conversation, with a copy of their latest messages: admins cannot open conversations.
+ * There is one report per person and reporter, so reporting again brings the earlier one up to date and reopens it.
+ */
+export async function reportChat(viewer: Person, partnerId: string, { reason, details }: Pick<NewReport, "reason" | "details">): Promise<Result<null, "tooManyRequests">> {
+  const byEmployer = viewer.role === "EMPLOYER";
+  const pair = byEmployer ? { employerId: viewer.id, seekerId: partnerId } : { employerId: partnerId, seekerId: viewer.id };
+  const messages = await db.message.findMany({
+    where: { conversation: pair, fromEmployer: !byEmployer, text: { not: null } },
+    orderBy: { seq: "desc" },
+    take: REPORTED_MESSAGES,
+    select: { text: true },
+  });
+  // Without messages there is nothing here to report; the person has a page for that
+  if (messages.length === 0) return fail("NOT_FOUND");
+  const limited = await checkLimits([["reportHour", viewer.id], ["reportDay", viewer.id]], "tooManyRequests");
+  if (limited) return limited;
+
+  const report = { reason, details, messageText: messages.reverse().map(({ text }) => text).join("\n\n") };
+  await db.report.upsert({
+    where: { reportedUserId_reporterId: { reportedUserId: partnerId, reporterId: viewer.id } },
+    create: { reporterId: viewer.id, targetType: "USER", reportedUserId: partnerId, ...report },
+    update: { ...report, status: "OPEN", handledAt: null, createdAt: new Date() },
+  });
+  return ok(null);
+}
+
 // ---- For admins
 
 export const REPORT_LIST_LIMIT = 100;
@@ -91,7 +121,7 @@ export async function listReports(viewer: Person, handled: boolean) {
       orderBy: handled ? [{ handledAt: "desc" }, { id: "desc" }] : [{ createdAt: "asc" }, { id: "asc" }],
       take: REPORT_LIST_LIMIT,
       select: {
-        id: true, targetType: true, reason: true, details: true, status: true, handledAt: true, createdAt: true,
+        id: true, targetType: true, reason: true, details: true, messageText: true, status: true, handledAt: true, createdAt: true,
         reporterId: true,
         reporter: { select: personSelect },
         job: { select: { id: true, title: true, status: true, expiresAt: true, company: { select: { owner: { select: personSelect } } } } },
@@ -106,14 +136,14 @@ export async function listReports(viewer: Person, handled: boolean) {
   return ok({
     openCount,
     handledCount,
-    reports: reports.map(({ reporterId, job, reportedUser, review, offer, ...report }) => {
+    reports: reports.map(({ reporterId, job, reportedUser, review, offer, messageText, ...report }) => {
       // An employer reports the answer to their offer, a job seeker the offer itself
       const answer = offer && offer.employer.id === reporterId;
       return {
         ...report,
         job,
         /** What the reported person wrote */
-        text: review?.comment ?? (answer ? offer.reply : offer?.message) ?? null,
+        text: review?.comment ?? (answer ? offer.reply : offer?.message) ?? messageText,
         rating: review?.rating ?? null,
         /** null when it was deleted since */
         responsible: job?.company.owner ?? reportedUser ?? review?.author ?? (answer ? offer.worker : offer?.employer) ?? null,

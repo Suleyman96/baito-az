@@ -49,12 +49,12 @@ test("a job and a company page fit a phone", async ({ page }) => {
 
 test("a job seeker's pages fit a phone", async ({ page }) => {
   await logIn(page, demo.seeker);
-  await expectToFit(page, ["/en/account", "/en/my/profile", "/en/my/saved", "/en/my/applications", "/en/my/offers", "/en/my/reviews", "/en/my/work", "/en/my/work?view=past"]);
+  await expectToFit(page, ["/en/account", "/en/my/profile", "/en/my/saved", "/en/my/applications", "/en/my/offers", "/en/my/reviews", "/en/my/messages", "/en/my/work", "/en/my/work?view=past"]);
 });
 
 test("an employer's pages fit a phone", async ({ page }) => {
   await logIn(page, demo.market);
-  await expectToFit(page, ["/en", "/en/account", "/en/jobs/new", "/en/my/jobs", "/en/my/applications", "/en/my/work", "/en/my/work?view=past"]);
+  await expectToFit(page, ["/en", "/en/account", "/en/jobs/new", "/en/my/jobs", "/en/my/applications", "/en/my/messages", "/en/my/work", "/en/my/work?view=past"]);
 });
 
 test("the admin pages fit a phone", async ({ page }) => {
