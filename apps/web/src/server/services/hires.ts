@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import type { Prisma } from "@/generated/prisma/client";
 import { getIdsWithPage } from "@/lib/application-queries";
 import { db } from "@/lib/db";
@@ -19,7 +20,8 @@ export const JOBS_PER_PAGE = 20;
 
 const timesSelect = { status: true, employmentType: true, completedAt: true, publishedAt: true, workStart: true, durationHours: true, company: { select: { owner: { select: { deletedAt: true } } } } } as const satisfies Prisma.JobSelect;
 
-async function readHires({ id, role }: Person): Promise<Hire[]> {
+/** Kept for the request: a page shows the list and, in its menu, the numbers */
+const readHires = cache(async (id: string, role: Person["role"]): Promise<Hire[]> => {
   const seeker = role === "SEEKER";
   const [applications, offers] = await Promise.all([
     db.application.findMany({
@@ -42,7 +44,7 @@ async function readHires({ id, role }: Person): Promise<Hire[]> {
     ),
     others.map((a) => ({ jobId: a.jobId, workerId: a.userId, appliedAt: a.createdAt })),
   );
-}
+});
 
 const jobSelect = {
   ...acceptedWorkSelect,
@@ -60,9 +62,16 @@ const jobSelect = {
 
 const workerSelect = { id: true, name: true, avatarId: true, phone: true, blockedAt: true, deletedAt: true } as const satisfies Prisma.UserSelect;
 
+/** How many people work for the employer now and did before, or how many jobs the job seeker has and had */
+export async function countWork(viewer: Person, now = new Date()) {
+  const hires = await readHires(viewer.id, viewer.role);
+  const past = hires.filter((hire) => isPast(hire, now)).length;
+  return { current: hires.length - past, past };
+}
+
 /** One page of the viewer's current or past work, by job, and how many there are of each. */
 export async function listWork(viewer: Person, { past, page }: { past: boolean; page: number }, now = new Date()) {
-  const hires = await readHires(viewer);
+  const hires = await readHires(viewer.id, viewer.role);
   const [current, over] = [hires.filter((hire) => !isPast(hire, now)), hires.filter((hire) => isPast(hire, now))];
   const groups = byJob(sortHires(past ? over : current, past));
   const pageCount = past ? Math.max(1, Math.ceil(groups.length / JOBS_PER_PAGE)) : 1;

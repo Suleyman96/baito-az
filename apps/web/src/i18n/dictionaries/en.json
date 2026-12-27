@@ -33,9 +33,8 @@
     "tabProfile": "Profile",
     "tabMyJobs": "My jobs",
     "tabPost": "Post",
-    "tabApplicants": "Applicants",
     "tabWork": "My work",
-    "tabHired": "Hired"
+    "tabHiring": "Hiring"
   },
   "home": {
     "title": "What are you looking for?",
@@ -856,8 +855,8 @@
     "filter": "Show",
     "new": "New",
     "status": {
-      "NEW": "New",
-      "REVIEWED": "Reviewed",
+      "NEW": "Waiting for your answer",
+      "REVIEWED": "Waiting for your answer",
       "ACCEPTED": "Accepted",
       "REJECTED": "Rejected",
       "WITHDRAWN": "Withdrawn"
@@ -883,10 +882,18 @@
     "preview": "View CV",
     "download": "Download",
     "wordNote": "Word files cannot be shown in the browser. Download and open it.",
-    "changeStatus": "Status",
+    "question": "Do you want to hire this applicant?",
+    "accept": "Accept",
+    "reject": "Reject",
+    "rejectNote": "The applicant will be told that you rejected them. You can change your answer later.",
+    "rejectConfirm": "Yes, reject",
+    "accepted": "You accepted this application. The applicant has been told.",
+    "rejected": "You rejected this application. The applicant has been told.",
+    "changeAnswer": "Change the answer",
+    "changeNote": "The applicant will be told about your new answer.",
+    "answerFailed": "Your answer was not saved. Reload the page and try again.",
     "statusLocked": "The job is completed: a hired worker's status stays fixed so they can leave a review.",
     "acceptClosed": "The job is completed, so an applicant can no longer be accepted.",
-    "save": "Save",
     "count": "Applications: {count}",
     "newCount": "{count} new",
     "newAnswers": "New answers: {count}",
@@ -906,7 +913,7 @@
     "withdrawnNotice": "The candidate withdrew this application on {date}. Their CV, message and contact details are no longer shown."
   },
   "work": {
-    "title": "My work",
+    "title": "Current and past work",
     "views": "Lists of work",
     "seeker": {
       "title": "My work",

@@ -33,9 +33,8 @@
     "tabProfile": "Profil",
     "tabMyJobs": "Elanlarım",
     "tabPost": "Elan ver",
-    "tabApplicants": "Müraciət",
     "tabWork": "İşlərim",
-    "tabHired": "İşçilərim"
+    "tabHiring": "İşçilərim"
   },
   "home": {
     "title": "Nə axtarırsan?",
@@ -856,8 +855,8 @@
     "filter": "Göstər",
     "new": "Yeni",
     "status": {
-      "NEW": "Yeni",
-      "REVIEWED": "Baxıldı",
+      "NEW": "Cavab gözləyir",
+      "REVIEWED": "Cavab gözləyir",
       "ACCEPTED": "Qəbul edildi",
       "REJECTED": "Rədd edildi",
       "WITHDRAWN": "Geri götürülüb"
@@ -883,10 +882,18 @@
     "preview": "CV-yə bax",
     "download": "Yüklə",
     "wordNote": "Word faylını brauzerdə göstərmək olmur. Yükləyib açın.",
-    "changeStatus": "Status",
+    "question": "Bu namizədi işə götürürsünüz?",
+    "accept": "Qəbul et",
+    "reject": "Rədd et",
+    "rejectNote": "Namizəd rədd cavabı barədə bildiriş alacaq. Cavabı sonra dəyişə bilərsiniz.",
+    "rejectConfirm": "Bəli, rədd et",
+    "accepted": "Müraciəti qəbul etdiniz. Namizədə bildiriş göndərildi.",
+    "rejected": "Müraciəti rədd etdiniz. Namizədə bildiriş göndərildi.",
+    "changeAnswer": "Cavabı dəyiş",
+    "changeNote": "Namizəd yeni cavabınız barədə bildiriş alacaq.",
+    "answerFailed": "Cavab yadda saxlanılmadı. Səhifəni yeniləyib yenidən cəhd edin.",
     "statusLocked": "İş tamamlanıb: qəbul edilmiş işçinin statusu dəyişmir ki, rəy yaza bilsin.",
     "acceptClosed": "İş tamamlanıb: artıq namizədi qəbul etmək olmur.",
-    "save": "Yadda saxla",
     "count": "{count} müraciət",
     "newCount": "{count} yeni",
     "newAnswers": "{count} yeni cavab",
@@ -906,7 +913,7 @@
     "withdrawnNotice": "Namizəd bu müraciəti {date} tarixində geri götürüb. CV-si, mesajı və əlaqə məlumatları artıq göstərilmir."
   },
   "work": {
-    "title": "İşlərim",
+    "title": "Cari və keçmiş işlər",
     "views": "İşlərin siyahısı",
     "seeker": {
       "title": "İşlərim",

@@ -33,9 +33,8 @@
     "tabProfile": "マイページ",
     "tabMyJobs": "掲載中",
     "tabPost": "掲載する",
-    "tabApplicants": "応募者",
     "tabWork": "仕事",
-    "tabHired": "採用者"
+    "tabHiring": "応募・採用"
   },
   "home": {
     "title": "どんな仕事を探していますか？",
@@ -856,8 +855,8 @@
     "filter": "表示",
     "new": "新着",
     "status": {
-      "NEW": "新着",
-      "REVIEWED": "確認済み",
+      "NEW": "返答待ち",
+      "REVIEWED": "返答待ち",
       "ACCEPTED": "採用",
       "REJECTED": "不採用",
       "WITHDRAWN": "取り下げ済み"
@@ -883,10 +882,18 @@
     "preview": "履歴書を表示",
     "download": "ダウンロード",
     "wordNote": "Wordファイルはブラウザで表示できません。ダウンロードして開いてください。",
-    "changeStatus": "ステータス",
+    "question": "この応募者を採用しますか？",
+    "accept": "採用する",
+    "reject": "不採用にする",
+    "rejectNote": "応募者に不採用の通知が届きます。返答は後から変更できます。",
+    "rejectConfirm": "はい、不採用にする",
+    "accepted": "応募を採用しました。応募者に通知しました。",
+    "rejected": "応募を不採用にしました。応募者に通知しました。",
+    "changeAnswer": "返答を変更する",
+    "changeNote": "応募者に新しい返答が通知されます。",
+    "answerFailed": "返答を保存できませんでした。ページを再読み込みして、もう一度お試しください。",
     "statusLocked": "仕事は完了しています。採用した人がレビューを書けるよう、ステータスは変更できません。",
     "acceptClosed": "仕事が完了しているため、応募者を採用することはできません。",
-    "save": "保存",
     "count": "応募 {count}件",
     "newCount": "新着 {count}件",
     "newAnswers": "新しい返答 {count}件",
@@ -906,7 +913,7 @@
     "withdrawnNotice": "応募者は{date}にこの応募を取り下げました。履歴書、メッセージ、連絡先は表示されなくなりました。"
   },
   "work": {
-    "title": "決まった仕事",
+    "title": "現在と過去の仕事",
     "views": "仕事の一覧",
     "seeker": {
       "title": "決まった仕事",

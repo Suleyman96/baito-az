@@ -21,15 +21,18 @@ test("an employer has their own tabs at the bottom of the phone", async ({ page 
   await openEach(page, [
     [en.nav.tabDiscover, ""],
     [en.nav.tabMyJobs, "/my/jobs"],
-    [en.nav.tabApplicants, "/my/applications"],
-    [en.nav.tabHired, "/my/work"],
+    [en.nav.tabPost, "/jobs/new"],
+    [en.nav.tabHiring, "/my/applications"],
     [en.nav.tabProfile, "/account"],
   ]);
-  // Posting a job has no tab: it is the button of the home page
-  await page.goto("/en");
-  await page.getByRole("main").getByRole("link", { name: en.nav.postJob }).filter({ visible: true }).click();
-  await expect(page).toHaveURL("/en/jobs/new");
-  await expect(current(page)).toContainText(en.nav.tabMyJobs);
+  // Who applied and who was hired are two views behind one tab
+  await page.goto("/en/my/applications");
+  const views = page.getByRole("main").getByRole("navigation", { name: en.work.views });
+  await views.getByRole("link", { name: en.work.employer.past.split(" (")[0] }).click();
+  await expect(page).toHaveURL("/en/my/work?view=past");
+  await expect(current(page)).toContainText(en.nav.tabHiring);
+  await views.getByRole("link", { name: en.applications.titleEmployer }).click();
+  await expect(page).toHaveURL("/en/my/applications");
 });
 
 test("a job seeker reaches their work from the bottom of the phone", async ({ page }) => {
@@ -46,7 +49,7 @@ test("no label at the bottom is cut off on a narrow phone", async ({ page }) => 
     await logIn(page, who);
     for (const lang of ["az", "en", "ru", "ja"]) {
       await page.goto(`/${lang}/my/work`);
-      const labels = page.locator('nav:has(a[href$="/my/work"][aria-current]) .truncate');
+      const labels = page.locator("nav.fixed .truncate");
       await expect(labels.first()).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       expect.soft(await labels.evaluateAll((all) => all.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent)), lang).toEqual([]);

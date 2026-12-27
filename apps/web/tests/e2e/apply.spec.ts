@@ -54,9 +54,8 @@ test("a job seeker applies with a CV, the employer accepts, and the job seeker s
   const visitor = await otherPerson(browser, page);
   expect((await visitor.request.get(download.url())).status()).toBe(404);
 
-  await employer.getByRole("combobox", { name: en.applications.changeStatus }).selectOption({ label: en.applications.status.ACCEPTED });
-  await employer.getByRole("button", { name: en.applications.save, exact: true }).click();
-  // The badge next to the applicant's name; the list of choices has the same word
+  await employer.getByRole("button", { name: en.applications.accept, exact: true }).click();
+  await expect(employer.getByText(en.applications.accepted)).toBeVisible();
   await expect(employer.getByText(en.applications.status.ACCEPTED, { exact: true }).filter({ visible: true }).first()).toBeVisible();
 
   await page.goto("/en/my/applications");

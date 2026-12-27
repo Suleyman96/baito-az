@@ -49,8 +49,8 @@ test("a private employer's exact map point and address are not public; the accep
 
   await page.goto("/en/my/applications");
   await page.getByRole("link", { name: person.name }).click();
-  await page.getByRole("combobox", { name: en.applications.changeStatus }).selectOption({ label: en.applications.status.ACCEPTED });
-  await page.getByRole("button", { name: en.applications.save, exact: true }).click();
+  await page.getByRole("button", { name: en.applications.accept, exact: true }).click();
+  await expect(page.getByText(en.applications.accepted)).toBeVisible();
   await expect(page.getByText(en.applications.status.ACCEPTED, { exact: true }).filter({ visible: true }).first()).toBeVisible();
 
   await seeker.goto("/en/my/work");

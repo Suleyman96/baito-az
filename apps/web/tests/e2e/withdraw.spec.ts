@@ -17,13 +17,12 @@ test("an accepted job seeker withdraws, the employer sees it, and the job seeker
   await employer.goto("/en/my/applications");
   await employer.getByRole("link", { name: seeker.name }).click();
   await expect(employer.getByRole("link", { name: seeker.email })).toBeVisible();
-  const answer = employer.getByRole("combobox", { name: en.applications.changeStatus });
-  await answer.selectOption({ label: en.applications.status.ACCEPTED });
-  await employer.getByRole("button", { name: en.applications.save, exact: true }).click();
+  const accept = employer.getByRole("button", { name: en.applications.accept, exact: true });
+  await accept.click();
   await expect(employer.getByText(en.applications.status.ACCEPTED, { exact: true }).filter({ visible: true }).first()).toBeVisible();
 
-  // The list keeps the saved answer: saving once more must not take it back
-  await expect(answer).toHaveValue("ACCEPTED");
+  await expect(employer.getByText(en.applications.accepted)).toBeVisible();
+  await expect(accept).toBeHidden();
 
   // On the job page: nothing happens before the second step
   await page.reload();
@@ -38,14 +37,14 @@ test("an accepted job seeker withdraws, the employer sees it, and the job seeker
 
   await employer.reload();
   await expect(employer.getByText(en.applications.withdrawnNotice.split("{date}")[0])).toBeVisible();
-  await expect(answer).toBeHidden();
+  await expect(employer.getByText(en.applications.accepted)).toBeHidden();
   await expect(employer.getByRole("link", { name: seeker.email })).toBeHidden();
   await expect(employer.getByText("I have my own saw")).toBeHidden();
 
   await main.getByRole("button", { name: en.apply.submit, exact: true }).click();
   await expect(main.getByText(en.apply.already)).toBeVisible();
   await employer.reload();
-  await expect(answer).toBeVisible();
+  await expect(accept).toBeVisible();
   await expect(employer.getByRole("link", { name: seeker.email })).toBeVisible();
 
   // In the list of applications, with the keyboard

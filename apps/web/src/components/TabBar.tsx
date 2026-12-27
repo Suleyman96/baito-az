@@ -1,12 +1,12 @@
 "use client";
 
-import { BriefcaseBusiness, CalendarCheck, CirclePlus, Heart, House, Inbox, Map, Send, ShieldCheck, User, Users, type LucideIcon } from "lucide-react";
+import { BriefcaseBusiness, CalendarCheck, CirclePlus, Heart, House, Map, Send, ShieldCheck, User, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import { HAS_MAP } from "@/lib/google-maps";
 
-type TabLabel = "discover" | "map" | "saved" | "applications" | "work" | "myJobs" | "post" | "applicants" | "hired" | "admin" | "profile";
+type TabLabel = "discover" | "map" | "saved" | "applications" | "work" | "myJobs" | "post" | "hiring" | "admin" | "profile";
 type Tab = { label: TabLabel; path: string; icon: LucideIcon; also: string[] };
 /** Visitors see the job seekers' tabs, or VISITOR_EMPLOYER's after saying that they look for workers */
 export type TabRole = "SEEKER" | "EMPLOYER" | "ADMIN" | "VISITOR_EMPLOYER";
@@ -27,10 +27,10 @@ const TABS: Record<TabRole, Tab[]> = {
   ],
   EMPLOYER: [
     DISCOVER,
-    // Posting a job is the main button of the home page, of this one and of the menu: a sixth tab would cut off the labels
-    { label: "myJobs", path: "/my/jobs", icon: BriefcaseBusiness, also: ["/jobs/new"] },
-    { label: "applicants", path: "/my/applications", icon: Inbox, also: [] },
-    { label: "hired", path: "/my/work", icon: Users, also: [] },
+    { label: "myJobs", path: "/my/jobs", icon: BriefcaseBusiness, also: [] },
+    { label: "post", path: "/jobs/new", icon: CirclePlus, also: [] },
+    // Who applied and who was hired, joined by HiringNav: a sixth tab would cut off the labels
+    { label: "hiring", path: "/my/applications", icon: Users, also: ["/my/work"] },
     { label: "profile", path: "/account", icon: User, also: ["/my/offers", "/my/reviews", "/my/saved", "/my/notifications"] },
   ],
   // Their own jobs and applications would only ask them to log in

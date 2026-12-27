@@ -11,12 +11,15 @@ test("an employer rejects an applicant, who sees it and cannot apply again, and 
   await logIn(page, employer.email, employer.password);
   await page.goto("/en/my/applications");
   await page.getByRole("main").getByRole("link", { name: seeker.name }).click();
-  const status = page.getByRole("combobox", { name: a.changeStatus });
-  const badge = (text: string) => page.getByRole("main").getByText(text, { exact: true }).filter({ visible: true }).and(page.locator(":not(option)"));
-  await status.selectOption({ label: a.status.REJECTED });
-  await page.getByRole("button", { name: a.save, exact: true }).dblclick();
+  const badge = (text: string) => page.getByRole("main").getByText(text, { exact: true }).filter({ visible: true });
+  // On a phone the answer comes before the message and the CV. Rejecting takes a second step
+  await expect(page.getByRole("button", { name: a.accept, exact: true })).toBeInViewport();
+  const confirm = page.getByRole("button", { name: a.rejectConfirm });
+  await expect(confirm).toBeHidden();
+  await page.getByText(a.reject, { exact: true }).click();
+  await confirm.dblclick();
   await expect(badge(a.status.REJECTED)).toBeVisible();
-  await expect(status.locator("option:checked")).toHaveText(a.status.REJECTED);
+  await expect(page.getByText(a.rejected)).toBeVisible();
 
   const applicant = await otherPerson(browser, page);
   await logIn(applicant, seeker.email, seeker.password);
@@ -29,8 +32,8 @@ test("an employer rejects an applicant, who sees it and cannot apply again, and 
   await expect(applicant.getByText(en.apply.already)).toBeVisible();
   await expect(applicant.getByRole("button", { name: en.apply.submit, exact: true })).toHaveCount(0);
 
-  await status.selectOption({ label: a.status.ACCEPTED });
-  await page.getByRole("button", { name: a.save, exact: true }).click();
+  await page.getByText(a.changeAnswer, { exact: true }).click();
+  await page.getByRole("button", { name: a.accept, exact: true }).click();
   await expect(badge(a.status.ACCEPTED)).toBeVisible();
   await applicant.goto("/en/my/applications");
   await expect(row).toContainText(a.hired);

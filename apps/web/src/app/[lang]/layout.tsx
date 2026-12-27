@@ -182,14 +182,13 @@ async function RoleTabBar({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         work: n.tabWork,
         myJobs: n.tabMyJobs,
         post: n.tabPost,
-        applicants: n.tabApplicants,
-        hired: n.tabHired,
+        hiring: n.tabHiring,
         admin: n.admin,
         profile: n.tabProfile,
       }}
       badges={{
         applications: badge(answers, dict.applications.newAnswers),
-        applicants: badge(applications),
+        hiring: badge(applications),
         myJobs: badge(reviewed),
         admin: badge(pending),
       }}
