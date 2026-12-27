@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { locales } from "@/i18n/config";
-import { buildAnswerEmail, buildApplicationEmail, buildArchiveEmail, buildReviewEmail, buildWithdrawalEmail, deliver, type Mailer } from "../notification-email";
+import { buildAnswerEmail, buildApplicationEmail, buildArchiveEmail, buildOfferEmail, buildReviewEmail, buildWithdrawalEmail, deliver, type Mailer } from "../notification-email";
 
 const email = buildApplicationEmail({
   to: "employer@example.az",
@@ -100,6 +100,32 @@ describe("buildAnswerEmail", () => {
     for (const { subject, text } of emails) {
       expect(subject).toContain("Ofisiant");
       expect(subject + text).not.toMatch(/[{}]/);
+    }
+  });
+});
+
+describe("buildOfferEmail", () => {
+  const build = (kind: "offer" | "reply", jobTitle: string | null, lang: (typeof locales)[number] = "az") =>
+    buildOfferEmail({ to: "someone@example.az", kind, jobTitle, link: "https://baito.work/az/my/offers", lang, idempotencyKey: `job-${kind}/n1` });
+
+  it("tells an offer from an answer, and not what the answer is", () => {
+    expect(build("offer", "Ofisiant").subject).toBe("Sizə iş təklifi gəldi: Ofisiant");
+    expect(build("reply", "Ofisiant").subject).toBe("İş təklifinizə cavab var: Ofisiant");
+    expect(build("reply", "Ofisiant").text).not.toMatch(/qəbul|rədd/i);
+    expect(build("reply", null).idempotencyKey).toBe("job-reply/n1");
+  });
+
+  it("has its own texts in every language, with and without a job", () => {
+    for (const kind of ["offer", "reply"] as const) {
+      for (const jobTitle of ["Ofisiant", null]) {
+        const emails = locales.map((lang) => build(kind, jobTitle, lang));
+        expect(new Set(emails.map(({ subject }) => subject)).size).toBe(locales.length);
+        for (const { subject, text } of emails) {
+          expect(text).toContain("https://baito.work/az/my/offers");
+          expect(subject.includes("Ofisiant") && text.includes("Ofisiant")).toBe(jobTitle !== null);
+          expect(subject + text).not.toMatch(/[{}]|null/);
+        }
+      }
     }
   });
 });

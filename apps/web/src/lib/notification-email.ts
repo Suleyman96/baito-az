@@ -135,6 +135,94 @@ export function buildAnswerEmail(input: { to: string; jobTitle: string; link: st
   };
 }
 
+type OfferText = { subject: string; news: string; subjectNoJob: string; newsNoJob: string; link: string };
+const OFFER_TEXTS: Record<Locale, { hello: string; offer: OfferText; reply: OfferText }> = {
+  az: {
+    hello: "Salam,",
+    offer: {
+      subject: "Sizə iş təklifi gəldi: {job}",
+      news: "İşəgötürən sizə «{job}» elanı üzrə iş təklifi göndərdi.",
+      subjectNoJob: "Sizə iş təklifi gəldi",
+      newsNoJob: "İşəgötürən sizə iş təklifi göndərdi.",
+      link: "Təklifi oxuyub cavab vermək üçün (hesabınıza daxil olmaq lazımdır):",
+    },
+    reply: {
+      subject: "İş təklifinizə cavab var: {job}",
+      news: "«{job}» elanı üzrə göndərdiyiniz iş təklifinə cavab gəldi.",
+      subjectNoJob: "İş təklifinizə cavab var",
+      newsNoJob: "Göndərdiyiniz iş təklifinə cavab gəldi.",
+      link: "Cavaba baxmaq üçün (hesabınıza daxil olmaq lazımdır):",
+    },
+  },
+  en: {
+    hello: "Hello,",
+    offer: {
+      subject: "You have a job offer: {job}",
+      news: "An employer sent you an offer for the job “{job}”.",
+      subjectNoJob: "You have a job offer",
+      newsNoJob: "An employer sent you a job offer.",
+      link: "Read the offer and answer it (you need to log in):",
+    },
+    reply: {
+      subject: "Answer to your job offer: {job}",
+      news: "Your offer for the job “{job}” was answered.",
+      subjectNoJob: "Answer to your job offer",
+      newsNoJob: "The job offer you sent was answered.",
+      link: "See the answer (you need to log in):",
+    },
+  },
+  ru: {
+    hello: "Здравствуйте!",
+    offer: {
+      subject: "Вам предложили работу: {job}",
+      news: "Работодатель отправил вам предложение по объявлению «{job}».",
+      subjectNoJob: "Вам предложили работу",
+      newsNoJob: "Работодатель отправил вам предложение работы.",
+      link: "Прочитать предложение и ответить (нужно войти в аккаунт):",
+    },
+    reply: {
+      subject: "Есть ответ на ваше предложение: {job}",
+      news: "На ваше предложение по объявлению «{job}» пришёл ответ.",
+      subjectNoJob: "Есть ответ на ваше предложение",
+      newsNoJob: "На отправленное вами предложение работы пришёл ответ.",
+      link: "Посмотреть ответ (нужно войти в аккаунт):",
+    },
+  },
+  ja: {
+    hello: "こんにちは。",
+    offer: {
+      subject: "仕事のオファーが届きました：{job}",
+      news: "雇用主から、求人「{job}」のオファーが届きました。",
+      subjectNoJob: "仕事のオファーが届きました",
+      newsNoJob: "雇用主から仕事のオファーが届きました。",
+      link: "オファーを読んで返答する（ログインが必要です）：",
+    },
+    reply: {
+      subject: "オファーに返答がありました：{job}",
+      news: "求人「{job}」のオファーに返答がありました。",
+      subjectNoJob: "オファーに返答がありました",
+      newsNoJob: "送信した仕事のオファーに返答がありました。",
+      link: "返答を見る（ログインが必要です）：",
+    },
+  },
+};
+
+/**
+ * The email about a job offer: `offer` to the job seeker who received it, `reply` to the employer whose offer was
+ * answered. It names the job, if the offer is about one, but no person, message or decision: those are behind login.
+ */
+export function buildOfferEmail(input: { to: string; kind: "offer" | "reply"; jobTitle: string | null; link: string; lang: Locale; idempotencyKey: string }): Email {
+  const { hello, [input.kind]: text } = OFFER_TEXTS[input.lang];
+  const [subject, news] =
+    input.jobTitle === null ? [text.subjectNoJob, text.newsNoJob] : [text.subject, text.news].map((line) => t(line, { job: input.jobTitle! }));
+  return {
+    to: input.to,
+    subject,
+    text: [hello, "", news, "", text.link, input.link, "", "Baito"].join("\n"),
+    idempotencyKey: input.idempotencyKey,
+  };
+}
+
 type ReviewText = { subject: string; news: string };
 const REVIEW_TEXTS: Record<Locale, { hello: string; approved: ReviewText; rejected: ReviewText; reason: string; edit: string; link: string }> = {
   az: {

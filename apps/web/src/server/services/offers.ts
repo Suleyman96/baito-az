@@ -24,7 +24,7 @@ export function senderProblem(viewer: Person, workerId: string): Failure<OfferEr
 /**
  * An employer's offer to the job seeker `workerId` (the text is already checked): never to themselves, only to a
  * job seeker whose profile is public, and, if a job is named, only one of the employer's own open jobs.
- * After its answer the caller runs sendPush({ sendKey: notificationKey.newOffer(id) }).
+ * After its answer the caller runs notifyOffer(id).
  */
 export async function sendOffer(viewer: Person, workerId: string, { message, jobId }: { message: string; jobId: string | null }): Promise<Result<{ id: string }, OfferErrorKey>> {
   const notAllowed = senderProblem(viewer, workerId);
@@ -56,7 +56,7 @@ export async function sendOffer(viewer: Person, workerId: string, { message, job
 
 /**
  * The job seeker accepts or declines an offer they received. Only once, and only the recipient. After its answer the
- * caller runs sendPush({ sendKey: notificationKey.offerReply(offerId) }).
+ * caller runs notifyOfferReply(offerId).
  */
 export async function replyToOffer(viewer: Pick<Viewer, "id">, offerId: string, { status, reply }: { status: "ACCEPTED" | "DECLINED"; reply: string | null }): Promise<Result<null, OfferErrorKey>> {
   const replied = await db.$transaction(async (tx) => {

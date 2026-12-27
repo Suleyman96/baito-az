@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import * as replyRoute from "@/app/api/v1/me/offers/[id]/reply/route";
 import * as notificationsRoute from "@/app/api/v1/me/notifications/route";
 import { updateApplicationStatus, withdrawApplication } from "@/lib/application-actions";
 import { markAnswersSeen } from "@/lib/application-queries";
 import { db } from "@/lib/db";
 import { reviewJob } from "@/lib/job-actions";
+import { respondToOffer, sendJobOffer } from "@/lib/job-offer-actions";
 import { getUnseenReviewCount, markReviewsSeen } from "@/lib/job-review-queries";
 import type { Email } from "@/lib/notification-email";
 import { callApi, tokenOf } from "./api";
@@ -124,6 +126,73 @@ describe("the job seeker's email about an answer", () => {
     await done();
     await answer("ACCEPTED");
     expect(emailsTo(seeker)).toEqual([]);
+  });
+});
+
+describe("emails about a job offer", () => {
+  let seeker: Awaited<ReturnType<typeof createSeeker>>;
+  let employer: Awaited<ReturnType<typeof createEmployer>>;
+
+  beforeEach(async () => {
+    [seeker, employer] = await Promise.all([createSeeker(), createEmployer()]);
+    await db.workerProfile.create({ data: { userId: seeker.id, visible: true, primaryProfession: "waiter", district: "zaqatala" } });
+  });
+
+  async function send(jobId = "") {
+    await actAs(employer);
+    const result = await sendJobOffer(seeker.id, undefined, form({ message: "Sabah gələ bilərsiniz?", jobId }));
+    await done();
+    return result;
+  }
+  const lastOffer = () => db.jobOffer.findFirstOrThrow({ where: { workerId: seeker.id }, orderBy: { createdAt: "desc" } });
+  const notification = (type: "NEW_OFFER" | "OFFER_REPLY") => db.notification.findFirstOrThrow({ where: { type, offer: { workerId: seeker.id } } });
+
+  it("the job seeker hears of the offer and its job, and nothing that is behind login", async () => {
+    const job = await createJob(employer);
+    expect(await send(job.id)).toMatchObject({ sent: true });
+    expect(await send(job.id)).toMatchObject({ errors: { form: "alreadySent" } });
+    expect(fake.sent).toHaveLength(1);
+    const [email] = emailsTo(seeker);
+    expect(email.subject).toBe(`Sizə iş təklifi gəldi: ${job.title}`);
+    expect(email.text).toMatch(/\/az\/my\/offers$/m);
+    const company = await db.company.findUniqueOrThrow({ where: { id: employer.companyId } });
+    for (const secret of [company.name, employer.name, employer.email!, "Sabah"]) expect(email.text).not.toContain(secret);
+    expect(await notification("NEW_OFFER")).toMatchObject({ emailStatus: "SENT", emailedAt: expect.any(Date) });
+  });
+
+  it("the employer hears of the answer once, but not which it is", async () => {
+    await send();
+    fake.sent = [];
+    const { id } = await lastOffer();
+    await actAs(seeker);
+    for (const decision of ["DECLINED", "ACCEPTED"]) await respondToOffer(id, undefined, form({ decision, reply: "Vaxtım yoxdur" }));
+    await done();
+    expect(fake.sent).toHaveLength(1);
+    const [email] = emailsTo(employer);
+    expect(email.subject).toBe("İş təklifinizə cavab var");
+    for (const secret of [seeker.name, seeker.email!, "Vaxtım", "qəbul", "rədd"]) expect(email.text).not.toContain(secret);
+    expect(await notification("OFFER_REPLY")).toMatchObject({ emailStatus: "SENT" });
+  });
+
+  it("an answer from the app is emailed too", async () => {
+    await send();
+    const { id } = await lastOffer();
+    expect(await callApi("replyToOffer", replyRoute, { token: await tokenOf(seeker), params: { id }, body: { decision: "ACCEPTED", reply: null } })).toMatchObject({ status: 200 });
+    await done();
+    expect(emailsTo(employer)).toHaveLength(1);
+  });
+
+  it("without an address, or when it fails, the offer is saved all the same", async () => {
+    fake.failing = true;
+    expect(await send()).toMatchObject({ sent: true });
+    expect(await notification("NEW_OFFER")).toMatchObject({ emailStatus: "FAILED", emailError: "No connection" });
+    fake.failing = false;
+    await db.user.update({ where: { id: employer.id }, data: { email: null, phone: `+99450${Math.random().toString().slice(2, 9)}` } });
+    await actAs(seeker);
+    await respondToOffer((await lastOffer()).id, undefined, form({ decision: "ACCEPTED" }));
+    await done();
+    expect(await notification("OFFER_REPLY")).toMatchObject({ emailStatus: "NO_ADDRESS" });
+    expect(fake.sent).toEqual([]);
   });
 });
 
