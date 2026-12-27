@@ -3,20 +3,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { ActionForm } from "@/components/forms/ActionForm";
+import { AnswerApplication } from "@/components/AnswerApplication";
 import { ApplicationStatusBadge } from "@/components/ApplicationStatusBadge";
 import { Avatar } from "@/components/Avatar";
 import { BackLink } from "@/components/BackLink";
 import { PanelsSkeleton } from "@/components/Skeletons";
-import { buttonClass, cardClass, cardPadding, Field, inputClass, linkClass, noticeClass, titleLinkClass } from "@/components/ui";
+import { buttonClass, cardClass, cardPadding, linkClass, noticeClass, titleLinkClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
-import { updateApplicationStatus } from "@/lib/application-actions";
 import { RatingSummary } from "@/components/reviews/RatingSummary";
 import { RefreshOnce } from "@/components/RefreshOnce";
 import { getEmployerApplication, markApplicationSeen } from "@/lib/application-queries";
 import { getRatingSummary } from "@/lib/review-queries";
-import { EMPLOYER_STATUSES } from "@/lib/applications";
 import { getCurrentUser } from "@/lib/auth/session";
 import { formatFileSize, t } from "@/lib/format";
 import { resumeUrl } from "@/lib/resumes";
@@ -57,29 +55,59 @@ async function Application({ lang, dict, params }: { lang: Locale; dict: Diction
   const isPdf = app.resume?.mimeType === "application/pdf";
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-12">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_1fr] lg:gap-x-12">
       {newHere > 0 && <RefreshOnce />}
-      <div className="min-w-0 space-y-8">
-        {/* Applicant profile */}
-        <section className="flex flex-wrap items-start gap-4 sm:gap-6">
-          <Avatar name={app.user.name} imageId={app.user.avatarId} size="lg" />
-          <div className="min-w-0 flex-1 basis-48">
-            <p className="text-small text-muted">{a.applicant}</p>
-            <h1 className="break-words text-heading lg:text-display">{app.user.name}</h1>
-            <p className="text-small text-muted">{t(a.memberSince, { date: new Intl.DateTimeFormat(lang, { timeZone: "Asia/Baku", dateStyle: "medium" }).format(app.user.createdAt) })}</p>
-            <div className="mt-1 flex flex-wrap items-center gap-x-4">
-              <RatingSummary summary={summary} dict={dict} />
-              {/* Blocked and deleted people have no profile page (getWorkerProfile) */}
-              {!app.user.blockedAt && !app.user.deletedAt && (
-                <Link href={`/${lang}/workers/${app.user.id}`} className={linkClass}>
-                  {a.viewProfile}
-                </Link>
-              )}
-            </div>
+      {/* Applicant profile */}
+      <section className="flex min-w-0 flex-wrap items-start gap-4 sm:gap-6">
+        <Avatar name={app.user.name} imageId={app.user.avatarId} size="lg" />
+        <div className="min-w-0 flex-1 basis-48">
+          <p className="text-small text-muted">{a.applicant}</p>
+          <h1 className="break-words text-heading lg:text-display">{app.user.name}</h1>
+          <p className="text-small text-muted">{t(a.memberSince, { date: new Intl.DateTimeFormat(lang, { timeZone: "Asia/Baku", dateStyle: "medium" }).format(app.user.createdAt) })}</p>
+          <div className="mt-1 flex flex-wrap items-center gap-x-4">
+            <RatingSummary summary={summary} dict={dict} />
+            {/* Blocked and deleted people have no profile page (getWorkerProfile) */}
+            {!app.user.blockedAt && !app.user.deletedAt && (
+              <Link href={`/${lang}/workers/${app.user.id}`} className={linkClass}>
+                {a.viewProfile}
+              </Link>
+            )}
           </div>
-          <ApplicationStatusBadge status={app.status} label={a.status[app.status]} />
-        </section>
+        </div>
+        <ApplicationStatusBadge status={app.status} label={a.status[app.status]} />
+      </section>
 
+      {/* On phones right under the name, before a long CV */}
+      <aside className={`${cardClass} ${cardPadding} h-fit space-y-4 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1`}>
+        <div>
+          <p className="text-small text-muted">{a.appliedFor}</p>
+          <Link href={`/${lang}/jobs/${app.job.id}`} className={`${titleLinkClass} break-words text-body-strong`}>
+            {app.job.title}
+          </Link>
+          <p className="text-small text-muted">{t(a.appliedOn, { date: date(lang, app.createdAt) })}</p>
+        </div>
+        {app.status !== "WITHDRAWN" && <AnswerApplication lang={lang} dict={dict} id={app.id} status={app.status} completed={app.job.status === "COMPLETED"} />}
+        {/* Contact details are shown to the employer this person applied to */}
+        {!withdrawn && (
+          <div className="border-t border-line pt-4">
+            <p className="text-small text-muted">{a.contacts}</p>
+            {app.user.phone && (
+              <a href={`tel:${app.user.phone}`} className={`${linkClass} flex!`}>
+                <Phone className="size-4.5 shrink-0" aria-hidden />
+                {app.user.phone}
+              </a>
+            )}
+            {app.user.email && (
+              <a href={`mailto:${app.user.email}`} className={`${linkClass} flex! break-all`}>
+                <Mail className="size-4.5 shrink-0" aria-hidden />
+                {app.user.email}
+              </a>
+            )}
+          </div>
+        )}
+      </aside>
+
+      <div className="min-w-0 space-y-8">
         {withdrawn ? (
           <p className={noticeClass.info}>{t(a.withdrawnNotice, { date: day(lang, app.updatedAt) })}</p>
         ) : (
@@ -124,55 +152,6 @@ async function Application({ lang, dict, params }: { lang: Locale; dict: Diction
         )}
       </div>
 
-      <aside className={`${cardClass} ${cardPadding} h-fit space-y-4 lg:sticky lg:top-24`}>
-        <div>
-          <p className="text-small text-muted">{a.appliedFor}</p>
-          <Link href={`/${lang}/jobs/${app.job.id}`} className={`${titleLinkClass} break-words text-body-strong`}>
-            {app.job.title}
-          </Link>
-          <p className="text-small text-muted">{t(a.appliedOn, { date: date(lang, app.createdAt) })}</p>
-        </div>
-        {/* Contact details are shown to the employer this person applied to */}
-        {!withdrawn && (
-          <div>
-            <p className="text-small text-muted">{a.contacts}</p>
-            {app.user.phone && (
-              <a href={`tel:${app.user.phone}`} className={`${linkClass} flex!`}>
-                <Phone className="size-4.5 shrink-0" aria-hidden />
-                {app.user.phone}
-              </a>
-            )}
-            {app.user.email && (
-              <a href={`mailto:${app.user.email}`} className={`${linkClass} flex! break-all`}>
-                <Mail className="size-4.5 shrink-0" aria-hidden />
-                {app.user.email}
-              </a>
-            )}
-          </div>
-        )}
-        {withdrawn ? null : app.status === "ACCEPTED" && app.job.status === "COMPLETED" ? (
-          <p className="border-t border-line pt-4 text-small text-muted">{a.statusLocked}</p>
-        ) : (
-          <ActionForm action={updateApplicationStatus} className="space-y-3 border-t border-line pt-4">
-            <input type="hidden" name="lang" value={lang} />
-            <input type="hidden" name="id" value={app.id} />
-            <Field label={a.changeStatus}>
-              {/* After an answer React puts a form back to how it was drawn first: the key draws the list again with the saved status */}
-              <select key={app.status} name="status" defaultValue={app.status} className={inputClass}>
-                {EMPLOYER_STATUSES.filter((s) => s !== "ACCEPTED" || app.job.status !== "COMPLETED").map((s) => (
-                  <option key={s} value={s}>
-                    {a.status[s]}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            {app.job.status === "COMPLETED" && <p className="text-small text-muted">{a.acceptClosed}</p>}
-            <button type="submit" className={`${buttonClass.primary} w-full`}>
-              {a.save}
-            </button>
-          </ActionForm>
-        )}
-      </aside>
     </div>
   );
 }

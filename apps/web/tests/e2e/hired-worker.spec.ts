@@ -52,8 +52,8 @@ test("a hired job seeker is told about the answer and keeps the date and place w
 
   await employer.goto("/en/my/applications");
   await main(employer).getByRole("link", { name: seeker.name }).click();
-  await employer.getByRole("combobox", { name: en.applications.changeStatus }).selectOption({ label: en.applications.status.ACCEPTED });
-  await employer.getByRole("button", { name: en.applications.save, exact: true }).click();
+  await employer.getByRole("button", { name: en.applications.accept, exact: true }).click();
+  await expect(employer.getByText(en.applications.accepted)).toBeVisible();
   await expect(main(employer).getByText(en.applications.status.ACCEPTED, { exact: true }).filter({ visible: true }).first()).toBeVisible();
   await employer.goto("/en/my/jobs");
   const own = main(employer).getByRole("listitem").filter({ hasText: title });

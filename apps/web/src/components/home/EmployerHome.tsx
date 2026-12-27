@@ -50,8 +50,8 @@ export function EmployerHome({ userId, lang, dict }: Props & { userId?: string }
             <Suspense>
               <NewApplications userId={userId} lang={lang} dict={dict} />
             </Suspense>
-            {/* Wide screens have it in the header */}
-            <Link href={`/${lang}/jobs/new`} className={`${buttonClass.strong} w-full lg:hidden`}>
+            {/* Wide screens have it in the header, phones in the tab bar */}
+            <Link href={`/${lang}/jobs/new`} className={`${buttonClass.strong} w-full max-md:hidden lg:hidden`}>
               <CirclePlus className="size-5" aria-hidden />
               {dict.nav.postJob}
             </Link>
@@ -130,7 +130,7 @@ async function OwnJobs({ userId, lang, dict }: Props & { userId: string }) {
     return (
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-card bg-token-surface-subtle p-5">
         <p className="text-muted">{dict.myJobs.empty}</p>
-        <Link href={`/${lang}/jobs/new`} className={`${buttonClass.secondary} max-lg:hidden`}>
+        <Link href={`/${lang}/jobs/new`} className={buttonClass.secondary}>
           {dict.nav.postJob}
         </Link>
       </div>

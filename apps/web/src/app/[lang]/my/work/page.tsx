@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { Avatar } from "@/components/Avatar";
 import { CompleteJob } from "@/components/CompleteJob";
+import { HiringNav } from "@/components/HiringNav";
 import { JobContact } from "@/components/JobContact";
 import { JobPay, WorkTime } from "@/components/JobPay";
 import { PageHeader } from "@/components/PageHeader";
@@ -55,15 +56,19 @@ async function Work({ lang, dict, searchParams }: Texts & { searchParams: Search
 
   return (
     <div className={`${pageClass} mx-auto max-w-3xl`}>
-      <PageHeader title={texts.title} subtitle={texts.subtitle} />
-      <nav aria-label={w.views} className="flex flex-wrap gap-2">
-        <Link href={path} aria-current={past ? undefined : "page"} className={pillClass}>
-          {t(texts.current, { count: work.currentCount })}
-        </Link>
-        <Link href={`${path}?view=past`} aria-current={past ? "page" : undefined} className={pillClass}>
-          {t(texts.past, { count: work.pastCount })}
-        </Link>
-      </nav>
+      <PageHeader title={employer ? dict.nav.tabHiring : texts.title} subtitle={texts.subtitle} />
+      {employer ? (
+        <HiringNav lang={lang} dict={dict} userId={id} current={past ? "past" : "current"} />
+      ) : (
+        <nav aria-label={w.views} className="flex flex-wrap gap-2">
+          <Link href={path} aria-current={past ? undefined : "page"} className={pillClass}>
+            {t(texts.current, { count: work.currentCount })}
+          </Link>
+          <Link href={`${path}?view=past`} aria-current={past ? "page" : undefined} className={pillClass}>
+            {t(texts.past, { count: work.pastCount })}
+          </Link>
+        </nav>
+      )}
       {work.items.length === 0 ? (
         <EmptyState text={past ? texts.emptyPast : texts.emptyCurrent}>
           {!past && (

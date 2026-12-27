@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ApplicationStatusBadge } from "@/components/ApplicationStatusBadge";
 import { Avatar } from "@/components/Avatar";
+import { HiringNav } from "@/components/HiringNav";
 import { PageHeader } from "@/components/PageHeader";
 import { RefreshOnce } from "@/components/RefreshOnce";
 import { PanelsSkeleton } from "@/components/Skeletons";
@@ -127,14 +128,9 @@ async function EmployerApplications({ lang, dict, userId, searchParams }: { lang
   ]);
 
   return (
-    <div className={pageClass}>
-      <PageHeader title={a.titleEmployer} subtitle={a.subtitleEmployer}>
-        {applications.some(({ status }) => status === "ACCEPTED") && (
-          <Link href={`/${lang}/my/work`} className={buttonClass.secondary}>
-            {dict.work.employer.title}
-          </Link>
-        )}
-      </PageHeader>
+    <div className={`${pageClass} mx-auto max-w-3xl`}>
+      <PageHeader title={dict.nav.tabHiring} subtitle={a.subtitleEmployer} />
+      <HiringNav lang={lang} dict={dict} userId={userId} current="applications" />
       {!mailer.configured && (
         <p className={`${noticeClass.info} flex items-start gap-2`}>
           <Mail className="mt-0.5 size-4 shrink-0" aria-hidden />

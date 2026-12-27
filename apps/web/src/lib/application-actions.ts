@@ -61,15 +61,19 @@ export async function withdrawApplication(formData: FormData) {
   refresh();
 }
 
-/** The employer of the job sets an application's status, and the job seeker is told. */
-export async function updateApplicationStatus(formData: FormData) {
+export type AnswerState = { error: "failed" } | undefined;
+
+/** The employer of the job sets an application's status, and the job seeker is told. The refreshed page shows the new one. */
+export async function updateApplicationStatus(formData: FormData): Promise<AnswerState> {
   const user = await getCurrentUser();
   if (user?.role !== "EMPLOYER") redirect(`/${langOf(formData)}`);
   const status = String(formData.get("status") ?? "");
-  if (!(EMPLOYER_STATUSES as readonly string[]).includes(status)) return;
+  if (!(EMPLOYER_STATUSES as readonly string[]).includes(status)) return { error: "failed" };
 
   const id = String(formData.get("id") ?? "");
   const result = await applications.setApplicationStatus(user, id, status as EmployerStatus);
   if (result.ok) after(() => notifyAnswer(id, status as EmployerStatus));
+  // Also when it failed: the job seeker may have withdrawn it meanwhile
   refresh();
+  return result.ok ? undefined : { error: "failed" };
 }
