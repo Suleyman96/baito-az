@@ -479,8 +479,8 @@ model Notification {
   readAt        DateTime?
   /// When it was handed to the push service, at most once. Empty when push is off
   pushedAt      DateTime?
-  /// Stays PENDING when no email belongs to it: offers and replies, archived jobs (JobArchiveNotice has theirs), an
-  /// answer that only says "reviewed", and one that an earlier email already covers (notifyAnswer in src/lib/notify.ts)
+  /// Stays PENDING when no email belongs to it: archived jobs (JobArchiveNotice has theirs), an answer that only
+  /// says "reviewed", one that an earlier email already covers, and what was read before its email went out (src/lib/notify.ts)
   emailStatus   EmailStatus      @default(PENDING)
   emailError    String?
   emailedAt     DateTime?

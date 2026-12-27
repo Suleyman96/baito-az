@@ -4,7 +4,7 @@ import type { EmployerStatus } from "@/lib/applications";
 import { db } from "@/lib/db";
 import { mailer } from "@/lib/mailer";
 import { notificationKey } from "@/lib/notification-key";
-import { appUrl, buildAnswerEmail, buildApplicationEmail, buildReviewEmail, buildWithdrawalEmail, deliver } from "@/lib/notification-email";
+import { appUrl, buildAnswerEmail, buildApplicationEmail, buildOfferEmail, buildReviewEmail, buildWithdrawalEmail, deliver } from "@/lib/notification-email";
 import { describeError } from "@/server/log";
 import { sendPush } from "@/server/services/push";
 
@@ -157,5 +157,39 @@ export async function notifyReview(jobId: string) {
     if (result) await db.notification.updateMany({ where: { id: notification.id }, data: result });
   } catch (e) {
     console.error("Could not email the review of job", jobId, describeError(e));
+  }
+}
+
+/** Tells the job seeker about an offer that sendOffer has recorded: a push message and an email. */
+export const notifyOffer = (offerId: string) => notifyAboutOffer(offerId, "offer");
+
+/** Tells the employer that their offer was answered, which replyToOffer has recorded, in the same way. */
+export const notifyOfferReply = (offerId: string) => notifyAboutOffer(offerId, "reply");
+
+async function notifyAboutOffer(offerId: string, kind: "offer" | "reply") {
+  const sendKey = kind === "offer" ? notificationKey.newOffer(offerId) : notificationKey.offerReply(offerId);
+  await sendPush({ sendKey });
+  try {
+    const notification = await db.notification.findUnique({
+      where: { sendKey },
+      select: { id: true, emailStatus: true, readAt: true, user: { select: { email: true } }, offer: { select: { job: { select: { title: true } } } } },
+    });
+    // Gone with a deleted account, or seen already
+    if (!notification?.offer || notification.readAt) return;
+    const { user, offer } = notification;
+    const email = user.email
+      ? buildOfferEmail({
+          to: user.email,
+          kind,
+          jobTitle: offer.job?.title ?? null,
+          link: `${appUrl()}/${EMAIL_LANG}/my/offers`,
+          lang: EMAIL_LANG,
+          idempotencyKey: `job-${kind}/${notification.id}`,
+        })
+      : null;
+    const result = await deliver(notification.emailStatus, email, mailer);
+    if (result) await db.notification.updateMany({ where: { id: notification.id }, data: result });
+  } catch (e) {
+    console.error("Could not email about job offer", offerId, describeError(e));
   }
 }

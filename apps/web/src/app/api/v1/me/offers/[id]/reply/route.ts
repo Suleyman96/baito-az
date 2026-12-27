@@ -1,14 +1,13 @@
 import { after } from "next/server";
-import { notificationKey } from "@/lib/notification-key";
+import { notifyOfferReply } from "@/lib/notify";
 import { endpoint, route } from "@/server/api/endpoint";
 import { getReceivedOffer, replyToOffer } from "@/server/services/offers";
-import { sendPush } from "@/server/services/push";
 
 export const { GET, POST, PUT, PATCH, DELETE } = route({
   POST: endpoint("replyToOffer", async ({ viewer, params, body }) => {
     const result = await replyToOffer(viewer, params.id, { status: body.decision, reply: body.reply });
     if (!result.ok) return result;
-    after(() => sendPush({ sendKey: notificationKey.offerReply(params.id) }));
+    after(() => notifyOfferReply(params.id));
     return getReceivedOffer(viewer, params.id);
   }),
 });
