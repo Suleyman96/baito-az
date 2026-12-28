@@ -10,8 +10,9 @@ import { db } from "@/lib/db";
 import { readFile } from "@/lib/form-files";
 import { storedPoint } from "@/lib/geo";
 import type { ImageErrorKey } from "@/lib/images";
-import { parseSocialLinks, SOCIAL_KINDS } from "@/lib/social-links";
+import { LINK_KINDS, parseSocialLinks } from "@/lib/social-links";
 import type { UploadErrorKey } from "@/lib/uploads";
+import { normalizeWhatsApp } from "@/lib/validation-rules";
 import { deleteOwnAccount } from "@/server/services/account-deletion";
 import { sendEmailChangedNotice } from "@/server/services/contact-change";
 import { deleteQueuedFiles } from "@/server/services/files";
@@ -19,6 +20,7 @@ import { updateJobPositions } from "@/server/services/job-positions";
 import * as me from "@/server/services/me";
 import { setAvatar } from "@/server/services/own-files";
 import * as passwords from "@/server/services/passwords";
+import { saveWhatsAppNumber } from "@/server/services/whatsapp-number";
 import { deleteSession, getViewer } from "./session";
 import { accountSchema, companySchema, fieldErrors, passwordChangeSchema, type AuthErrorKey } from "./validation";
 
@@ -60,11 +62,28 @@ export async function updateAccount(_prev: AccountFormState, formData: FormData)
   return { errors: {}, values, saved: true };
 }
 
+/** The account's WhatsApp number, and whether everyone sees it on the profile */
+export async function updateWhatsApp(_prev: AccountFormState, formData: FormData): Promise<AccountFormState> {
+  const user = await requireUser(formData);
+  const values = text(formData, ["whatsappNumber", "whatsappShown"]);
+  const number = normalizeWhatsApp(values.whatsappNumber);
+  if (values.whatsappNumber.trim() && !number) return { errors: { whatsappNumber: "whatsappInvalid" }, values };
+
+  const result = await saveWhatsAppNumber(user, { number, shown: values.whatsappShown === "on", currentPassword: String(formData.get("currentPassword") ?? "") });
+  if (!result.ok) {
+    const { form, ...errors } = result.fields ?? {};
+    // This form has no place for a general error, so it is shown at the field it is about
+    return { errors: form ? { [form === "tooManyAttempts" ? "currentPassword" : "whatsappNumber"]: form } : errors, values };
+  }
+  refresh();
+  return { errors: {}, values, saved: true };
+}
+
 export async function updateCompany(_prev: AccountFormState, formData: FormData): Promise<AccountFormState> {
   const user = await requireUser(formData);
-  const values = text(formData, ["companyName", "description", "phone", "address", "latitude", "longitude", ...SOCIAL_KINDS]);
+  const values = text(formData, ["companyName", "description", "phone", "address", "latitude", "longitude", ...LINK_KINDS]);
   const parsed = companySchema.safeParse(values);
-  const social = parseSocialLinks(values);
+  const social = parseSocialLinks(values, LINK_KINDS);
   if (!parsed.success || !social.success) {
     return { errors: { ...(parsed.success ? {} : fieldErrors(parsed.error)), ...(social.success ? {} : social.errors) }, values };
   }

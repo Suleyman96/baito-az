@@ -20,7 +20,7 @@ export const ERROR_CODES = Object.keys(ERROR_STATUS) as [ErrorCode, ...ErrorCode
 
 /** auth.errors */
 export const AUTH_ERROR_KEYS = [
-  "nameRequired", "nameInvalid", "emailInvalid", "phoneInvalid", "contactRequired", "passwordShort", "passwordWeak", "passwordLong",
+  "nameRequired", "nameInvalid", "emailInvalid", "phoneInvalid", "whatsappInvalid", "contactRequired", "passwordShort", "passwordWeak", "passwordLong",
   "emailTaken", "phoneTaken", "invalidCredentials", "blocked", "tooManyAttempts", "tooManyRequests", "currentPasswordRequired", "currentPasswordWrong", "companyNameLong",
   "companyNameInvalid", "descriptionLong", "addressLong", "locationInvalid", "socialInvalid", "companyNameTaken", "confirmRequired",
   "deleteNotAllowed", "termsRequired",

@@ -6,6 +6,8 @@ import { normalizePhone } from "@/lib/auth/validation";
  * is stored, and links are always rebuilt from it here, so no user-typed URL ever reaches a page.
  */
 export const SOCIAL_KINDS = ["instagram", "facebook", "tiktok", "whatsapp", "telegram"] as const;
+/** The ones a profile form asks for. WhatsApp is set with its number on the account page */
+export const LINK_KINDS = ["instagram", "facebook", "tiktok", "telegram"] as const;
 export type SocialKind = (typeof SOCIAL_KINDS)[number];
 export type SocialLinks = Record<SocialKind, string | null>;
 
@@ -95,13 +97,13 @@ export function normalizeSocial(kind: SocialKind, raw: string): string | null | 
   }
 }
 
-/** Reads the five optional fields; any that cannot be understood is reported as "socialInvalid" */
-export function parseSocialLinks(input: Partial<Record<string, string>>):
-  | { success: true; data: SocialLinks }
+/** Reads the optional fields, all five or only `kinds`; any that cannot be understood is reported as "socialInvalid" */
+export function parseSocialLinks<Kind extends SocialKind = SocialKind>(input: Partial<Record<string, string>>, kinds = SOCIAL_KINDS as readonly SocialKind[] as readonly Kind[]):
+  | { success: true; data: Pick<SocialLinks, Kind> }
   | { success: false; errors: Partial<Record<SocialKind, "socialInvalid">> } {
-  const data = {} as SocialLinks;
+  const data = {} as Record<Kind, string | null>;
   const errors: Partial<Record<SocialKind, "socialInvalid">> = {};
-  for (const kind of SOCIAL_KINDS) {
+  for (const kind of kinds) {
     const value = normalizeSocial(kind, input[kind] ?? "");
     if (value === undefined) errors[kind] = "socialInvalid";
     else data[kind] = value;

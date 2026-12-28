@@ -65,7 +65,7 @@ export async function resetPassword(token: unknown, password: string): Promise<R
   const id = hashResetToken(token);
   const link = await db.passwordResetToken.findUnique({
     where: { id },
-    select: { email: true, expiresAt: true, user: { select: { id: true, email: true, phone: true, blockedAt: true, deletedAt: true } } },
+    select: { email: true, expiresAt: true, user: { select: { id: true, email: true, phone: true, whatsappPhone: true, blockedAt: true, deletedAt: true } } },
   });
   if (!link || !resetLinkUsable(link, link.user, new Date())) return fail("NOT_FOUND");
 
@@ -80,7 +80,7 @@ export async function resetPassword(token: unknown, password: string): Promise<R
     // the failed logins that may have locked the account
     await tx.passwordResetToken.deleteMany({ where: { userId } });
     await tx.session.deleteMany({ where: { userId } });
-    const accounts = [link.user.email, link.user.phone].filter((k): k is string => !!k);
+    const accounts = [link.user.email, link.user.phone, link.user.whatsappPhone].filter((k): k is string => !!k);
     const limits = [...accounts.map((account) => limitKey("loginAccount", account)), limitKey("currentPassword", userId)];
     await tx.rateLimit.deleteMany({ where: { key: { in: limits } } });
     return true;

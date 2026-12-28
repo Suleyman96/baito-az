@@ -459,6 +459,7 @@ export const ja: Strings = {
     nameInvalid: "名前には文字のみ使用できます（スペースとハイフンは可）。2文字以上。",
     emailInvalid: "メールアドレスが正しくありません。例：name@mail.az",
     phoneInvalid: "携帯電話番号が正しくありません。例：050 123 45 67",
+    whatsappInvalid: "番号が正しくありません。海外の番号は「+」と国番号を付けて入力してください。例：+90 532 123 45 67",
     contactRequired: "メールアドレスか携帯電話番号を入力してください。",
     passwordShort: "パスワードは8文字以上にしてください。",
     passwordWeak: "パスワードには文字と数字をそれぞれ1つ以上含めてください。",

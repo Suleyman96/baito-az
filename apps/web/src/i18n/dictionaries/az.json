@@ -144,14 +144,14 @@
   "auth": {
     "loginTitle": "Daxil ol",
     "registerTitle": "Qeydiyyat",
-    "identifier": "Email və ya telefon",
+    "identifier": "Email, telefon və ya WhatsApp nömrəsi",
     "password": "Şifrə",
     "passwordHint": "Ən azı 8 simvol, hərf və rəqəm",
     "name": "Ad və soyad",
     "email": "Email",
     "phone": "Mobil nömrə",
     "phoneHint": "Məsələn: 050 123 45 67",
-    "contactHint": "Email və ya telefondan ən azı birini yazın. İkisi ilə də daxil ola bilərsiniz.",
+    "contactHint": "Mobil nömrə, WhatsApp və ya email-dən ən azı birini yazın. Hər biri ilə daxil ola bilərsiniz. Nömrə WhatsApp ilə təsdiqlənir.",
     "companyName": "Şirkətin və ya obyektin adı (istəyə bağlı)",
     "companyHint": "Fərdi şəxssinizsə, boş saxlayın. Elanlarda adınız göstəriləcək.",
     "roleQuestion": "Siz kimsiniz?",
@@ -176,15 +176,15 @@
       "nameRequired": "Adınızı yazın.",
       "emailInvalid": "Email düzgün deyil. Məsələn: ad@mail.az",
       "phoneInvalid": "Mobil nömrə düzgün deyil. Məsələn: 050 123 45 67",
-      "contactRequired": "Email və ya mobil nömrədən birini yazın.",
+      "contactRequired": "Mobil nömrə, WhatsApp nömrəsi və ya email-dən birini yazın.",
       "passwordShort": "Şifrə ən azı 8 simvol olmalıdır.",
       "emailTaken": "Bu email ilə artıq hesab var.",
       "phoneTaken": "Bu nömrə ilə artıq hesab var.",
-      "invalidCredentials": "Email/telefon və ya şifrə yanlışdır.",
+      "invalidCredentials": "Email, nömrə və ya şifrə yanlışdır.",
       "blocked": "Hesabınız bloklanıb. Sayt administrasiyası ilə əlaqə saxlayın.",
       "tooManyAttempts": "Çox sayda uğursuz giriş cəhdi. 15 dəqiqə sonra yenidən yoxlayın.",
       "tooManyRequests": "Çox sayda sorğu göndərildi. Bir saat sonra yenidən yoxlayın.",
-      "currentPasswordRequired": "Email və ya telefonu dəyişmək üçün hazırkı şifrənizi yazın.",
+      "currentPasswordRequired": "Email və ya nömrəni dəyişmək üçün hazırkı şifrənizi yazın.",
       "currentPasswordWrong": "Hazırkı şifrə yanlışdır.",
       "companyNameLong": "Ad çox uzundur (ən çox 100 simvol).",
       "descriptionLong": "Təsvir çox uzundur (ən çox 1000 simvol).",
@@ -198,8 +198,11 @@
       "nameInvalid": "Ad yalnız hərflərdən ibarət olmalıdır (boşluq və defis ola bilər), ən azı 2 hərf.",
       "passwordWeak": "Şifrədə ən azı bir hərf və bir rəqəm olmalıdır.",
       "passwordLong": "Şifrə çox uzundur: ən çox 72 latın hərfi və ya rəqəm. Ə, ş, ğ kimi hərflər iki simvol sayılır.",
-      "companyNameInvalid": "Adda yalnız hərf, rəqəm və . , & « » ( ) - / № kimi işarələr ola bilər."
-    }
+      "companyNameInvalid": "Adda yalnız hərf, rəqəm və . , & « » ( ) - / № kimi işarələr ola bilər.",
+      "whatsappInvalid": "Nömrə düzgün deyil. Xarici nömrəni + və ölkə kodu ilə yazın, məsələn: +90 532 123 45 67"
+    },
+    "whatsappPhone": "WhatsApp nömrəsi",
+    "whatsappPhoneHint": "Mobil nömrənizlə eynidirsə, boş saxlayın. Xarici nömrəni ölkə kodu ilə yazın: +90 532 123 45 67. Başqalarına göstərilmir."
   },
   "validation": {
     "required": "Bu sahəni doldurun.",
@@ -233,7 +236,7 @@
     "open": "WhatsApp-ı aç",
     "openHint": "Açılmırsa, WhatsApp-da {number} nömrəsinə bunu yazın: «{message}»",
     "step2": "Cavabda gələn 6 rəqəmli kodu buraya yazın. Kod {minutes} dəqiqə etibarlıdır.",
-    "phone": "Hesabınızın nömrəsi",
+    "phone": "Hesabınızdakı WhatsApp nömrəsi",
     "code": "Kod",
     "codeInvalid": "Kod 6 rəqəmdən ibarətdir.",
     "next": "Davam et",
@@ -244,20 +247,22 @@
     "confirm": "Nömrəni təsdiqlə",
     "later": "Sonra",
     "confirmNoCode": "Kod gəlmirsə, bunu sonra profilinizdə edə bilərsiniz.",
-    "section": "Telefon nömrəsi",
     "confirmed": "{phone} təsdiqlənib.",
     "notConfirmed": "{phone} hələ təsdiqlənməyib.",
     "reminder": "Nömrənizi təsdiqləyin: şifrəni unutsanız, onu WhatsApp ilə özünüz yeniləyə biləcəksiniz.",
     "errors": {
       "codeWrong": "Kod və ya nömrə səhvdir, yaxud kodun vaxtı keçib. Yenidən yoxlayın və ya yeni kod alın.",
       "useEmail": "Bu hesabın şifrəsi yalnız email ilə yenilənir, çünki nömrə əvvəlcədən təsdiqlənməyib.",
-      "tooManyRequests": "Çox sayda cəhd oldu. Bir saatdan sonra yenidən yoxlayın."
+      "tooManyRequests": "Çox sayda cəhd oldu. Bir saatdan sonra yenidən yoxlayın.",
+      "notConfirmed": "Bu WhatsApp nömrəsi hələ təsdiqlənməyib. Kodu hesabınızın mobil nömrəsi ilə alın və ya sayt administrasiyasına yazın."
     },
     "message": "Baito hesabım üçün kod istəyirəm",
     "answer": "Baito kodunuz: {code}\n\nKod {minutes} dəqiqə etibarlıdır. Onu yalnız baito.work saytında yazın və heç kimə deməyin: kodu bilən hesabınıza daxil ola bilər.\n\nKodu siz istəməmisinizsə, bu mesajı nəzərə almayın.",
     "shareNumber": "WhatsApp nömrənizi bizə göstərmir, ona görə kodu göndərə bilmirik.\n\nAşağıdakı düymə ilə nömrənizi paylaşın, kod dərhal gələcək.",
     "noAccount": "Bu nömrə ilə Baito hesabı yoxdur. Hesabınızda başqa nömrə varsa, həmin nömrədən yazın və ya şifrəni email ilə yeniləyin.",
-    "or": "və ya"
+    "or": "və ya",
+    "phoneHint": "Xarici nömrəni ölkə kodu ilə yazın, məsələn: +90 532 123 45 67",
+    "otherNumber": "WhatsApp nömrəm başqadır"
   },
   "account": {
     "title": "Profil",
@@ -270,7 +275,7 @@
     "companyPhoneHint": "Yeni elanlarda əlaqə telefonu kimi təklif olunacaq.",
     "passwordSection": "Şifrəni dəyiş",
     "currentPassword": "Hazırkı şifrə",
-    "contactPasswordHint": "Email və ya telefon dəyişəndə lazımdır.",
+    "contactPasswordHint": "Email və ya nömrə dəyişəndə lazımdır.",
     "emailChangedNotice": {
       "subject": "Baito: hesabınızın emaili dəyişdirildi",
       "text": "Salam, {name}!\n\nBu ünvan artıq Baito hesabınızın emaili deyil: o, dəyişdirilib və ya silinib.\n\nBunu siz etmisinizsə, heç nə etmək lazım deyil.\n\nBunu siz etməmisinizsə, dərhal sayt administrasiyasına yazın və ya zəng edin:\n{link}\nHesabınıza hələ daxil ola bilirsinizsə, şifrənizi də dəyişin: digər cihazlarda hesabdan çıxılacaq.\n\nBaito"
@@ -319,7 +324,13 @@
       "goodbyeHome": "Ana səhifəyə qayıt"
     },
     "emailReminder": "Hesabınıza email əlavə edin: şifrəni unutsanız, onu özünüz bərpa edə biləcəksiniz.",
-    "emailReminderAction": "Email əlavə et"
+    "emailReminderAction": "Email əlavə et",
+    "whatsappSection": "WhatsApp nömrəsi",
+    "whatsappHint": "Təsdiq və şifrə kodları bu nömrəyə gəlir. İstənilən ölkənin nömrəsi ola bilər.",
+    "whatsappNumber": "WhatsApp nömrəniz",
+    "whatsappNumberHint": "Xarici nömrəni ölkə kodu ilə yazın, məsələn: +90 532 123 45 67",
+    "whatsappShown": "Profilimdə hamıya göstər",
+    "whatsappShownHint": "Seçməsəniz, nömrə profilinizdə görünmür."
   },
   "postJob": {
     "title": "Elan yerləşdir",
@@ -1181,7 +1192,7 @@
   "social": {
     "title": "Sosial şəbəkələr",
     "hint": "İstəyə bağlı. Doldurulan linklər profilinizdə hamıya görünür. İstifadəçi adı və ya link yazın.",
-    "whatsappHint": "Bu nömrə profilinizdə hamıya görünəcək. Hesabınızın nömrəsi avtomatik göstərilmir.",
+    "whatsappHint": "WhatsApp nömrəsini hesab səhifəsində dəyişin",
     "open": "{network}: {name} (yeni pəncərədə açılır)",
     "names": {
       "instagram": "Instagram",

@@ -13,7 +13,8 @@ import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { SOCIAL_KINDS, socialInputValue, socialSelect } from "@/lib/social-links";
+import { LINK_KINDS, socialInputValue, socialSelect } from "@/lib/social-links";
+import { codeNumber, numbersSelect } from "@/server/services/numbers";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: getDictionary(await getLocale()).account.title };
@@ -41,8 +42,7 @@ async function Account({ lang, dict }: { lang: Locale; dict: Dictionary }) {
     select: {
       name: true,
       email: true,
-      phone: true,
-      phoneVerifiedAt: true,
+      ...numbersSelect,
       avatarId: true,
       role: true,
       ...socialSelect,
@@ -51,6 +51,7 @@ async function Account({ lang, dict }: { lang: Locale; dict: Dictionary }) {
     },
   });
   const company = user.company;
+  const codes = codeNumber(user);
 
   return (
     <div className="space-y-4">
@@ -74,11 +75,17 @@ async function Account({ lang, dict }: { lang: Locale; dict: Dictionary }) {
           />
         </div>
       )}
-      {user.phone && <PhoneStatus lang={lang} t={dict.phoneCode} phone={user.phone} confirmed={!!user.phoneVerifiedAt} />}
       <AccountForms
         lang={lang}
         dict={dict}
         user={{ name: user.name, email: user.email ?? "", phone: user.phone ?? "" }}
+        whatsapp={{
+          // A number that is only public so far is offered first
+          number: user.whatsappPhone ?? (user.whatsapp ? `+${user.whatsapp}` : (user.phone ?? "")),
+          shown: user.whatsapp !== null,
+          forCodes: codes.number ?? "",
+          status: codes.number && <PhoneStatus lang={lang} t={dict.phoneCode} phone={codes.number} confirmed={codes.confirmed} />,
+        }}
         company={
           company
             ? {
@@ -90,7 +97,7 @@ async function Account({ lang, dict }: { lang: Locale; dict: Dictionary }) {
                 address: company.address ?? "",
                 latitude: company.latitude === null ? "" : String(company.latitude),
                 longitude: company.longitude === null ? "" : String(company.longitude),
-                ...Object.fromEntries(SOCIAL_KINDS.map((kind) => [kind, socialInputValue(kind, user[kind])])),
+                ...Object.fromEntries(LINK_KINDS.map((kind) => [kind, socialInputValue(kind, user[kind])])),
               }
             : undefined
         }

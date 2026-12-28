@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import Link from "next/link";
-import { buttonClass, cardClass, cardPadding } from "@/components/ui";
+import { buttonClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { CODE_MINUTES } from "@/lib/phone-code";
@@ -41,23 +41,20 @@ export async function ResetByPhone({ lang, dict }: { lang: Locale; dict: Diction
   );
 }
 
-/** On the account page: is the number confirmed? */
+/** On the account page, above the WhatsApp number: is it confirmed? */
 export function PhoneStatus({ lang, t, phone, confirmed }: { lang: Locale; t: Dictionary["phoneCode"]; phone: string; confirmed: boolean }) {
   if (!whatsApp) return null;
   return (
-    <section className={`${cardClass} ${cardPadding} flex flex-wrap items-center gap-x-4 gap-y-3`}>
-      <div className="min-w-48 flex-1">
-        <h2 className="text-title">{t.section}</h2>
-        <p className={`mt-1 text-small ${confirmed ? "font-semibold text-success" : "text-muted"}`}>
-          {confirmed && "✓ "}
-          {(confirmed ? t.confirmed : t.notConfirmed).replace("{phone}", phone)}
-        </p>
-      </div>
+    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-control bg-token-surface-subtle px-4 py-3">
+      <p className={`min-w-48 flex-1 text-small ${confirmed ? "font-semibold text-success" : "text-muted"}`}>
+        {confirmed && "✓ "}
+        {(confirmed ? t.confirmed : t.notConfirmed).replace("{phone}", phone)}
+      </p>
       {!confirmed && (
         <Link href={`/${lang}/account/confirm-phone`} className={buttonClass.secondary}>
           {t.confirm}
         </Link>
       )}
-    </section>
+    </div>
   );
 }

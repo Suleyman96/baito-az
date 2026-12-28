@@ -455,6 +455,7 @@ export const az = {
     nameInvalid: "Ad yalnız hərflərdən ibarət olmalıdır (boşluq və defis ola bilər), ən azı 2 hərf.",
     emailInvalid: "Email düzgün deyil. Məsələn: ad@mail.az",
     phoneInvalid: "Mobil nömrə düzgün deyil. Məsələn: 050 123 45 67",
+    whatsappInvalid: "Nömrə düzgün deyil. Xarici nömrəni + və ölkə kodu ilə yaz, məsələn: +90 532 123 45 67",
     contactRequired: "Email və ya mobil nömrədən birini yaz.",
     passwordShort: "Şifrə ən azı 8 simvol olmalıdır.",
     passwordWeak: "Şifrədə ən azı bir hərf və bir rəqəm olmalıdır.",

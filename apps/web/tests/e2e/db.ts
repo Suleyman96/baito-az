@@ -90,7 +90,7 @@ export async function resetLink(user: { id: string; email: string }, minutes: nu
 
 /** The code as WhatsApp would bring it to this number, which the tests never use (src/lib/phone-code.ts) */
 export async function phoneCode(user: { id?: string }, phone: string) {
-  const id = user.id ?? (await pool.query(`SELECT "id" FROM "User" WHERE "phone" = $1`, [phone])).rows[0].id;
+  const id = user.id ?? (await pool.query(`SELECT "id" FROM "User" WHERE "phone" = $1 OR "whatsappPhone" = $1`, [phone])).rows[0].id;
   const code = String(Math.floor(Math.random() * 1_000_000)).padStart(6, "0");
   const hash = createHmac("sha256", testWhatsApp.WHATSAPP_APP_SECRET).update(`${id}:${phone}:${code}`).digest("hex");
   await pool.query(`INSERT INTO "PhoneCode" ("userId", "phone", "codeHash", "expiresAt") VALUES ($1, $2, $3, $4)`, [id, phone, hash, new Date(Date.now() + 10 * 60 * 1000).toISOString()]);

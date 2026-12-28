@@ -25,7 +25,7 @@ function textValues(formData: FormData, keys: string[]) {
 }
 
 export async function register(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
-  const values = textValues(formData, ["role", "name", "email", "phone", "companyName", "acceptTerms"]);
+  const values = textValues(formData, ["role", "name", "email", "phone", "whatsappPhone", "companyName", "acceptTerms"]);
   const parsed = registerSchema.safeParse({ ...values, password: String(formData.get("password") ?? "") });
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values };
 
@@ -36,7 +36,7 @@ export async function register(_prev: AuthFormState, formData: FormData): Promis
   }
   await setSessionCookie(result.data.session);
   const next = safeNext(formData.get("next"), homeFor(formData));
-  redirect(whatsApp && parsed.data.phone ? `${homeFor(formData)}/account/confirm-phone?next=${encodeURIComponent(next)}` : next);
+  redirect(whatsApp && (parsed.data.phone || parsed.data.whatsappPhone) ? `${homeFor(formData)}/account/confirm-phone?next=${encodeURIComponent(next)}` : next);
 }
 
 export async function login(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {

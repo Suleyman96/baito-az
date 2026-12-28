@@ -144,14 +144,14 @@
   "auth": {
     "loginTitle": "Log in",
     "registerTitle": "Sign up",
-    "identifier": "Email or phone",
+    "identifier": "Email, phone or WhatsApp number",
     "password": "Password",
     "passwordHint": "At least 8 characters, with a letter and a digit",
     "name": "Full name",
     "email": "Email",
     "phone": "Mobile number",
     "phoneHint": "For example: 050 123 45 67",
-    "contactHint": "Enter an email, a mobile number or both. You can log in with either.",
+    "contactHint": "Enter at least one: a mobile number, a WhatsApp number or an email. You can log in with any of them. Numbers are confirmed on WhatsApp.",
     "companyName": "Business name (optional)",
     "companyHint": "Leave empty if you are hiring as a private person. Your name will be shown on your jobs.",
     "roleQuestion": "Who are you?",
@@ -176,15 +176,15 @@
       "nameRequired": "Please enter your name.",
       "emailInvalid": "The email is not valid. For example: name@mail.az",
       "phoneInvalid": "This mobile number is not valid. For example: 050 123 45 67",
-      "contactRequired": "Enter an email or a mobile number.",
+      "contactRequired": "Enter a mobile number, a WhatsApp number or an email.",
       "passwordShort": "Password must be at least 8 characters.",
       "emailTaken": "An account with this email already exists.",
       "phoneTaken": "An account with this number already exists.",
-      "invalidCredentials": "Wrong email/phone or password.",
+      "invalidCredentials": "Wrong email, number or password.",
       "blocked": "Your account is blocked. Contact the site administration.",
       "tooManyAttempts": "Too many failed login attempts. Please try again in 15 minutes.",
       "tooManyRequests": "Too many requests. Please try again in an hour.",
-      "currentPasswordRequired": "Enter your current password to change the email or phone.",
+      "currentPasswordRequired": "Enter your current password to change the email or a number.",
       "currentPasswordWrong": "The current password is wrong.",
       "companyNameLong": "The name is too long (at most 100 characters).",
       "descriptionLong": "The description is too long (at most 1000 characters).",
@@ -198,8 +198,11 @@
       "nameInvalid": "A name can only contain letters (spaces and hyphens are fine), at least 2 letters.",
       "passwordWeak": "The password needs at least one letter and one digit.",
       "passwordLong": "The password is too long: up to 72 Latin letters or digits. Letters such as ə, ş or ğ count as two.",
-      "companyNameInvalid": "The name can only contain letters, digits and marks like . , & « » ( ) - / №."
-    }
+      "companyNameInvalid": "The name can only contain letters, digits and marks like . , & « » ( ) - / №.",
+      "whatsappInvalid": "This number is not valid. Write a number from abroad with + and its country code, for example: +90 532 123 45 67"
+    },
+    "whatsappPhone": "WhatsApp number",
+    "whatsappPhoneHint": "Leave it empty if it is the same as your mobile number. Write a number from abroad with its country code: +90 532 123 45 67. Others don't see it."
   },
   "validation": {
     "required": "Please fill in this field.",
@@ -233,7 +236,7 @@
     "open": "Open WhatsApp",
     "openHint": "Doesn't it open? Write this to {number} on WhatsApp: “{message}”",
     "step2": "Type the 6-digit code from our answer here. It is valid for {minutes} minutes.",
-    "phone": "Your account's number",
+    "phone": "Your account's WhatsApp number",
     "code": "Code",
     "codeInvalid": "The code has 6 digits.",
     "next": "Continue",
@@ -244,20 +247,22 @@
     "confirm": "Confirm number",
     "later": "Later",
     "confirmNoCode": "No code? You can do this later in your profile.",
-    "section": "Phone number",
     "confirmed": "{phone} is confirmed.",
     "notConfirmed": "{phone} is not confirmed yet.",
     "reminder": "Confirm your number: if you forget your password, you will be able to reset it yourself on WhatsApp.",
     "errors": {
       "codeWrong": "The code or number is wrong, or the code has expired. Check them or get a new code.",
       "useEmail": "This account's password can only be reset by email, because the number was not confirmed before.",
-      "tooManyRequests": "Too many attempts. Try again in an hour."
+      "tooManyRequests": "Too many attempts. Try again in an hour.",
+      "notConfirmed": "This WhatsApp number is not confirmed yet. Get the code with your account's mobile number or write to the site administration."
     },
     "message": "I want a code for my Baito account",
     "answer": "Your Baito code: {code}\n\nIt is valid for {minutes} minutes. Type it only on baito.work and tell it to no one: whoever knows it can get into your account.\n\nIf you did not ask for a code, ignore this message.",
     "shareNumber": "WhatsApp does not show us your number, so we cannot send the code.\n\nShare your number with the button below and the code comes at once.",
     "noAccount": "There is no Baito account with this number. If your account has another number, write from that one, or reset your password by email.",
-    "or": "or"
+    "or": "or",
+    "phoneHint": "Write a number from abroad with its country code, for example: +90 532 123 45 67",
+    "otherNumber": "My WhatsApp has another number"
   },
   "account": {
     "title": "Profile",
@@ -270,7 +275,7 @@
     "companyPhoneHint": "Offered as the contact phone for new jobs.",
     "passwordSection": "Change password",
     "currentPassword": "Current password",
-    "contactPasswordHint": "Needed when the email or phone changes.",
+    "contactPasswordHint": "Needed when the email or a number changes.",
     "emailChangedNotice": {
       "subject": "Baito: your account's email was changed",
       "text": "Hello, {name}!\n\nThis address is no longer the email of your Baito account: it was changed or removed.\n\nIf you did this, there is nothing to do.\n\nIf it wasn't you, contact the site administration right away:\n{link}\nIf you can still log in, change your password too: this logs out all other devices.\n\nBaito"
@@ -319,7 +324,13 @@
       "goodbyeHome": "Back to home"
     },
     "emailReminder": "Add an email to your account: if you forget your password, you will be able to reset it yourself.",
-    "emailReminderAction": "Add email"
+    "emailReminderAction": "Add email",
+    "whatsappSection": "WhatsApp number",
+    "whatsappHint": "Codes to confirm your number or reset your password come here. It can be from any country.",
+    "whatsappNumber": "Your WhatsApp number",
+    "whatsappNumberHint": "Write a number from abroad with its country code, for example: +90 532 123 45 67",
+    "whatsappShown": "Show it to everyone on my profile",
+    "whatsappShownHint": "If you leave this off, the number is not on your profile."
   },
   "postJob": {
     "title": "Post a job",
@@ -1181,7 +1192,7 @@
   "social": {
     "title": "Social media",
     "hint": "Optional. Filled-in links are public on your profile. Enter a username or a link.",
-    "whatsappHint": "This number will be visible to everyone on your profile. Your account number is never shown automatically.",
+    "whatsappHint": "Change your WhatsApp number on the account page",
     "open": "{network}: {name} (opens in a new tab)",
     "names": {
       "instagram": "Instagram",

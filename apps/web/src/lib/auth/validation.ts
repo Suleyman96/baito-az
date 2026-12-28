@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { cleanText, EMAIL, isCompanyName, isPersonName, MAX_EMAIL_LENGTH, normalizePhone, passwordProblem, squeezeSpaces } from "@/lib/validation-rules";
+import { cleanText, EMAIL, isCompanyName, isPersonName, MAX_EMAIL_LENGTH, normalizePhone, normalizeWhatsApp, passwordProblem, squeezeSpaces } from "@/lib/validation-rules";
 
 // Error messages are dictionary keys (auth.errors.*), translated in the form
 export type AuthErrorKey =
@@ -7,6 +7,7 @@ export type AuthErrorKey =
   | "nameInvalid"
   | "emailInvalid"
   | "phoneInvalid"
+  | "whatsappInvalid"
   | "contactRequired"
   | "passwordShort"
   | "passwordWeak"
@@ -93,6 +94,15 @@ const registerFields = z
       }
       return phone;
     }),
+    whatsappPhone: optionalText.transform((v, ctx) => {
+      if (v === undefined) return undefined;
+      const number = normalizeWhatsApp(v);
+      if (!number) {
+        ctx.addIssue({ code: "custom", message: "whatsappInvalid" });
+        return z.NEVER;
+      }
+      return number;
+    }),
     password,
     // Optional: private persons (e.g. someone hiring for one day) leave it empty
     companyName: optionalCompanyName,
@@ -100,7 +110,7 @@ const registerFields = z
     acceptTerms: z.literal("on", "termsRequired"),
   })
   .superRefine((data, ctx) => {
-    if (!data.email && !data.phone) {
+    if (!data.email && !data.phone && !data.whatsappPhone) {
       ctx.addIssue({ code: "custom", path: ["email"], message: "contactRequired" });
     }
   });
@@ -119,10 +129,10 @@ export const loginSchema = z.object({
 
 export type RegisterInput = z.infer<typeof registerSchema>;
 
-/** Splits a login identifier into an email or a normalized phone number. */
+/** Splits a login identifier into an email or a normalized number, which may be the one of a WhatsApp abroad. */
 export function parseIdentifier(identifier: string): { email: string } | { phone: string } | null {
   if (identifier.includes("@")) return { email: identifier.trim().toLowerCase() };
-  const phone = normalizePhone(identifier);
+  const phone = normalizeWhatsApp(identifier);
   return phone ? { phone } : null;
 }
 
@@ -159,17 +169,12 @@ const phoneField = optionalText.transform((v, ctx) => {
   return phone;
 });
 
-/** Profile: name and contacts. As at sign-up, at least one of email or phone stays set. */
+/** Profile: name and contacts. Whether a way to log in is left is checked as it is saved: it may be the WhatsApp number. */
 export const accountSchema = z
   .object({
     name: personName,
     email: optionalEmail,
     phone: phoneField,
-  })
-  .superRefine((data, ctx) => {
-    if (!data.email && !data.phone) {
-      ctx.addIssue({ code: "custom", path: ["email"], message: "contactRequired" });
-    }
   });
 
 // A coordinate from a hidden form field: empty means "not set"

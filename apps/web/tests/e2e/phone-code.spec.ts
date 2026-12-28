@@ -84,3 +84,34 @@ test("nobody but Meta can report messages", async ({ request }) => {
   expect((await request.post("/api/whatsapp", { data: { entry: [] } })).status()).toBe(401);
   expect((await request.get("/api/whatsapp?hub.mode=subscribe&hub.verify_token=wrong&hub.challenge=1")).status()).toBe(403);
 });
+
+test("someone signs up with a WhatsApp number from abroad, confirms it and decides who sees it", async ({ page }) => {
+  const person = newPerson();
+  const number = `+90532${String(Math.floor(Math.random() * 10_000_000)).padStart(7, "0")}`;
+  await page.goto("/en/register");
+  await main(page).getByRole("textbox", { name: en.auth.name }).fill(person.name);
+  const field = main(page).getByRole("textbox", { name: en.auth.whatsappPhone });
+  await field.fill("532 123 45 67");
+  await main(page).getByLabel(en.auth.password).fill(person.password);
+  await expect(field).toHaveAccessibleDescription(en.auth.errors.whatsappInvalid);
+  await field.fill(number);
+  await main(page).getByRole("checkbox").check();
+  await main(page).getByRole("button", { name: en.auth.submitRegister }).click();
+  await expect(main(page).getByText(t.confirmText.replace("{phone}", number))).toBeVisible();
+  await codeField(page).fill(await phoneCode({}, number));
+  await main(page).getByRole("button", { name: t.confirm }).click();
+  await expect(page).toHaveURL("/en");
+
+  await page.goto("/en/account");
+  const section = main(page).locator("#whatsapp");
+  await expect(section.getByText(t.confirmed.replace("{phone}", number))).toBeVisible();
+  const shown = section.getByRole("checkbox", { name: en.account.whatsappShown });
+  await expect(shown).not.toBeChecked();
+  await shown.check();
+  // Not a new number, so no password
+  await expect(section.getByLabel(en.account.currentPassword)).toHaveCount(0);
+  await section.getByRole("button", { name: en.account.save }).click();
+  await expect(section.getByRole("status")).toBeVisible();
+  await page.reload();
+  await expect(shown).toBeChecked();
+});

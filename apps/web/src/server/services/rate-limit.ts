@@ -44,6 +44,8 @@ export const LIMITS = {
   whatsappMessage: { max: 1, seconds: 24 * HOUR },
   /** All our WhatsApp answers, by calendar month: the first 1,000 a month are free, and we never go beyond them */
   whatsappMonth: { max: 900, seconds: 32 * 24 * HOUR },
+  /** Those to numbers from abroad: whoever floods us from there leaves the rest to people here */
+  whatsappAbroad: { max: 300, seconds: 32 * 24 * HOUR },
   /** Files a user sends, by user id, used or not */
   uploadHour: { max: 60, seconds: HOUR },
   uploadDay: { max: 150, seconds: 24 * HOUR },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanText, EMAIL, isCompanyName, isJobTitle, isPersonName, NAME_CHARS, normalizePhone, parseAmount, passwordProblem } from "../src/validation-rules";
+import { cleanText, EMAIL, isCompanyName, isJobTitle, isPersonName, NAME_CHARS, normalizePhone, normalizeWhatsApp, parseAmount, passwordProblem } from "../src/validation-rules";
 
 describe("isPersonName", () => {
   it.each(["Əli Məmmədov", "Şəhla Qasımova", "Anna-Mariya", "O'Neil", "Иван Петров", "山田 太郎", "ヤマダ・タロウ", "山田　太郎", "Əli M.", "А. С. Пушкин", "А.С. Пушкин", "Dr. Əli Vəliyev", "  Leyla   Quliyeva "])(
@@ -80,4 +80,16 @@ describe("EMAIL", () => {
 describe("normalizePhone", () => {
   it.each(["050 123 45 67", "+994 50 123-45-67", "994501234567", "501234567"])("reads %s", (phone) => expect(normalizePhone(phone)).toBe("+994501234567"));
   it.each(["", "12345", "+994 12 123 45 67", "050 123 45 6a"])("refuses %j", (phone) => expect(normalizePhone(phone)).toBe(null));
+});
+
+describe("normalizeWhatsApp", () => {
+  it.each([
+    ["050 123 45 67", "+994501234567"],
+    ["+90 (532) 123-45-67", "+905321234567"],
+    ["0090 532 123 45 67", "+905321234567"],
+    ["+81 070-1234-5678", "+817012345678"],
+    ["+1 555 123 4567", "+15551234567"],
+    ["+39 06 1234 5678", "+390612345678"],
+  ])("reads %s", (typed, number) => expect(normalizeWhatsApp(typed)).toBe(number));
+  it.each(["", "532 123 45 67", "+994 12 123 45 67", "+90", "+1234567890123456", "+90 532 abc"])("refuses %j", (typed) => expect(normalizeWhatsApp(typed)).toBe(null));
 });

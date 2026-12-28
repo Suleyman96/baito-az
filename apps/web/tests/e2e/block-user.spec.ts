@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createJob, createUser, insert } from "./db";
-import { demo, en, fillLogin, logIn, otherPerson } from "./helpers";
+import { accountDetails, demo, en, fillLogin, logIn, otherPerson } from "./helpers";
 
 const main = (page: Page) => page.getByRole("main");
 
@@ -62,7 +62,7 @@ test("a job seeker who is blocked while filling in a form saves nothing", async 
 
   await logIn(page, demo.admin);
   await setBlocked(page, seeker, true);
-  await main(person).getByRole("button", { name: en.account.save, exact: true }).click();
+  await accountDetails(person).getByRole("button", { name: en.account.save, exact: true }).click();
   await expect(person).toHaveURL(/\/en\/login/);
   await page.reload();
   await expect(main(page).getByRole("listitem").filter({ hasText: seeker.name })).not.toContainText("Changed");

@@ -2,12 +2,12 @@ import "server-only";
 import { defaultLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { newResetToken } from "@/lib/auth/password-reset";
-import { normalizePhone } from "@/lib/auth/validation";
 import { db } from "@/lib/db";
 import { askedIn, CODE_ATTEMPTS, CODE_MINUTES, hashCode, newCode } from "@/lib/phone-code";
 import { sendNumberRequest, sendWhatsAppText, type IncomingMessage } from "@/lib/whatsapp";
 import { describeError } from "@/server/log";
 import { whatsApp } from "@/server/whatsapp";
+import { byNumber, codeNumber, numbersSelect } from "./numbers";
 import { checkLimits } from "./rate-limit";
 import type { Client, Viewer } from "./result";
 
@@ -21,15 +21,17 @@ const readyMessages: Record<Locale, string> = {
   ru: getDictionary("ru").phoneCode.message,
 };
 
-export type CodeError = "codeWrong" | "useEmail" | "tooManyRequests";
+export type CodeError = "codeWrong" | "useEmail" | "notConfirmed" | "tooManyRequests";
 
 /** A message Meta reports later than this is not answered: nobody waits for the code any more */
 const OLDEST_MESSAGE = CODE_MINUTES * 60 * 1000;
 
-/** Is there a free answer left this month? */
-async function takeAnswer(): Promise<boolean> {
-  if (!(await checkLimits([["whatsappMonth", new Date().toISOString().slice(0, 7)]], "tooManyRequests"))) return true;
-  console.error("The free WhatsApp answers of this month are used up: no more codes are sent");
+/** Is there a free answer left this month? `phone`: null while WhatsApp hides it */
+async function takeAnswer(phone: string | null): Promise<boolean> {
+  const month = new Date().toISOString().slice(0, 7);
+  const abroad = phone !== null && !phone.startsWith("+994");
+  if (!(await checkLimits([["whatsappAbroad", abroad ? month : null], ["whatsappMonth", month]], "tooManyRequests"))) return true;
+  console.error(abroad ? "The WhatsApp answers for numbers from abroad are used up this month" : "The free WhatsApp answers of this month are used up: no more codes are sent");
   return false;
 }
 
@@ -44,16 +46,16 @@ export async function answerWhatsAppMessage(message: IncomingMessage): Promise<v
     const lang = message.text === null ? defaultLocale : askedIn(message.text, readyMessages);
     if (!lang || !(Date.now() - message.sentAt.getTime() < OLDEST_MESSAGE)) return;
     const t = getDictionary(lang).phoneCode;
-    const phone = message.from && (normalizePhone(`+${message.from}`) ?? message.from);
+    const phone = message.from && `+${message.from}`;
     const sender = phone ?? message.senderId;
     if (await checkLimits([["whatsappMessage", message.id], ["phoneCodeHour", sender], ["phoneCodeDay", sender]], "tooManyRequests")) return;
 
     if (!message.from || !phone) {
-      if (message.senderId && (await takeAnswer())) await sendNumberRequest(whatsApp, message.senderId, t.shareNumber);
+      if (message.senderId && (await takeAnswer(null))) await sendNumberRequest(whatsApp, message.senderId, t.shareNumber);
       return;
     }
-    const user = await db.user.findUnique({ where: { phone }, select: { id: true, blockedAt: true } });
-    if (user?.blockedAt || !(await takeAnswer())) return;
+    const user = await db.user.findFirst({ where: byNumber(phone), select: { id: true, blockedAt: true } });
+    if (user?.blockedAt || !(await takeAnswer(phone))) return;
     const text = user ? t.answer.replace("{code}", await createCode(user.id, phone, whatsApp.appSecret)).replace("{minutes}", String(CODE_MINUTES)) : t.noAccount;
     // Always to the number itself, never to the sender's id: whoever shared it, only its owner sees the code
     await sendWhatsAppText(whatsApp, message.from, text);
@@ -84,13 +86,18 @@ async function takeCode(userId: string, phone: string, code: string): Promise<bo
   return (await db.phoneCode.deleteMany({ where: { userId, codeHash } })).count === 1;
 }
 
-/** Confirms the viewer's own number. */
+/** The number in the condition: it may have been changed in this very moment. A confirmed one keeps its date */
+async function markConfirmed(id: string, number: string) {
+  await db.user.updateMany({ where: { id, phone: number, phoneVerifiedAt: null }, data: { phoneVerifiedAt: new Date() } });
+  await db.user.updateMany({ where: { id, whatsappPhone: number, whatsappVerifiedAt: null }, data: { whatsappVerifiedAt: new Date() } });
+}
+
+/** Confirms the viewer's own number: the one for WhatsApp, or else the contact number. */
 export async function confirmPhone(viewer: Pick<Viewer, "id">, code: string, client: Client): Promise<{ error?: CodeError }> {
   if (await checkLimits([["phoneCodeIp", client.ip]], "tooManyRequests")) return { error: "tooManyRequests" };
-  const { phone } = await db.user.findUniqueOrThrow({ where: { id: viewer.id }, select: { phone: true } });
-  if (!phone || !(await takeCode(viewer.id, phone, code))) return { error: "codeWrong" };
-  // The number in the condition: it may have been changed in this very moment
-  await db.user.updateMany({ where: { id: viewer.id, phone }, data: { phoneVerifiedAt: new Date() } });
+  const { number } = codeNumber(await db.user.findUniqueOrThrow({ where: { id: viewer.id }, select: numbersSelect }));
+  if (!number || !(await takeCode(viewer.id, number, code))) return { error: "codeWrong" };
+  await markConfirmed(viewer.id, number);
   return {};
 }
 
@@ -98,20 +105,21 @@ export async function confirmPhone(viewer: Pick<Viewer, "id">, code: string, cli
  * Trades a code for a password reset link. An unknown number gets the answer of a wrong code, so it does not tell which
  * numbers are registered.
  *
- * An account that also has an email needs a number confirmed before: otherwise a mistyped number would give its real
+ * An account that has another way in needs this number confirmed before: otherwise a mistyped number would give its real
  * owner a stranger's account. Admins always use their email.
  */
 export async function resetWithCode(phone: string, code: string, client: Client): Promise<{ token: string } | { error: CodeError }> {
   if (await checkLimits([["phoneCodeIp", client.ip]], "tooManyRequests")) return { error: "tooManyRequests" };
-  const user = await db.user.findUnique({ where: { phone }, select: { id: true, role: true, email: true, phoneVerifiedAt: true, blockedAt: true } });
+  const user = await db.user.findFirst({ where: byNumber(phone), select: { id: true, role: true, email: true, blockedAt: true, ...numbersSelect } });
   if (!user || user.blockedAt || !(await takeCode(user.id, phone, code))) return { error: "codeWrong" };
-  if (user.role === "ADMIN" || (user.email && !user.phoneVerifiedAt)) return { error: "useEmail" };
+  const confirmed = phone === user.phone ? user.phoneVerifiedAt : user.whatsappVerifiedAt;
+  if (user.role === "ADMIN" || (user.email && !confirmed)) return { error: "useEmail" };
+  // Without an email. The contact number is the account's first one, so only the WhatsApp number can be the odd one
+  if (phone !== user.phone && user.phone && !confirmed) return { error: "notConfirmed" };
 
+  await markConfirmed(user.id, phone);
   const { token, hash } = newResetToken();
-  await db.$transaction([
-    db.user.updateMany({ where: { id: user.id, phone }, data: { phoneVerifiedAt: user.phoneVerifiedAt ?? new Date() } }),
-    db.passwordResetToken.create({ data: { id: hash, userId: user.id, expiresAt: new Date(Date.now() + CODE_MINUTES * 60 * 1000) } }),
-  ]);
+  await db.passwordResetToken.create({ data: { id: hash, userId: user.id, expiresAt: new Date(Date.now() + CODE_MINUTES * 60 * 1000) } });
   return { token };
 }
 

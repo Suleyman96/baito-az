@@ -338,7 +338,7 @@ export function WorkerProfileForm({
       </Section>
 
       <Section title={dict.social.title}>
-        <SocialLinksFields dict={dict} values={{ instagram: one("instagram"), facebook: one("facebook"), tiktok: one("tiktok"), whatsapp: one("whatsapp"), telegram: one("telegram") }} errors={state?.errors} />
+        <SocialLinksFields lang={lang} dict={dict} values={{ instagram: one("instagram"), facebook: one("facebook"), tiktok: one("tiktok"), whatsapp: one("whatsapp"), telegram: one("telegram") }} errors={state?.errors} />
       </Section>
 
       <Section title={p.visibility}>
