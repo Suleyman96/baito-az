@@ -1,9 +1,9 @@
 import "server-only";
-import { cache } from "react";
 import type { Prisma } from "@/generated/prisma/client";
 import { getIdsWithPage } from "@/lib/application-queries";
 import { db } from "@/lib/db";
-import { byJob, hasNewDate, isPast, mergeHires, sortHires, workEnd, type Hire } from "@/lib/hires";
+import { readHires } from "@/lib/hire-queries";
+import { byJob, hasNewDate, isPast, reviewsOpenAt, sortHires, workEnd } from "@/lib/hires";
 import { getPendingReviews } from "@/lib/review-queries";
 import { acceptedWorkSelect, workForApplicant } from "./accepted-work";
 import { addressForApplicant, addressRuleSelect } from "./company-address";
@@ -17,34 +17,6 @@ type Person = Pick<Viewer, "id"> & { role: "SEEKER" | "EMPLOYER" };
 
 /** Jobs on one page of the past; what is current is always shown in full */
 export const JOBS_PER_PAGE = 20;
-
-const timesSelect = { status: true, employmentType: true, completedAt: true, publishedAt: true, workStart: true, durationHours: true, company: { select: { owner: { select: { deletedAt: true } } } } } as const satisfies Prisma.JobSelect;
-
-/** Kept for the request: a page shows the list and, in its menu, the numbers */
-const readHires = cache(async (id: string, role: Person["role"]): Promise<Hire[]> => {
-  const seeker = role === "SEEKER";
-  const [applications, offers] = await Promise.all([
-    db.application.findMany({
-      where: { status: { in: ["ACCEPTED", "REJECTED", "WITHDRAWN"] }, ...(seeker ? { userId: id } : { job: { company: { ownerId: id } } }) },
-      select: { id: true, status: true, jobId: true, userId: true, createdAt: true, updatedAt: true, user: { select: { deletedAt: true } }, job: { select: timesSelect } },
-    }),
-    db.jobOffer.findMany({
-      where: { status: "ACCEPTED", jobId: { not: null }, ...(seeker ? { workerId: id } : { employerId: id }) },
-      orderBy: { respondedAt: "desc" },
-      select: { id: true, jobId: true, workerId: true, createdAt: true, respondedAt: true, worker: { select: { deletedAt: true } }, job: { select: timesSelect } },
-    }),
-  ]);
-  const accepted = applications.filter(({ status }) => status === "ACCEPTED");
-  const others = applications.filter(({ status }) => status !== "ACCEPTED");
-  return mergeHires(
-    // updatedAt is the time of the answer (see notifyAnswer in src/lib/notify.ts)
-    accepted.map((a) => ({ source: "application", id: a.id, jobId: a.jobId, workerId: a.userId, hiredAt: a.updatedAt, gone: !!(a.user.deletedAt ?? a.job.company.owner.deletedAt), job: a.job })),
-    offers.flatMap((o) =>
-      o.jobId && o.job ? [{ source: "offer" as const, id: o.id, jobId: o.jobId, workerId: o.workerId, hiredAt: o.respondedAt ?? o.createdAt, gone: !!(o.worker.deletedAt ?? o.job.company.owner.deletedAt), job: o.job }] : [],
-    ),
-    others.map((a) => ({ jobId: a.jobId, workerId: a.userId, appliedAt: a.createdAt })),
-  );
-});
 
 const jobSelect = {
   ...acceptedWorkSelect,
@@ -82,7 +54,7 @@ export async function listWork(viewer: Person, { past, page }: { past: boolean; 
   const [jobs, withPage, pending, workers] = await Promise.all([
     db.job.findMany({ where: { id: { in: jobIds } }, select: jobSelect }),
     getIdsWithPage(jobIds),
-    getPendingReviews(viewer.id),
+    getPendingReviews(viewer),
     viewer.role === "EMPLOYER" ? db.user.findMany({ where: { id: { in: shown.flat().map(({ workerId }) => workerId) } }, select: workerSelect }) : [],
   ]);
   const jobById = new Map(jobs.map((job) => [job.id, job]));
@@ -118,11 +90,14 @@ export async function listWork(viewer: Person, { past, page }: { past: boolean; 
           const application = hire.source === "application" ? { status: "ACCEPTED" as const, job } : null;
           const worker = workerById.get(hire.workerId);
           const reachable = !!worker && !worker.blockedAt && !worker.deletedAt;
+          const reviewsFrom = reviewsOpenAt(hire);
           return {
             id: hire.id,
             source: hire.source,
             hiredAt: hire.hiredAt,
             canReview: toReview.has(`${job.id}:${viewer.role === "EMPLOYER" ? hire.workerId : owner.id}`),
+            /** When that will be possible, if it is not yet */
+            reviewsFrom: reviewsFrom && reviewsFrom > now ? reviewsFrom : null,
             /** For the job seeker: how to reach the employer, and a private person's address */
             contact: viewer.role === "SEEKER" && application && dated ? (workForApplicant(application)?.contact ?? null) : null,
             address: viewer.role === "SEEKER" && application && dated ? addressForApplicant(application) : null,

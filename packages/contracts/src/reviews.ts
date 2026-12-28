@@ -40,7 +40,7 @@ export type ReceivedReview = z.output<typeof receivedReviewSchema>;
 export const writtenReviewSchema = z.object({ ...reviewShape, subject: reviewPersonSchema });
 export type WrittenReview = z.output<typeof writtenReviewSchema>;
 
-/** Someone from a completed job the user can still review */
+/** Someone from a job that is over whom the user can still review */
 export const pendingReviewSchema = z.object({
   job: z.object({ id: idSchema, title: z.string(), completedAt: dateTimeSchema.nullable() }),
   subject: reviewPersonSchema,

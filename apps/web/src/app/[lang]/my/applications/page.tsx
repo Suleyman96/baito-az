@@ -51,7 +51,7 @@ const date = (lang: Locale, d: Date) => new Intl.DateTimeFormat(lang, { timeZone
 
 async function SeekerApplications({ lang, dict, userId }: { lang: Locale; dict: Dictionary; userId: string }) {
   const a = dict.applications;
-  const [applications, toReview] = await Promise.all([getSeekerApplications(userId), getJobIdsToReview(userId)]);
+  const [applications, toReview] = await Promise.all([getSeekerApplications(userId), getJobIdsToReview({ id: userId, role: "SEEKER" })]);
   const newAnswers = await markAnswersSeen(userId);
 
   return (

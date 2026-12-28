@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createJob, createUser, insert } from "./db";
-import { en, logIn, otherPerson } from "./helpers";
+import { en, logIn, openAccountMenu, otherPerson } from "./helpers";
 
 test("the chosen stars stay when the server refuses the review, and are sent with the next one", async ({ page }) => {
   const [seeker, employer] = await Promise.all([createUser("SEEKER"), createUser("EMPLOYER")]);
@@ -8,6 +8,8 @@ test("the chosen stars stay when the server refuses the review, and are sent wit
   const job = await createJob(employer, { status: "COMPLETED", completedAt: now });
   await insert("Application", { jobId: job.id, userId: seeker.id, status: "ACCEPTED", updatedAt: now });
   await logIn(page, seeker.email, seeker.password);
+  // The menu says that there is something to write
+  await expect((await openAccountMenu(page, seeker.name)).getByRole("link", { name: `${en.nav.reviews} , ${en.reviews.toWrite.replace("{count}", "1")}` }).filter({ visible: true })).toBeVisible();
   await page.goto("/en/my/reviews");
 
   const main = page.getByRole("main");
