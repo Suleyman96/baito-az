@@ -54,9 +54,9 @@ export function PhoneCodeForm({
   const live = useLiveValidation(state, checks.required);
 
   const error = state?.error;
-  const phoneError = live.error("phone", error === "phoneInvalid" ? auth.errors.phoneInvalid : undefined);
+  const phoneError = live.error("phone", error === "phoneInvalid" ? auth.errors.whatsappInvalid : undefined);
   const codeError = live.error("code", error === "codeInvalid" ? t.codeInvalid : error === "codeWrong" ? t.errors.codeWrong : undefined);
-  const formError = error === "useEmail" || error === "tooManyRequests" ? t.errors[error] : undefined;
+  const formError = error === "useEmail" || error === "notConfirmed" || error === "tooManyRequests" ? t.errors[error] : undefined;
 
   return (
     <form action={action} className="space-y-6" {...live.formProps}>
@@ -80,7 +80,7 @@ export function PhoneCodeForm({
         <Step number={2}>
           <p>{t.step2.replace("{minutes}", String(minutes))}</p>
           {reset && (
-            <Field label={t.phone} hint={auth.phoneHint} error={phoneError} required>
+            <Field label={t.phone} hint={t.phoneHint} error={phoneError} required>
               <input
                 name="phone"
                 type="tel"
@@ -88,10 +88,10 @@ export function PhoneCodeForm({
                 defaultValue={state?.phone}
                 autoComplete="tel"
                 required
-                maxLength={20}
-                data-check="phone"
+                maxLength={30}
+                data-check="whatsapp"
                 data-allow={PHONE_CHARS}
-                data-error={auth.errors.phoneInvalid}
+                data-error={auth.errors.whatsappInvalid}
                 aria-invalid={!!phoneError}
                 className={inputClass}
               />

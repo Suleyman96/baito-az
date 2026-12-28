@@ -34,6 +34,10 @@ describe("registerSchema", () => {
 
   it("requires an email or a phone", () => {
     expect(errors(base)).toEqual(["email:contactRequired"]);
+    expect(errors({ ...base, whatsappPhone: "+90 532 123 45 67" })).toEqual([]);
+    expect(errors({ ...base, whatsappPhone: "532 123 45 67" })).toEqual(["whatsappPhone:whatsappInvalid"]);
+    // The contact number is always from Azerbaijan
+    expect(errors({ ...base, phone: "+90 532 123 45 67" })).toEqual(["phone:phoneInvalid"]);
   });
 
   it("lets employers leave the company name empty (private persons)", () => {
@@ -83,6 +87,7 @@ describe("parseIdentifier", () => {
   it("detects email and phone", () => {
     expect(parseIdentifier("Ali@Mail.az")).toEqual({ email: "ali@mail.az" });
     expect(parseIdentifier("050 123 45 67")).toEqual({ phone: "+994501234567" });
+    expect(parseIdentifier("+90 532 123 45 67")).toEqual({ phone: "+905321234567" });
     expect(parseIdentifier("hello")).toBeNull();
   });
 });
@@ -110,7 +115,8 @@ describe("profile schemas", () => {
   it("keeps at least one contact and normalizes the phone", () => {
     expect(accountSchema.parse({ name: "Əli", email: "", phone: "055 222 33 44" })).toEqual({ name: "Əli", email: undefined, phone: "+994552223344" });
     const empty = accountSchema.safeParse({ name: "Əli", email: "", phone: "" });
-    expect(empty.success ? [] : empty.error.issues.map((i) => i.message)).toEqual(["contactRequired"]);
+    // Whether another way to log in is left is known only to the database
+    expect(empty.success).toBe(true);
   });
 
   it("allows an empty company name and limits the description", () => {

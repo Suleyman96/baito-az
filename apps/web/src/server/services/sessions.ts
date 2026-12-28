@@ -48,7 +48,7 @@ export async function getViewerByToken(token: string | undefined, kind: SessionK
   if (!token || !isTokenShaped(token)) return null;
   const session = await db.session.findUnique({
     where: { id: hashToken(token), kind },
-    include: { user: { select: { id: true, name: true, role: true, blockedAt: true, deletedAt: true, avatarId: true, email: true, phone: true, phoneVerifiedAt: true } } },
+    include: { user: { select: { id: true, name: true, role: true, blockedAt: true, deletedAt: true, avatarId: true, email: true, phone: true, phoneVerifiedAt: true, whatsappPhone: true, whatsappVerifiedAt: true } } },
   });
   const now = new Date();
   // Blocking and deleting also remove the sessions; the check covers one that was being created meanwhile
@@ -63,8 +63,8 @@ export async function getViewerByToken(token: string | undefined, kind: SessionK
       data: { lastUsedAt: now, ...(kind === "MOBILE" ? { expiresAt: new Date(now.getTime() + LIFETIME_DAYS.MOBILE * DAY) } : {}) },
     });
   }
-  const { id, name, role, avatarId, email, phone, phoneVerifiedAt } = session.user;
-  return { id, name, role, avatarId, hasEmail: !!email, phone: !phone ? "none" : phoneVerifiedAt ? "confirmed" : "unconfirmed", sessionId: session.id };
+  const { id, name, role, avatarId, email, phone, phoneVerifiedAt, whatsappPhone, whatsappVerifiedAt } = session.user;
+  return { id, name, role, avatarId, hasEmail: !!email, phone: !phone && !whatsappPhone ? "none" : phoneVerifiedAt || whatsappVerifiedAt ? "confirmed" : "unconfirmed", sessionId: session.id };
 }
 
 /** Logs out the device with this token. Its push token goes with it */

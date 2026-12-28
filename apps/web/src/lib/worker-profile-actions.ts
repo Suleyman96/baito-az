@@ -7,7 +7,7 @@ import { defaultLocale, hasLocale } from "@/i18n/config";
 import { getCurrentUser } from "@/lib/auth/session";
 import { readImages } from "@/lib/form-files";
 import { MAX_JOB_IMAGES, type ImageErrorKey } from "@/lib/images";
-import { parseSocialLinks } from "@/lib/social-links";
+import { LINK_KINDS, parseSocialLinks } from "@/lib/social-links";
 import type { UploadErrorKey } from "@/lib/uploads";
 import { availableDays, parseWorkerProfile, type WorkerProfileErrorKey } from "@/lib/worker-profile";
 import { getOwnWorkerProfile } from "@/lib/worker-directory";
@@ -39,7 +39,7 @@ export async function saveWorkerProfile(_prev: WorkerProfileState, formData: For
   }
 
   const parsed = parseWorkerProfile(values);
-  const social = parseSocialLinks(Object.fromEntries(Object.entries(values).map(([k, v]) => [k, String(v)])));
+  const social = parseSocialLinks(Object.fromEntries(Object.entries(values).map(([k, v]) => [k, String(v)])), LINK_KINDS);
   if (!parsed.success || !social.success) {
     return { errors: { ...(parsed.success ? {} : parsed.errors), ...(social.success ? {} : social.errors) }, values };
   }

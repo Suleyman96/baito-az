@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FocusEvent, type FormEvent } from "react";
 import { readCode } from "@/lib/code-input";
-import { EMAIL, isCompanyName, isJobTitle, isPersonName, normalizePhone, parseAmount, passwordProblem } from "@/lib/validation-rules";
+import { EMAIL, isCompanyName, isJobTitle, isPersonName, normalizePhone, normalizeWhatsApp, parseAmount, passwordProblem } from "@/lib/validation-rules";
 
 // Live checks for a form, in the browser, on top of the server's (which still decide). A field is checked
 // when the user leaves it; while they type, a shown error is updated and disappears as soon as the value
@@ -25,6 +25,7 @@ const CHECKS: Record<string, (value: string) => boolean> = {
   company: (v) => !v.trim() || isCompanyName(v),
   jobTitle: (v) => !v.trim() || isJobTitle(v),
   phone: (v) => !v.trim() || normalizePhone(v) !== null,
+  whatsapp: (v) => !v.trim() || normalizeWhatsApp(v) !== null,
   email: (v) => !v.trim() || EMAIL.test(v.trim()),
   code: (v) => !v.trim() || readCode(v) !== null,
   amount: (v) => parseAmount(v) !== undefined,

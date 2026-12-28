@@ -6,7 +6,7 @@ import { SocialLinksFields } from "@/components/SocialLinksFields";
 import { buttonClass, cardClass, cardPadding, Field, FieldNote, inputClass } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { changePassword, updateAccount, updateCompany, type AccountFormState } from "@/lib/auth/account-actions";
+import { changePassword, updateAccount, updateCompany, updateWhatsApp, type AccountFormState } from "@/lib/auth/account-actions";
 import type { SocialKind } from "@/lib/social-links";
 import { MAX_EMAIL_LENGTH, NAME_CHARS, PHONE_CHARS } from "@/lib/validation-rules";
 import { ContactPasswordField } from "../forms/ContactPasswordField";
@@ -19,6 +19,7 @@ function Section({
   id,
   title,
   hint,
+  status,
   lang,
   action,
   dict,
@@ -30,6 +31,8 @@ function Section({
   id?: string;
   title: string;
   hint?: string;
+  /** Between the title and the form */
+  status?: ReactNode;
   lang: Locale;
   action: (prev: AccountFormState, formData: FormData) => Promise<AccountFormState>;
   dict: Dictionary;
@@ -48,6 +51,7 @@ function Section({
     <section id={id} className={`${cardClass} ${cardPadding} scroll-mt-24`}>
       <h2 className="text-title">{title}</h2>
       {hint && <p className="mt-1 text-small text-muted">{hint}</p>}
+      {status}
       {/* key: React resets uncontrolled fields after an action; remounting with the returned values keeps them */}
       <form key={answers} action={formAction} className="mt-5 space-y-5" {...live.formProps}>
         <input type="hidden" name="lang" value={lang} />
@@ -71,11 +75,14 @@ export function AccountForms({
   lang,
   dict,
   user,
+  whatsapp,
   company,
 }: {
   lang: Locale;
   dict: Dictionary;
   user: { name: string; email: string; phone: string };
+  /** `number` is what the field starts with, `forCodes` the one that gets codes now */
+  whatsapp: { number: string; shown: boolean; forCodes: string; status: ReactNode };
   /** Only employers have a company */
   company?: { name: string; description: string; phone: string; address: string; latitude: string; longitude: string } & Partial<Record<SocialKind, string>>;
 }) {
@@ -142,6 +149,39 @@ export function AccountForms({
         }}
       </Section>
 
+      <Section id="whatsapp" title={t.whatsappSection} hint={t.whatsappHint} status={whatsapp.status} lang={lang} action={updateWhatsApp} dict={dict} submitLabel={t.save} savedText={t.saved}>
+        {(state, err) => {
+          const v = state?.values ?? { whatsappNumber: whatsapp.number, whatsappShown: whatsapp.shown ? "on" : "" };
+          return (
+            <>
+              <Field label={t.whatsappNumber} hint={t.whatsappNumberHint} error={err("whatsappNumber")}>
+                <input
+                  name="whatsappNumber"
+                  type="tel"
+                  inputMode="tel"
+                  defaultValue={v.whatsappNumber}
+                  autoComplete="off"
+                  maxLength={30}
+                  data-check="whatsapp"
+                  data-allow={PHONE_CHARS}
+                  data-error={a.errors.whatsappInvalid}
+                  aria-invalid={!!err("whatsappNumber")}
+                  className={inputClass}
+                />
+              </Field>
+              <label className="flex min-h-11 items-start gap-3 py-2">
+                <input name="whatsappShown" type="checkbox" defaultChecked={v.whatsappShown === "on"} className="size-5 shrink-0 accent-accent" />
+                <span>
+                  <span className="block text-label">{t.whatsappShown}</span>
+                  <span className="block text-small text-muted">{t.whatsappShownHint}</span>
+                </span>
+              </label>
+              <ContactPasswordField dict={dict} saved={{ whatsapp: whatsapp.forCodes }} error={err("currentPassword")} />
+            </>
+          );
+        }}
+      </Section>
+
       {company && (
         <Section title={t.companySection} hint={t.companyHint} lang={lang} action={updateCompany} dict={dict} submitLabel={t.save} savedText={t.saved}>
           {(state, err) => {
@@ -155,7 +195,6 @@ export function AccountForms({
               instagram: company.instagram,
               facebook: company.facebook,
               tiktok: company.tiktok,
-              whatsapp: company.whatsapp,
               telegram: company.telegram,
             };
             return (

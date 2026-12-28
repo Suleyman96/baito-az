@@ -128,6 +128,21 @@ export function RegisterForm({ lang, next, role, t, checks }: { lang: Locale; ne
             className={inputClass}
           />
         </Field>
+        <Field label={t.whatsappPhone} hint={t.whatsappPhoneHint} error={err("whatsappPhone")}>
+          <input
+            name="whatsappPhone"
+            type="tel"
+            inputMode="tel"
+            defaultValue={v.whatsappPhone}
+            autoComplete="off"
+            maxLength={30}
+            data-check="whatsapp"
+            data-allow={PHONE_CHARS}
+            data-error={t.errors.whatsappInvalid}
+            aria-invalid={!!err("whatsappPhone")}
+            className={inputClass}
+          />
+        </Field>
         <Field label={t.email} error={err("email")}>
           <input
             name="email"

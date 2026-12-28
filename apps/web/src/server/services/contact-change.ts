@@ -12,13 +12,13 @@ import { checkLimits } from "./rate-limit";
 import { fail, ok, type Result, type Viewer } from "./result";
 
 /** undefined: not mentioned, or as it is already; null: removed */
-export type Contacts = { email?: string | null; phone?: string | null };
+export type Contacts = { email?: string | null; phone?: string | null; whatsappPhone?: string | null };
 /** Whom to tell that the email is no longer the account's */
 export type EmailNotice = { to: string; name: string };
 export type ContactChangeKey = "currentPasswordRequired" | "currentPasswordWrong" | "tooManyAttempts" | "tooManyRequests";
 
 /**
- * To be asked before an email or phone of an account is saved. Both can be used to log in, and the email to reset the
+ * To be asked before an email, phone or WhatsApp number of an account is saved. They can be used to log in or to reset the
  * password, so changing one needs the current password: a stolen login alone must not be enough to keep the owner out.
  * Save only the `contacts` it gives back. They are the ones that differ from the account's; when there are none,
  * nothing is asked.
@@ -31,8 +31,8 @@ export async function approveContactChange(
   next: Contacts,
   currentPassword: string | undefined,
 ): Promise<Result<{ contacts: Contacts; notice: EmailNotice | null }, ContactChangeKey>> {
-  const now = await db.user.findUniqueOrThrow({ where: { id }, select: { name: true, email: true, phone: true } });
-  const changed = (["email", "phone"] as const).filter((contact) => next[contact] !== undefined && next[contact] !== now[contact]);
+  const now = await db.user.findUniqueOrThrow({ where: { id }, select: { name: true, email: true, phone: true, whatsappPhone: true } });
+  const changed = (["email", "phone", "whatsappPhone"] as const).filter((contact) => next[contact] !== undefined && next[contact] !== now[contact]);
   if (changed.length === 0) return ok({ contacts: {}, notice: null });
 
   if (!currentPassword) return fail("VALIDATION", { currentPassword: "currentPasswordRequired" });

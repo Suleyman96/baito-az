@@ -67,7 +67,7 @@ enum GeoSource {
   PLACE
 }
 
-/// Signs in with email or phone, so at least one of them is set (checked in the app)
+/// Signs in with email, phone or WhatsApp number, so at least one of them is set (checked in the app)
 model User {
   id           String        @id @default(cuid())
   email        String?       @unique
@@ -75,6 +75,10 @@ model User {
   phone        String?       @unique
   /// When its owner proved with a code from WhatsApp that this number is theirs. Emptied when the number changes
   phoneVerifiedAt DateTime?
+  /// The number of the owner's WhatsApp when it is not `phone`, of any country, e.g. +905321234567. For logging in and
+  /// codes, and never shown: what others see is `whatsapp`. No account has it as its `phone` (checked in the app)
+  whatsappPhone      String?   @unique
+  whatsappVerifiedAt DateTime?
   passwordHash String
   name         String
   role         Role          @default(SEEKER)

@@ -5,10 +5,11 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { defaultLocale, hasLocale } from "@/i18n/config";
 import { readCode } from "@/lib/code-input";
+import { normalizeWhatsApp } from "@/lib/validation-rules";
 import { clientIp } from "@/server/client-ip";
 import * as phoneCodes from "@/server/services/phone-codes";
 import { getViewer } from "./session";
-import { normalizePhone, safeNext } from "./validation";
+import { safeNext } from "./validation";
 
 export type PhoneCodeState = { error: phoneCodes.CodeError | "phoneInvalid" | "codeInvalid"; phone: string } | undefined;
 
@@ -20,7 +21,7 @@ const homeFor = (formData: FormData) => {
 /** "Forgot password" with a code from WhatsApp: a right one opens the page for the new password. */
 export async function resetWithCode(_prev: PhoneCodeState, formData: FormData): Promise<PhoneCodeState> {
   const typed = String(formData.get("phone") ?? "");
-  const phone = normalizePhone(typed);
+  const phone = normalizeWhatsApp(typed);
   if (!phone) return { error: "phoneInvalid", phone: typed };
   const code = readCode(formData.get("code"));
   if (!code) return { error: "codeInvalid", phone: typed };

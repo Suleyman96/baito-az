@@ -10,7 +10,7 @@ For two things only: setting a new password with a phone number, and confirming 
 
 WhatsApp hides the number of a person with a username, unless they and our number were in touch within 30 days. Then our answer is WhatsApp's button to share the number, and the code follows once it is pressed. A contact card sent in any other way is ignored, and the code always goes to the number itself, so sharing somebody else's number shows nobody a code.
 
-The code only goes to the WhatsApp of the account's own number, so nobody gets a code for somebody else's.
+The code only goes to the WhatsApp of a number of the account, so nobody gets a code for somebody else's.
 
 **It is free** because the person writes first. Meta doesn't charge for the first 1,000 such answers a month. The site stops at 900 a month and writes this to the log.
 
@@ -23,7 +23,19 @@ The code only goes to the WhatsApp of the account's own number, so nobody gets a
 - Confirming is never forced. Someone who gets no code goes on without it.
 - Numbers and texts are never logged.
 
+## Which number
+
+An account has a contact number, always from Azerbaijan, and may have a separate **WhatsApp number** from any country (`User.whatsappPhone`). People can sign up and log in with either, and an account needs at least one of them or an email.
+
+- Codes confirm the WhatsApp number when there is one, or else the contact number.
+- Changing it needs the current password. A number belongs to one account only, as either of the two.
+- It is private. "Show it to everyone on my profile" copies it to the public link (`User.whatsapp`), off by default.
+- Without an email, a WhatsApp number that was never confirmed resets the password only when it is the account's sole contact.
+- Numbers from abroad get at most 300 of the 900 answers a month, so they can't use up everyone's.
+
 ## Known limits
+
+- WhatsApp writes some numbers differently from how people do (Mexico, Argentina, older ones in Brazil). Such a person hears that there is no account with this number.
 
 - After someone shared a hidden number, the code comes with Azerbaijani words, whatever language they began in: Meta sends the number alone.
 - Meta asks *mobile apps* that offer codes over WhatsApp to use its paid authentication messages. It doesn't mention websites, so this could be read differently one day.

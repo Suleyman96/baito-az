@@ -8,6 +8,7 @@ import { db } from "@/lib/db";
 import { parseSocialLinks, type SocialKind, type SocialLinks } from "@/lib/social-links";
 import { inWeekOrder, weekParts, type WeekdayValue, type WorkerProfileData } from "@/lib/worker-profile";
 import { approveContactChange, dropResetLinks, type ContactChangeKey } from "./contact-change";
+import { numberTaken } from "./numbers";
 import { fail, failForm, type Failure, type Result, type Viewer } from "./result";
 import { withUploads } from "./uploads";
 
@@ -15,7 +16,8 @@ type Person = Pick<Viewer, "id" | "role">;
 
 export type WorkerProfileChange = Omit<WorkerProfileData, "availableWeekdays" | "availableWeekends"> & {
   /** Belongs to the account, shown on the profile */
-  socialLinks: SocialLinks;
+  /** The ones left out stay as they are */
+  socialLinks: Partial<SocialLinks>;
   /** Which days: exactly these, or decided from the saved ones (the website asks only for weekdays and weekends) */
   days: WeekdayValue[] | ((saved: WeekdayValue[]) => WeekdayValue[]);
   /** Which of the saved work photos stay */
@@ -54,6 +56,7 @@ export async function saveWorkerProfile(viewer: Person, change: WorkerProfileCha
   const approved = await approveContactChange(viewer, { phone }, currentPassword);
   if (!approved.ok) return approved;
   const { contacts } = approved.data;
+  if (await numberTaken(contacts.phone, viewer.id)) return fail("CONFLICT", { phone: "phoneTaken" });
 
   try {
     return await withUploads(viewer, "PORTFOLIO", uploadIds, async (tx, files) => {

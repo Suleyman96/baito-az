@@ -457,6 +457,7 @@ export const en: Strings = {
     nameInvalid: "A name can only contain letters (spaces and hyphens are fine), at least 2 letters.",
     emailInvalid: "The email is not valid. For example: name@mail.az",
     phoneInvalid: "This mobile number is not valid. For example: 050 123 45 67",
+    whatsappInvalid: "This number is not valid. Write a number from abroad with + and its country code, for example: +90 532 123 45 67",
     contactRequired: "Enter an email or a mobile number.",
     passwordShort: "The password must be at least 8 characters.",
     passwordWeak: "The password needs at least one letter and one digit.",

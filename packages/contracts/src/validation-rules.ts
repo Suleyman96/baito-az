@@ -114,5 +114,20 @@ export function normalizePhone(input: string): string | null {
   return `+994${digits}`;
 }
 
+// Countries whose numbers are written with a 0 at home, which is left out after the country code: +81 (0)70... Italy keeps it
+const HOME_ZERO = /^(7|31|32|33|40|41|43|44|46|49|61|62|81|82|84|90|91|92|98|380|971|972|995)0+/;
+
+/**
+ * The number of a WhatsApp in any country: a local mobile number as normalizePhone reads it, or one with "+" or "00" and
+ * its country code. Returns "+905321234567", or null. Whether it exists shows when a code from it arrives.
+ */
+export function normalizeWhatsApp(input: string): string | null {
+  const local = normalizePhone(input);
+  if (local) return local;
+  const digits = /^(?:\+|00)([1-9]\d+)$/.exec(input.replace(/[\s\-().]/g, ""))?.[1]?.replace(HOME_ZERO, "$1");
+  // Another +994 number is a mistyped one
+  return digits && !digits.startsWith("994") && digits.length >= 8 && digits.length <= 15 ? `+${digits}` : null;
+}
+
 /** Characters a phone field accepts while typing: digits, "+", spaces, brackets and dashes */
 export const PHONE_CHARS = "0-9+() \\-";

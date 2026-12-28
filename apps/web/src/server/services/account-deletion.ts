@@ -65,6 +65,8 @@ export async function softDeleteUser(userId: string) {
         email: null,
         phone: null,
         phoneVerifiedAt: null,
+        whatsappPhone: null,
+        whatsappVerifiedAt: null,
         passwordHash,
         resumeId: null,
         instagram: null,

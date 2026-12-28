@@ -359,7 +359,7 @@ describe("public endpoints and plumbing", () => {
 
   it("logs an unexpected error without what was sent", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
-    const broken = vi.spyOn(db.user, "findUnique").mockImplementation(() => { throw Object.assign(new Error(`where ${PASSWORD}`), { name: "PrismaClientValidationError" }); });
+    const broken = vi.spyOn(db.user, "findFirst").mockImplementation(() => { throw Object.assign(new Error(`where ${PASSWORD}`), { name: "PrismaClientValidationError" }); });
     const answer = await login("tanis@example.az", PASSWORD, { headers: { "X-Position": "41.634,46.643" } });
     broken.mockRestore();
     expect(answer.status).toBe(500);

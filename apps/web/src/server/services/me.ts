@@ -6,6 +6,7 @@ import { getUnseenOfferCount } from "@/lib/job-offer-queries";
 import { SOCIAL_KINDS, parseSocialLinks, type SocialKind } from "@/lib/social-links";
 import { approveContactChange, dropResetLinks, type ContactChangeKey, type EmailNotice } from "./contact-change";
 import { apiImage } from "./job-view";
+import { numberTaken } from "./numbers";
 import { profileShape } from "./profile-view";
 import { fail, ok, type Result, type Viewer } from "./result";
 
@@ -59,7 +60,7 @@ export type AccountChange = {
 };
 
 /**
- * Changes the viewer's own account. An email or a phone always stays, or nobody could log in. When the email changed,
+ * Changes the viewer's own account. An email, a phone or a WhatsApp number always stays, or nobody could log in. When the email changed,
  * the caller runs sendEmailChangedNotice(notice) after its answer.
  */
 export async function updateAccount(
@@ -71,15 +72,24 @@ export async function updateAccount(
   const links = Object.fromEntries(SOCIAL_KINDS.filter((kind) => socialLinks[kind] !== undefined).map((kind) => [kind, social.data[kind]]));
 
   const contactRequired = fail("VALIDATION", { email: "contactRequired" });
-  if (email === null && phone === null) return contactRequired;
+  // Said before the password is asked for
+  if (email === null && phone === null && !(await db.user.findFirst({ where: { id: viewer.id, whatsappPhone: { not: null } }, select: { id: true } }))) return contactRequired;
   const approved = await approveContactChange(viewer, { email, phone }, currentPassword);
   if (!approved.ok) return approved;
   const { contacts, notice } = approved.data;
+  if (await numberTaken(contacts.phone, viewer.id)) return fail("CONFLICT", { phone: "phoneTaken" });
   // In the condition of the update itself, so two changes at once cannot remove one contact each
-  const otherContactStays = {
-    ...(contacts.email === null && contacts.phone === undefined ? { phone: { not: null } } : {}),
-    ...(contacts.phone === null && contacts.email === undefined ? { email: { not: null } } : {}),
-  };
+  const removes = contacts.email === null || contacts.phone === null;
+  const otherContactStays =
+    removes && !contacts.email && !contacts.phone
+      ? {
+          OR: [
+            { whatsappPhone: { not: null } },
+            ...(contacts.email === undefined ? [{ email: { not: null } }] : []),
+            ...(contacts.phone === undefined ? [{ phone: { not: null } }] : []),
+          ],
+        }
+      : {};
   try {
     const saved = await db.$transaction(async (tx) => {
       const { count } = await tx.user.updateMany({ where: { id: viewer.id, ...otherContactStays }, data: { name, ...contacts, ...(contacts.phone !== undefined ? { phoneVerifiedAt: null } : {}), ...links } });
