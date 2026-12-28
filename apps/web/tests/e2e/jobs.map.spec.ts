@@ -1,26 +1,23 @@
-import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { demo, en, jobLink, logIn } from "./helpers";
+import { demo, en, jobLink, logIn, searchFor } from "./helpers";
+import { colorBelow, serveMap, TILES, WHITE } from "./map-tiles";
 
-// Run by `npm run test:e2e:map`, on a site with a Google Maps key. The key is made up, and fake-google-maps.js stands in
-// for Google's script. How the page works without a key is in map.spec.ts
+// The real map library on an empty map (map-tiles.ts). How the page works without a map is in map.spec.ts
 
 const m = en.map;
 const position = { latitude: 41.63214, longitude: 46.64389 };
 
-type FakeMap = { drag: (lat: number, lng: number) => void; zoom: (factor: number) => void };
-
-/** The page's requests to the API and to Google, with their headers */
-async function openMap(page: Page, path = "/en/map", { google = true } = {}) {
+/** The page's requests to the API and to the map's server, with their headers */
+async function openMap(page: Page, path = "/en/map") {
   const requests: { url: URL; position?: string; cookie?: string }[] = [];
   page.on("request", async (request) => {
     const url = new URL(request.url());
-    if (!url.pathname.startsWith("/api/v1/") && !url.hostname.endsWith("googleapis.com")) return;
+    if (!url.pathname.startsWith("/api/v1/") && url.origin !== TILES) return;
     const entry: (typeof requests)[number] = { url, position: request.headers()["x-position"] };
     requests.push(entry);
     entry.cookie = (await request.allHeaders().catch(() => ({}) as Record<string, string>)).cookie;
   });
-  if (google) await page.route("https://maps.googleapis.com/maps/api/js*", (route) => route.fulfill({ contentType: "text/javascript", path: join(__dirname, "fake-google-maps.js") }));
+  await serveMap(page);
   await page.goto(path);
   return requests;
 }
@@ -29,7 +26,15 @@ const map = (page: Page) => page.getByRole("region", { name: m.label });
 const pin = (page: Page, name: string | RegExp) => map(page).getByRole("button", { name });
 /** Also when it is behind the switch on phones */
 const found = (page: Page) => page.getByRole("heading", { name: new RegExp(`^${m.here.split("{")[0]}`), includeHidden: true });
-const move = (page: Page, act: (fake: FakeMap) => void) => page.evaluate(`(${act})(window.fakeMap)`);
+const ground = (page: Page) => map(page).getByRole("region", { name: en.mapControls.map, exact: true });
+
+/** Until a circle of 1 km is much larger than a pin */
+async function zoomIn(page: Page) {
+  for (let i = 0; i < 3; i++) {
+    await map(page).getByRole("button", { name: en.mapControls.zoomIn }).click();
+    await page.waitForTimeout(500);
+  }
+}
 
 /** On phones the list is behind a switch */
 async function showList(page: Page) {
@@ -64,9 +69,38 @@ test("an approximate place looks and reads different from an exact one", async (
   await openMap(page, "/en/map?district=zaqatala&q=Bağda");
   const orchard = pin(page, new RegExp(`^Bağda ağac budama, .*${m.approximatePlace}$`));
   await expect(orchard).toHaveText("≈ 35 ₼");
-  await expect(map(page).getByTestId("area")).toHaveCount(1);
+  // Its circle: the ground below the pin has a tint, that of an exact job has none
+  await zoomIn(page);
+  await expect.poll(() => colorBelow(page, orchard)).not.toEqual(WHITE);
   await orchard.click();
   await expect(map(page).getByText(m.approximateNote)).toBeVisible();
+
+  await page.goto("/en/map?district=zaqatala&q=Kassir");
+  await expect(pin(page, kassir)).toBeVisible();
+  await zoomIn(page);
+  expect(await colorBelow(page, pin(page, kassir))).toEqual(WHITE);
+});
+
+test("another theme keeps the map, with its pins and circles", async ({ page }) => {
+  await openMap(page, "/en/map?district=zaqatala&q=Bağda");
+  const orchard = pin(page, /^Bağda ağac budama/);
+  await expect(orchard).toBeVisible();
+  await zoomIn(page);
+  await expect.poll(() => colorBelow(page, orchard)).not.toEqual(WHITE);
+  const canvas = await map(page).locator("canvas").elementHandle();
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect.poll(async () => Math.max(...(await colorBelow(page, orchard)))).toBeLessThan(100);
+  await expect.poll(() => colorBelow(page, orchard)).not.toEqual([0, 0, 0]);
+  expect(await canvas!.evaluate((element) => element.isConnected)).toBe(true);
+});
+
+test("the map names its source, and its buttons change the zoom", async ({ page }) => {
+  await openMap(page, "/en/map?district=zaqatala&q=Kassir");
+  await expect(map(page).getByRole("link", { name: "OpenFreeMap" })).toBeVisible();
+  await expect(pin(page, kassir)).toBeVisible();
+  const { x } = (await pin(page, kassir).boundingBox())!;
+  await map(page).getByRole("button", { name: en.mapControls.zoomIn }).click();
+  await expect.poll(async () => (await pin(page, kassir).boundingBox())!.x).not.toBe(x);
 });
 
 test("the list has the jobs of the map, and moving the map offers a new search", async ({ page }) => {
@@ -81,7 +115,9 @@ test("the list has the jobs of the map, and moving the map offers a new search",
   const asMap = page.getByRole("button", { name: m.asMap });
   if (await asMap.isVisible()) await asMap.click();
   await expect(page.getByRole("button", { name: m.searchHere })).toBeHidden();
-  await move(page, (fake) => fake.drag(20, 0));
+  // Far to the north, with the keyboard
+  await ground(page).focus();
+  for (let i = 0; i < 12; i++) await page.keyboard.press("ArrowUp", { delay: 350 });
   await page.getByRole("button", { name: m.searchHere }).click();
   await expect(map(page).getByText(m.nothingHere)).toBeVisible();
   await showList(page);
@@ -105,13 +141,14 @@ test("pins that would cover each other become one, which comes closer or lists i
 test("changing a filter keeps the page's map", async ({ page }) => {
   await openMap(page);
   await expect(found(page)).toBeAttached();
+  const canvas = await map(page).locator("canvas").elementHandle();
   await page.getByRole("navigation", { name: en.home.typeLabel }).getByRole("link", { name: en.jobType.FULL_TIME }).click();
   await expect(page).toHaveURL("/en/map?type=FULL_TIME");
   await showList(page);
   await expect(jobLink(page, "Aşpaz köməkçisi")).toBeVisible();
   await expect(jobLink(page, "Ofisiant")).toHaveCount(0);
-  // Every new map is one more that Google counts
-  expect(await page.evaluate("window.fakeMapCount")).toBe(1);
+  // A new map would load everything again
+  expect(await canvas!.evaluate((element) => element.isConnected)).toBe(true);
 });
 
 test("a job in the list can be saved", async ({ page }) => {
@@ -168,22 +205,41 @@ test.describe("near me", () => {
   });
 });
 
-test.describe("without a working map", () => {
-  test("a map that does not load gives way to the list", async ({ page }) => {
-    await openMap(page, "/en/map?q=Kassir", { google: false });
+test.describe("a map that breaks", () => {
+  const expectList = async (page: Page) => {
     await expect(page.getByText(m.unavailable)).toBeVisible();
     await expect(map(page)).toHaveCount(0);
     await expect(jobLink(page, "Kassir")).toBeVisible();
+  };
+
+  test("gives way to the list without WebGL", async ({ page }) => {
+    await page.addInitScript(() => (HTMLCanvasElement.prototype.getContext = () => null));
+    await openMap(page, "/en/map?q=Kassir");
+    await expectList(page);
   });
 
-  test("a key that Google refuses takes the map away", async ({ page }) => {
-    await openMap(page, "/en/map?q=Kassir");
-    await expect(pin(page, kassir)).toBeVisible();
-    await page.evaluate("window.gm_authFailure()");
-    await expect(page.getByText(m.unavailable)).toBeVisible();
-    await expect(map(page)).toHaveCount(0);
-    await expect(jobLink(page, "Kassir")).toBeVisible();
+  test("gives way to the list when it has no tiles at all", async ({ page }) => {
+    await serveMap(page, { source: false });
+    await page.goto("/en/map?q=Kassir");
+    await expectList(page);
   });
+
+  test("bears a tile that is missing", async ({ page }) => {
+    const missing = page.waitForResponse((response) => response.url().endsWith(".pbf") && response.status() === 404);
+    await openMap(page, "/en/map?q=Kassir");
+    await missing;
+    await expect(pin(page, kassir)).toBeVisible();
+    await expect(page.getByText(m.unavailable)).toHaveCount(0);
+  });
+});
+
+test("a company's page has a map with its pin", async ({ page }) => {
+  await serveMap(page);
+  await searchFor(page, "Kassir");
+  await jobLink(page, "Kassir").click();
+  const onMap = page.getByRole("region", { name: en.companies.mapOf.replace("{name}", "Bərəkət Market") });
+  await expect(onMap).toBeVisible();
+  await expect(page.getByRole("img", { name: en.mapControls.pin, exact: true })).toBeVisible();
 });
 
 test("the map is loaded only on its own page, which the site leads to", async ({ page }, { project }) => {
@@ -191,7 +247,7 @@ test("the map is loaded only on its own page, which the site leads to", async ({
   if (project.name === "phone") await page.getByRole("navigation", { name: en.nav.tabs }).getByRole("link", { name: en.nav.tabMap }).click();
   else {
     await page.goto("/en/jobs?type=PART_TIME");
-    expect(requests.filter(({ url }) => url.hostname.endsWith("googleapis.com"))).toEqual([]);
+    expect(requests.filter(({ url }) => url.origin === TILES)).toEqual([]);
     await page.getByRole("main").getByRole("link", { name: m.open }).click();
     await expect(page).toHaveURL("/en/map?type=PART_TIME");
   }
@@ -202,11 +258,21 @@ test("the map is loaded only on its own page, which the site leads to", async ({
 test("on a page zoomed to 400 %, the map leaves room to scroll past it", async ({ page }) => {
   await openMap(page, "/en/map?q=Kassir");
   await expect(pin(page, kassir)).toBeVisible();
-  const gestures = () => page.evaluate("window.fakeMap.options.gestureHandling");
-  expect(await gestures()).toBe("greedy");
+  await page.addStyleTag({ content: "main { min-height: 300vh }" });
+  const wheel = async () => {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await ground(page).scrollIntoViewIfNeeded();
+    const before = await page.evaluate(() => window.scrollY);
+    const { x, y, width, height } = (await map(page).boundingBox())!;
+    await page.mouse.move(x + width / 3, y + height / 2);
+    await page.mouse.wheel(0, 100);
+    await page.waitForTimeout(500);
+    return (await page.evaluate(() => window.scrollY)) - before;
+  };
+  expect(await wheel()).toBe(0);
 
   // Zooming in while the page is open
   await page.setViewportSize({ width: 320, height: 256 });
-  await expect.poll(gestures).toBe("cooperative");
+  await expect.poll(wheel).toBeGreaterThan(0);
   expect((await map(page).boundingBox())?.height).toBeLessThan(200);
 });

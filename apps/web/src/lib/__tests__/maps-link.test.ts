@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapsLink } from "../google-maps";
+import { mapsLink } from "../maps-link";
 
 describe("mapsLink", () => {
   it("prefers the map point and falls back to the address", () => {

@@ -1,0 +1,53 @@
+/* In a layer, so that the site's own classes win over the library's file */
+@import "maplibre-gl/dist/maplibre-gl.css" layer(components);
+
+@layer components {
+  .maplibregl-map {
+    font-family: inherit;
+  }
+
+  /* 44 px to touch, in the site's colors */
+  .maplibregl-ctrl-group {
+    overflow: hidden;
+    border-radius: 0.75rem;
+    background: var(--surface);
+  }
+  .maplibregl-ctrl-group button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .maplibregl-ctrl-group button + button {
+    border-top-color: var(--line);
+  }
+  .maplibregl-ctrl-group button:focus-visible {
+    outline: 2px solid var(--token-focus-ring);
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+  .maplibregl-canvas:focus-visible {
+    outline: 2px solid var(--token-focus-ring);
+    outline-offset: -2px;
+  }
+
+  .maplibregl-ctrl.maplibregl-ctrl-attrib {
+    background: color-mix(in srgb, var(--surface) 85%, transparent);
+    color: var(--foreground);
+    font-size: 0.6875rem;
+  }
+  /* One line on the narrowest phones too */
+  @media (max-width: 22rem) {
+    .maplibregl-ctrl.maplibregl-ctrl-attrib {
+      font-size: 0.625rem;
+    }
+  }
+  .maplibregl-ctrl-attrib a {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  @media not (forced-colors: active) {
+    [data-map-theme="dark"] .maplibregl-ctrl-icon {
+      filter: invert(1);
+    }
+  }
+}

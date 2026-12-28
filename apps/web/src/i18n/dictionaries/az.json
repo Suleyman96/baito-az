@@ -291,10 +291,8 @@
     "addressPlaceholder": "Məsələn: Zaqatala şəh., Heydər Əliyev küç. 12",
     "mapLabel": "Xəritədə yer (istəyə bağlı)",
     "mapHint": "Xəritəyə basın və ya nişanı sürüşdürün.",
-    "findOnMap": "Ünvanı xəritədə tap",
     "clearLocation": "Yeri sil",
     "mapUnavailable": "Xəritə hazırda əlçatan deyil. Ünvanı yazmaq kifayətdir.",
-    "addressNotFound": "Ünvan xəritədə tapılmadı. Yeri xəritəyə basaraq seçin.",
     "locationSet": "Seçilmiş yer",
     "deleteProfile": {
       "title": "Profili sil",
@@ -412,25 +410,25 @@
       "privatePoint": "Profilimdəki yerdə",
       "pin": "Nişanla göstərirəm",
       "pinHint": "Nişanı işin olduğu yerə özünüz qoyursunuz.",
-      "pinKept": "Əvvəl qoyduğum nişanda",
-      "pinKeptHint": "Nişan olduğu kimi qalır. Xəritə hazırda əlçatan deyil.",
-      "onlyPlace": "Elan xəritədə seçdiyiniz kəndin və ya şəhərin mərkəzində, «≈» işarəsi ilə göstərilir. Dəqiq yeri təsvirdə yaza bilərsiniz.",
       "privateNote": "Siz fərdi şəxs kimi elan verirsiniz, iş isə evinizdə ola bilər. Ona görə dəqiq nöqtəni nə saxlayırıq, nə də göstəririk: yer təxmini olur, fərq 1 km-ə qədərdir.",
       "changed": "Kənd və ya şəhər dəyişdi, ona görə iş onun mərkəzində göstəriləcək. Lazımdırsa, yeri yenidən seçin.",
       "mapLabel": "Xəritədə nişan",
       "mapHint": "İşin olduğu yerə basın və ya nişanı sürüşdürün.",
-      "search": "Xəritədə tap",
-      "searchLabel": "Ünvan və ya yer axtarın (istəyə bağlı)",
-      "searchPlaceholder": "Məsələn: Heydər Əliyev küç. 12",
-      "notFound": "Bu ünvan tapılmadı. Yeri xəritəyə basaraq seçin.",
       "mapUnavailable": "Xəritə hazırda əlçatan deyil. Yuxarıda başqa variant seçin."
     }
   },
+  "mapControls": {
+    "map": "Xəritə",
+    "pin": "Nişan",
+    "zoomIn": "Yaxınlaşdır",
+    "zoomOut": "Uzaqlaşdır",
+    "scrollWithCtrl": "Xəritəni yaxınlaşdırmaq üçün Ctrl düyməsini basıb çarxı fırladın",
+    "scrollWithCmd": "Xəritəni yaxınlaşdırmaq üçün ⌘ düyməsini basıb çarxı fırladın",
+    "twoFingers": "Xəritəni iki barmaqla hərəkət etdirin"
+  },
   "mapPicker": {
     "centre": "Nişanı xəritənin mərkəzinə qoy",
-    "keyboard": "Klaviatura ilə: xəritəni ox düymələri ilə sürüşdürün, sonra bu düyməni basın.",
-    "moved": "Xəritə bu ünvana keçdi. İndi nişanı özünüz qoyun: dəqiq yerə basın.",
-    "moveFirst": "Əvvəl xəritəni dəqiq yerə sürüşdürün və ya həmin yerə basın."
+    "keyboard": "Klaviatura ilə: xəritəni ox düymələri ilə sürüşdürün, sonra bu düyməni basın."
   },
   "myJobs": {
     "title": "Elanlarım",
@@ -615,7 +613,7 @@
     "explainTitle": "Yaxındakı işləri tapaq",
     "explainText": "Sizə yaxın işləri və onlara qədər məsafəni göstərmək üçün harada olduğunuzu bilməliyik. İndi brauzer sizdən icazə istəyəcək.",
     "privacy": "Yeriniz təxminən 100 metrə qədər yuvarlaqlaşdırılır və heç yerdə saxlanılmır. Səhifəni bağlayanda unudulur.",
-    "privacyGoogle": "Xəritəni Google göstərir, ona görə baxdığınız ərazi Google-a məlum olur.",
+    "privacyMap": "Xəritə OpenFreeMap xidmətindən yüklənir, ona görə həmin xidmət hansı əraziyə baxdığınızı görə bilər.",
     "continue": "Davam et",
     "withoutIt": "Onsuz davam et",
     "refusedTitle": "Yerinizi bilmədən də olar",

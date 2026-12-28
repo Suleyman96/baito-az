@@ -2,13 +2,11 @@
 
 import type { JobPin, UserPosition } from "@baito/contracts";
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react";
-import { currentTheme, subscribeToTheme } from "@/components/ThemeToggle";
 import { buttonClass, noticeClass } from "@/components/ui";
 import { t } from "@/lib/format";
-import { MAPS_API_KEY } from "@/lib/google-maps";
 import { fetchPins } from "@/lib/map/api";
 import { azerbaijan, contains, groupPins, isOnePlace, nearbyRegion, needsSearch, regionOf, toBounds, toSearchBounds, type Bounds, type MapSize, type Region } from "@/lib/map/areas";
-import type { JobCanvas } from "@/lib/map/canvas";
+import type { CreateJobCanvas, JobCanvas } from "@/lib/map/canvas";
 import { approximateAreas, toPinViews, withDistances } from "@/lib/map/jobs";
 import { ChosenJobs, MapJobRows, type RowContext } from "./MapJobRows";
 import { NearestJobs } from "./NearestJobs";
@@ -28,13 +26,13 @@ type JobMapProps = RowContext & {
 const toolbarClass = "flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between";
 
 /**
- * Jobs on a map with the same jobs in a list beside it (on phones: one of the two). Without a Google Maps key, or when
- * the map breaks, a message and the list. The visitor's position stays in this component's memory.
+ * Jobs on a map with the same jobs in a list beside it (on phones: one of the two). When the map
+ * breaks or cannot open, a message and the list. The visitor's position stays in this component's memory.
  */
 export function JobMap({ filters, start, tabs, children, ...context }: JobMapProps) {
   const { texts } = context;
   const m = texts.map;
-  const [broken, setBroken] = useState(!MAPS_API_KEY);
+  const [broken, setBroken] = useState(false);
   const [position, setPosition] = useState<UserPosition | null>(null);
 
   if (!broken) {
@@ -126,20 +124,18 @@ function MapWithList({ filters, start, tabs, position, onPosition, onBroken, chi
   });
 
   const breakDown = useEffectEvent(onBroken);
-  const openAt = useEffectEvent(() => visible?.region ?? start);
-
-  // Google can only be told the theme when a map is made
-  const [theme, setTheme] = useState<"light" | "dark" | null>(null);
-  useEffect(() => subscribeToTheme(() => setTheme(currentTheme())), []);
+  const open = useEffectEvent((create: CreateJobCanvas, element: HTMLElement) =>
+    create(element, { region: start, texts: texts.mapControls, label: m.asMap, onRest: (...at) => onRest(...at), onChoose: (id) => onChoose(id), onBroken: () => breakDown() }),
+  );
 
   useEffect(() => {
     let left = false;
     let made: JobCanvas | null = null;
     // The code of the map is loaded only here, when a map is really opened
-    import("@/lib/map/google-canvas")
-      .then(async ({ createGoogleCanvas }) => {
+    import("@/lib/map/job-canvas")
+      .then(async ({ createJobCanvas }) => {
         if (left || !box.current) return;
-        made = await createGoogleCanvas(box.current, { region: openAt(), dark: (theme ?? currentTheme()) === "dark", onRest: (...at) => onRest(...at), onChoose: (id) => onChoose(id), onBroken: () => breakDown() });
+        made = await open(createJobCanvas, box.current);
         if (left) made.destroy();
         else setCanvas(made);
       })
@@ -149,7 +145,7 @@ function MapWithList({ filters, start, tabs, position, onPosition, onBroken, chi
       made?.destroy();
       setCanvas(null);
     };
-  }, [theme]);
+  }, []);
 
   function moveTo(region: Region, searchThere: "always" | "ifNew") {
     movedByPage.current = searchThere;

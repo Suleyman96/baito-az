@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { demo, jobLink, logIn, searchFor } from "./helpers";
+import { serveMap } from "./map-tiles";
 
 /** Opens each page and checks that it neither scrolls sideways nor has content cut off at the edge. */
 async function expectToFit(page: Page, addresses: string[]) {
@@ -36,11 +37,13 @@ async function expectToFit(page: Page, addresses: string[]) {
 
 for (const lang of ["az", "en", "ja", "ru"]) {
   test(`public pages fit a phone in ${lang}`, async ({ page }) => {
+    await serveMap(page);
     await expectToFit(page, ["", "/jobs", "/map", "/companies", "/categories", "/workers", "/about", "/login", "/register", "/forgot-password", "/privacy-policy", "/terms"].map((path) => `/${lang}${path}`));
   });
 }
 
 test("a job and a company page fit a phone", async ({ page }) => {
+  await serveMap(page);
   await searchFor(page, "Kassir");
   await jobLink(page, "Kassir").click();
   await expect(page).toHaveURL(/\/jobs\/.+/);

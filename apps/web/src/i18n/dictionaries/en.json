@@ -291,10 +291,8 @@
     "addressPlaceholder": "For example: 12 Heydar Aliyev St, Zaqatala",
     "mapLabel": "Location on the map (optional)",
     "mapHint": "Click the map or drag the pin.",
-    "findOnMap": "Find address on map",
     "clearLocation": "Remove location",
     "mapUnavailable": "The map is not available right now. The address alone is enough.",
-    "addressNotFound": "The address was not found on the map. Pick the place by clicking the map.",
     "locationSet": "Selected location",
     "deleteProfile": {
       "title": "Delete profile",
@@ -412,25 +410,25 @@
       "privatePoint": "At the place in my profile",
       "pin": "I’ll put a pin",
       "pinHint": "You put the pin where the work is.",
-      "pinKept": "At the pin I put before",
-      "pinKeptHint": "The pin stays as it is. The map is not available right now.",
-      "onlyPlace": "The job is shown in the middle of the village or town you choose, marked “≈”. You can describe the exact place in the text.",
       "privateNote": "You are posting as a private person, and the work may be at your home. So we neither keep nor show the exact point: the place is approximate, up to 1 km off.",
       "changed": "The village or town changed, so the job will be shown in the middle of it. Choose the place again if you need to.",
       "mapLabel": "Pin on the map",
       "mapHint": "Click where the work is, or drag the pin.",
-      "search": "Find on map",
-      "searchLabel": "Search for an address or place (optional)",
-      "searchPlaceholder": "For example: 12 Heydar Aliyev St",
-      "notFound": "This address was not found. Pick the place by clicking the map.",
       "mapUnavailable": "The map is not available right now. Choose another option above."
     }
   },
+  "mapControls": {
+    "map": "Map",
+    "pin": "Pin",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "scrollWithCtrl": "Hold Ctrl and scroll to zoom the map",
+    "scrollWithCmd": "Hold ⌘ and scroll to zoom the map",
+    "twoFingers": "Move the map with two fingers"
+  },
   "mapPicker": {
     "centre": "Put the pin in the middle of the map",
-    "keyboard": "With the keyboard: move the map with the arrow keys, then press this button.",
-    "moved": "The map moved to this address. Now put the pin yourself: click the exact spot.",
-    "moveFirst": "First move the map to the exact spot, or click that spot."
+    "keyboard": "With the keyboard: move the map with the arrow keys, then press this button."
   },
   "myJobs": {
     "title": "My jobs",
@@ -615,7 +613,7 @@
     "explainTitle": "Find jobs near you",
     "explainText": "To show the jobs near you and how far away they are, we need to know where you are. Your browser will now ask for your permission.",
     "privacy": "Your location is rounded to about 100 metres and is not stored anywhere. It is forgotten when you close the page.",
-    "privacyGoogle": "The map comes from Google, so Google can tell which area you are looking at.",
+    "privacyMap": "The map comes from OpenFreeMap, which can see the area you are looking at.",
     "continue": "Continue",
     "withoutIt": "Continue without it",
     "refusedTitle": "It works without your location too",

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { demo, en, jobLink, logIn, newPerson, otherPerson, register, searchFor } from "./helpers";
+import { colorBelow, serveMap, WHITE } from "./map-tiles";
 
 const JOB = "Bağda ağac budama";
 const ADDRESS = "Gizli küçə 7, Zaqatala";
@@ -11,7 +12,8 @@ test("a private employer's exact map point and address are not public; the accep
   const company = page.getByRole("main").locator("form").filter({ has: page.getByRole("textbox", { name: en.account.companyPhone }) });
   await expect(company.getByText(en.account.addressHint)).toBeVisible();
   await company.getByRole("textbox", { name: en.account.address }).fill(ADDRESS);
-  // Tests have no Google Maps key, so the point goes straight into the fields that the map fills in
+  // The tests have no map here, so the point goes straight into the fields that the map fills in
+  await expect(company.getByText(en.account.mapUnavailable)).toBeVisible();
   for (const [name, value] of Object.entries(exact)) {
     await company.locator(`input[name="${name}"]`).evaluate((input: HTMLInputElement, v) => (input.value = v), value);
   }
@@ -19,6 +21,7 @@ test("a private employer's exact map point and address are not public; the accep
   await expect(company.getByText(en.account.saved)).toBeVisible();
 
   const visitor = await otherPerson(browser, page);
+  await serveMap(visitor);
   await searchFor(visitor, JOB);
   await jobLink(visitor, JOB).click();
   // Rows of the list name the employer too, so be sure that this is the job's own page
@@ -30,6 +33,11 @@ test("a private employer's exact map point and address are not public; the accep
     await visitor.goto(url);
     await expect(visitor.getByText(en.companies.approximateLocation)).toBeVisible();
     await expect(visitor.getByRole("link", { name: en.companies.openInMaps })).toBeHidden();
+    // The map has a circle around the area, and no pin
+    const area = visitor.getByRole("region", { name: en.companies.mapOf.replace("{name}", "Kamran Əliyev") });
+    await area.scrollIntoViewIfNeeded();
+    await expect.poll(() => colorBelow(visitor, area)).not.toEqual(WHITE);
+    await expect(visitor.getByRole("img", { name: en.mapControls.pin, exact: true })).toHaveCount(0);
     // Not in the source either: neither the exact point nor the pin of the demo job (41.6274, 46.6368)
     const source = await (await visitor.request.get(url)).text();
     expect(source).toContain("Kamran");
