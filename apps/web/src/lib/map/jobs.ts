@@ -9,7 +9,7 @@ import type { PinView } from "./canvas";
 
 // How the jobs of the map are written, on their pins and in the list beside it
 
-export type MapTexts = Pick<Dictionary, "map" | "job" | "jobType" | "districts" | "saved"> & { retry: string; loading: string; unavailableJob: string; noResults: string };
+export type MapTexts = Pick<Dictionary, "map" | "mapControls" | "job" | "jobType" | "districts" | "saved"> & { retry: string; loading: string; unavailableJob: string; noResults: string };
 
 /** A pin, or a job card of the API, with its distance when the visitor said where they are */
 export type MapJob = JobPin & { distanceMeters: number | null };

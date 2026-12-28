@@ -37,21 +37,21 @@ async function MapSearch({ lang, dict, searchParams }: { lang: Locale; dict: Dic
   const filters = parseJobFilters(await searchParams);
   const start = await startRegion(filters);
   const search = { lang, dict, filters, page: "map" as const };
-  const { map, job, jobType, districts, saved } = dict;
+  const { map, mapControls, job, jobType, districts, saved } = dict;
 
   return (
     <div className="space-y-3">
       <ChosenFilters {...search} />
       <JobMap
         lang={lang}
-        texts={{ map, job, jobType, districts, saved, retry: dict.errorPage.retry, loading: dict.home.loading, unavailableJob: dict.apply.errors.jobUnavailable, noResults: dict.home.noResults }}
+        texts={{ map, mapControls, job, jobType, districts, saved, retry: dict.errorPage.retry, loading: dict.home.loading, unavailableJob: dict.apply.errors.jobUnavailable, noResults: dict.home.noResults }}
         filters={apiFilters(filters)}
         start={start}
         tabs={<JobTypeTabs {...search} />}
         saved={getAllSaved()}
         next={filtersHref(lang, filters, {}, "map")}
       >
-        {/* All jobs of the search, for as long as there is no map, and for good when there cannot be one */}
+        {/* All jobs of the search, for as long as there is no map, and for good when it cannot open */}
         <Suspense fallback={<JobRowsSkeleton label={dict.home.loading} />}>
           <JobResults {...search} columns={1} />
         </Suspense>

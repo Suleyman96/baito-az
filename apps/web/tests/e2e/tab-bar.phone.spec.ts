@@ -43,16 +43,18 @@ test("a job seeker reaches their work from the bottom of the phone", async ({ pa
 });
 
 test("no label at the bottom is cut off on a narrow phone", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 640 });
-  for (const who of [demo.seeker, demo.restaurant]) {
+  for (const who of [null, demo.seeker, demo.restaurant]) {
     await page.context().clearCookies();
-    await logIn(page, who);
+    if (who) await logIn(page, who);
     for (const lang of ["az", "en", "ru", "ja"]) {
-      await page.goto(`/${lang}/my/work`);
+      await page.goto(`/${lang}${who ? "/my/work" : "/map"}`);
       const labels = page.locator("nav.fixed .truncate");
       await expect(labels.first()).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
-      expect.soft(await labels.evaluateAll((all) => all.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent)), lang).toEqual([]);
+      for (const width of [320, 390]) {
+        await page.setViewportSize({ width, height: 640 });
+        expect.soft(await labels.evaluateAll((all) => all.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent)), `${lang} ${width}`).toEqual([]);
+      }
     }
   }
 });

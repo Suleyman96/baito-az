@@ -107,7 +107,7 @@ npm run db:seed               # demo data
 npm run dev                   # http://localhost:3000
 ```
 
-Email, Google Maps and push messages stay off until their keys are set (`apps/web/.env.example`). To start the app, see `apps/mobile/README.md`.
+Email and push messages stay off until their keys are set (`apps/web/.env.example`). To start the app, see `apps/mobile/README.md`.
 
 ### Demo accounts
 

@@ -14,7 +14,7 @@ type Message = "explain" | "refused" | "notFound";
  * "Jobs near me". The browser's question comes only after the visitor pressed this and read what it is for; after a
  * refusal the page stays as it was.
  */
-export function NearMe({ texts, withMap, active, onFound, onForget }: { texts: MapTexts["map"]; /** Google sees the area */ withMap: boolean; active: boolean; onFound: (position: UserPosition) => void; onForget: () => void }) {
+export function NearMe({ texts, withMap, active, onFound, onForget }: { texts: MapTexts["map"]; /** OpenFreeMap sees the area */ withMap: boolean; active: boolean; onFound: (position: UserPosition) => void; onForget: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const [message, setMessage] = useState<Message>("explain");
@@ -67,7 +67,7 @@ export function NearMe({ texts, withMap, active, onFound, onForget }: { texts: M
           {message === "explain" && (
             <p className="text-small text-muted">
               {texts.privacy}
-              {withMap && ` ${texts.privacyGoogle}`}
+              {withMap && ` ${texts.privacyMap}`}
             </p>
           )}
           <div className="flex flex-wrap gap-2.5 pt-2">

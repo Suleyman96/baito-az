@@ -1,8 +1,12 @@
+import type { Dictionary } from "@/i18n/dictionaries";
 import type { Point } from "@/lib/geo";
 import type { MapSize, Region } from "./areas";
 
-// What the job map needs from a map service. google-canvas.ts does it with Google Maps; everything the map decides is
-// outside of it, so it can be tested without Google
+// What the job map needs from a map library. job-canvas.ts does it with MapLibre; everything the map decides is outside
+// of it, so it can be tested without a map
+
+/** The map's own buttons and hints */
+export type MapControlTexts = Dictionary["mapControls"];
 
 export type PinView = Point & {
   /** The id of the job, or of the first job of a group */
@@ -16,7 +20,9 @@ export type PinView = Point & {
 
 export type JobCanvasOptions = {
   region: Region;
-  dark: boolean;
+  texts: MapControlTexts;
+  /** What a screen reader calls the map itself */
+  label: string;
   /** The map came to rest, after the first drawing too */
   onRest: (region: Region, size: MapSize) => void;
   onChoose: (pinId: string) => void;

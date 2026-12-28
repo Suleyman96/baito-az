@@ -99,7 +99,7 @@ function Heart({ job, lang, texts, next, saved, guest }: HeartProps & { saved: b
   );
 }
 
-/** Over the bottom of the map: the job of the chosen pin, or the jobs that share one place. */
+/** Over the bottom of the map, above the line that names its source: the job of the chosen pin, or the jobs that share one place. */
 export function ChosenJobs({ ref, jobs, lang, texts, onClose }: { ref: Ref<HTMLElement>; jobs: ListedJob[]; lang: Locale; texts: MapTexts; onClose: () => void }) {
   const [job, ...others] = jobs;
   const m = texts.map;
@@ -109,7 +109,7 @@ export function ChosenJobs({ ref, jobs, lang, texts, onClose }: { ref: Ref<HTMLE
       tabIndex={-1}
       aria-labelledby="chosen-jobs"
       onKeyDown={(e) => e.key === "Escape" && onClose()}
-      className="absolute inset-x-3 bottom-3 z-10 scroll-mb-24 lg:scroll-mb-8 max-h-[70%] overflow-y-auto rounded-card bg-surface p-3 pr-13 shadow-[0_8px_28px_rgba(11,27,51,0.25)] outline-none focus-visible:outline-2 focus-visible:outline-accent lg:inset-x-4 lg:bottom-4 lg:p-4 lg:pr-14"
+      className="absolute inset-x-3 bottom-7 z-10 scroll-mb-24 lg:scroll-mb-8 max-h-[70%] overflow-y-auto rounded-card bg-surface p-3 pr-13 shadow-[0_8px_28px_rgba(11,27,51,0.25)] outline-none focus-visible:outline-2 focus-visible:outline-accent lg:inset-x-4 lg:p-4 lg:pr-14"
     >
       <button
         type="button"

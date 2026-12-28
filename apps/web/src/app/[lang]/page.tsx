@@ -18,7 +18,6 @@ import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/auth/session";
 import { filtersHref, hasActiveFilters, parseJobFilters } from "@/lib/filters";
 import { getHomeChoice } from "@/lib/home-choice";
-import { HAS_MAP } from "@/lib/google-maps";
 import { getUpcomingOneDayJobs, searchJobs } from "@/lib/jobs";
 import { pageAddress } from "@/lib/page-address";
 import { getOwnProfileState } from "@/lib/worker-directory";
@@ -78,12 +77,10 @@ function JobsHome({ question, reminder, lang, dict }: { /** Below the title */ q
         {question}
         <HomeSearch lang={lang} dict={dict} />
         {/* Phones have the map in the bar at the bottom */}
-        {HAS_MAP && (
-          <Link href={`/${lang}/map`} className={`${buttonClass.small} max-md:hidden`}>
-            <Map className="size-5" aria-hidden />
-            {dict.map.open}
-          </Link>
-        )}
+        <Link href={`/${lang}/map`} className={`${buttonClass.small} max-md:hidden`}>
+          <Map className="size-5" aria-hidden />
+          {dict.map.open}
+        </Link>
         <CategoryTiles lang={lang} dict={dict} />
       </section>
 

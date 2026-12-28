@@ -4,7 +4,6 @@ import { BriefcaseBusiness, CalendarCheck, CirclePlus, Heart, House, Map, Send, 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Locale } from "@/i18n/config";
-import { HAS_MAP } from "@/lib/google-maps";
 
 type TabLabel = "discover" | "map" | "saved" | "applications" | "work" | "myJobs" | "post" | "hiring" | "admin" | "profile";
 type Tab = { label: TabLabel; path: string; icon: LucideIcon; also: string[] };
@@ -19,7 +18,7 @@ const DISCOVER: Tab = { label: "discover", path: "", icon: House, also: ["/jobs"
 const TABS: Record<TabRole, Tab[]> = {
   SEEKER: [
     DISCOVER,
-    ...(HAS_MAP ? [{ label: "map" as const, path: "/map", icon: Map, also: [] }] : []),
+    { label: "map", path: "/map", icon: Map, also: [] },
     { label: "saved", path: "/my/saved", icon: Heart, also: [] },
     { label: "applications", path: "/my/applications", icon: Send, also: [] },
     { label: "work", path: "/my/work", icon: CalendarCheck, also: [] },
@@ -66,13 +65,14 @@ export function TabBar({ lang, role, label, labels, badges = {} }: {
       {/* Keeps the end of the page clear of the bar */}
       <div aria-hidden className="h-[calc(4.25rem+env(safe-area-inset-bottom))] shrink-0 bg-token-surface-subtle short:hidden md:hidden" />
       <nav aria-label={label} className="short:static fixed inset-x-0 bottom-0 z-20 border-t border-line bg-background px-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] pt-1.5 md:hidden">
-        <ul className="grid auto-cols-fr grid-flow-col">
+        {/* Long labels get more room than short ones: six equal columns would cut them off on a narrow phone */}
+        <ul className="flex">
           {tabs.map((tab) => {
             const { label, path, icon: Icon } = tab;
             const active = closest?.tab === tab;
             const badge = badges[label];
             return (
-              <li key={label} className="min-w-0">
+              <li key={label} className="min-w-11 flex-auto">
                 <Link
                   href={`/${lang}${path}`}
                   aria-current={active ? "page" : undefined}
