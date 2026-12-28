@@ -14,7 +14,7 @@ import { createAdmin, createSeeker, PASSWORD } from "./data";
 import { actAs, afterResponse, form, redirectOf } from "./request";
 
 // No message leaves the tests: what the site would send to Meta is caught here
-const sent: { to: string; text: string }[] = [];
+const sent: { to: string; text: string; asksNumber?: true }[] = [];
 let metaAnswers = 200;
 
 beforeEach(async () => {
@@ -23,8 +23,8 @@ beforeEach(async () => {
   await db.rateLimit.deleteMany();
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
     expect(url).toMatch(/^https:\/\/graph\.facebook\.com\/v[\d.]+\/test-number-id\/messages$/);
-    const { to, text } = JSON.parse(String(init.body));
-    sent.push({ to, text: text.body });
+    const { to, recipient, text, interactive } = JSON.parse(String(init.body));
+    sent.push(interactive ? { to: recipient, text: interactive.body.text, asksNumber: true } : { to, text: text.body });
     return Response.json(metaAnswers === 200 ? {} : { error: { code: 131047 } }, { status: metaAnswers });
   });
 });
@@ -43,6 +43,13 @@ async function phoneUser({ email = false, confirmed = false } = {}) {
 function report(from: string | undefined, { text = ready.message, id = `wamid.${randomUUID()}`, sentAt = Date.now(), numberId = "test-number-id" } = {}) {
   const message = { id, from, timestamp: String(Math.floor(sentAt / 1000)), type: "text", text: { body: text } };
   return JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: numberId }, messages: [message] } }] }] });
+}
+
+/** A message from someone with a WhatsApp username: Meta names no number. `shares`: they pressed our button to share it */
+function hiddenReport(senderId: string, { shares, origin = "contact_request", text = ready.message }: { shares?: string; origin?: string; text?: string } = {}) {
+  const content = shares ? { type: "contacts", contacts: [{ origin, phones: [{ phone: shares, wa_id: shares.slice(1) }] }] } : { type: "text", text: { body: text } };
+  const message = { id: `wamid.${randomUUID()}`, from_user_id: senderId, timestamp: String(Math.floor(Date.now() / 1000)), ...content };
+  return JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "test-number-id" }, messages: [message] } }] }] });
 }
 
 async function deliver(body: string, secret = "test-app-secret") {
@@ -187,6 +194,41 @@ test("other messages get no answer", async () => {
 
   await deliver(report(newNumber().slice(1)));
   expect(sent.map((m) => m.text)).toEqual([ready.noAccount]);
+});
+
+test("someone with a hidden number is asked to share it, and then gets the code there", async () => {
+  const person = await phoneUser();
+  await deliver(hiddenReport("AZ.1"));
+  expect(sent).toEqual([{ to: "AZ.1", text: ready.shareNumber, asksNumber: true }]);
+  expect(await db.phoneCode.count({ where: { userId: person.id } })).toBe(0);
+
+  await deliver(hiddenReport("AZ.1", { shares: person.phone }));
+  // To the number and not to the sender: a code never reaches anyone but the number's owner
+  expect(sent[1].to).toBe(person.phone.slice(1));
+  const code = /\b\d{6}\b/.exec(sent[1].text)![0];
+  expect(await redirectOf(resetWithCode(undefined, form({ phone: person.phone, code })))).toMatch(/^\/en\/reset-password\?token=/);
+});
+
+test("a contact card and other messages from a hidden number get no answer", async () => {
+  const person = await phoneUser();
+  await deliver(hiddenReport("AZ.2", { shares: person.phone, origin: "other" }));
+  await deliver(hiddenReport("AZ.2", { text: "Salam" }));
+  expect(sent).toEqual([]);
+  expect(await db.phoneCode.count({ where: { userId: person.id } })).toBe(0);
+});
+
+test("a hidden number is asked five times an hour, and a shared number keeps its own limit", async () => {
+  const person = await phoneUser();
+  for (let i = 0; i < 7; i++) await deliver(hiddenReport("AZ.3"));
+  expect(sent).toHaveLength(5);
+  sent.length = 0;
+  for (let i = 0; i < 7; i++) await deliver(hiddenReport(`AZ.4${i}`, { shares: person.phone }));
+  expect(sent).toHaveLength(5);
+});
+
+test("a number from abroad hears that it has no account", async () => {
+  await deliver(report("15551234567"));
+  expect(sent).toEqual([{ to: "15551234567", text: ready.noAccount }]);
 });
 
 test("a message reported twice is answered once, and a number gets five codes an hour", async () => {

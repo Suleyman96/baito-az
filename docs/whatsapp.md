@@ -8,7 +8,9 @@ For two things only: setting a new password with a phone number, and confirming 
 2. The person sends it. Meta reports it to `/api/whatsapp`.
 3. We answer with a six-digit code. The person types it on the site.
 
-The code can only reach the phone that wrote to us, so nobody gets a code for somebody else's number.
+WhatsApp hides the number of a person with a username, unless they and our number were in touch within 30 days. Then our answer is WhatsApp's button to share the number, and the code follows once it is pressed. A contact card sent in any other way is ignored, and the code always goes to the number itself, so sharing somebody else's number shows nobody a code.
+
+The code only goes to the WhatsApp of the account's own number, so nobody gets a code for somebody else's.
 
 **It is free** because the person writes first. Meta doesn't charge for the first 1,000 such answers a month. The site stops at 900 a month and writes this to the log.
 
@@ -23,7 +25,7 @@ The code can only reach the phone that wrote to us, so nobody gets a code for so
 
 ## Known limits
 
-- WhatsApp hides the number of some people with a username who never wrote to us. They get no answer and use email.
+- After someone shared a hidden number, the code comes with Azerbaijani words, whatever language they began in: Meta sends the number alone.
 - Meta asks *mobile apps* that offer codes over WhatsApp to use its paid authentication messages. It doesn't mention websites, so this could be read differently one day.
 - The mobile app has no such page yet.
 
@@ -52,6 +54,6 @@ Needs a phone number that can receive an SMS or a call and is not used in WhatsA
 If no code comes, look for `/api/whatsapp` in the Vercel logs:
 
 - **Error 10**: the message came, but the system user may not answer it. Check step 2, the Messaging account first.
-- **Nothing at all**: Meta didn't report the message. Check steps 4 to 6. A number over its limit and a hidden number leave no line either.
+- **Nothing at all**: Meta didn't report the message. Check steps 4 to 6. A number over its limit leaves no line either.
 
 To switch it off, delete `WHATSAPP_TOKEN` and deploy again.

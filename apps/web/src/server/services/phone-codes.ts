@@ -1,18 +1,18 @@
 import "server-only";
-import type { Locale } from "@/i18n/config";
+import { defaultLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { newResetToken } from "@/lib/auth/password-reset";
 import { normalizePhone } from "@/lib/auth/validation";
 import { db } from "@/lib/db";
 import { askedIn, CODE_ATTEMPTS, CODE_MINUTES, hashCode, newCode } from "@/lib/phone-code";
-import { sendWhatsAppText, type IncomingMessage } from "@/lib/whatsapp";
+import { sendNumberRequest, sendWhatsAppText, type IncomingMessage } from "@/lib/whatsapp";
 import { describeError } from "@/server/log";
 import { whatsApp } from "@/server/whatsapp";
 import { checkLimits } from "./rate-limit";
 import type { Client, Viewer } from "./result";
 
-// Someone writes to our WhatsApp number, and the code comes back as the answer. So it can only reach the phone the
-// message came from, whatever number was typed on the site. With it the owner confirms the number or sets a new password
+// Someone writes to our WhatsApp number, and the code comes back as the answer. So it only reaches the
+// WhatsApp of that number, whatever number was typed on the site. With it the owner confirms the number or sets a new password
 
 const readyMessages: Record<Locale, string> = {
   az: getDictionary("az").phoneCode.message,
@@ -26,23 +26,36 @@ export type CodeError = "codeWrong" | "useEmail" | "tooManyRequests";
 /** A message Meta reports later than this is not answered: nobody waits for the code any more */
 const OLDEST_MESSAGE = CODE_MINUTES * 60 * 1000;
 
-/** Answers a message that asks for a code. Runs after our answer to Meta and never throws. */
+/** Is there a free answer left this month? */
+async function takeAnswer(): Promise<boolean> {
+  if (!(await checkLimits([["whatsappMonth", new Date().toISOString().slice(0, 7)]], "tooManyRequests"))) return true;
+  console.error("The free WhatsApp answers of this month are used up: no more codes are sent");
+  return false;
+}
+
+/**
+ * Answers a message that asks for a code. Someone whose number WhatsApp hides is first asked to share it. Runs after our
+ * answer to Meta and never throws.
+ */
 export async function answerWhatsAppMessage(message: IncomingMessage): Promise<void> {
   try {
     if (!whatsApp) return;
-    const lang = askedIn(message.text, readyMessages);
-    const phone = normalizePhone(`+${message.from}`);
-    if (!lang || !phone || !(Date.now() - message.sentAt.getTime() < OLDEST_MESSAGE)) return;
-    if (await checkLimits([["whatsappMessage", message.id], ["phoneCodeHour", phone], ["phoneCodeDay", phone]], "tooManyRequests")) return;
+    // A shared number has no words, so its answer is in the site's first language
+    const lang = message.text === null ? defaultLocale : askedIn(message.text, readyMessages);
+    if (!lang || !(Date.now() - message.sentAt.getTime() < OLDEST_MESSAGE)) return;
+    const t = getDictionary(lang).phoneCode;
+    const phone = message.from && (normalizePhone(`+${message.from}`) ?? message.from);
+    const sender = phone ?? message.senderId;
+    if (await checkLimits([["whatsappMessage", message.id], ["phoneCodeHour", sender], ["phoneCodeDay", sender]], "tooManyRequests")) return;
 
-    const user = await db.user.findUnique({ where: { phone }, select: { id: true, blockedAt: true } });
-    if (user?.blockedAt) return;
-    if (await checkLimits([["whatsappMonth", new Date().toISOString().slice(0, 7)]], "tooManyRequests")) {
-      console.error("The free WhatsApp answers of this month are used up: no more codes are sent");
+    if (!message.from || !phone) {
+      if (message.senderId && (await takeAnswer())) await sendNumberRequest(whatsApp, message.senderId, t.shareNumber);
       return;
     }
-    const t = getDictionary(lang).phoneCode;
+    const user = await db.user.findUnique({ where: { phone }, select: { id: true, blockedAt: true } });
+    if (user?.blockedAt || !(await takeAnswer())) return;
     const text = user ? t.answer.replace("{code}", await createCode(user.id, phone, whatsApp.appSecret)).replace("{minutes}", String(CODE_MINUTES)) : t.noAccount;
+    // Always to the number itself, never to the sender's id: whoever shared it, only its owner sees the code
     await sendWhatsAppText(whatsApp, message.from, text);
   } catch (e) {
     console.error("Could not answer a WhatsApp message:", describeError(e));

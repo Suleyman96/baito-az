@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { isSignedByMeta, readMessages, readWhatsAppSettings, sameSecret, sendWhatsAppText, whatsAppLink } from "../whatsapp";
+import { isSignedByMeta, readMessages, readWhatsAppSettings, sameSecret, sendNumberRequest, sendWhatsAppText, whatsAppLink } from "../whatsapp";
 
 const env = {
   WHATSAPP_NUMBER: "+1 555 000 0000",
@@ -43,10 +43,28 @@ describe("readMessages", () => {
   const metadata = { phone_number_id: "111" };
 
   it("reads a text message", () => {
-    expect(readMessages(report({ metadata, messages: [message] }), "111")).toEqual([{ id: "wamid.1", from: "994501234567", text: "Salam", sentAt: new Date(1798000000000) }]);
+    expect(readMessages(report({ metadata, messages: [message] }), "111")).toEqual([{ id: "wamid.1", from: "994501234567", senderId: null, text: "Salam", sentAt: new Date(1798000000000) }]);
+  });
+  it("reads a message from a sender whose number is hidden", () => {
+    const hidden = { ...message, from: undefined, from_user_id: "AZ.1" };
+    expect(readMessages(report({ metadata, messages: [hidden] }), "111")).toEqual([{ id: "wamid.1", from: null, senderId: "AZ.1", text: "Salam", sentAt: new Date(1798000000000) }]);
+  });
+
+  const card = { origin: "contact_request", phones: [{ phone: "+994 50 123 45 67", wa_id: "994501234567", type: "CELL" }] };
+  const shared = (contacts: unknown) => report({ metadata, messages: [{ ...message, from: undefined, from_user_id: "AZ.1", type: "contacts", text: undefined, contacts }] });
+  it("reads the number someone shared with our button", () => {
+    expect(readMessages(shared([card]), "111")).toEqual([{ id: "wamid.1", from: "994501234567", senderId: "AZ.1", text: null, sentAt: new Date(1798000000000) }]);
   });
   it.each<[string, unknown]>([
-    ["a sender whose number is hidden", { metadata, messages: [{ ...message, from: undefined, from_user_id: "AZ.1" }] }],
+    ["a contact card sent from the chat, which can be anybody's", [{ ...card, origin: "other", vcard: "BEGIN:VCARD" }]],
+    ["a card that does not say how it was sent", [{ phones: card.phones }]],
+    ["two cards", [card, card]],
+    ["two numbers", [{ ...card, phones: [...card.phones, { wa_id: "994507654321" }] }]],
+    ["a number that is not on WhatsApp", [{ ...card, phones: [{ phone: "+994501234567" }] }]],
+    ["no card", []],
+  ])("leaves out %s", (_name, contacts) => expect(readMessages(shared(contacts), "111")).toEqual([]));
+  it.each<[string, unknown]>([
+    ["a sender we could not answer", { metadata, messages: [{ ...message, from: undefined }] }],
     ["a picture", { metadata, messages: [{ ...message, type: "image", text: undefined }] }],
     ["a report about our own message", { metadata, statuses: [{ id: "wamid.2", status: "delivered" }] }],
     ["a message to another number", { metadata: { phone_number_id: "222" }, messages: [message] }],
@@ -67,5 +85,17 @@ describe("sendWhatsAppText", () => {
   it("names only the error's number when Meta refuses", async () => {
     const doFetch = async () => Response.json({ error: { code: 131047, message: "to 994501234567" } }, { status: 400 });
     await expect(sendWhatsAppText(settings, "994501234567", "Kod", doFetch)).rejects.toThrow(/^WhatsApp 400, error 131047$/);
+  });
+});
+
+it("asks a sender without a number to share it", async () => {
+  const doFetch = vi.fn(async () => Response.json({}));
+  await sendNumberRequest(settings, "AZ.1", "Paylaşın", doFetch);
+  const [, init] = doFetch.mock.calls[0] as unknown as [string, RequestInit];
+  expect(JSON.parse(String(init.body))).toEqual({
+    messaging_product: "whatsapp",
+    recipient: "AZ.1",
+    type: "interactive",
+    interactive: { type: "request_contact_info", body: { text: "Paylaşın" }, action: { name: "request_contact_info" } },
   });
 });

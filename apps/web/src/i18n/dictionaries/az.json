@@ -255,6 +255,7 @@
     },
     "message": "Baito hesabım üçün kod istəyirəm",
     "answer": "Baito kodunuz: {code}\n\nKod {minutes} dəqiqə etibarlıdır. Onu yalnız baito.work saytında yazın və heç kimə deməyin: kodu bilən hesabınıza daxil ola bilər.\n\nKodu siz istəməmisinizsə, bu mesajı nəzərə almayın.",
+    "shareNumber": "WhatsApp nömrənizi bizə göstərmir, ona görə kodu göndərə bilmirik.\n\nAşağıdakı düymə ilə nömrənizi paylaşın, kod dərhal gələcək.",
     "noAccount": "Bu nömrə ilə Baito hesabı yoxdur. Hesabınızda başqa nömrə varsa, həmin nömrədən yazın və ya şifrəni email ilə yeniləyin.",
     "or": "və ya"
   },
