@@ -159,7 +159,7 @@ it("an accepted job seeker loses a private person's address at once, and there i
 
   await actAs(person);
   await completeOwnJob(form({ id: theirJob.id }));
-  expect([await getPendingReviews(seeker.id), await getPendingReviews(person.id)]).toEqual([[], []]);
+  expect([await getPendingReviews({ id: seeker.id, role: "SEEKER" }), await getPendingReviews({ id: person.id, role: "EMPLOYER" })]).toEqual([[], []]);
 });
 
 describe("applying again after withdrawing", () => {

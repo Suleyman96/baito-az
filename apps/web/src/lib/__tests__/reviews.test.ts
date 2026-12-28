@@ -1,34 +1,31 @@
 import { describe, expect, it } from "vitest";
-import { reviewProblem, reviewSchema, reviewTargets, summarizeRatings } from "../reviews";
+import type { Hire } from "../hires";
+import { reviewProblem, reviewSchema, summarizeRatings } from "../reviews";
 
-const job = { status: "COMPLETED", ownerId: "employer", hiredWorkerIds: ["worker1", "worker2"] };
+const now = new Date("2026-12-20T12:00:00Z");
+const job: Hire["job"] = { status: "COMPLETED", employmentType: "PART_TIME", completedAt: now, publishedAt: null, workStart: null, durationHours: null };
+const hire = (data: Partial<Hire> = {}): Hire => ({ source: "application", id: "a", jobId: "job", workerId: "worker1", employerId: "employer", hiredAt: new Date("2026-12-19T12:00:00Z"), gone: false, job, ...data });
+const problem = (hires: Hire[], authorId: string, subjectId: string, jobId = "job") => reviewProblem(hires, { jobId, authorId, subjectId }, now);
 
 describe("reviewProblem", () => {
-  it("allows both directions between the employer and a hired worker", () => {
-    expect(reviewProblem(job, "employer", "worker1")).toBeNull();
-    expect(reviewProblem(job, "worker2", "employer")).toBeNull();
+  it("allows both directions between the employer and a hired worker, also one hired with an offer", () => {
+    expect(problem([hire()], "employer", "worker1")).toBeNull();
+    expect(problem([hire({ source: "offer" })], "worker1", "employer")).toBeNull();
   });
 
-  it("requires the job to be completed", () => {
-    expect(reviewProblem({ ...job, status: "ACTIVE" }, "employer", "worker1")).toBe("notCompleted");
-    expect(reviewProblem({ ...job, status: "CLOSED" }, "worker1", "employer")).toBe("notCompleted");
+  it("waits until the work is over", () => {
+    const ongoing = hire({ job: { ...job, status: "ACTIVE", completedAt: null } });
+    expect(problem([ongoing], "employer", "worker1")).toBe("notCompleted");
+    expect(problem([ongoing], "worker1", "employer")).toBe("notCompleted");
   });
 
-  it("refuses outsiders, worker-to-worker reviews and self-reviews", () => {
-    expect(reviewProblem(job, "stranger", "employer")).toBe("notParticipant");
-    expect(reviewProblem(job, "employer", "stranger")).toBe("notParticipant");
-    expect(reviewProblem(job, "worker1", "worker2")).toBe("notParticipant");
-    expect(reviewProblem(job, "otherEmployer", "worker1")).toBe("notParticipant");
-    expect(reviewProblem(job, "employer", "employer")).toBe("selfReview");
-  });
-});
-
-describe("reviewTargets", () => {
-  it("lists every hired worker for the employer and the employer for a worker", () => {
-    expect(reviewTargets(job, "employer")).toEqual(["worker1", "worker2"]);
-    expect(reviewTargets(job, "worker1")).toEqual(["employer"]);
-    expect(reviewTargets(job, "stranger")).toEqual([]);
-    expect(reviewTargets({ ...job, status: "ACTIVE" }, "employer")).toEqual([]);
+  it("refuses outsiders, other jobs, people who are gone and oneself", () => {
+    expect(problem([], "stranger", "employer")).toBe("notParticipant");
+    expect(problem([hire()], "employer", "stranger")).toBe("notParticipant");
+    expect(problem([hire()], "worker1", "worker2")).toBe("notParticipant");
+    expect(problem([hire()], "employer", "worker1", "another job")).toBe("notParticipant");
+    expect(problem([hire({ gone: true })], "employer", "worker1")).toBe("notParticipant");
+    expect(problem([hire()], "employer", "employer")).toBe("selfReview");
   });
 });
 

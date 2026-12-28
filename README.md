@@ -32,7 +32,7 @@ In small districts, job openings are usually shared in Facebook groups and Whats
 **Trust and safety**
 
 - An admin approves every new or edited job, handles reports and can block accounts
-- After a completed job, the employer and the workers review each other
+- After the work, the employer and the workers review each other: as soon as a one-day job is over, a week after hiring for other jobs, or when the employer marks the job as completed
 - A code over WhatsApp confirms a phone number or sets a new password (`docs/whatsapp.md`)
 - A private person's address is shown only to the person they accepted, and their place on the map is always rounded
 

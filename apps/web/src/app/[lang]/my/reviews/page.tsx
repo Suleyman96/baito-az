@@ -39,7 +39,7 @@ async function Reviews({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   if (!user) redirect(`/${lang}/login?next=${encodeURIComponent(`/${lang}/my/reviews`)}`);
   const r = dict.reviews;
   const [pending, written, received, summary] = await Promise.all([
-    getPendingReviews(user.id),
+    getPendingReviews(user),
     getReviewsBy(user.id),
     getReviewsAbout(user.id),
     getRatingSummary(user.id),

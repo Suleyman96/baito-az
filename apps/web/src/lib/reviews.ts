@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { canReview, type Hire } from "./hires";
 import { cleanText } from "./validation-rules";
 
 // Who may review whom, and what a review must contain; no database here, so it is unit-tested
@@ -10,27 +11,19 @@ export const reviewSchema = z.object({
   comment: z.string().transform(cleanText).pipe(z.string().min(5, "commentShort").max(1000, "commentLong")),
 });
 
-type JobForReview = { status: string; ownerId: string; hiredWorkerIds: string[] };
-
 /**
- * Why `authorId` may not review `subjectId` for this job, or null when they may.
- * Reviews open only after the employer marks the job completed, and only between the
- * employer and a worker they accepted for it, in either direction.
+ * Why `authorId` may not review `subjectId` for this job, or null when they may. `hires`: everyone the author works or
+ * worked for, or hired. Only the employer and a worker they hired review each other, once the work is over (canReview).
  */
-export function reviewProblem(job: JobForReview, authorId: string, subjectId: string): ReviewErrorKey | null {
+export function reviewProblem(hires: Hire[], { jobId, authorId, subjectId }: { jobId: string; authorId: string; subjectId: string }, now: Date): ReviewErrorKey | null {
   if (authorId === subjectId) return "selfReview";
-  if (job.status !== "COMPLETED") return "notCompleted";
-  const employerToWorker = authorId === job.ownerId && job.hiredWorkerIds.includes(subjectId);
-  const workerToEmployer = job.hiredWorkerIds.includes(authorId) && subjectId === job.ownerId;
-  return employerToWorker || workerToEmployer ? null : "notParticipant";
+  const hire = hires.find((each) => each.jobId === jobId && otherSide(each, authorId) === subjectId);
+  if (!hire || hire.gone) return "notParticipant";
+  return canReview(hire, now) ? null : "notCompleted";
 }
 
-/** Everyone `authorId` may review for this job: the employer reviews each hired worker, a worker reviews the employer. */
-export function reviewTargets(job: JobForReview, authorId: string): string[] {
-  if (job.status !== "COMPLETED") return [];
-  if (authorId === job.ownerId) return job.hiredWorkerIds.filter((id) => id !== authorId);
-  return job.hiredWorkerIds.includes(authorId) ? [job.ownerId] : [];
-}
+/** Whom this person deals with in a hire of theirs */
+export const otherSide = ({ employerId, workerId }: Hire, userId: string) => (userId === employerId ? workerId : employerId);
 
 /** Average rounded to one decimal (4.67 → 4.7) and the number of reviews; null average when there are none. */
 export function summarizeRatings(ratings: number[]) {

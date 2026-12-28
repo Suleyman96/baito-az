@@ -5,6 +5,7 @@ import { getPendingCount } from "@/lib/admin";
 import { getUnseenAnswerCount, getUnseenApplicationCount } from "@/lib/application-queries";
 import { getUnseenOfferCount } from "@/lib/job-offer-queries";
 import { getUnseenReviewCount } from "@/lib/job-review-queries";
+import { countPendingReviews } from "@/lib/review-queries";
 import { logout } from "@/lib/auth/actions";
 import { getCurrentUser } from "@/lib/auth/session";
 import { t } from "@/lib/format";
@@ -66,7 +67,7 @@ export async function UserMenu({ lang, dict, layout }: { lang: Locale; dict: Dic
   // Job seekers see how many of their applications have a new answer
   const answers = user.role === "SEEKER" ? await getUnseenAnswerCount(user.id) : 0;
 
-  const chats = await countUnreadChats(user);
+  const [chats, toReview] = await Promise.all([countUnreadChats(user), countPendingReviews(user)]);
 
   const accountLinks = (
     <form action={logout} className="flex flex-col items-stretch gap-1">
@@ -133,6 +134,7 @@ export async function UserMenu({ lang, dict, layout }: { lang: Locale; dict: Dic
       {user.role !== "ADMIN" && (
         <Link href={`/${lang}/my/reviews`} className={link}>
           {dict.nav.reviews}
+          {badge(toReview, t(dict.reviews.toWrite, { count: toReview }))}
         </Link>
       )}
       <hr className="my-1 border-line" />

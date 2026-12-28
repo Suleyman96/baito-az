@@ -60,7 +60,7 @@ async function MyJobs({
 }) {
   const user = await getCurrentUser();
   if (!user) redirect(`/${lang}/login?next=${encodeURIComponent(`/${lang}/my/jobs`)}`);
-  const [{ created, updated }, jobs, toReview] = await Promise.all([searchParams, getJobsByOwner(user.id), getJobIdsToReview(user.id)]);
+  const [{ created, updated }, jobs, toReview] = await Promise.all([searchParams, getJobsByOwner(user.id), getJobIdsToReview(user)]);
   const newReviews = await markReviewsSeen(user.id);
   // Archived jobs say so in this list
   const newlyArchived = await markRead(user, { type: "JOB_ARCHIVED" });

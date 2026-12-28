@@ -60,7 +60,7 @@ export const privacyPolicy: LegalDocument = {
             "İşəgötürənlərin açıq profili olan namizədlərə sayt vasitəsilə iş təklifi göndərməsi üçün.",
             "İşəgötürənlə işə qəbul etdiyi işçinin işin vaxtı, yeri və digər şərtləri barədə saytda yazışması üçün.",
             "Telefon nömrəsinin sizə məxsus olduğunu yoxlamaq və unudulmuş şifrəni WhatsApp-dan gələn kodla yeniləmək üçün.",
-            "Tamamlanmış iş üzrə qarşılıqlı rəyləri göstərmək.",
+            "İşəgötürənlə işə qəbul etdiyi işçinin iş barədə bir-birinə yazdığı rəyləri göstərmək.",
             "Saytın təhlükəsizliyini qorumaq: saxta elanların, spamın və icazəsiz girişin qarşısını almaq, qaydaları pozan hesabları məhdudlaşdırmaq.",
             "Qanunvericilikdən irəli gələn öhdəlikləri yerinə yetirmək.",
           ],
