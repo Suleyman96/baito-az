@@ -255,6 +255,7 @@
     },
     "message": "I want a code for my Baito account",
     "answer": "Your Baito code: {code}\n\nIt is valid for {minutes} minutes. Type it only on baito.work and tell it to no one: whoever knows it can get into your account.\n\nIf you did not ask for a code, ignore this message.",
+    "shareNumber": "WhatsApp does not show us your number, so we cannot send the code.\n\nShare your number with the button below and the code comes at once.",
     "noAccount": "There is no Baito account with this number. If your account has another number, write from that one, or reset your password by email.",
     "or": "or"
   },
