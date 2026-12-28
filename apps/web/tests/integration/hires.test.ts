@@ -25,6 +25,7 @@ beforeEach(async () => {
 
 const oneDay = (start: number, data: object = {}) =>
   createJob(employer, { employmentType: "ONE_DAY", publishedAt: null, workStart: fromNow(start), durationHours: 2, contactPhone: JOB_PHONE, ...data });
+const endOf = ({ workStart }: { workStart: Date | null }) => new Date(workStart!.getTime() + 2 * HOUR);
 const hired = (job: { id: string }, person: { id: string } = seeker, data: object = {}) => createApplication(job, person, { status: "ACCEPTED", ...data });
 const offer = (job: { id: string } | null, data: object = {}) =>
   db.jobOffer.create({ data: { employerId: employer.id, workerId: seeker.id, jobId: job?.id, message: "Come and work with us", status: "ACCEPTED", respondedAt: new Date(), ...data } });
@@ -37,7 +38,7 @@ describe("current work", () => {
     const application = await hired(job);
     const mine = await view(seeker);
     expect(mine).toMatchObject({ currentCount: 1, pastCount: 0 });
-    expect(mine.items).toMatchObject([{ id: job.id, workStart: job.workStart, durationHours: 2, canComplete: false, hires: [{ address: ADDRESS, contact: { method: "PHONE", phone: JOB_PHONE }, worker: null }] }]);
+    expect(mine.items).toMatchObject([{ id: job.id, workStart: job.workStart, durationHours: 2, canComplete: false, hires: [{ canReview: false, reviewsFrom: endOf(job), address: ADDRESS, contact: { method: "PHONE", phone: JOB_PHONE }, worker: null }] }]);
     expect((await view(employer)).items).toMatchObject([{ id: job.id, canComplete: false, hires: [{ id: application.id, source: "application", worker: { id: seeker.id, phone, hasPage: true } }] }]);
   });
 

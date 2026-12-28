@@ -4,6 +4,8 @@ import { bakuDate } from "./job-expiry";
 // Who was hired for which job, and whether that work is over. No database here, so it is unit-tested
 
 const HOUR = 60 * 60 * 1000;
+/** Work without an end date can be reviewed after this long, also when the employer never marks it as completed */
+export const REVIEW_AFTER_DAYS = 7;
 
 export type HireJob = {
   status: JobStatus;
@@ -16,7 +18,7 @@ export type HireJob = {
 };
 
 /** `id` is the application's or the offer's. `gone`: the employer or the worker deleted their account */
-export type Hire = { source: "application" | "offer"; id: string; jobId: string; workerId: string; hiredAt: Date; gone: boolean; job: HireJob };
+export type Hire = { source: "application" | "offer"; id: string; jobId: string; workerId: string; employerId: string; hiredAt: Date; gone: boolean; job: HireJob };
 
 /** A "no" or a withdrawal, which ends what an earlier offer agreed on */
 export type Ended = { jobId: string; workerId: string; appliedAt: Date };
@@ -51,6 +53,18 @@ export function isPast(hire: Hire, now: Date): boolean {
   if (hire.job.status === "COMPLETED" || hire.gone || hasNewDate(hire)) return true;
   const end = workEnd(hire.job);
   return !!end && end <= now;
+}
+
+/** From when the two sides may review each other. Null when one of them is gone */
+export function reviewsOpenAt(hire: Hire): Date | null {
+  if (hire.gone) return null;
+  if (hire.job.status === "COMPLETED" || hasNewDate(hire)) return hire.hiredAt;
+  return workEnd(hire.job) ?? new Date(hire.hiredAt.getTime() + REVIEW_AFTER_DAYS * 24 * HOUR);
+}
+
+export function canReview(hire: Hire, now: Date): boolean {
+  const from = reviewsOpenAt(hire);
+  return !!from && from <= now;
 }
 
 const pastSince = (hire: Hire) => {

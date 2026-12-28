@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { byJob, isPast, mergeHires, sortHires, workEnd, type Hire, type HireJob } from "../hires";
+import { byJob, canReview, isPast, mergeHires, sortHires, workEnd, type Hire, type HireJob } from "../hires";
 
 const at = (time: string) => new Date(`2026-12-${time}:00+04:00`);
 const oneDay = (data: Partial<HireJob> = {}): HireJob => ({ status: "ACTIVE", employmentType: "ONE_DAY", completedAt: null, publishedAt: null, workStart: at("20T10:00"), durationHours: 5, ...data });
 const monthly = (data: Partial<HireJob> = {}): HireJob => oneDay({ employmentType: "PART_TIME", workStart: null, durationHours: null, publishedAt: at("01T10:00"), ...data });
-const hire = (data: Partial<Hire> = {}): Hire => ({ source: "application", id: "a", jobId: "job", workerId: "worker", hiredAt: at("18T12:00"), gone: false, job: oneDay(), ...data });
+const hire = (data: Partial<Hire> = {}): Hire => ({ source: "application", id: "a", jobId: "job", workerId: "worker", employerId: "employer", hiredAt: at("18T12:00"), gone: false, job: oneDay(), ...data });
 
 describe("isPast", () => {
   it("ends a one-day job with its last hour", () => {
@@ -28,6 +28,25 @@ describe("isPast", () => {
     const job = oneDay({ workStart: at("30T10:00"), publishedAt: at("25T10:00") });
     expect(isPast(hire({ job }), at("26T10:00"))).toBe(true);
     expect(isPast(hire({ job, hiredAt: at("25T11:00") }), at("26T10:00"))).toBe(false);
+  });
+});
+
+describe("canReview", () => {
+  it("opens when a one-day job is over, without waiting for the employer", () => {
+    expect(canReview(hire(), at("20T14:59"))).toBe(false);
+    expect(canReview(hire(), at("20T15:00"))).toBe(true);
+  });
+
+  it("opens a week after hiring for other work, or as soon as it is completed", () => {
+    expect(canReview(hire({ job: monthly() }), at("25T11:59"))).toBe(false);
+    expect(canReview(hire({ job: monthly() }), at("25T12:00"))).toBe(true);
+    expect(canReview(hire({ job: monthly({ status: "COMPLETED", completedAt: at("19T10:00") }) }), at("19T10:00"))).toBe(true);
+  });
+
+  it("is open for those hired for an earlier date, and never for someone who is gone", () => {
+    const job = oneDay({ workStart: at("30T10:00"), publishedAt: at("25T10:00") });
+    expect(canReview(hire({ job }), at("26T10:00"))).toBe(true);
+    expect(canReview(hire({ gone: true }), at("28T10:00"))).toBe(false);
   });
 });
 

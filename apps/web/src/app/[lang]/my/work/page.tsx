@@ -205,7 +205,7 @@ function OwnWork({ lang, dict, item, past }: Texts & { item: WorkItem; past: boo
       {company.hasPage && <MessageLink lang={lang} dict={dict} to={company.ownerId} name={company.name} />}
       {hire.source === "offer" && <OfferLink lang={lang} dict={dict} name={item.title} />}
       {hire.canReview && <ReviewLink lang={lang} dict={dict} name={item.title} />}
-      {hire.source === "application" && item.ended && !item.completed && company.hasPage && <p className="text-small text-muted">{dict.work.reviewLater}</p>}
+      {hire.reviewsFrom && <p className="text-small text-muted">{t(dict.work.reviewsFrom, { date: date(lang, hire.reviewsFrom) })}</p>}
     </>
   );
 }
@@ -218,7 +218,7 @@ function HiredWorkers({ lang, dict, item, past }: Texts & { item: WorkItem; past
         <p className="text-small text-muted">{t(w.workerCount, { count: item.hires.length })}</p>
       </JobSummary>
       <ul className="divide-y divide-line border-t border-line">
-        {item.hires.map(({ id, source, hiredAt, worker, canReview }) => {
+        {item.hires.map(({ id, source, hiredAt, worker, canReview, reviewsFrom }) => {
           if (!worker) return null;
           return (
             <li key={id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
@@ -232,6 +232,7 @@ function HiredWorkers({ lang, dict, item, past }: Texts & { item: WorkItem; past
                   <p className="break-words text-body-strong">{worker.name}</p>
                 )}
                 <p className="text-small text-muted">{t(w.hiredOn, { date: date(lang, hiredAt) })}</p>
+                {reviewsFrom && <p className="text-small text-muted">{t(w.reviewsFrom, { date: date(lang, reviewsFrom) })}</p>}
               </div>
               <div className="flex flex-wrap items-center gap-x-5">
                 {worker.phone && (
@@ -257,7 +258,7 @@ function HiredWorkers({ lang, dict, item, past }: Texts & { item: WorkItem; past
       </ul>
       {item.canComplete && (
         <>
-          {/* Only accepted applications open reviews */}
+          {/* Only accepted applications count as completed jobs on the worker's profile */}
           {item.ended && item.hires.some(({ source }) => source === "application") && <p className={noticeClass.info}>{w.completeReminder}</p>}
           <CompleteJob lang={lang} dict={dict} id={item.id} jobTitle={item.title} unanswered={item.unanswered} />
         </>

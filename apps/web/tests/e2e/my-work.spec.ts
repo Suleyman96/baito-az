@@ -22,11 +22,17 @@ test("both sides find what is ahead and what is over, and the employer completes
   await (await openAccountMenu(page, seeker.name)).getByRole("link", { name: w.seeker.title, exact: true }).filter({ visible: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: w.seeker.title })).toBeVisible();
   await expect(item(page, ahead).getByRole("link", { name: "+994501234567" })).toBeVisible();
+  await expect(item(page, ahead)).toContainText(w.reviewsFrom.split("{date}")[0]);
   await expect(item(page, over)).toHaveCount(0);
   await expect(page.getByRole("heading", { name: w.agreements })).toBeVisible();
   await main(page).getByRole("link", { name: count(w.seeker.past, 1) }).click();
   await expect(item(page, over)).toContainText(w.ended);
-  await expect(item(page, over)).toContainText(w.reviewLater);
+  // The worker need not wait for the employer to complete the job
+  await item(page, over).getByRole("link", { name: en.applications.writeReview }).click();
+  await expect(page).toHaveURL("/en/my/reviews");
+  await expect(main(page).getByText(en.reviews.forJob.replace("{title}", over.title))).toBeVisible();
+  await expect(main(page).getByRole("button", { name: en.reviews.submit })).toHaveCount(1);
+  await page.goto("/en/my/work?view=past");
   await expect(item(page, ahead)).toHaveCount(0);
 
   const other = await (await browser.newContext({ viewport: page.viewportSize()! })).newPage();

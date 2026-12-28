@@ -98,7 +98,7 @@ Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `s
 | `getOffers` | `GET /me/offers` | seeker | Marks the returned offers as seen, so do not load it in advance |
 | `replyToOffer` | `POST /me/offers/{id}/reply` | seeker | 404 `offerClosed` when it is not theirs or was withdrawn, 409 `offerClosed` when already answered |
 | `getMyReviews` | `GET /me/reviews` | user | Received, written, and still to write |
-| `createReview` | `POST /reviews` | user | 403 `notParticipant` or `selfReview`, 409 `notCompleted` or `alreadyReviewed` |
+| `createReview` | `POST /reviews` | user | Open once a one-day job is over, 7 days after hiring for other jobs, or when the job is completed; also for accepted offers about a job. 403 `notParticipant` or `selfReview`, 409 `notCompleted` or `alreadyReviewed` |
 | `getSessions` | `GET /me/sessions` | user | Devices where the user is logged in |
 | `deleteSession` | `DELETE /me/sessions/{id}` | user | 404 for a session that is not the user's own |
 | `setPushToken` | `PUT /me/push-token` | user | Send after login and whenever the token or language changes. A login has one token and a token belongs to one login: the newest wins |

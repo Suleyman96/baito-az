@@ -42,6 +42,28 @@ describe("reviews", () => {
     expect(await db.review.count({ where: { jobId: { in: [job.id, open.id] } } })).toBe(0);
   });
 
+  it("open without the employer: after a one-day job, also for a worker who accepted an offer, and a week after other hires", async () => {
+    const [employer, seeker] = [await createEmployer(), await createSeeker()];
+    const ago = (hours: number) => new Date(Date.now() - hours * 60 * 60 * 1000);
+    const oneDay = (hours: number) => createJob(employer, { employmentType: "ONE_DAY", publishedAt: null, workStart: ago(hours), durationHours: 2 });
+    const offer = (job: { id: string }) =>
+      db.jobOffer.create({ data: { employerId: employer.id, workerId: seeker.id, jobId: job.id, message: "Come and work with us", status: "ACCEPTED", respondedAt: ago(48) } });
+    const [applied, offered, ahead, monthly, fresh] = [await oneDay(3), await oneDay(5), await oneDay(-5), await createJob(employer), await createJob(employer)];
+    await createApplication(applied, seeker, { status: "ACCEPTED" });
+    await offer(offered);
+    await offer(ahead);
+    await createApplication(monthly, seeker, { status: "ACCEPTED", updatedAt: ago(7 * 24 + 1) });
+    await createApplication(fresh, seeker, { status: "ACCEPTED" });
+
+    for (const [author, subject] of [[seeker, employer], [employer, seeker]]) {
+      const pending = (await mine(author)).pending.map(({ job }: { job: { id: string } }) => job.id);
+      expect(new Set(pending)).toEqual(new Set([applied.id, offered.id, monthly.id]));
+      for (const job of [applied, offered, monthly]) expect(await write(author, job, subject)).toMatchObject({ status: 201 });
+      for (const job of [ahead, fresh]) expect(await write(author, job, subject)).toMatchObject({ status: 409, fields: { form: "notCompleted" } });
+      expect((await mine(author)).pending).toEqual([]);
+    }
+  });
+
   it("tell the website the same, and who may not review before what is wrong with the text", async () => {
     const { employer, seeker, job } = await completedJob();
     await actAs(await createSeeker());

@@ -1307,7 +1307,7 @@ describe("reviews", () => {
     await settle();
     expect(sent).toEqual({ jobId: pending!.job.id, subjectId: pending!.subject.id, rating: 4, comment: "Hər şey yaxşı keçdi" });
     expect(screen).toHavePathname("/reviews");
-    expect(await screen.findByText(/^Yazılacaq rəy yoxdur/, {}, options)).toBeOnTheScreen();
+    expect(await screen.findByText(/^Hazırda yazılacaq rəy yoxdur/, {}, options)).toBeOnTheScreen();
   });
 
   it("explains a review that was already written", async () => {
