@@ -3,8 +3,10 @@ import { matchingSlugs, professionsInGroup } from "@/config/professions";
 import type { Prisma } from "@/generated/prisma/client";
 import type { EmploymentType, PayPeriod } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
+import { fold } from "@/lib/fold";
 import { bakuMidnight } from "@/lib/format";
 import { getRatingSummaries } from "@/lib/review-queries";
+import { workersNamed } from "./text-search";
 
 // Which job seekers the directory finds, and in which order: the one place for the website and the API
 
@@ -28,14 +30,14 @@ export type WorkerSearch = {
 /** Who can appear in the directory: visible profiles of job seekers who are not blocked. */
 const listed: Prisma.WorkerProfileWhereInput = { visible: true, user: { role: "SEEKER", blockedAt: null, deletedAt: null } };
 
-function conditions(search: WorkerSearch, now: Date): Prisma.WorkerProfileWhereInput {
+async function conditions(search: WorkerSearch, now: Date): Promise<Prisma.WorkerProfileWhereInput> {
   const { q, profession, professionGroup, districts, types, minExperience, pay, payMax, availability } = search;
   const and: Prisma.WorkerProfileWhereInput[] = [listed];
   if (q) {
     const matched = matchingSlugs(q);
     and.push({
       OR: [
-        { user: { name: { contains: q, mode: "insensitive" } } },
+        { userId: { in: await workersNamed(q) } },
         { primaryProfession: { in: matched.professions } },
         { additionalProfessions: { hasSome: matched.professions } },
         { skills: { hasSome: matched.skills } },
@@ -75,7 +77,7 @@ export function compareRanks(a: WorkerRank, b: WorkerRank) {
  */
 export async function rankWorkers(search: WorkerSearch, now = new Date()): Promise<WorkerRank[]> {
   const profiles = await db.workerProfile.findMany({
-    where: conditions(search, now),
+    where: await conditions(search, now),
     select: { userId: true, primaryProfession: true, updatedAt: true, user: { select: { name: true } } },
   });
 
@@ -85,9 +87,9 @@ export async function rankWorkers(search: WorkerSearch, now = new Date()): Promi
     score = ({ userId }) => [ratings.get(userId)?.average ?? 0, ratings.get(userId)?.count ?? 0];
   } else if (search.q) {
     // Relevance: a name or main-profession match before matches in extra professions or skills
-    const needle = search.q.toLocaleLowerCase();
+    const needle = fold(search.q);
     const { professions } = matchingSlugs(search.q);
-    score = ({ user, primaryProfession }) => [(user.name.toLocaleLowerCase().includes(needle) ? 2 : 0) + (professions.includes(primaryProfession) ? 2 : 0)];
+    score = ({ user, primaryProfession }) => [(fold(user.name).includes(needle) ? 2 : 0) + (professions.includes(primaryProfession) ? 2 : 0)];
   }
   return profiles.map((profile) => ({ userId: profile.userId, rank: [...score(profile), profile.updatedAt.getTime()] })).sort(compareRanks);
 }

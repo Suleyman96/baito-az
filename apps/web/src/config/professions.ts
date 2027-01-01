@@ -1,3 +1,4 @@
+import { fold } from "@/lib/fold";
 import type { Locale } from "@/i18n/config";
 
 // Professions and skills for job seeker profiles: one place for the codes stored in the database
@@ -230,9 +231,9 @@ export const professionsInGroup = (group: string) => professionGroups.find((g) =
 
 /** Profession and skill codes whose name (in any language) contains `text`; used by the directory search. */
 export function matchingSlugs(text: string) {
-  const needle = text.toLocaleLowerCase();
+  const needle = fold(text);
   const match = (map: typeof PROFESSIONS) =>
-    [...map.values()].filter((i) => Object.values(i.name).some((n) => n.toLocaleLowerCase().includes(needle))).map((i) => i.slug);
+    [...map.values()].filter((i) => Object.values(i.name).some((n) => fold(n).includes(needle))).map((i) => i.slug);
   return { professions: match(PROFESSIONS), skills: match(SKILLS) };
 }
 

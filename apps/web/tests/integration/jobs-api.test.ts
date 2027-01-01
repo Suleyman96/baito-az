@@ -123,6 +123,16 @@ describe("filters", () => {
     expect(idsOf(await mine("q=Car"))).toEqual([jobs[2].id]);
   });
 
+  it("find a text however it is typed, and take % and _ as they are", async () => {
+    const code = randomUUID().slice(0, 8);
+    const job = await titled(`FƏHLƏ və İşçi ${code}`, { description: "Bağda 50% ödənişli gündəlik iş, çay var" });
+    for (const q of ["fehle", "Fəhlə", "FEHLE VE ISCI", "ishchi", "işçi", "bagda", "gundelik is", "50% od", code]) {
+      expect([q, idsOf(await list(`?q=${encodeURIComponent(q)}`)).includes(job.id)]).toEqual([q, true]);
+      expect([q, (await searchJobs(parseJobFilters({ q: `${q}` }))).total > 0]).toEqual([q, true]);
+    }
+    for (const q of [`f_hle ve isci ${code}`, `%${code}`]) expect(idsOf(await list(`?q=${encodeURIComponent(q)}`))).toEqual([]);
+  });
+
   it("refuse values they do not know", async () => {
     for (const query of ["?types=NIGHT", "?limit=51", "?limit=0", "?payMin=abc", "?sort=best", "?radiusKm=101", "?cursor=abc", `?cursor=${"x".repeat(501)}`]) {
       expect(await list(query, { headers: here })).toMatchObject({ status: 422, code: "VALIDATION" });
