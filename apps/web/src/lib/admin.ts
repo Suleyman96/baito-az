@@ -4,6 +4,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { bakuMidnight } from "@/lib/format";
 import { visible } from "@/lib/jobs";
+import { adminJobsNamed, usersNamed } from "@/server/services/text-search";
 
 const LIST_LIMIT = 100;
 const DAY = 24 * 60 * 60 * 1000;
@@ -54,15 +55,7 @@ export async function getAdminJobs({ tab, q }: z.infer<typeof adminJobsQuery>, n
   const where: Prisma.JobWhereInput = {
     AND: [
       byTab[tab],
-      q
-        ? {
-            OR: [
-              { title: { contains: q, mode: "insensitive" } },
-              { company: { name: { contains: q, mode: "insensitive" } } },
-              { company: { owner: { name: { contains: q, mode: "insensitive" } } } },
-            ],
-          }
-        : {},
+      q ? { id: { in: await adminJobsNamed(q) } } : {},
     ],
   };
 
@@ -95,7 +88,7 @@ export function parseAdminUsersQuery(searchParams: Record<string, string | strin
   return adminUsersQuery.parse({ q: first(searchParams.q), role: first(searchParams.role) });
 }
 
-export function getAdminUsers({ q, role }: z.infer<typeof adminUsersQuery>) {
+export async function getAdminUsers({ q, role }: z.infer<typeof adminUsersQuery>) {
   // Phone numbers are stored as +994XXXXXXXXX; searching by digits finds "050 123..." typed with spaces too
   const digits = q?.replace(/\D/g, "").replace(/^0/, "");
   return db.user.findMany({
@@ -103,10 +96,8 @@ export function getAdminUsers({ q, role }: z.infer<typeof adminUsersQuery>) {
       role,
       OR: q
         ? [
-            { name: { contains: q, mode: "insensitive" } },
-            { email: { contains: q, mode: "insensitive" } },
+            { id: { in: await usersNamed(q) } },
             ...(digits && digits.length >= 3 ? [{ phone: { contains: digits } }] : []),
-            { company: { name: { contains: q, mode: "insensitive" } } },
           ]
         : undefined,
     },

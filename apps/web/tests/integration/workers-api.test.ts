@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import * as workerRoute from "@/app/api/v1/workers/[id]/route";
 import * as workersRoute from "@/app/api/v1/workers/route";
+import { getAdminUsers } from "@/lib/admin";
 import { db } from "@/lib/db";
 import { searchWorkers } from "@/lib/worker-directory";
 import { parseWorkerFilters } from "@/lib/worker-filters";
@@ -92,6 +93,16 @@ describe("GET /workers", () => {
       expect(workers.map(({ user }) => user.id), JSON.stringify(website)).toEqual(expected);
       expect(total).toBe(expected.length);
     }
+  });
+
+  it("finds a name and a profession however they are typed, the same as the website and the admin", async () => {
+    const code = uniqueName();
+    const worker = await createWorker(`${code} Gülşən Əlizadə`);
+    for (const q of [`${code} gulsen elizade`, `${code} GÜLŞƏN`, `${code} Gulshen`]) {
+      expect([q, await ids({ q })]).toEqual([q, [worker.id]]);
+      expect([q, (await getAdminUsers({ q, role: undefined })).map(({ id }) => id)]).toEqual([q, [worker.id]]);
+    }
+    expect(await ids({ q: `${code} g_lsen` })).toEqual([]);
   });
 });
 

@@ -44,7 +44,7 @@ export async function listJobs(viewer: Viewer | null, query: JobsQuery, position
   const after = cursor.data;
 
   const byStart = query.sort === "workStart";
-  const conditions: Prisma.JobWhereInput[] = [searchConditions(query, now)];
+  const conditions: Prisma.JobWhereInput[] = [await searchConditions(query, now)];
   if (byStart) conditions.push(upcoming(now));
   if (after) {
     const { createdAt: time, id } = after;
@@ -86,11 +86,12 @@ async function listJobsNear(viewer: Viewer | null, query: JobsQuery, position: U
     return (first === second ? 0 : first - second) || b.time - a.time || compareIds(b.id, a.id);
   };
 
+  const matching = await searchConditions(query, now);
   let found: Place[] = [];
   for (const km of radiusKm !== undefined ? [radiusKm] : SEARCH_CIRCLES_KM) {
     if (km !== Infinity && radiusKm === undefined && after && kmTo(position, after) > km) continue;
     const jobs = await db.job.findMany({
-      where: { AND: [searchConditions(query, now), ...(sort === "workStart" ? [upcoming(now)] : []), ...(km === Infinity ? [] : [inBox(boundingBox(position, km))])] },
+      where: { AND: [matching, ...(sort === "workStart" ? [upcoming(now)] : []), ...(km === Infinity ? [] : [inBox(boundingBox(position, km))])] },
       select: { id: true, latitude: true, longitude: true, createdAt: true, workStart: true },
     });
     found = jobs
@@ -133,7 +134,7 @@ function readPlace(cursor: string): Place | undefined {
 /** GET /jobs/map: the newest jobs of a rectangle. */
 export async function getJobsMap({ north, south, east, west, ...search }: JobsMapQuery, now = new Date()): Promise<Result<JobsMap>> {
   const jobs = await db.job.findMany({
-    where: { AND: [searchConditions(search, now), inBox({ minLatitude: south, maxLatitude: north, minLongitude: west, maxLongitude: east })] },
+    where: { AND: [await searchConditions(search, now), inBox({ minLatitude: south, maxLatitude: north, minLongitude: west, maxLongitude: east })] },
     orderBy: NEWEST_FIRST,
     take: MAX_MAP_PINS + 1,
     select: jobCardSelect,

@@ -3,6 +3,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import type { EmploymentType, PayPeriod } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import { districtsNamed } from "@/lib/district-search";
+import { jobsMentioning } from "./text-search";
 
 // Which jobs a search finds: the one place for the website's list, the API's list and the map, so they never differ
 
@@ -57,26 +58,18 @@ function payOverlaps(min?: number, max?: number): Prisma.JobWhereInput[] {
   return where;
 }
 
-function mentions(text: string): Prisma.JobWhereInput {
-  const contains = { contains: text, mode: "insensitive" } as const;
-  return {
-    OR: [
-      { title: contains },
-      { description: contains },
-      { company: { name: contains } },
-      { location: { name: contains } },
-      { location: { district: { slug: { in: districtsNamed(text) } } } },
-    ],
-  };
+/** With or without Azerbaijani letters */
+async function mentions(text: string): Promise<Prisma.JobWhereInput> {
+  return { OR: [{ id: { in: await jobsMentioning(text) } }, { location: { district: { slug: { in: districtsNamed(text) } } } }] };
 }
 
 /** The listed jobs that match every filter given. */
-export function searchConditions({ q, types, categories, districts, locationId, companyId, pay, payMin, payMax }: JobSearch, now: Date): Prisma.JobWhereInput {
+export async function searchConditions({ q, types, categories, districts, locationId, companyId, pay, payMin, payMax }: JobSearch, now: Date): Promise<Prisma.JobWhereInput> {
   return {
     AND: [
       visible(now),
       ...payOverlaps(payMin, payMax),
-      ...(q ? [mentions(q)] : []),
+      ...(q ? [await mentions(q)] : []),
     ],
     payPeriod: pay,
     companyId,

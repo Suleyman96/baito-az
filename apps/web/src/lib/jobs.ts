@@ -25,7 +25,7 @@ export const cardInclude = {
 export async function searchJobs(filters: JobFilters) {
   await connection();
   const { type, category, district, location, page, ...rest } = filters;
-  const where = searchConditions(
+  const where = await searchConditions(
     {
       ...rest,
       types: type && [type],
