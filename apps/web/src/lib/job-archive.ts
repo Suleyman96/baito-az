@@ -1,9 +1,11 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { defaultLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { mailer } from "@/lib/mailer";
 import { notificationKey } from "@/lib/notification-key";
 import { appUrl, buildArchiveEmail, deliver } from "@/lib/notification-email";
+import { workStarted } from "@/server/services/job-search";
 
 // The scheduled archive run (src/app/api/cron/archive-jobs/route.ts). Safe to run often, twice at once,
 // or after missed runs: every step checks the current state before changing it.
@@ -15,6 +17,8 @@ const SEND_LOCK_MS = 10 * 60 * 1000;
 /** After a failed attempt, the earliest retry: a run starting at the same time does not try again at once */
 const RETRY_AFTER_MS = 60 * 60 * 1000;
 const BATCH = 200;
+/** An admin may be reading a job whose work has just started; the run answers for them only later */
+const LATE_AFTER_MS = 60 * 60 * 1000;
 
 /**
  * Archives published jobs whose listing period has ended. Each job is archived once: the status change
@@ -40,6 +44,28 @@ export async function archiveExpiredJobs(now = new Date()) {
     if (done) archived++;
   }
   return archived;
+}
+
+/**
+ * One-day jobs whose work started before an admin read them: they can never be listed, so their employers hear it, and
+ * can send them again with a new date. Returns the ids; afterwards the caller runs notifyReview for each.
+ */
+export async function rejectLateJobs(now = new Date()) {
+  const late = { status: "PENDING", ...workStarted(new Date(now.getTime() - LATE_AFTER_MS)), company: { owner: { blockedAt: null, deletedAt: null } } } as const;
+  const due = await db.job.findMany({ where: late, take: BATCH, select: { id: true, company: { select: { ownerId: true } } } });
+  const rejected: string[] = [];
+  for (const { id, company } of due) {
+    const done = await db.$transaction(async (tx) => {
+      const { count } = await tx.job.updateMany({ where: { id, ...late }, data: { status: "REJECTED", rejectReason: getDictionary(defaultLocale).myJobs.reviewedTooLate } });
+      if (count === 0) return false; // edited, or decided by an admin, in this moment
+      const sendKey = notificationKey.jobReviewed(id);
+      await tx.notification.deleteMany({ where: { sendKey } });
+      await tx.notification.create({ data: { type: "JOB_REJECTED", sendKey, jobId: id, userId: company.ownerId } });
+      return true;
+    });
+    if (done) rejected.push(id);
+  }
+  return rejected;
 }
 
 type Counts = Record<"SENT" | "FAILED" | "NOT_CONFIGURED" | "NO_ADDRESS", number>;

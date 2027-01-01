@@ -202,7 +202,8 @@
       "whatsappInvalid": "This number is not valid. Write a number from abroad with + and its country code, for example: +90 532 123 45 67"
     },
     "whatsappPhone": "WhatsApp number",
-    "whatsappPhoneHint": "Leave it empty if it is the same as your mobile number. Write a number from abroad with its country code: +90 532 123 45 67. Others don't see it."
+    "whatsappPhoneHint": "Leave it empty if it is the same as your mobile number. Write a number from abroad with its country code: +90 532 123 45 67. Others don't see it.",
+    "emailHint": "Optional. With it, we email you when there is an answer to your applications and jobs."
   },
   "validation": {
     "required": "Please fill in this field.",
@@ -328,7 +329,8 @@
     "whatsappNumber": "Your WhatsApp number",
     "whatsappNumberHint": "Write a number from abroad with its country code, for example: +90 532 123 45 67",
     "whatsappShown": "Show it to everyone on my profile",
-    "whatsappShownHint": "If you leave this off, the number is not on your profile."
+    "whatsappShownHint": "If you leave this off, the number is not on your profile.",
+    "emailNews": "Get the answers by email too: add an email to your account. For now you only see them on the site."
   },
   "postJob": {
     "title": "Post a job",
@@ -455,7 +457,8 @@
       "FAILED": "The notification email could not be sent.",
       "NOT_CONFIGURED": "No notification email was sent: email sending is not set up on the site.",
       "NO_ADDRESS": "No notification email was sent: your account has no email."
-    }
+    },
+    "reviewedTooLate": "The job could not be reviewed before the work started. Set a new date and send it again."
   },
   "manageJob": {
     "editTitle": "Edit job",
