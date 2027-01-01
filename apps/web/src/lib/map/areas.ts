@@ -89,16 +89,16 @@ type Pin = Pick<JobPin, "id" | "position">;
 
 export type PinGroup<P extends Pin = JobPin> = Point & { id: string; pins: P[] };
 
-/** The room a pin with its pay takes on the screen */
+/** The room a pin with its pay takes on the screen, in pixels */
 const pinRoom = { width: 76, height: 40 };
 
 /**
  * Joins pins that would cover each other. The first pin of a group keeps its place on the map, so groups do not
  * wander while the map moves; `first` is the chosen pin, which is never hidden in a group.
  */
-export function groupPins<P extends Pin>(pins: P[], region: Region, mapSize: MapSize, first?: string | null): PinGroup<P>[] {
-  const roomLatitude = (region.latitudeDelta / Math.max(1, mapSize.height)) * pinRoom.height;
-  const roomLongitude = (region.longitudeDelta / Math.max(1, mapSize.width)) * pinRoom.width;
+export function groupPins<P extends Pin>(pins: P[], region: Region, mapSize: MapSize, first?: string | null, room = pinRoom): PinGroup<P>[] {
+  const roomLatitude = (region.latitudeDelta / Math.max(1, mapSize.height)) * room.height;
+  const roomLongitude = (region.longitudeDelta / Math.max(1, mapSize.width)) * room.width;
   const groups: PinGroup<P>[] = [];
   for (const pin of pins) {
     const { latitude, longitude } = pin.position;

@@ -8,12 +8,12 @@ import { RatingSummary } from "@/components/reviews/RatingSummary";
 import { Report } from "@/components/Report";
 import { ReviewList } from "@/components/reviews/ReviewList";
 import { PanelsSkeleton } from "@/components/Skeletons";
-import { availabilityText, expectedPayText, placeText } from "@/components/workers/WorkerCard";
+import { availabilityText, expectedPayText } from "@/components/workers/WorkerCard";
 import { professionName, skillName } from "@/config/professions";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/auth/session";
-import { districtName, t } from "@/lib/format";
+import { districtName, t, workerPlace } from "@/lib/format";
 import { pageAddress } from "@/lib/page-address";
 import { getRatingSummary, getReviewsAbout, getWorkerProfile } from "@/lib/review-queries";
 import { SocialLinksList } from "@/components/SocialLinksList";
@@ -173,7 +173,7 @@ async function Worker({ lang, dict, params }: { lang: Locale; dict: Dictionary; 
             <h2 className="text-title">{w.preferences}</h2>
             <p className="flex items-start gap-2">
               <MapPin className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
-              {placeText(profile, dict)}
+              {workerPlace(profile, dict)}
             </p>
             {profile.preferredDistricts.length > 0 && (
               <p className="text-muted">
