@@ -63,6 +63,12 @@ export function formatPlace(location: { name: string; district: { slug: string }
   return location.name.startsWith(district) ? location.name : `${location.name}, ${district}`;
 }
 
+/** Where a job seeker lives: village and district, never an address */
+export function workerPlace(worker: { district: string; location: { name: string } | null }, dict: Pick<Dictionary, "districts">) {
+  const district = districtName(dict, worker.district);
+  return worker.location && !worker.location.name.startsWith(district) ? `${worker.location.name}, ${district}` : district;
+}
+
 /** "640 m" or "3,4 km" in a straight line, with "≈" when the place itself is not exact */
 export function formatDistance(meters: number, approximate: boolean, units: { metres: string; kilometres: string }, locale: Locale) {
   const number = (value: number) => new Intl.NumberFormat(locale === "az" ? "tr" : locale, { maximumFractionDigits: 1, useGrouping: false }).format(value);

@@ -1,7 +1,12 @@
 import "server-only";
 import { connection } from "next/server";
+import { professionName } from "@/config/professions";
 import type { Prisma } from "@/generated/prisma/client";
+import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries";
 import { db } from "@/lib/db";
+import { workerPlace } from "@/lib/format";
+import { MAX_WORKER_PINS, type WorkerPin } from "@/lib/map/workers";
 import { socialSelect } from "@/lib/social-links";
 import type { WorkerFilters } from "@/lib/worker-filters";
 import { latestWorkers, rankWorkers } from "@/server/services/worker-search";
@@ -69,25 +74,69 @@ export async function getDirectoryProfiles(userIds: string[]) {
 /** The first people of the directory, for an employer's home page. */
 export const getLatestWorkers = async (count: number) => getDirectoryProfiles(await latestWorkers(count));
 
-/** The website's directory, by page number. The API's list (services/workers.ts) finds the same people. */
-export async function searchWorkers(filters: WorkerFilters) {
+/** Everyone whom the website's filters find, in order. */
+async function findWorkers({ group, district, type, exp, avail, q, profession, pay, payMax, sort }: WorkerFilters) {
   // Availability "now" depends on today's date, so this always runs per request
   await connection();
-  const { group, district, type, exp, avail, page, ...rest } = filters;
-  const found = await rankWorkers({
-    ...rest,
+  return rankWorkers({
+    q,
+    profession,
+    pay,
+    payMax,
+    sort,
     professionGroup: group,
     districts: district && [district],
     types: type && [type],
     minExperience: exp,
     availability: avail,
   });
+}
+
+/** The website's directory, by page number. The API's list (services/workers.ts) finds the same people. */
+export async function searchWorkers(filters: WorkerFilters) {
+  const found = await findWorkers(filters);
+  const { page } = filters;
   const start = (page - 1) * DIRECTORY_PAGE_SIZE;
   return {
     workers: await getDirectoryProfiles(found.slice(start, start + DIRECTORY_PAGE_SIZE).map(({ userId }) => userId)),
     total: found.length,
     pageCount: Math.max(1, Math.ceil(found.length / DIRECTORY_PAGE_SIZE)),
   };
+}
+
+/**
+ * The same people for the map: profession and place only. The point is the centre of their village or town, else of
+ * their district; a profile has no address. Whoever lives in a place without a known centre is left out.
+ */
+export async function getWorkerPins(filters: WorkerFilters, lang: Locale, dict: Dictionary): Promise<{ pins: WorkerPin[]; truncated: boolean }> {
+  const found = await findWorkers(filters);
+  const userIds = found.slice(0, MAX_WORKER_PINS).map(({ userId }) => userId);
+  const point = { latitude: true, longitude: true } as const;
+  const [profiles, districts] = await Promise.all([
+    db.workerProfile.findMany({
+      where: { userId: { in: userIds }, visible: true },
+      select: { userId: true, primaryProfession: true, district: true, location: { select: { name: true, ...point } } },
+    }),
+    db.district.findMany({ select: { slug: true, ...point } }),
+  ]);
+  const byUser = new Map(profiles.map((profile) => [profile.userId, profile]));
+  const centres = new Map(districts.map((district) => [district.slug, district]));
+  const pins = userIds.flatMap((id): WorkerPin[] => {
+    const profile = byUser.get(id);
+    if (!profile) return [];
+    const { primaryProfession, district, location } = profile;
+    const centre = location?.latitude != null ? location : centres.get(district);
+    if (centre?.latitude == null || centre.longitude === null) return [];
+    return [
+      {
+        id,
+        profession: professionName(primaryProfession, lang),
+        place: workerPlace({ district, location }, dict),
+        position: { latitude: centre.latitude, longitude: centre.longitude, approximate: true },
+      },
+    ];
+  });
+  return { pins, truncated: found.length > MAX_WORKER_PINS };
 }
 
 /** A work profile for its public page: shown when visible, or to its owner. Null when there is none to show. */

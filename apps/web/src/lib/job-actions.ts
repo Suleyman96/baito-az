@@ -13,6 +13,7 @@ import { monthlyExpiry, oneDayExpiry } from "@/lib/job-expiry";
 import { parseJobForm, parseWorkplace, parseWorkStart, type JobFormErrorKey, type WorkplaceErrorKey } from "@/lib/job-form";
 import { notificationKey } from "@/lib/notification-key";
 import { notifyReview } from "@/lib/notify";
+import { notifyAdmins } from "@/lib/notify-admins";
 import type { UploadErrorKey } from "@/lib/uploads";
 import { cleanText } from "@/lib/validation-rules";
 import { deleteQueuedFiles } from "@/server/services/files";
@@ -102,6 +103,7 @@ export async function createJob(_prev: JobFormState, formData: FormData): Promis
     await giveBack("jobDay", user.id);
     return imageProblem(formData, "uploadInvalid");
   }
+  after(notifyAdmins);
   redirect(`/${lang}/my/jobs?created=1`);
 }
 
@@ -156,6 +158,7 @@ export async function updateJob(jobId: string, _prev: JobFormState, formData: Fo
   );
   if (!saved.ok) return imageProblem(formData, "uploadInvalid");
   if (remove.length > 0) after(deleteQueuedFiles);
+  after(notifyAdmins);
   redirect(`/${lang}/my/jobs?updated=1`);
 }
 
@@ -175,10 +178,11 @@ export async function closeOwnJob(formData: FormData) {
 export async function reopenOwnJob(formData: FormData) {
   const lang = langOf(formData);
   const { company } = await requireEmployer(lang, `/${lang}/my/jobs`);
-  await db.job.updateMany({
+  const { count } = await db.job.updateMany({
     where: { id: String(formData.get("id") ?? ""), companyId: company.id, status: "CLOSED", NOT: workStarted(new Date()) },
     data: { status: "PENDING" },
   });
+  if (count > 0) after(notifyAdmins);
   refresh();
 }
 

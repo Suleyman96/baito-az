@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ApplicationStatusBadge } from "@/components/ApplicationStatusBadge";
+import { EmailNews } from "@/components/auth/EmailNews";
 import { Avatar } from "@/components/Avatar";
 import { HiringNav } from "@/components/HiringNav";
 import { MessageLink } from "@/components/messages/MessageLink";
@@ -58,6 +59,7 @@ async function SeekerApplications({ lang, dict, userId }: { lang: Locale; dict: 
     <div className={pageClass}>
       {newAnswers > 0 && <RefreshOnce />}
       <PageHeader title={a.titleSeeker} />
+      <EmailNews lang={lang} t={dict.account} />
       {applications.length === 0 ? (
         <EmptyState text={a.emptySeeker}>
           <Link href={`/${lang}/jobs`} className={buttonClass.primary}>
@@ -132,6 +134,7 @@ async function EmployerApplications({ lang, dict, userId, searchParams }: { lang
   return (
     <div className={`${pageClass} mx-auto max-w-3xl`}>
       <PageHeader title={dict.nav.tabHiring} subtitle={a.subtitleEmployer} />
+      <EmailNews lang={lang} t={dict.account} />
       <HiringNav lang={lang} dict={dict} userId={userId} current="applications" />
       {!mailer.configured && (
         <p className={`${noticeClass.info} flex items-start gap-2`}>

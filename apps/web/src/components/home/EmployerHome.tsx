@@ -1,4 +1,4 @@
-import { ArrowRight, CirclePlus } from "lucide-react";
+import { ArrowRight, CirclePlus, Map } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { shownStatus, STATUS_TONE } from "@/components/jobs/job-status";
@@ -34,6 +34,11 @@ export function EmployerHome({ userId, lang, dict }: Props & { userId?: string }
       <section className="space-y-4">
         <h1 className="text-display lg:mb-6 lg:text-hero">{dict.home.titleEmployer}</h1>
         <HomeSearch lang={lang} dict={dict} find="workers" />
+        {/* Also on phones: an employer's bar at the bottom has no map */}
+        <Link href={`/${lang}/map/workers`} className={buttonClass.small}>
+          <Map className="size-5" aria-hidden />
+          {dict.map.open}
+        </Link>
         <nav aria-label={dict.workers.professions}>
           <ul className="-mx-5 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-wrap lg:px-0">
             {PROFESSIONS.map((profession) => (

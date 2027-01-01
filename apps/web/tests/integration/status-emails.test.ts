@@ -4,10 +4,15 @@ import * as notificationsRoute from "@/app/api/v1/me/notifications/route";
 import { updateApplicationStatus, withdrawApplication } from "@/lib/application-actions";
 import { markAnswersSeen } from "@/lib/application-queries";
 import { db } from "@/lib/db";
-import { reviewJob } from "@/lib/job-actions";
+import { reopenOwnJob, reviewJob } from "@/lib/job-actions";
+import { rejectLateJobs } from "@/lib/job-archive";
 import { respondToOffer, sendJobOffer } from "@/lib/job-offer-actions";
 import { getUnseenReviewCount, markReviewsSeen } from "@/lib/job-review-queries";
 import type { Email } from "@/lib/notification-email";
+import { notifyReview } from "@/lib/notify";
+import { notifyAdmins } from "@/lib/notify-admins";
+import { sendReport } from "@/lib/report-actions";
+import { clearLimit } from "@/server/services/rate-limit";
 import { callApi, tokenOf } from "./api";
 import { createAdmin, createApplication, createEmployer, createJob, createSeeker } from "./data";
 import { actAs, afterResponse, form } from "./request";
@@ -262,5 +267,62 @@ describe("what an employer hears about a reviewed job", () => {
     await review("approve");
     expect((await db.job.findUniqueOrThrow({ where: { id: job.id } })).status).toBe("ACTIVE");
     expect(await db.notification.findFirstOrThrow({ where: { jobId: job.id } })).toMatchObject({ emailStatus: "FAILED" });
+  });
+});
+
+describe("the admins' email about what waits for them", () => {
+  const HOUR = 60 * 60 * 1000;
+  // Other test files add jobs and reports too, so the numbers are not exact
+  const alerts = () => fake.sent.filter(({ subject }) => subject.startsWith("Yoxlama gözləyir: "));
+  beforeEach(() => clearLimit("adminEmail", "all"));
+
+  it("comes once an hour, to every admin, with numbers only", async () => {
+    const [admin, employer, seeker] = [await createAdmin(), await createEmployer(), await createSeeker()];
+    const job = await createJob(employer, { status: "CLOSED" });
+    await actAs(employer);
+    await reopenOwnJob(form({ id: job.id }));
+    await done();
+    const [email, ...more] = emailsTo(admin);
+    expect(more).toEqual([]);
+    expect(email.subject).toMatch(/^Yoxlama gözləyir: \d+ elan/);
+    expect(email.text).toMatch(/\/az\/admin$/m);
+    for (const secret of [job.title, employer.name, employer.email!]) expect(email.text).not.toContain(secret);
+
+    const other = await createJob(employer);
+    await actAs(seeker);
+    expect(await sendReport("JOB", other.id, undefined, form({ reason: "SCAM", details: "" }))).toMatchObject({ sent: true });
+    await done();
+    expect(emailsTo(admin)).toHaveLength(1);
+    await clearLimit("adminEmail", "all");
+    await notifyAdmins();
+    expect(emailsTo(admin)[1].subject).toMatch(/\d+ şikayət$/);
+  });
+
+  it("is tried again when it could not be sent, and never without an email service", async () => {
+    await createAdmin();
+    await createJob(await createEmployer(), { status: "PENDING" });
+    fake.failing = true;
+    await notifyAdmins();
+    fake.failing = false;
+    fake.configured = false;
+    await notifyAdmins();
+    expect(alerts()).toEqual([]);
+    fake.configured = true;
+    await notifyAdmins();
+    expect(alerts().length).toBeGreaterThan(0);
+  });
+
+  it("an employer hears that a one-day job began before anyone reviewed it, once", async () => {
+    const employer = await createEmployer();
+    const begun = (hours: number) => createJob(employer, { status: "PENDING", employmentType: "ONE_DAY", workStart: new Date(Date.now() - hours * HOUR) });
+    const [late, justNow] = [await begun(2), await begun(0)];
+    const ids = await rejectLateJobs();
+    expect(ids).toContain(late.id);
+    expect(ids).not.toContain(justNow.id);
+    await notifyReview(late.id);
+    expect(await db.job.findUniqueOrThrow({ where: { id: late.id } })).toMatchObject({ status: "REJECTED", rejectReason: expect.stringContaining("Yeni tarix") });
+    expect(emailsTo(employer)).toHaveLength(1);
+    expect(emailsTo(employer)[0].text).toContain("Yeni tarix");
+    expect(await rejectLateJobs()).not.toContain(late.id);
   });
 });
