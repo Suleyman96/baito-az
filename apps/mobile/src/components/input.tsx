@@ -18,12 +18,14 @@ export type InputProps = Omit<TextInputProps, "ref" | "style" | "value" | "onCha
   /** Shows a button that empties the field; its label for screen readers */
   clearLabel?: string;
   invalid?: boolean;
+  /** A field of several lines that starts with one and grows */
+  compact?: boolean;
   /** A button at the end of the field */
   trailing?: ReactNode;
   ref?: Ref<TextInputInstance>;
 };
 
-export function Input({ label, icon, clearLabel, invalid = false, trailing, value, onChangeText, onFocus, ...props }: InputProps) {
+export function Input({ label, icon, clearLabel, invalid = false, compact = false, trailing, value, onChangeText, onFocus, ...props }: InputProps) {
   const { colors, mode } = useTheme();
   const { lineHeight, ...textStyle } = useTextStyle("body");
   const [focused, setFocused] = useState(false);
@@ -52,7 +54,7 @@ export function Input({ label, icon, clearLabel, invalid = false, trailing, valu
           onFocus?.(event);
         }}
         onBlur={() => setFocused(false)}
-        style={[styles.input, textStyle, { color: colors.textPrimary }, props.multiline && styles.multiline]}
+        style={[styles.input, textStyle, { color: colors.textPrimary }, props.multiline && (compact ? styles.growing : styles.multiline)]}
         {...props}
       />
       {clearLabel && value !== "" && (
@@ -83,4 +85,5 @@ const styles = StyleSheet.create({
     outlineWidth: 0,
   },
   multiline: { minHeight: 120, maxHeight: 240, paddingVertical: spacing.sm, textAlignVertical: "top" },
+  growing: { maxHeight: 132, paddingTop: 11, paddingBottom: 11, textAlignVertical: "center" },
 });

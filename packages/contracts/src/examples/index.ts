@@ -200,7 +200,7 @@ const reviewOfRestaurant = {
   jobTitle: "Toy üçün ofisiant",
 };
 
-const workOf = ({ workStart, durationHours, place }: JobCard, contact: JobContact): AcceptedWork => ({ workStart, durationHours, place, contact });
+const workOf = ({ workStart, durationHours, place }: JobCard, contact: JobContact): AcceptedWork => ({ workStart, durationHours, place, contact, employerId: "cmuser0000kamran00003" });
 
 const application = {
   id: "cmapplication00000001",

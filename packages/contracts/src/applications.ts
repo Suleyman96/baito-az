@@ -15,6 +15,8 @@ export const acceptedWorkSchema = z.object({
   durationHours: z.number().int().positive().nullable(),
   place: placeSchema,
   contact: jobContactSchema,
+  /** The employer's user id, to write to them (/me/chats/{userId}) */
+  employerId: idSchema,
 });
 export type AcceptedWork = z.output<typeof acceptedWorkSchema>;
 

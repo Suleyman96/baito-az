@@ -33,6 +33,10 @@ export const iconPaths = {
   trash: "M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5M14 11v5",
   flag: "M5 21V4M5 4.500h13l-2.500 4.500 2.500 4.500H5",
   close: "M6 6l12 12M18 6L6 18",
+  chat: "M4 5h16v11.500h-8.500L7 20.500v-4H4zM8 9.500h8M8 12.500h5",
+  share: "M12 15.500V3.500M8 7l4-3.500L16 7M7.500 11H5v9.500h14V11h-2.500",
+  calendar: "M4 6h16v14.500H4zM4 10.500h16M8 3.500V7M16 3.500V7M8.500 15l2.300 2.300 4.700-4.300",
+  building: "M5 20.500V4h9v16.500M14 9.500h5v11M3 20.500h18M8 8h3M8 12h3M8 16h3",
 } as const;
 
 export type IconName = keyof typeof iconPaths;

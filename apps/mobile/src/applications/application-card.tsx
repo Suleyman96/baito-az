@@ -43,7 +43,7 @@ export function ApplicationCard({ application, onOpenJob }: ApplicationCardProps
             .join(" ")}
         </Text>
       )}
-      {work && <AcceptedWork work={work} address={address} />}
+      {work && <AcceptedWork work={work} address={address} employerName={job.company.name} />}
       {message && (
         <Text variant="small" color="textSecondary" numberOfLines={3}>
           {`“${message}”`}

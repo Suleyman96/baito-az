@@ -10,9 +10,11 @@ type ReportButtonProps = {
   targetId: string;
   /** What is reported, for screen readers and the form */
   subject: string;
+  /** From a conversation: their latest messages go with the report */
+  chat?: boolean;
 };
 
-export function ReportButton({ targetType, targetId, subject }: ReportButtonProps) {
+export function ReportButton({ targetType, targetId, subject, chat = false }: ReportButtonProps) {
   const { report } = useStrings();
   const router = useRouter();
   const requireLogin = useRequireLogin();
@@ -22,7 +24,7 @@ export function ReportButton({ targetType, targetId, subject }: ReportButtonProp
       label={report.button}
       accessibilityLabel={`${report.button}: ${subject}`}
       onPress={() =>
-        requireLogin(() => router.push({ pathname: "/report", params: { targetType, targetId, subject } }))
+        requireLogin(() => router.push({ pathname: "/report", params: { targetType, targetId, subject, ...(chat ? { chat: "1" } : {}) } }))
       }
     />
   );

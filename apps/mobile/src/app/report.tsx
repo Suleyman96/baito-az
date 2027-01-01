@@ -30,12 +30,13 @@ const isTarget = (value: string | undefined): value is ReportTarget =>
 
 /** Tells the admins about a job, person, review or offer. Whoever is reported does not hear of it */
 export default function ReportScreen() {
-  const { targetType, targetId, subject } = useLocalSearchParams<{
+  const { targetType, targetId, subject, chat } = useLocalSearchParams<{
     targetType: string;
     targetId: string;
     subject?: string;
+    chat?: string;
   }>();
-  const { report, pageNotFound, pageNotFoundHint } = useStrings();
+  const { report, chats, pageNotFound, pageNotFoundHint } = useStrings();
   const goBack = useGoBack();
   const isUser = useSession().status === "user";
   const [sent, setSent] = useState(false);
@@ -70,16 +71,21 @@ export default function ReportScreen() {
           <Text color="textSecondary" style={styles.note}>
             {report.note}
           </Text>
-          <ReportForm targetType={targetType} targetId={targetId} onSent={() => setSent(true)} />
+          {chat && (
+            <Text color="textSecondary" style={styles.note}>
+              {chats.reportNote}
+            </Text>
+          )}
+          <ReportForm targetType={targetType} targetId={targetId} fromChat={Boolean(chat)} onSent={() => setSent(true)} />
         </>
       )}
     </Screen>
   );
 }
 
-type ReportFormProps = { targetType: ReportTarget; targetId: string; onSent: () => void };
+type ReportFormProps = { targetType: ReportTarget; targetId: string; fromChat: boolean; onSent: () => void };
 
-function ReportForm({ targetType, targetId, onSent }: ReportFormProps) {
+function ReportForm({ targetType, targetId, fromChat, onSent }: ReportFormProps) {
   const { report } = useStrings();
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [details, setDetails] = useState("");
@@ -89,7 +95,9 @@ function ReportForm({ targetType, targetId, onSent }: ReportFormProps) {
     submit: async (values: { reason: ReportReason | null; details: string }) => {
       if (!values.reason) return;
       try {
-        await api("createReport", { body: { targetType, targetId, reason: values.reason, details: values.details } });
+        const body = { reason: values.reason, details: values.details };
+        if (fromChat) await api("reportChat", { params: { userId: targetId }, body });
+        else await api("createReport", { body: { targetType, targetId, ...body } });
       } catch (error) {
         // The general texts for these would not say what the matter is
         if (error instanceof ApiError && error.code === "NOT_FOUND") setRefusal(report.notAvailable);

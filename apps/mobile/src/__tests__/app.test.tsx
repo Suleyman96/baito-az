@@ -12,7 +12,7 @@ import Constants from "expo-constants";
 import * as Network from "expo-network";
 import * as Notifications from "expo-notifications";
 import { renderRouter } from "expo-router/testing-library";
-import { Alert, Linking } from "react-native";
+import { Alert, Linking, Share } from "react-native";
 import * as Maps from "react-native-maps";
 
 import { resetUpdateRequired } from "@/api/update-required";
@@ -71,6 +71,10 @@ async function answer(address: string, init: RequestInit): Promise<Answer> {
   if (request === "GET /me/applications") return ok(examples.getMyApplications);
   if (request === "GET /me/notifications") return ok(examples.getNotifications);
   if (request === "GET /me/offers") return ok(examples.getOffers);
+  if (request === "GET /me/work") return ok(examples.getWork);
+  if (request === "GET /me/chats") return ok(examples.getChats);
+  if (request === "GET /me/job-alerts") return ok(examples.getJobAlerts);
+  if (request === "GET /companies") return ok(examples.getCompanies);
   if (request === "GET /me/reviews") return ok(examples.getMyReviews);
   if (request === "GET /me/sessions") return ok(examples.getSessions);
   if (request === "POST /auth/logout") return { status: 204 };
@@ -894,7 +898,8 @@ describe("the profile", () => {
     };
     await openApp("/account");
     await screen.findByLabelText("Ad və soyad", {}, options);
-    expect(screen.getByLabelText("WhatsApp")).toHaveProp("value", "+994501110001");
+    // It has a screen of its own
+    expect(screen.queryByLabelText("WhatsApp")).toBeNull();
     await type("Ad və soyad", "Əli 2");
     await press("Yadda saxla");
     expect(await screen.findByText(/^Ad yalnız hərflərdən/, {}, options)).toBeOnTheScreen();
@@ -905,7 +910,8 @@ describe("the profile", () => {
     await type("Instagram", "a b");
     await press("Yadda saxla");
     expect(await screen.findByText("Instagram istifadəçi adı və ya linki düzgün deyil.", {}, options)).toBeOnTheScreen();
-    expect(sent).toMatchObject({ name: "Əli Məmmədli", socialLinks: { instagram: "a b", facebook: null, whatsapp: "+994501110001" } });
+    expect(sent).toMatchObject({ name: "Əli Məmmədli", socialLinks: { instagram: "a b", facebook: null } });
+    expect(sent).not.toHaveProperty("socialLinks.whatsapp");
 
     server["PATCH /me"] = () => ok({ ...me, name: "Əli Məmmədli" });
     server["GET /me"] = () => ok({ ...me, name: "Əli Məmmədli" });
@@ -1270,6 +1276,344 @@ describe("offers", () => {
     await cleanup();
     await openApp("/offers/unknown");
     expect(await findHeading("Bu təklif artıq bağlıdır")).toBeOnTheScreen();
+  });
+});
+
+describe("cancelling an accepted offer", () => {
+  const offer = { ...examples.replyToOffer, canCancel: true };
+  const name = offer.employer.company?.name ?? offer.employer.name;
+
+  it("asks first, then shows that it was called off, and leads to the conversation until then", async () => {
+    await startSession(examples.login);
+    server["GET /me/offers"] = () => ok({ items: [offer], nextCursor: null });
+    server[`POST /me/offers/${offer.id}/cancel`] = () => ok(examples.cancelOffer);
+    await openApp("/offers");
+    expect(await findButton(`Mesaj yaz: ${name}`)).toBeOnTheScreen();
+    await press(`Razılaşmanı ləğv et: ${name}`);
+    expect(requests).not.toContain(`POST /me/offers/${offer.id}/cancel`);
+    await press("Bəli, ləğv et");
+    expect(await screen.findByText("Ləğv edilib", {}, options)).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /^(Razılaşmanı ləğv et|Mesaj yaz)/ })).toBeNull();
+  });
+});
+
+describe("messages", () => {
+  const chat = examples.getChat;
+  const id = chat.partner.id;
+  const path = `/me/chats/${id}`;
+  let read: unknown[];
+
+  beforeEach(async () => {
+    read = [];
+    await startSession(examples.login);
+    server[`GET ${path}`] = () => ok(chat);
+    server[`POST ${path}/read`] = ({ body }) => {
+      read.push(body);
+      return { status: 204 };
+    };
+  });
+
+  it("lists the conversations and opens one, which marks it as read", async () => {
+    await openApp("/chats");
+    expect(await findButton(/^Bərəkət Market\. .*Hələ mesaj yazılmayıb/)).toBeOnTheScreen();
+    await press(new RegExp(`^${chat.partner.name}\\. Oxunmamış: 1`));
+    expect(await screen.findByText("Salam! Bəli, gələrəm. Alət gətirim?", {}, options)).toBeOnTheScreen();
+    expect(heading(chat.partner.name)).toBeOnTheScreen();
+    await settle();
+    expect(read).toEqual([{ seq: 3 }]);
+  });
+
+  it("sends a message, which then comes with the others", async () => {
+    const sent: { text: string; clientKey: string }[] = [];
+    server[`POST ${path}/messages`] = ({ body }) => {
+      sent.push(body as (typeof sent)[number]);
+      return { status: 201, body: { seq: 4 } };
+    };
+    await openApp(`/chats/${id}`);
+    await screen.findByLabelText("Mesajın", {}, options);
+    server[`GET ${path}`] = () =>
+      ok({ ...chat, lastSeq: 4, messages: [{ seq: 4, mine: true, text: sent[0]!.text, createdAt: new Date().toISOString(), clientKey: sent[0]!.clientKey }] });
+    await type("Mesajın", "  Sabah gələcəm  ");
+    await press("Göndər");
+    await settle();
+    expect(sent).toEqual([{ text: "Sabah gələcəm", clientKey: expect.stringMatching(/^[\w-]{8,64}$/) }]);
+    expect(screen.getAllByText("Sabah gələcəm")).toHaveLength(1);
+    expect(screen.queryByText("Göndərilir…")).toBeNull();
+    expect(screen.getByText("Salam! Bəli, gələrəm. Alət gətirim?")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Mesajın")).toHaveDisplayValue("");
+    expect(requests.filter((request) => request.startsWith(`GET ${path}`)).at(-1)).toContain("after=3");
+  });
+
+  it("keeps a message that failed, and sends it again under the same key", async () => {
+    const keys: string[] = [];
+    server[`POST ${path}/messages`] = ({ body }) => {
+      keys.push((body as { clientKey: string }).clientKey);
+      return keys.length === 1 ? failure(500, "INTERNAL") : { status: 201, body: { seq: 4 } };
+    };
+    await openApp(`/chats/${id}`);
+    await screen.findByLabelText("Mesajın", {}, options);
+    await type("Mesajın", "Salam");
+    await press("Göndər");
+    await press("Yenidən göndər");
+    await settle();
+    expect(keys).toHaveLength(2);
+    expect(keys[0]).toBe(keys[1]);
+    expect(screen.queryByRole("button", { name: "Yenidən göndər" })).toBeNull();
+  });
+
+  it("asks for new messages by itself while it is open", async () => {
+    await openApp(`/chats/${id}`);
+    await screen.findByLabelText("Mesajın", {}, options);
+    await fireEvent(screen.getByTestId("messages"), "touchStart");
+    server[`GET ${path}`] = () =>
+      ok({ ...chat, lastSeq: 4, messages: [{ seq: 4, mine: false, text: "Gözləyirəm", createdAt: new Date().toISOString(), clientKey: null }] });
+    await act(async () => void (await jest.advanceTimersByTimeAsync(13_000)));
+    expect(screen.getByText("Gözləyirəm")).toBeOnTheScreen();
+    expect(read.at(-1)).toEqual({ seq: 4 });
+  });
+
+  it("loads earlier messages", async () => {
+    server[`GET ${path}`] = () => ok({ ...chat, messages: chat.messages.slice(1) });
+    await openApp(`/chats/${id}`);
+    await findButton("Əvvəlki mesajlar");
+    server[`GET ${path}`] = () => ok({ ...chat, messages: chat.messages.slice(0, 1) });
+    await press("Əvvəlki mesajlar");
+    expect(await screen.findByText(chat.messages[0]!.text!, {}, options)).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Əvvəlki mesajlar" })).toBeNull();
+  });
+
+  it("closes the field when nobody can write any more, and explains a conversation that does not exist", async () => {
+    server[`GET ${path}`] = () => ok({ ...chat, partner: { ...chat.partner, active: false } });
+    await openApp(`/chats/${id}`);
+    expect(await screen.findByText("Bu istifadəçiyə hazırda mesaj göndərmək olmur.", {}, options)).toBeOnTheScreen();
+    expect(screen.queryByLabelText("Mesajın")).toBeNull();
+    await cleanup();
+    server["GET /me/chats/stranger"] = () => failure(404, "NOT_FOUND");
+    await openApp("/chats/stranger");
+    expect(await findHeading("Yazışma tapılmadı")).toBeOnTheScreen();
+  });
+
+  it("reports the other person with the conversation", async () => {
+    let sent: unknown;
+    server[`POST ${path}/report`] = ({ body }) => {
+      sent = body;
+      return { status: 204 };
+    };
+    await openApp(`/chats/${id}`);
+    await press(`Şikayət et: ${chat.partner.name}`);
+    expect(await screen.findByText(/^Bu şəxsin sənə yazdığı son 20 mesaj/, {}, options)).toBeOnTheScreen();
+    await press("Spam və ya reklam");
+    await press("Şikayəti göndər");
+    await settle();
+    expect(sent).toMatchObject({ reason: "SPAM" });
+  });
+
+  it("is reached from an accepted application", async () => {
+    await openApp("/applications");
+    const accepted = examples.getMyApplications.items.find(({ work }) => work)!;
+    server[`GET /me/chats/${accepted.work!.employerId}`] = () => ok(chat);
+    await press(`Mesaj yaz: ${accepted.job.company.name}`);
+    expect(screen).toHavePathname(`/chats/${accepted.work!.employerId}`);
+  });
+});
+
+describe("the user's work", () => {
+  const [item] = examples.getWork.items;
+  beforeEach(() => startSession(examples.login));
+
+  it("shows when and where, the contact and the agreements, and the past work", async () => {
+    server["GET /me/work"] = () => ok(examples.getWork);
+    await openApp("/work");
+    expect(await findHeading(item!.job.title)).toBeOnTheScreen();
+    expect(screen.getByText("Nizami küçəsi 5, Car")).toBeOnTheScreen();
+    expect(button("Zəng et: +994500000001")).toBeOnTheScreen();
+    expect(heading("Elansız razılaşmalar")).toBeOnTheScreen();
+    expect(button("Cari (1)")).toBeSelected();
+    const past = { ...item!, completed: true, contact: null, address: null, canReview: true };
+    server["GET /me/work"] = () => ok({ ...examples.getWork, items: [past], agreements: [] });
+    await press("Keçmiş (1)");
+    await cleanup();
+    await openApp("/work");
+    await press("Keçmiş (1)");
+    expect(await screen.findByText("İş tamamlanıb", {}, options)).toBeOnTheScreen();
+    expect(screen.queryByText(/994/)).toBeNull();
+    expect(screen.queryByRole("header", { name: "Elansız razılaşmalar" })).toBeNull();
+    await press(/^Rəy yaz: /);
+    expect(screen).toHavePathname("/reviews/write");
+  });
+
+  it("says when there is none", async () => {
+    server["GET /me/work"] = () => ok({ items: [], nextCursor: null, currentCount: 0, pastCount: 0, agreements: [] });
+    await openApp("/work");
+    expect(await findHeading("Hazırda işin yoxdur")).toBeOnTheScreen();
+  });
+
+  it("needs a login", async () => {
+    await clearSession();
+    await openApp("/work");
+    expect(await findHeading("Əvvəlcə daxil ol")).toBeOnTheScreen();
+  });
+});
+
+describe("alerts for new jobs", () => {
+  beforeEach(() => startSession(examples.login));
+
+  it("turns one on for what was searched, and another off", async () => {
+    let sent: unknown;
+    let items = [...examples.getJobAlerts.items];
+    server["GET /me/job-alerts"] = () => ok({ items, max: 5 });
+    server["POST /me/job-alerts"] = ({ body }) => {
+      sent = body;
+      const alert = { id: "new", ...(body as { district: string; category: string }) };
+      items = [alert, ...items];
+      return { status: 201, body: alert };
+    };
+    server[`DELETE /me/job-alerts/${items[0]!.id}`] = () => {
+      items = items.slice(0, 1);
+      return { status: 204 };
+    };
+    await openApp("/search?districts=qax&categories=sales");
+    await press("Belə elanlardan xəbərim olsun");
+    expect(screen).toHavePathname("/alerts");
+    await press("Bildirişi yandır");
+    expect(await screen.findByText("Qax · Satış", {}, options)).toBeOnTheScreen();
+    expect(sent).toEqual({ district: "qax", category: "sales" });
+    await press("Sil: Zaqatala · Xidmət");
+    await settle();
+    expect(screen.queryByText("Zaqatala · Xidmət")).toBeNull();
+    expect(screen.getByText("Qax · Satış")).toBeOnTheScreen();
+  });
+
+  it("says when there can be no more", async () => {
+    server["GET /me/job-alerts"] = () => ok({ items: examples.getJobAlerts.items, max: 1 });
+    await openApp("/alerts");
+    expect(await screen.findByText(/^Ən çox 1 bildiriş ola bilər/, {}, options)).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Bildirişi yandır" })).toBeNull();
+  });
+
+  it("opens the job from its notification", async () => {
+    const [first] = examples.getNotifications.items;
+    const job = { ...examples.getMyApplications.items[0]!.job, id: "cmjob000000satis00001" };
+    server["GET /me/notifications"] = () =>
+      ok({ items: [{ ...first!, type: "NEW_JOB", actorName: null, offer: null, application: null, job, read: true }], nextCursor: null, unreadCount: 0 });
+    await openApp("/notifications");
+    await press(/^Sənin üçün yeni elan var/);
+    expect(screen).toHavePathname("/job/cmjob000000satis00001");
+  });
+});
+
+describe("codes from WhatsApp", () => {
+  const whatsapp = examples.getConfig.whatsapp!;
+
+  it("confirms the number with a code", async () => {
+    const openUrl = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+    await startSession(examples.login);
+    let sent: unknown;
+    server["POST /me/phone/confirm"] = ({ body }) => {
+      sent = body;
+      return sent && (body as { code: string }).code === "123 456" ? ok(examples.confirmPhone) : failure(400, "VALIDATION", { code: "codeWrong" });
+    };
+    await openApp("/profile");
+    await press("Nömrəni təsdiqlə");
+    expect(screen).toHavePathname("/confirm-phone");
+    await press("WhatsApp-ı aç");
+    expect(openUrl).toHaveBeenLastCalledWith(
+      `https://wa.me/${whatsapp.number.slice(1)}?text=${encodeURIComponent(whatsapp.messages.az)}`,
+    );
+    await type("Kod", "12");
+    await press("Nömrəni təsdiqlə");
+    expect(await screen.findByText("Kod 6 rəqəmdən ibarətdir.", {}, options)).toBeOnTheScreen();
+    expect(sent).toBeUndefined();
+    await type("Kod", "654321");
+    await press("Nömrəni təsdiqlə");
+    expect(await screen.findByText(/^Kod və ya nömrə səhvdir/, {}, options)).toBeOnTheScreen();
+    await type("Kod", "123 456");
+    await press("Nömrəni təsdiqlə");
+    expect(await findHeading("+994501110001 təsdiqlənib.")).toBeOnTheScreen();
+  });
+
+  it("offers nothing while there are no codes", async () => {
+    await startSession(examples.login);
+    server["GET /config"] = () => ok({ ...examples.getConfig, whatsapp: null });
+    await openApp("/profile");
+    await findButton(/^Mesajlar/);
+    await settle();
+    expect(screen.queryByRole("button", { name: "Nömrəni təsdiqlə" })).toBeNull();
+    await cleanup();
+    await openApp("/forgot-password");
+    await settle();
+    expect(screen.queryByRole("button", { name: "WhatsApp ilə yenilə" })).toBeNull();
+  });
+
+  it("sets a new password", async () => {
+    let sent: unknown;
+    server["POST /auth/password-reset/code"] = ({ body }) => {
+      sent = body;
+      return { status: 204 };
+    };
+    await openApp("/login");
+    await press("Şifrəni unutmusan?");
+    await press("WhatsApp ilə yenilə");
+    await screen.findByLabelText("Hesabındakı WhatsApp nömrəsi", {}, options);
+    await type("Hesabındakı WhatsApp nömrəsi", "050 111 00 01");
+    await type("Kod", "123456");
+    await type("Yeni şifrə", "example-pass-1");
+    await press("Şifrəni yenilə");
+    expect(await findHeading("Şifrən yeniləndi")).toBeOnTheScreen();
+    expect(sent).toEqual({ phone: "050 111 00 01", code: "123456", newPassword: "example-pass-1" });
+    await press("Daxil ol");
+    expect(screen).toHavePathname("/login");
+  });
+
+  it("changes the WhatsApp number with the password, and shows or hides it without", async () => {
+    await startSession(examples.login);
+    const sent: unknown[] = [];
+    server["PUT /me/whatsapp"] = ({ body }) => {
+      sent.push(body);
+      return ok(examples.setWhatsapp);
+    };
+    await openApp("/whatsapp");
+    expect(await screen.findByText("+994501110001 hələ təsdiqlənməyib.", {}, options)).toBeOnTheScreen();
+    expect(screen.queryByLabelText("Hazırkı şifrən")).toBeNull();
+    await type("WhatsApp nömrən", "+90 532 123 45 67");
+    await press("Yadda saxla");
+    expect(await screen.findByText(/hazırkı şifrəni yaz/, {}, options)).toBeOnTheScreen();
+    await type("Hazırkı şifrən", "example-pass-1");
+    await press("Yadda saxla");
+    await settle();
+    expect(sent).toEqual([{ number: "+90 532 123 45 67", shown: true, currentPassword: "example-pass-1" }]);
+    await cleanup();
+    await openApp("/whatsapp");
+    await fireEvent.press(await screen.findByRole("checkbox", { name: "Profilimdə hamıya göstər" }, options));
+    await press("Yadda saxla");
+    await settle();
+    expect(sent[1]).toEqual({ number: null, shown: false });
+  });
+});
+
+describe("companies", () => {
+  const company = examples.getCompany;
+
+  it("lists them and opens one with its jobs", async () => {
+    server[`GET /companies/${company.id}`] = () => ok(company);
+    await openApp("/companies");
+    await press(new RegExp(`^${company.name}\\. `));
+    expect(await findHeading(company.name)).toBeOnTheScreen();
+    await settle();
+    expect(requests.some((request) => request.startsWith("GET /jobs?") && request.includes(`companyId=${company.id}`))).toBe(true);
+    expect(screen.getByText(company.address!)).toBeOnTheScreen();
+    expect(button("Instagram: @dag.restorani")).toBeOnTheScreen();
+  });
+
+  it("is reached from the job, which can be shared", async () => {
+    const share = jest.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction", activityType: undefined });
+    const job = getSampleJob("cmjob000000satis00001")!;
+    server[`GET /companies/${job.company.id}`] = () => failure(404, "NOT_FOUND");
+    await openApp(`/job/${job.id}`);
+    await press("Elanı paylaş");
+    expect(share.mock.calls[0]![0]).toEqual({ message: job.title, url: `https://baito.work/az/jobs/${job.id}` });
+    await press(`İşəgötürənin səhifəsi: ${job.company.name}`);
+    expect(await findHeading("Şirkət tapılmadı")).toBeOnTheScreen();
   });
 });
 

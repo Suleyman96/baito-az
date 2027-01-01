@@ -38,15 +38,15 @@ export default function AccountScreen() {
   );
 }
 
-const fields = ["name", "email", "phone", ...SOCIAL_KINDS] as const;
+/** The WhatsApp number has its own screen (whatsapp.tsx) */
+const socialKinds = SOCIAL_KINDS.filter((kind) => kind !== "whatsapp");
+const fields = ["name", "email", "phone", ...socialKinds] as const;
 type Values = Record<(typeof fields)[number], string>;
 
-const toValues = ({ name, email, phone, socialLinks }: Me): Values => ({
-  name,
-  email: email ?? "",
-  phone: phone ?? "",
-  ...typedLinks(socialLinks),
-});
+function toValues({ name, email, phone, socialLinks }: Me): Values {
+  const { whatsapp: _elsewhere, ...links } = typedLinks(socialLinks);
+  return { name, email: email ?? "", phone: phone ?? "", ...links };
+}
 
 function AccountForm({ me }: { me: Me }) {
   const { account: texts, auth, form: formTexts } = useStrings();
@@ -126,15 +126,14 @@ function AccountForm({ me }: { me: Me }) {
         <Text variant="small" color="textSecondary">
           {texts.socialHint}
         </Text>
-        {SOCIAL_KINDS.map((kind) => (
+        {socialKinds.map((kind) => (
           <FormField
             key={kind}
             label={socialNames[kind]}
-            hint={kind === "whatsapp" ? texts.whatsappHint : undefined}
             {...field(kind)}
             error={form.fieldError(kind) && texts.socialErrors[kind]}
             maxLength={200}
-            keyboardType={kind === "whatsapp" ? "default" : "url"}
+            keyboardType="url"
             autoCapitalize="none"
             autoCorrect={false}
           />

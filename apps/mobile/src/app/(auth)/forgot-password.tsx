@@ -1,9 +1,11 @@
 import { passwordResetBodySchema, type BodyOf } from "@baito/contracts";
 import { spacing } from "@baito/tokens";
+import { useRouter } from "expo-router";
 import { useState } from "react";
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { api } from "@/api";
+import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { FormField } from "@/components/form-field";
 import { FormFooter } from "@/components/form-footer";
@@ -11,11 +13,14 @@ import { Screen, useGoBack } from "@/components/screen";
 import { Text } from "@/components/text";
 import { useForm } from "@/forms/use-form";
 import { fill, useLanguage, useStrings } from "@/i18n";
+import { useConfig } from "@/jobs/queries";
 
 const requestReset = (body: BodyOf<"requestPasswordReset">) => api("requestPasswordReset", { body });
 
 export default function ForgotPasswordScreen() {
-  const { auth } = useStrings();
+  const { auth, phoneCode } = useStrings();
+  const router = useRouter();
+  const canUseWhatsApp = Boolean(useConfig().data?.whatsapp);
   const language = useLanguage();
   const goBack = useGoBack();
   const [email, setEmail] = useState("");
@@ -58,14 +63,19 @@ export default function ForgotPasswordScreen() {
         onSubmitEditing={submit}
       />
       <FormFooter error={form.formError} submitLabel={auth.submitForgot} busy={form.pending} onSubmit={submit} />
-      <Text variant="small" color="textSecondary" style={styles.phoneOnly}>
-        {auth.phoneOnly}
-      </Text>
+      {canUseWhatsApp && (
+        <View style={styles.whatsapp}>
+          <Text variant="small" color="textSecondary">
+            {auth.phoneOnly}
+          </Text>
+          <Button variant="quiet" label={phoneCode.resetLink} onPress={() => router.push("/reset-with-code")} />
+        </View>
+      )}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   intro: { marginTop: spacing.xs },
-  phoneOnly: { marginTop: spacing.lg },
+  whatsapp: { gap: spacing.sm, marginTop: spacing.xxl },
 });

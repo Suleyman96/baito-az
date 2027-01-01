@@ -1,26 +1,24 @@
-import { size, spacing } from "@baito/tokens";
+import { spacing } from "@baito/tokens";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { logOut } from "@/auth/actions";
 import { useSession, type Account } from "@/auth/session";
 import { Button } from "@/components/button";
 import { ConfirmSheet } from "@/components/confirm-sheet";
-import { CountBadge } from "@/components/count-badge";
-import { Icon } from "@/components/icon";
-import type { IconName } from "@/components/icon-paths";
 import { LoginPrompt } from "@/components/login-prompt";
+import { MenuRow } from "@/components/menu-row";
 import { LoadProblem } from "@/components/problem";
 import { Screen } from "@/components/screen";
 import { Text } from "@/components/text";
-import { fill, useStrings } from "@/i18n";
+import { useStrings } from "@/i18n";
 import { Avatar } from "@/me/avatar";
 import { useMe } from "@/me/queries";
 import { ResumeField } from "@/me/resume-field";
 import { WorkProfileCard } from "@/me/work-profile-card";
-import { useTheme } from "@/theme/theme";
+import { ConfirmPhoneNotice } from "@/phone-code/confirm-phone-notice";
 
 export default function ProfileScreen() {
   const { profile, auth } = useStrings();
@@ -42,7 +40,7 @@ export default function ProfileScreen() {
 }
 
 function AccountDetails({ account }: { account: Account }) {
-  const { profile, resume, notifications, offers, reviews, deleteAccount } = useStrings();
+  const { profile, resume, notifications, offers, reviews, deleteAccount, chats, work, alerts, whatsapp } = useStrings();
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const leaving = useMutation({ mutationFn: logOut });
@@ -67,6 +65,7 @@ function AccountDetails({ account }: { account: Account }) {
       <View style={styles.edit}>
         <Button variant="quiet" label={profile.edit} onPress={() => router.push("/account")} />
       </View>
+      {me.data && <ConfirmPhoneNotice me={me.data} />}
       {me.data ? (
         <>
           <Text variant="title" accessibilityRole="header" style={styles.section}>
@@ -84,24 +83,34 @@ function AccountDetails({ account }: { account: Account }) {
       <Text variant="title" accessibilityRole="header" style={styles.section}>
         {profile.account}
       </Text>
-      <Row
+      <MenuRow
         icon="bell"
         label={notifications.title}
         count={me.data?.unreadNotifications}
         countLabel={notifications.unread}
         onPress={() => router.push("/notifications")}
       />
-      <Row
+      <MenuRow
+        icon="chat"
+        label={chats.title}
+        count={me.data?.unreadChats}
+        countLabel={chats.unread}
+        onPress={() => router.push("/chats")}
+      />
+      <MenuRow icon="calendar" label={work.title} onPress={() => router.push("/work")} />
+      <MenuRow
         icon="briefcase"
         label={offers.title}
         count={me.data?.unseenOffers}
         countLabel={offers.unseen}
         onPress={() => router.push("/offers")}
       />
-      <Row icon="star" label={reviews.title} onPress={() => router.push("/reviews")} />
-      <Row icon="phone" label={profile.devices} onPress={() => router.push("/devices")} />
-      <Row icon="logOut" label={profile.logOut} onPress={() => setConfirming(true)} />
-      <Row icon="trash" label={deleteAccount.title} onPress={() => router.push("/delete-account")} />
+      <MenuRow icon="search" label={alerts.title} onPress={() => router.push("/alerts")} />
+      <MenuRow icon="star" label={reviews.title} onPress={() => router.push("/reviews")} />
+      <MenuRow icon="call" label={whatsapp.title} onPress={() => router.push("/whatsapp")} />
+      <MenuRow icon="phone" label={profile.devices} onPress={() => router.push("/devices")} />
+      <MenuRow icon="logOut" label={profile.logOut} onPress={() => setConfirming(true)} />
+      <MenuRow icon="trash" label={deleteAccount.title} onPress={() => router.push("/delete-account")} />
       <ConfirmSheet
         visible={confirming}
         title={profile.logOutTitle}
@@ -115,48 +124,10 @@ function AccountDetails({ account }: { account: Account }) {
   );
 }
 
-type RowProps = {
-  icon: IconName;
-  label: string;
-  /** Something new behind it, and how to say that to screen readers */
-  count?: number;
-  countLabel?: string;
-  onPress: () => void;
-};
-
-function Row({ icon, label, count = 0, countLabel = "", onPress }: RowProps) {
-  const { colors } = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={count > 0 ? `${label}. ${fill(countLabel, { count })}` : label}
-      onPress={onPress}
-      style={({ pressed }) => [styles.row, { borderBottomColor: colors.borderSubtle }, pressed && styles.pressed]}
-    >
-      <Icon name={icon} size={22} />
-      <Text weight="600" style={styles.rowLabel}>
-        {label}
-      </Text>
-      <CountBadge count={count} />
-      <Icon name="chevron" size={20} color={colors.textPlaceholder} />
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   employers: { textAlign: "center", marginTop: spacing.md },
   person: { flexDirection: "row", alignItems: "center", gap: spacing.md, marginTop: spacing.lg },
   names: { flex: 1, gap: 2 },
   edit: { marginTop: spacing.md },
   section: { marginTop: spacing.xxl, marginBottom: spacing.xs },
-  row: {
-    minHeight: size.touchTarget + 12,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    paddingVertical: spacing.sm,
-    borderBottomWidth: 1,
-  },
-  rowLabel: { flex: 1 },
-  pressed: { opacity: 0.6 },
 });

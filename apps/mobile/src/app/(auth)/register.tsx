@@ -15,16 +15,16 @@ import { Screen } from "@/components/screen";
 import { Text } from "@/components/text";
 import { WebsiteOnly } from "@/components/website-only";
 import { useForm } from "@/forms/use-form";
-import { useLanguage, useStrings } from "@/i18n";
+import { fill, useLanguage, useStrings } from "@/i18n";
 
-const fields = ["name", "email", "phone", "password", "acceptTerms"] as const;
+const fields = ["name", "email", "phone", "whatsappPhone", "password", "acceptTerms"] as const;
 type TextFieldName = Exclude<(typeof fields)[number], "acceptTerms">;
 
 export default function RegisterScreen() {
-  const { auth } = useStrings();
+  const { auth, whatsapp, workProfile } = useStrings();
   const language = useLanguage();
   const router = useRouter();
-  const [values, setValues] = useState<Record<TextFieldName, string>>({ name: "", email: "", phone: "", password: "" });
+  const [values, setValues] = useState<Record<TextFieldName, string>>({ name: "", email: "", phone: "", whatsappPhone: "", password: "" });
   const [accepted, setAccepted] = useState(false);
   const { finish, websiteOnly } = useAfterLogin();
   const form = useForm({ schema: registerBodySchema, submit: register, fields });
@@ -68,6 +68,14 @@ export default function RegisterScreen() {
         label={auth.phone}
         hint={auth.phoneHint}
         {...field("phone")}
+        autoComplete="tel"
+        textContentType="telephoneNumber"
+        keyboardType="phone-pad"
+      />
+      <FormField
+        label={fill(workProfile.optional, { field: whatsapp.title })}
+        hint={whatsapp.registerHint}
+        {...field("whatsappPhone")}
         autoComplete="tel"
         textContentType="telephoneNumber"
         keyboardType="phone-pad"

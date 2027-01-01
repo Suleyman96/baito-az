@@ -76,7 +76,7 @@ const applicationSelect = {
       ...jobSummarySelect,
       ...acceptedWorkSelect,
       // More of the company than the summary needs, for the rules about its address and phone
-      company: { select: { ...jobSummarySelect.company.select, phone: true, address: true, owner: { select: { ...jobSummarySelect.company.select.owner.select, blockedAt: true } } } },
+      company: { select: { ...jobSummarySelect.company.select, phone: true, address: true, owner: { select: { ...jobSummarySelect.company.select.owner.select, id: true, blockedAt: true } } } },
     },
   },
 } as const satisfies Prisma.ApplicationSelect;
