@@ -3,7 +3,7 @@ import Link from "next/link";
 import { professionName } from "@/config/professions";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { districtName, formatMoney, t } from "@/lib/format";
+import { formatMoney, t, workerPlace } from "@/lib/format";
 import type { searchWorkers } from "@/lib/worker-directory";
 import { Avatar } from "../Avatar";
 import { Badge } from "../ui";
@@ -26,12 +26,6 @@ export function availabilityText(w: { availableFrom: Date | null; availableWeekd
   return days ? `${when} · ${days}` : when;
 }
 
-/** Approximate place: village and district, never an address. */
-export function placeText(w: { district: string; location: { name: string } | null }, dict: Dictionary) {
-  const district = districtName(dict, w.district);
-  return w.location && !w.location.name.startsWith(district) ? `${w.location.name}, ${district}` : district;
-}
-
 export function WorkerCard({ worker, lang, dict }: { worker: Worker; lang: Locale; dict: Dictionary }) {
   const w = dict.workers;
   return (
@@ -51,7 +45,7 @@ export function WorkerCard({ worker, lang, dict }: { worker: Worker; lang: Local
         <span className="space-y-1.5 text-small text-muted">
           <span className="flex items-center gap-2 font-bold text-token-text-place">
             <MapPin className="size-4 shrink-0" aria-hidden />
-            {placeText(worker, dict)}
+            {workerPlace(worker, dict)}
           </span>
           <span className="flex items-center gap-2">
             <Briefcase className="size-4 shrink-0" aria-hidden />

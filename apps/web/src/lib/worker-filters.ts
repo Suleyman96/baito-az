@@ -34,8 +34,8 @@ export function parseWorkerFilters(searchParams: Record<string, string | string[
   return filters;
 }
 
-/** Link to the directory with some filters changed; any change goes back to page 1. */
-export function workerFiltersHref(lang: string, filters: Partial<WorkerFilters>, change: Partial<Record<keyof WorkerFilters, string | number | undefined>> = {}) {
+/** Link to the directory, or to its map, with some filters changed; any change goes back to page 1. */
+export function workerFiltersHref(lang: string, filters: Partial<WorkerFilters>, change: Partial<Record<keyof WorkerFilters, string | number | undefined>> = {}, path: "/workers" | "/map/workers" = "/workers") {
   const next: Record<string, unknown> = { ...filters, page: undefined, ...change };
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(next)) {
@@ -43,7 +43,7 @@ export function workerFiltersHref(lang: string, filters: Partial<WorkerFilters>,
     query.set(key, String(value));
   }
   const qs = query.toString();
-  return `/${lang}/workers${qs ? `?${qs}` : ""}`;
+  return `/${lang}${path}${qs ? `?${qs}` : ""}`;
 }
 
 /** True when anything narrows the directory; the order and the page number do not. */

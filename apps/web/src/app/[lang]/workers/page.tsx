@@ -1,3 +1,4 @@
+import { Map } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -50,6 +51,10 @@ async function Directory({ lang, dict, searchParams }: { lang: Locale; dict: Dic
 
   return (
     <section className="space-y-4 lg:space-y-5">
+        <Link href={workerFiltersHref(lang, filters, {}, "/map/workers")} className={buttonClass.small}>
+          <Map className="size-5" aria-hidden />
+          {dict.map.open}
+        </Link>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-title lg:text-heading"><ResultCount text={t(w.found, { count: total })} /></h2>
           <nav aria-label={w.sortLabel} className="flex flex-wrap items-center gap-2">

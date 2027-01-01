@@ -2,17 +2,17 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import type { Point } from "@/lib/geo";
 import type { MapSize, Region } from "./areas";
 
-// What the job map needs from a map library. job-canvas.ts does it with MapLibre; everything the map decides is outside
+// What the maps of jobs and of job seekers need from a map library. job-canvas.ts does it with MapLibre; everything the map decides is outside
 // of it, so it can be tested without a map
 
 /** The map's own buttons and hints */
 export type MapControlTexts = Dictionary["mapControls"];
 
 export type PinView = Point & {
-  /** The id of the job, or of the first job of a group */
+  /** The id of the job or job seeker, or of the first one of a group */
   id: string;
   text: string;
-  /** For screen readers: job, pay and place */
+  /** For screen readers: also the place */
   label: string;
   look: "exact" | "approximate" | "group";
   chosen: boolean;

@@ -17,6 +17,12 @@ The job form asks "where should the job be on the map?" and offers the village's
 - One map is made when `/map` is opened. Filters, searches and the change between light and dark keep it.
 - The visitor's position is asked for after an explanation, rounded to about 100 m and kept in the open page only. With a map, the distances are worked out in the browser, and the searched rectangle is on a coarse grid because addresses are logged. Without a map the position goes to `GET /api/v1/jobs` in the `X-Position` header. OpenFreeMap can tell which area the map shows.
 
+## The map of workers (`/map/workers`)
+
+- It shows the people of the directory (`/workers`), with the same filters: only visible profiles. A pin has the profession, a card adds the place and a link to the profile. Names are not sent to this page.
+- A profile has no address, so the point is the centre of the village or town, else of the district.
+- `getWorkerPins` in `src/lib/worker-directory.ts` reads at most 300 people at once; moving the map searches nothing. `src/lib/map/workers.ts` groups them, and `job-canvas.ts` draws them too.
+
 ## The library and the tiles
 
 [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) draws all maps of the website, with the tiles of [OpenFreeMap](https://openfreemap.org): free, without a key, an account or a limit, and so without a setting. Checked on 28 December 2026.

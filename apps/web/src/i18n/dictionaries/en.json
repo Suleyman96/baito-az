@@ -621,6 +621,18 @@
     "notFoundTitle": "Could not find your location",
     "notFoundText": "Check that location services are on and try again in a moment. The search works without it."
   },
+  "workerMap": {
+    "title": "Workers on the map",
+    "show": "What the map shows",
+    "label": "Map of workers",
+    "found": "Workers on the map: {count}",
+    "group": "{count} workers",
+    "samePlace": "{count} workers in this place",
+    "approximateNote": "≈ Approximate place: the centre of the village or town, not a home address.",
+    "openProfile": "View profile",
+    "tooMany": "The map shows {count} workers.",
+    "unavailableText": "We show the workers as a list instead. The search and filters work as usual."
+  },
   "companies": {
     "title": "Companies",
     "subtitle": "Local employers with open jobs right now.",
@@ -1105,8 +1117,8 @@
       "ANY": "Either"
     },
     "portfolioHint": "Sample photos of your work (optional). Up to {max} images.",
-    "visible": "Show my profile on the “Job seekers” page and on employers’ home page",
-    "visibleHint": "When off, your profile is not listed. Phone and email are never shown.",
+    "visible": "Show my profile on the “Job seekers” page, on the map and on employers’ home page",
+    "visibleHint": "When off, your profile is not listed. Phone and email are never shown. The map shows only your profession and the centre of your village.",
     "save": "Save",
     "saved": "Profile saved.",
     "viewPublic": "View public profile",

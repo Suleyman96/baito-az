@@ -11,7 +11,7 @@ import { buttonClass } from "../ui";
 
 // Same look and behavior as the job filters: a plain GET form, so filters live in the URL
 
-export function WorkerFilters({ lang, dict, filters }: { lang: Locale; dict: Dictionary; filters: Filters }) {
+export function WorkerFilters({ lang, dict, filters, path = "/workers" }: { lang: Locale; dict: Dictionary; filters: Filters; /** The page that shows what was found */ path?: "/workers" | "/map/workers" }) {
   const w = dict.workers;
   const count = [filters.group, filters.profession, filters.district, filters.type, filters.exp, filters.pay || filters.payMax, filters.avail].filter(Boolean).length;
   // Professions of the chosen field only, so the list stays short
@@ -19,7 +19,7 @@ export function WorkerFilters({ lang, dict, filters }: { lang: Locale; dict: Dic
 
   return (
     // key: remount when the filters change, so the fields always match the URL (as in the job filters)
-    <form key={JSON.stringify({ ...filters, page: undefined })} action={`/${lang}/workers`} role="search" className="relative">
+    <form key={JSON.stringify({ ...filters, page: undefined })} action={`/${lang}${path}`} role="search" className="relative">
       <div className="flex pr-16.5 lg:pr-41">
         <SearchField dict={dict} defaultValue={filters.q} placeholder={w.searchPlaceholder} label={w.searchPlaceholder} />
       </div>
@@ -84,7 +84,7 @@ export function WorkerFilters({ lang, dict, filters }: { lang: Locale; dict: Dic
               {dict.applications.filter}
             </button>
             {(count > 0 || filters.q) && (
-              <Link href={`/${lang}/workers`} className={buttonClass.secondary}>
+              <Link href={`/${lang}${path}`} className={buttonClass.secondary}>
                 {dict.home.clear}
               </Link>
             )}
