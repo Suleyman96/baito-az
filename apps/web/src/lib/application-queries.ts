@@ -111,7 +111,8 @@ export function getCurrentResume(userId: string) {
     .then((u) => u.resume);
 }
 
-const answers = { type: "APPLICATION_STATUS" } satisfies Prisma.NotificationWhereInput;
+/** What their list of applications tells a job seeker: answers, and that a job was closed without one */
+const answers = { type: { in: ["APPLICATION_STATUS", "JOB_CLOSED"] } } satisfies Prisma.NotificationWhereInput;
 
 /** The job seeker opened their list of applications, which shows every answer. Returns how many were new. */
 export const markAnswersSeen = (seekerId: string) => markRead({ id: seekerId }, answers);

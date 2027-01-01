@@ -18,6 +18,7 @@ import type { UploadErrorKey } from "@/lib/uploads";
 import { cleanText } from "@/lib/validation-rules";
 import { deleteQueuedFiles } from "@/server/services/files";
 import { workStarted } from "@/server/services/job-search";
+import { sendPush } from "@/server/services/push";
 import { checkLimits, giveBack } from "@/server/services/rate-limit";
 import { isOldPin, positionOfEditedJob, positionOfJob } from "@/server/services/job-positions";
 import { withUploads } from "@/server/services/uploads";
@@ -169,11 +170,26 @@ export async function updateJob(jobId: string, _prev: JobFormState, formData: Fo
   redirect(`/${lang}/my/jobs?updated=${staysLive ? "live" : "1"}`);
 }
 
+/** Takes a job off the site, and tells the applicants who are still waiting for an answer: nobody else would. */
+async function endJob(where: Prisma.JobWhereInput & { id: string }, data: { status: "CLOSED" } | { status: "COMPLETED"; completedAt: Date }) {
+  const told = await db.$transaction(async (tx) => {
+    const { count } = await tx.job.updateMany({ where, data });
+    if (count === 0) return 0;
+    const waiting = await tx.application.findMany({ where: { jobId: where.id, status: { in: ["NEW", "REVIEWED"] }, user: { deletedAt: null } }, select: { id: true, userId: true } });
+    const created = await tx.notification.createMany({
+      data: waiting.map(({ id, userId }) => ({ type: "JOB_CLOSED" as const, sendKey: notificationKey.jobClosed(id), jobId: where.id, userId })),
+      skipDuplicates: true,
+    });
+    return created.count;
+  });
+  if (told > 0) after(() => sendPush({ type: "JOB_CLOSED" }));
+}
+
 /** Employer closes their own published job ("worker found"). */
 export async function closeOwnJob(formData: FormData) {
   const lang = langOf(formData);
   const { company } = await requireEmployer(lang, `/${lang}/my/jobs`);
-  await db.job.updateMany({ where: { id: String(formData.get("id") ?? ""), companyId: company.id, status: "ACTIVE" }, data: { status: "CLOSED" } });
+  await endJob({ id: String(formData.get("id") ?? ""), companyId: company.id, status: "ACTIVE" }, { status: "CLOSED" });
   refresh();
 }
 
@@ -200,10 +216,10 @@ export async function reopenOwnJob(formData: FormData) {
 export async function completeOwnJob(formData: FormData) {
   const lang = langOf(formData);
   const { company } = await requireEmployer(lang, `/${lang}/my/jobs`);
-  await db.job.updateMany({
-    where: { id: String(formData.get("id") ?? ""), companyId: company.id, status: { in: ["ACTIVE", "CLOSED", "ARCHIVED"] } },
-    data: { status: "COMPLETED", completedAt: new Date() },
-  });
+  await endJob(
+    { id: String(formData.get("id") ?? ""), companyId: company.id, status: { in: ["ACTIVE", "CLOSED", "ARCHIVED"] } },
+    { status: "COMPLETED", completedAt: new Date() },
+  );
   refresh();
 }
 
@@ -305,7 +321,7 @@ export async function reviewJob(formData: FormData) {
  */
 export async function closeJob(formData: FormData) {
   await requireAdmin(formData);
-  await db.job.updateMany({ where: { id: String(formData.get("id") ?? ""), status: { in: ["ACTIVE", "ARCHIVED"] } }, data: { status: "CLOSED" } });
+  await endJob({ id: String(formData.get("id") ?? ""), status: { in: ["ACTIVE", "ARCHIVED"] } }, { status: "CLOSED" });
   refresh();
 }
 

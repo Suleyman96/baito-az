@@ -486,6 +486,8 @@ enum NotificationType {
   JOB_APPROVED
   /// To the employer: an admin rejected their job. The reason is Job.rejectReason
   JOB_REJECTED
+  /// To a job seeker: a job they applied to was closed before its employer answered them
+  JOB_CLOSED
 }
 
 /// A message about something that happened, for one user. Shown on the site; emailed when an email
