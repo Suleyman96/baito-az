@@ -20,7 +20,8 @@
     "db:seed": "npm run db:seed -w @baito/web",
     "db:setup": "npm run db:setup -w @baito/web",
     "db:backup": "npm run db:backup -w @baito/web --",
-    "db:restore": "npm run db:restore -w @baito/web --"
+    "db:restore": "npm run db:restore -w @baito/web --",
+    "files:backup": "npm run files:backup -w @baito/web --"
   },
   "overrides": {
     "@prisma/config": {

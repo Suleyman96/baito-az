@@ -116,9 +116,19 @@ It cannot delete anything while it does not run. **The privacy policy promises a
 
 The files hold names, phone numbers and messages. Do not copy, rename, send or upload them, and never put them in this repository, which is public. The script keeps the folder out of Time Machine. Turn on FileVault (System Settings → Privacy & Security), so that nobody can read a stolen Mac. For another folder, set `BAITO_BACKUP_DIR` to its full path; folders that iCloud or another cloud can copy are refused.
 
-### Photos and CVs are not in it
+### Photos and CVs
 
-They are in the Blob store, and a backup holds only their addresses. Vercel's documentation describes no way to get a deleted file back. We accept this at the start: people can upload a lost photo or CV again, a copy of all files would use up the free downloads, and every copy of a CV is one more to protect. Never delete the store or disconnect it from the project. Think about this again when the site has a paid plan.
+They are in the Blob store; a database backup holds only their addresses. Vercel's documentation describes no way to get a deleted file back.
+
+```bash
+npm run files:backup
+```
+
+It asks for the store's read-write token (Vercel → Storage → the store → its settings; nothing is shown when you paste it) and copies the files into `BaitoBackups/files`. Each file is downloaded only once, so later runs use little of the free downloads. When the site deletes a file, its copy is deleted 30 days later, **if this runs**: so run it together with `npm run db:backup`, at least every 30 days.
+
+When the store lost its files: `npm run files:backup -- --restore`, with the token of the store that the site uses. It puts back what the store had at the last copy. Files that were deleted on the site between that copy and the loss come back without an owner and nobody sees them, so delete those by hand if it matters.
+
+The token opens every photo and CV. Do not save it in a file or send it to anyone. Never delete the store or disconnect it from the project.
 
 ### Restore one
 
