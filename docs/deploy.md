@@ -148,6 +148,12 @@ When the real database is lost or damaged:
 
 Not set up. macOS can run the script daily with a `launchd` job, also after the Mac was asleep. The address then has to be in the Mac's Keychain, from where the job puts it into `DATABASE_URL`. A calendar reminder is simpler. Do not use GitHub Actions: this repository is public, and so are the files its runs save.
 
+## Is the site up?
+
+GitHub opens the site and asks the database for a job once an hour (`.github/workflows/site-check.yml`). When that fails, it emails the person who last changed that file. To get those emails: GitHub → Settings → Notifications → Actions → Email, "Only notify for failed workflows".
+
+GitHub turns such a check off after 60 days without a commit in the repository, and emails before it does. Turn it on again under Actions → Site check.
+
 ## Later versions
 
 1. Tables first: when the new version has migrations, make a backup, then run `npm run db:deploy` with the direct address of that site's database.
