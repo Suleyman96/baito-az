@@ -14,6 +14,7 @@ import { CompanyLocation } from "@/components/maps/CompanyLocation";
 import { Report } from "@/components/Report";
 import { RatingSummary } from "@/components/reviews/RatingSummary";
 import { getSaved, SaveJob } from "@/components/SaveJob";
+import { ShareJob } from "@/components/ShareJob";
 import { StickyApply } from "@/components/StickyApply";
 import { WithdrawApplication } from "@/components/WithdrawApplication";
 import { buttonClass, cardClass, cardPadding, EmptyState, linkClass, noticeClass, titleLinkClass } from "@/components/ui";
@@ -156,6 +157,7 @@ async function JobDetail({ lang, dict, params }: { lang: Locale; dict: Dictionar
       <div className={bandClass} style={categoryTint(job.category.slug)}>
         <CategoryIcon slug={job.category.slug} className={`absolute ${categoryName(job.category.slug) === "other" ? bandIcon.whole : bandIcon.cut}`} />
         {!job.started && <SaveJob job={job} saved={getSaved([job.id])} lang={lang} dict={dict} look="page" className="absolute right-5 top-3 sm:right-8 lg:right-4 lg:top-4" />}
+        <ShareJob title={job.title} texts={dict.share} className={`absolute top-3 lg:top-4 ${job.started ? "right-5 sm:right-8 lg:right-4" : "right-19 sm:right-22 lg:right-18"}`} />
       </div>
 
       <div className="grid gap-8 pt-5 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-12 lg:pt-8">

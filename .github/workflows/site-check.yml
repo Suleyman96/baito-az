@@ -1,0 +1,22 @@
+name: Site check
+
+# Opens the live site once an hour. When it fails, GitHub emails the owner of the repository (docs/deploy.md, "Is the
+# site up?"). Hourly and not more often: each run wakes the database, whose free hours are limited.
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: The home page opens
+        run: curl --fail --silent --show-error --output /dev/null --max-time 30 --retry 3 --retry-delay 20 --retry-all-errors https://baito.work/az
+      - name: The database answers
+        run: |
+          curl --fail --silent --show-error --max-time 30 --retry 3 --retry-delay 20 --retry-all-errors "https://baito.work/api/v1/jobs?limit=1" | jq --exit-status 'has("items")' > /dev/null
