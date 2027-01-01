@@ -1,6 +1,13 @@
 # Baito: Architecture Plan
 
-**Status:** draft for the owner's approval. No code has been changed.
+**Status:** the plan of 24 December 2026, kept for its reasons. The website was built after it and is live at baito.work since 25 December 2026; the mobile app is not in the stores yet. Where the plan and the code differ, the code and the other documents are right. What was decided differently:
+
+- **Maps:** OpenFreeMap with MapLibre on the website, without Google and without a key ([maps.md](maps.md)).
+- **Hosting:** the free plans of Vercel and Neon, because Baito is not commercial ([deploy.md](deploy.md)).
+- **Employers in the API and the app:** not built. They use the website.
+- **Error tracking:** no service; the logs of Vercel.
+- **Phone codes:** over WhatsApp, in another way than first planned ([whatsapp.md](whatsapp.md)).
+
 **Based on:** `main` plus the two branches about to merge, and the approved design "Concept E".
 
 "Checked" means read in our code or in the official documentation. "Not verified" means someone must confirm it.
@@ -293,9 +300,9 @@ L1 can start during phase 1. Push delivery inside B5 can move after the website 
 
 Built in December 2026, in another way than first planned: the code comes back as our answer in WhatsApp and is typed on the site. How it works and how to set it up: [whatsapp.md](whatsapp.md).
 
-### Critical Files for Implementation
-- `apps/web/prisma/schema.prisma` (now `prisma/schema.prisma`)
-- `apps/web/src/lib/auth/session.ts` (now `src/lib/auth/session.ts`)
-- `apps/web/src/lib/jobs.ts` (now `src/lib/jobs.ts`)
+### Important files
+- `apps/web/prisma/schema.prisma`
+- `apps/web/src/lib/auth/session.ts`
+- `apps/web/src/lib/jobs.ts`
 - `apps/web/src/server/services/files.ts`, `apps/web/src/server/storage`
-- `apps/web/src/lib/job-actions.ts` (now `src/lib/job-actions.ts`)
+- `apps/web/src/lib/job-actions.ts`

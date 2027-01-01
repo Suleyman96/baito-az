@@ -2,7 +2,7 @@
 
 A job board for the regions of Azerbaijan. It connects people who look for full-time, part-time or one-day work with local employers: shops, restaurants, farms, schools and private persons.
 
-It is a website, an API and a mobile app in one repository. The website will open at baito.work; the app is not in the stores yet. Baito is a non-commercial project.
+It is a website, an API and a mobile app in one repository. The website is live at [baito.work](https://baito.work) since 25 December 2026; the app is not in the stores yet. Baito is a non-commercial project.
 
 > **日本語の概要:** アゼルバイジャンの地方向けの求人サイトです。地元の求職者と雇用主をつなぎ、正社員・アルバイト・単発の仕事を検索・掲載できます。ウェブサイトとモバイルアプリがあり、アゼルバイジャン語・英語・日本語・ロシア語の4言語に対応しています。
 
@@ -22,12 +22,20 @@ In small districts, job openings are usually shared in Facebook groups and Whats
 
 - Apply with a CV and a message, follow the answer, withdraw
 - Save jobs, make a work profile with photos of past work, and answer offers from employers
+- See current and past work in one place
 
 **For employers**
 
 - Post full-time, part-time and **one-day jobs** (date, start time, hours, number of workers, pay for the whole job or per hour)
 - Choose how to be reached: by phone, by WhatsApp or only through the site
 - Review applications, send offers to job seekers, and edit, close, reactivate or copy a job
+- Find workers in a list or on a map, and see current and past workers
+
+**For both sides**
+
+- Messages after an application or an offer is accepted
+- News on the site, and by email for the most important ones
+- The site can be put on a phone's home screen
 
 **Trust and safety**
 
