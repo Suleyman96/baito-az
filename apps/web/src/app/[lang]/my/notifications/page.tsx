@@ -82,7 +82,7 @@ async function Notifications({ lang, dict, searchParams }: { lang: Locale; dict:
   );
 }
 
-const ICONS: Partial<Record<Notification["type"], LucideIcon>> = { NEW_OFFER: Mail, OFFER_REPLY: Mail, OFFER_CANCELLED: Mail, JOB_APPROVED: BriefcaseBusiness, JOB_REJECTED: BriefcaseBusiness, JOB_ARCHIVED: BriefcaseBusiness };
+const ICONS: Partial<Record<Notification["type"], LucideIcon>> = { NEW_JOB: BriefcaseBusiness, NEW_OFFER: Mail, OFFER_REPLY: Mail, OFFER_CANCELLED: Mail, JOB_APPROVED: BriefcaseBusiness, JOB_REJECTED: BriefcaseBusiness, JOB_ARCHIVED: BriefcaseBusiness };
 
 function NotificationRow({ item, lang, dict }: { item: Notification; lang: Locale; dict: Dictionary }) {
   const Icon = ICONS[item.type] ?? FileText;

@@ -2,6 +2,7 @@ import { Map } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { AlertLink } from "@/components/jobs/AlertLink";
 import { ChosenFilters, JobResults, JobSearchForm, JobTypeTabs } from "@/components/jobs/JobSearch";
 import { JobRowsSkeleton } from "@/components/Skeletons";
 import { buttonClass } from "@/components/ui";
@@ -37,10 +38,13 @@ async function JobSearch({ lang, dict, searchParams }: { lang: Locale; dict: Dic
   const tools = (
     <div className="flex flex-col gap-x-4 gap-y-3 lg:flex-row lg:items-center">
       <JobTypeTabs {...search} />
-      <Link href={filtersHref(lang, filters, {}, "map")} className={`${buttonClass.small} self-start`}>
-        <Map className="size-5" aria-hidden />
-        {dict.map.open}
-      </Link>
+      <div className="flex flex-wrap gap-2">
+        <Link href={filtersHref(lang, filters, {}, "map")} className={buttonClass.small}>
+          <Map className="size-5" aria-hidden />
+          {dict.map.open}
+        </Link>
+        <AlertLink lang={lang} dict={dict} filters={filters} />
+      </div>
     </div>
   );
   return (

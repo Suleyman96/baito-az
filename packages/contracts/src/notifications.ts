@@ -11,7 +11,7 @@ export const notificationSchema = z.object({
   type: z.enum([...NOTIFICATION_TYPES, "UNKNOWN"]).catch("UNKNOWN"),
   read: z.boolean(),
   createdAt: dateTimeSchema,
-  /** Who did it: the applicant's name, or the company's. null for what happened to a `job`: JOB_ARCHIVED, JOB_APPROVED, JOB_REJECTED, JOB_CLOSED */
+  /** Who did it: the applicant's name, or the company's. null for what happened to a `job`: JOB_ARCHIVED, JOB_APPROVED, JOB_REJECTED, JOB_CLOSED, NEW_JOB */
   actorName: z.string().nullable(),
   job: z.object({ id: idSchema, title: z.string() }).nullable(),
   /** JOB_REJECTED: the reviewer's reason, as long as the job is still rejected. null when they gave none, and for other types */

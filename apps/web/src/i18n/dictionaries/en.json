@@ -868,11 +868,25 @@
       "JOB_ARCHIVED": "Your job post has expired",
       "JOB_CLOSED": "A job you applied for was closed",
       "OFFER_CANCELLED": "{name} cancelled the agreed work",
+      "NEW_JOB": "A new job for you",
       "JOB_APPROVED": "Your job post was approved and is on the site",
       "JOB_REJECTED": "Your job post was not approved",
       "JOB_REJECTED_REASON": "Your job post was not approved. Reason: {reason}",
       "UNKNOWN": "You have a new notification"
     }
+  },
+  "alerts": {
+    "title": "New job alerts",
+    "subtitle": "We tell you when a new job that suits you is published. On the site at once, by email at most once a day.",
+    "add": "Turn on the alert",
+    "adding": "Which jobs should we tell you about?",
+    "yours": "Your alerts",
+    "none": "You have no alerts yet.",
+    "remove": "Remove",
+    "limit": "You can have up to {count} alerts. Remove one to add another.",
+    "district": "District",
+    "category": "Category",
+    "cta": "Get alerts for new jobs"
   },
   "saved": {
     "title": "Saved jobs",

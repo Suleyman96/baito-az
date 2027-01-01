@@ -270,6 +270,7 @@ export const az = {
       JOB_ARCHIVED: "Elanının müddəti bitdi",
       JOB_CLOSED: "Müraciət etdiyin elan bağlandı",
       OFFER_CANCELLED: "{name} razılaşdırılmış işi ləğv etdi",
+      NEW_JOB: "Sənin üçün yeni elan var",
       JOB_APPROVED: "Elanın təsdiqləndi və saytda görünür",
       JOB_REJECTED: "Elanın təsdiqlənmədi",
       JOB_REJECTED_REASON: "Elanın təsdiqlənmədi. Səbəb: {reason}",

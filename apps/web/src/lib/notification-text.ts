@@ -20,7 +20,7 @@ export function notificationText(notification: Notification, { events }: Diction
 }
 
 /** The page that shows more about it, after /{lang}. Opening that page also marks the notification as read. */
-export function notificationPath({ type, application }: Notification) {
+export function notificationPath({ type, application, job }: Notification) {
   switch (type) {
     case "NEW_APPLICATION":
     case "APPLICATION_WITHDRAWN":
@@ -32,6 +32,8 @@ export function notificationPath({ type, application }: Notification) {
     case "OFFER_REPLY":
     case "OFFER_CANCELLED":
       return "/my/offers";
+    case "NEW_JOB":
+      return job ? `/jobs/${job.id}` : "/jobs";
     default:
       return "/my/jobs";
   }

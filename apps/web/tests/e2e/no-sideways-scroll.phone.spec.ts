@@ -52,7 +52,7 @@ test("a job and a company page fit a phone", async ({ page }) => {
 
 test("a job seeker's pages fit a phone", async ({ page }) => {
   await logIn(page, demo.seeker);
-  await expectToFit(page, ["/en/account", "/en/my/profile", "/en/my/saved", "/en/my/applications", "/en/my/offers", "/en/my/reviews", "/en/my/messages", "/en/my/work", "/en/my/work?view=past"]);
+  await expectToFit(page, ["/en/account", "/en/my/profile", "/en/my/saved", "/en/my/alerts", "/en/my/applications", "/en/my/offers", "/en/my/reviews", "/en/my/messages", "/en/my/work", "/en/my/work?view=past"]);
 });
 
 test("an employer's pages fit a phone", async ({ page }) => {

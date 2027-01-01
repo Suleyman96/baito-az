@@ -274,6 +274,7 @@ export const ja: Strings = {
       JOB_ARCHIVED: "求人の掲載期間が終了しました",
       JOB_CLOSED: "応募した求人の募集が終了しました",
       OFFER_CANCELLED: "{name}さんが決まっていた仕事をキャンセルしました",
+      NEW_JOB: "条件に合う新しい求人があります",
       JOB_APPROVED: "求人が承認され、サイトに掲載されました",
       JOB_REJECTED: "求人が承認されませんでした",
       JOB_REJECTED_REASON: "求人が承認されませんでした。理由：{reason}",
