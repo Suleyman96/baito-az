@@ -36,6 +36,20 @@
     "tabWork": "仕事",
     "tabHiring": "応募・採用"
   },
+  "addToPhone": {
+    "button": "ホーム画面に追加",
+    "title": "Baitoをホーム画面に追加",
+    "intro": "専用のアイコンから、アプリのように開けます。ダウンロードは不要です。",
+    "iphone": "iPhone（Safari）",
+    "iphoneShare": "共有ボタン（上向き矢印のある四角）をタップします。見当たらない場合は、先に ••• をタップしてください。",
+    "iphoneAdd": "「ホーム画面に追加」を選びます。",
+    "iphoneConfirm": "「追加」をタップします。",
+    "iphoneNote": "アイコンから初めて開くときは、もう一度ログインが必要な場合があります。",
+    "android": "Android（Chrome）",
+    "androidMenu": "画面上部の ⋮ をタップします。",
+    "androidAdd": "「ホーム画面に追加」を選びます。",
+    "androidConfirm": "「インストール」または「追加」をタップします。"
+  },
   "home": {
     "title": "どんな仕事を探していますか？",
     "titleEmployer": "人材をお探しですか？",
