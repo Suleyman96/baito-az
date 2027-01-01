@@ -1,6 +1,6 @@
 import { radius, size, spacing } from "@baito/tokens";
 import { useState, type ReactNode, type Ref } from "react";
-import { StyleSheet, TextInput, View, type TextInputInstance, type TextInputProps } from "react-native";
+import { StyleSheet, TextInput, useWindowDimensions, View, type TextInputInstance, type TextInputProps } from "react-native";
 
 import { useTheme } from "@/theme/theme";
 
@@ -29,6 +29,9 @@ export function Input({ label, icon, clearLabel, invalid = false, compact = fals
   const { colors, mode } = useTheme();
   const { lineHeight, ...textStyle } = useTextStyle("body");
   const [focused, setFocused] = useState(false);
+  const textScale = Math.min(useWindowDimensions().fontScale, maxTextScale);
+  // iOS keeps the height of the text that was there when the app empties the field
+  const oneLine = { maxHeight: Math.max(size.touchTarget, (lineHeight ?? 0) * textScale + 2 * growingPadding) };
 
   return (
     <View
@@ -54,7 +57,13 @@ export function Input({ label, icon, clearLabel, invalid = false, compact = fals
           onFocus?.(event);
         }}
         onBlur={() => setFocused(false)}
-        style={[styles.input, textStyle, { color: colors.textPrimary }, props.multiline && (compact ? styles.growing : styles.multiline)]}
+        style={[
+          styles.input,
+          textStyle,
+          { color: colors.textPrimary },
+          props.multiline && (compact ? styles.growing : styles.multiline),
+          compact && value === "" && oneLine,
+        ]}
         {...props}
       />
       {clearLabel && value !== "" && (
@@ -64,6 +73,8 @@ export function Input({ label, icon, clearLabel, invalid = false, compact = fals
     </View>
   );
 }
+
+const growingPadding = 11;
 
 const styles = StyleSheet.create({
   field: {
@@ -85,5 +96,5 @@ const styles = StyleSheet.create({
     outlineWidth: 0,
   },
   multiline: { minHeight: 120, maxHeight: 240, paddingVertical: spacing.sm, textAlignVertical: "top" },
-  growing: { maxHeight: 132, paddingTop: 11, paddingBottom: 11, textAlignVertical: "center" },
+  growing: { maxHeight: 132, paddingTop: growingPadding, paddingBottom: growingPadding, textAlignVertical: "center" },
 });

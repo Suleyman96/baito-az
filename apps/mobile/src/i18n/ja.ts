@@ -320,6 +320,7 @@ export const ja: Strings = {
     cancelTitle: "この約束をキャンセルしますか？",
     cancelNote: "雇用主に通知されます。元に戻すことはできず、新しいオファーが必要になります。",
     cancelConfirm: "はい、キャンセルします",
+    cancelKeep: "いいえ、そのままにします",
     cancelled: "約束をキャンセルしました。",
   },
   reviews: {

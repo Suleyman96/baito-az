@@ -318,6 +318,7 @@ export const ru: Strings = {
     cancelTitle: "Отменить договорённость?",
     cancelNote: "Работодатель узнает об этом. Вернуть нельзя: понадобится новое предложение.",
     cancelConfirm: "Да, отменить",
+    cancelKeep: "Нет, оставить",
     cancelled: "Договорённость отменена.",
   },
   reviews: {

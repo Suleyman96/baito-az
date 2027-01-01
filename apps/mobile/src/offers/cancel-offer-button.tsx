@@ -40,6 +40,7 @@ export function CancelOfferButton({ offerId, name }: { offerId: string; name: st
         title={texts.cancelTitle}
         text={texts.cancelNote}
         confirmLabel={texts.cancelConfirm}
+        keepLabel={texts.cancelKeep}
         busy={cancel.isPending}
         error={cancel.error && errorText(cancel.error, strings)}
         onConfirm={confirm}

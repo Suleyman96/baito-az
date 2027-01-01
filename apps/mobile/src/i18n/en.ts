@@ -318,6 +318,7 @@ export const en: Strings = {
     cancelTitle: "Cancel this agreement?",
     cancelNote: "The employer will be told. This cannot be undone: it takes a new offer.",
     cancelConfirm: "Yes, cancel it",
+    cancelKeep: "No, keep it",
     cancelled: "The agreement is cancelled.",
   },
   reviews: {

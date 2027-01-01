@@ -39,6 +39,7 @@ function Chats() {
     <PagedScreen
       back
       title={texts.title}
+      header={<View style={styles.top} />}
       // The server gives all of them at once
       list={{ ...list, hasNextPage: false, isFetchingNextPage: false, isFetchNextPageError: false, fetchNextPage: refetch }}
       keyOf={({ partner }) => partner.id}
@@ -97,6 +98,7 @@ function ChatRow({ chat: { partner, jobTitle, unread, last }, onPress }: { chat:
 }
 
 const styles = StyleSheet.create({
+  top: { height: spacing.xs },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingVertical: spacing.sm, borderBottomWidth: 1 },
   texts: { flex: 1, gap: 2 },
   line: { flexDirection: "row", alignItems: "center", gap: spacing.xs },

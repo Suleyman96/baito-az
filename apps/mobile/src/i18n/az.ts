@@ -316,6 +316,7 @@ export const az = {
     cancelTitle: "Razılaşma ləğv edilsin?",
     cancelNote: "İşəgötürənə xəbər gedəcək. Ləğv etdikdən sonra geri qaytarmaq olmur: yeni təklif lazım olacaq.",
     cancelConfirm: "Bəli, ləğv et",
+    cancelKeep: "Xeyr, qalsın",
     cancelled: "Razılaşma ləğv edildi.",
   },
   reviews: {

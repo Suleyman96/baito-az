@@ -72,6 +72,9 @@ export default function RegisterScreen() {
         textContentType="telephoneNumber"
         keyboardType="phone-pad"
       />
+      <Text variant="small" color="textSecondary">
+        {auth.contactHint}
+      </Text>
       <FormField
         label={fill(workProfile.optional, { field: whatsapp.title })}
         hint={whatsapp.registerHint}
@@ -80,9 +83,6 @@ export default function RegisterScreen() {
         textContentType="telephoneNumber"
         keyboardType="phone-pad"
       />
-      <Text variant="small" color="textSecondary">
-        {auth.contactHint}
-      </Text>
       <PasswordField
         label={auth.password}
         hint={auth.passwordHint}

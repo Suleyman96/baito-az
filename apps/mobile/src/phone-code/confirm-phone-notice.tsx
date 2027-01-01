@@ -19,7 +19,7 @@ export function ConfirmPhoneNotice({ me }: { me: Me }) {
   return (
     <View style={[styles.card, { backgroundColor: colors.surfaceSubtle }]}>
       <Text variant="small">{texts.reminder}</Text>
-      <Button variant="quiet" label={texts.confirm} onPress={() => router.push("/confirm-phone")} />
+      <Button variant="strong" label={texts.confirm} onPress={() => router.push("/confirm-phone")} />
     </View>
   );
 }
