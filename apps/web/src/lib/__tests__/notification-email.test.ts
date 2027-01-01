@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { locales } from "@/i18n/config";
-import { buildAnswerEmail, buildApplicationEmail, buildArchiveEmail, buildOfferEmail, buildReviewEmail, buildWithdrawalEmail, deliver, type Mailer } from "../notification-email";
+import { buildAnswerEmail, buildApplicationEmail, buildArchiveEmail, buildMessageEmail, buildOfferEmail, buildReviewEmail, buildWithdrawalEmail, deliver, type Mailer } from "../notification-email";
 
 const email = buildApplicationEmail({
   to: "employer@example.az",
@@ -128,6 +128,15 @@ describe("buildOfferEmail", () => {
       }
     }
   });
+});
+
+it("buildMessageEmail has its own texts in every language and links to the conversation", () => {
+  const emails = locales.map((lang) => buildMessageEmail({ to: "someone@example.az", link: "https://baito.work/az/my/messages/u1", lang, idempotencyKey: "message/c1:u2/3" }));
+  expect(new Set(emails.map(({ subject }) => subject)).size).toBe(locales.length);
+  for (const { text, idempotencyKey } of emails) {
+    expect(text).toContain("https://baito.work/az/my/messages/u1");
+    expect(idempotencyKey).toBe("message/c1:u2/3");
+  }
 });
 
 describe("buildReviewEmail", () => {

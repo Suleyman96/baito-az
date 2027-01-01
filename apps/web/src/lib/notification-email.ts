@@ -223,6 +223,44 @@ export function buildOfferEmail(input: { to: string; kind: "offer" | "reply"; jo
   };
 }
 
+const MESSAGE_TEXTS: Record<Locale, { subject: string; hello: string; news: string; link: string }> = {
+  az: {
+    subject: "Baito-da yeni mesajınız var",
+    hello: "Salam,",
+    news: "Baito-da sizə yeni mesaj yazılıb və siz onu hələ oxumamısınız.",
+    link: "Mesajı oxuyub cavab vermək üçün (hesabınıza daxil olmaq lazımdır):",
+  },
+  en: {
+    subject: "You have a new message on Baito",
+    hello: "Hello,",
+    news: "Someone wrote to you on Baito, and you have not read it yet.",
+    link: "Read the message and answer it (you need to log in):",
+  },
+  ru: {
+    subject: "У вас новое сообщение на Baito",
+    hello: "Здравствуйте!",
+    news: "Вам написали на Baito, и вы ещё не прочитали сообщение.",
+    link: "Прочитать сообщение и ответить (нужно войти в аккаунт):",
+  },
+  ja: {
+    subject: "Baitoに新しいメッセージがあります",
+    hello: "こんにちは。",
+    news: "Baitoで、まだ読んでいない新しいメッセージが届いています。",
+    link: "メッセージを読んで返信する（ログインが必要です）：",
+  },
+};
+
+/** The email about a message that was not read at once. Neither who wrote it nor what: that is behind login. */
+export function buildMessageEmail(input: { to: string; link: string; lang: Locale; idempotencyKey: string }): Email {
+  const text = MESSAGE_TEXTS[input.lang];
+  return {
+    to: input.to,
+    subject: text.subject,
+    text: [text.hello, "", text.news, "", text.link, input.link, "", "Baito"].join("\n"),
+    idempotencyKey: input.idempotencyKey,
+  };
+}
+
 type ReviewText = { subject: string; news: string };
 const REVIEW_TEXTS: Record<Locale, { hello: string; approved: ReviewText; rejected: ReviewText; reason: string; edit: string; link: string }> = {
   az: {
