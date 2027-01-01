@@ -57,6 +57,9 @@ export const OFFER_ERROR_KEYS = [
   "jobInvalid", "alreadySent", "tooMany", "offerClosed", "failed",
 ] as const;
 
+/** phoneCode.errors */
+export const PHONE_CODE_ERROR_KEYS = ["codeWrong", "useEmail", "notConfirmed", "tooManyRequests"] as const;
+
 /** New with the API, not in the website's dictionaries */
 export const API_ERROR_KEYS = [
   /** Missing, or not of the expected type: a mistake in the app rather than in what the user typed */
@@ -71,12 +74,20 @@ export const API_ERROR_KEYS = [
   "notWithdrawable",
   /** An admin logged in to the app. Admins have the website only */
   "adminsUseWebsite",
+  /** Not six digits */
+  "codeInvalid",
+  "messageRequired",
+  /** More than MAX_CHAT_MESSAGE characters */
+  "chatMessageLong",
+  /** Nobody can write in this conversation: one of the two is blocked or deleted, or there is no accepted application or offer */
+  "chatClosed",
+  "tooManyAlerts",
 ] as const;
 
 export const FIELD_ERROR_KEYS = [
   ...new Set([
     ...AUTH_ERROR_KEYS, ...JOB_FORM_ERROR_KEYS, ...WORKER_PROFILE_ERROR_KEYS, ...IMAGE_ERROR_KEYS, ...RESUME_ERROR_KEYS,
-    ...APPLY_ERROR_KEYS, ...REVIEW_ERROR_KEYS, ...OFFER_ERROR_KEYS, ...API_ERROR_KEYS,
+    ...APPLY_ERROR_KEYS, ...REVIEW_ERROR_KEYS, ...OFFER_ERROR_KEYS, ...PHONE_CODE_ERROR_KEYS, ...API_ERROR_KEYS,
   ]),
 ];
 export type FieldErrorKey = (typeof FIELD_ERROR_KEYS)[number];

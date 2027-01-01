@@ -1,10 +1,13 @@
+import { spacing } from "@baito/tokens";
 import { useRouter } from "expo-router";
+import { StyleSheet, View } from "react-native";
 
 import { ApplicationCard } from "@/applications/application-card";
 import { useMyApplications } from "@/applications/queries";
 import { useSession } from "@/auth/session";
 import { EmptyState } from "@/components/empty-state";
 import { LoginPrompt } from "@/components/login-prompt";
+import { MenuRow } from "@/components/menu-row";
 import { PagedScreen } from "@/components/paged-screen";
 import { Screen } from "@/components/screen";
 import { useStrings } from "@/i18n";
@@ -26,6 +29,11 @@ function MyApplications() {
   return (
     <PagedScreen
       title={strings.applications.title}
+      header={
+        <View style={styles.work}>
+          <MenuRow icon="calendar" label={strings.work.title} onPress={() => router.push("/work")} />
+        </View>
+      }
       list={useMyApplications()}
       keyOf={({ id }) => id}
       renderItem={(application) => (
@@ -45,3 +53,5 @@ function MyApplications() {
     />
   );
 }
+
+const styles = StyleSheet.create({ work: { marginTop: spacing.xs } });

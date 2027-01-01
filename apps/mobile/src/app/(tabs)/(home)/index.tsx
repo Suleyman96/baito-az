@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Pressable, RefreshControl, StyleSheet, View } from "react-native";
 
 import { useIsOnline } from "@/api/query-client";
+import { ChatsButton } from "@/chats/chats-button";
 import { AreaSheet } from "@/components/area-sheet";
 import { BellButton } from "@/components/bell-button";
 import { CategoryTile } from "@/components/category-tile";
@@ -15,6 +16,7 @@ import { JobCard } from "@/components/job-card";
 import { JobRow } from "@/components/job-row";
 import { Logo } from "@/components/logo";
 import { JobCardPlaceholders, JobRowPlaceholders } from "@/components/placeholders";
+import { MenuRow } from "@/components/menu-row";
 import { NearbySection } from "@/components/nearby-section";
 import { LoadProblem, OfflineNotice } from "@/components/problem";
 import { Screen } from "@/components/screen";
@@ -33,7 +35,7 @@ import { useTheme } from "@/theme/theme";
 const shownCategories = categorySlugs.filter((slug) => slug !== "it" && slug !== "office");
 
 export default function DiscoverScreen() {
-  const { discover } = useStrings();
+  const { discover, companies } = useStrings();
   const router = useRouter();
   const { colors } = useTheme();
   const online = useIsOnline();
@@ -104,6 +106,9 @@ export default function DiscoverScreen() {
           onOpenMap={() => router.navigate("/map")}
         />
       )}
+      <View style={styles.companies}>
+        <MenuRow icon="building" label={companies.title} onPress={() => router.push("/companies")} />
+      </View>
     </Screen>
   );
 }
@@ -133,6 +138,7 @@ function TopBar() {
             {area ? areaName : discover.chooseArea}
           </Text>
         </Pressable>
+        <ChatsButton />
         <BellButton />
       </View>
       <AreaSheet visible={choosing} onClose={() => setChoosing(false)} />
@@ -222,5 +228,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.control,
   },
   searchText: { flex: 1 },
+  companies: { marginTop: spacing.xl },
   pressed: { opacity: 0.7 },
 });

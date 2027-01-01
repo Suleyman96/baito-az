@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ZodType } from "zod";
 import {
-  applyBodySchema, buildPath, buildQuery, deleteMeBodySchema, errorResponseSchema, formatPosition, jobsMapQuerySchema, jobsQuerySchema,
+  applyBodySchema, chatMessageBodySchema, codeResetBodySchema, buildPath, buildQuery, deleteMeBodySchema, errorResponseSchema, formatPosition, jobsMapQuerySchema, jobsQuerySchema,
   loginBodySchema, notificationSchema, offerReplyBodySchema, positionHeaderSchema, pushTokenBodySchema, readNotificationsBodySchema,
   registerBodySchema, reviewBodySchema, toFieldErrors, updateMeBodySchema, uploadBodySchema, workerProfileBodySchema, workersQuerySchema,
 } from "../src";
@@ -70,7 +70,8 @@ describe("buildPath", () => {
 describe("register and login", () => {
   const body = { name: "Əli  Məmmədov", phone: "050 111 00 01", password: "secret123", acceptTerms: true as const };
   it("cleans the input", () =>
-    expect(registerBodySchema.parse(body)).toEqual({ role: "SEEKER", name: "Əli Məmmədov", email: null, phone: "+994501110001", password: "secret123", companyName: null, acceptTerms: true, deviceName: null }));
+    expect(registerBodySchema.parse(body)).toEqual({ role: "SEEKER", name: "Əli Məmmədov", email: null, phone: "+994501110001",
+      whatsappPhone: null, password: "secret123", companyName: null, acceptTerms: true, deviceName: null }));
   it("lowercases the email", () => expect(registerBodySchema.parse({ ...body, email: " Ali@Mail.AZ " }).email).toBe("ali@mail.az"));
   it("keeps the company for employers only", () => {
     expect(registerBodySchema.parse({ ...body, role: "EMPLOYER", companyName: "Bərəkət  Market" }).companyName).toBe("Bərəkət Market");
@@ -155,5 +156,18 @@ describe("an app older than the server", () => {
     const [notification] = examples.getNotifications.items;
     expect(notificationSchema.parse({ ...notification, type: "JOB_REMINDER", extra: 1 })).toEqual({ ...notification, type: "UNKNOWN" });
     expect(errorResponseSchema.parse({ error: { code: "PAYMENT", fields: { name: "nameRude" }, requestId: "r" } })).toEqual({ error: { code: "INTERNAL", fields: { name: "invalid" }, requestId: "r" } });
+  });
+});
+
+describe("codes and messages", () => {
+  const body = { phone: "050 111 00 01", code: " 123-456 ", newPassword: "secret123" };
+  it("take a code as people paste it, and a WhatsApp number of any country", () => {
+    expect(codeResetBodySchema.parse(body)).toEqual({ phone: "+994501110001", code: "123456", newPassword: "secret123" });
+    expect(codeResetBodySchema.parse({ ...body, phone: "+90 532 123 45 67" }).phone).toBe("+905321234567");
+    expect(errorsOf(codeResetBodySchema, { ...body, phone: "", code: "12345" })).toEqual({ phone: "whatsappInvalid", code: "codeInvalid" });
+  });
+  it("need a text and a key", () => {
+    expect(chatMessageBodySchema.parse({ text: " Salam ", clientKey: "abcd-1234" })).toEqual({ text: "Salam", clientKey: "abcd-1234" });
+    expect(errorsOf(chatMessageBodySchema, { text: " ", clientKey: "abcd-1234" })).toEqual({ text: "messageRequired" });
   });
 });

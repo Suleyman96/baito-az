@@ -73,6 +73,15 @@ the notifications. When the login ends, the server deletes the token and the pho
 - `src/notifications`: the list, its texts and which screen belongs to which type. Types this version does not know get
   a general text
 - `src/offers`: offers from employers and the answers to them. Loading them marks them as seen, so only their screen does
+- `src/chats`: messages with employers who hired the user. An open conversation asks for new messages every few seconds
+  and stops when nobody does anything (`messages.ts`), as on the website. A message is sent with a key of its own, so
+  sending it again after a failure never doubles it
+- `src/work`: the jobs the user was hired for, now and before
+- `src/alerts`: which new jobs the user hears about
+- `src/phone-code`: codes from WhatsApp, to confirm the number (`app/confirm-phone.tsx`) or for a new password
+  (`app/(auth)/reset-with-code.tsx`). The user writes first. `GET /config` says to which number; without it nothing
+  of this is offered
+- `src/companies`: employers, their jobs and reviews
 - `src/reviews`, `src/reports`: reviews after completed jobs, and reports to the admins
 - `src/push`: push messages
 - `src/forms`: checking and sending a form with the contract's rules, and asking before unsaved changes are lost

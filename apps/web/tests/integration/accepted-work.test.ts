@@ -56,7 +56,7 @@ describe.each([
     await db.company.update({ where: { id: employer.companyId }, data: { address: "Gizli küçə 7", phone: COMPANY_PHONE } });
     job = await oneDayJob(employer);
     const place = await db.location.findUniqueOrThrow({ where: { id: job.locationId }, include: { district: true } });
-    expected = { workStart: START.toISOString(), durationHours: 5, place: { district: place.district.slug, locationId: place.id, name: place.name }, contact: { method: "PHONE", phone: COMPANY_PHONE } };
+    expected = { workStart: START.toISOString(), durationHours: 5, place: { district: place.district.slug, locationId: place.id, name: place.name }, contact: { method: "PHONE", phone: COMPANY_PHONE }, employerId: employer.id };
   });
 
   it("is told to an accepted applicant until the job is completed, and to nobody else", async () => {

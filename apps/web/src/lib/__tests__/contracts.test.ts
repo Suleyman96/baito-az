@@ -10,7 +10,9 @@ import type { JobFormErrorKey } from "@/lib/job-form";
 import { OFFER_REPLY_MAX, type OfferErrorKey } from "@/lib/job-offers";
 import * as resumes from "@/lib/resumes";
 import type { ReviewErrorKey } from "@/lib/reviews";
+import type { CodeError } from "@/server/services/phone-codes";
 import { SOCIAL_KINDS } from "@/lib/social-links";
+import { MESSAGE_MAX } from "@/lib/messages";
 import * as profile from "@/lib/worker-profile";
 
 const shared: Record<string, readonly string[]> = {
@@ -60,6 +62,7 @@ describe("contract limits and lists", () => {
     expect(contract.MAX_RESUME_BYTES).toBe(resumes.MAX_RESUME_BYTES);
     expect(contract.RESUME_MIME_TYPES).toEqual(Object.values(resumes.RESUME_TYPES));
     expect(contract.MAX_OFFER_REPLY).toBe(OFFER_REPLY_MAX);
+    expect(contract.MAX_CHAT_MESSAGE).toBe(MESSAGE_MAX);
   });
 });
 
@@ -76,6 +79,7 @@ const sameErrorKeys: [
   Same<Keys<typeof contract.APPLY_ERROR_KEYS>, ApplyErrorKey>,
   Same<Keys<typeof contract.REVIEW_ERROR_KEYS>, ReviewErrorKey>,
   Same<Keys<typeof contract.OFFER_ERROR_KEYS>, OfferErrorKey>,
-] = [true, true, true, true, true, true, true, true];
+  Same<Keys<typeof contract.PHONE_CODE_ERROR_KEYS>, CodeError>,
+] = [true, true, true, true, true, true, true, true, true];
 
 it("error keys are the same on both sides", () => expect(sameErrorKeys.every(Boolean)).toBe(true));

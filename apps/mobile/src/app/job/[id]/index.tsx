@@ -2,13 +2,14 @@ import { FORM_FIELD } from "@baito/contracts";
 import { radius, spacing } from "@baito/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import type { ReactNode } from "react";
-import { Image, ScrollView, StyleSheet, View } from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { canApply, canWithdraw } from "@/applications/status";
 import { StatusTag } from "@/applications/status-tag";
 import { WithdrawButton } from "@/applications/withdraw-button";
 import { useRequireLogin } from "@/auth/require-login";
+import { CompanyLogo } from "@/companies/company-logo";
 import { Button } from "@/components/button";
 import { ContactButton } from "@/components/contact-button";
 import { EmptyState } from "@/components/empty-state";
@@ -19,6 +20,7 @@ import { Pay } from "@/components/pay";
 import { LoadProblem } from "@/components/problem";
 import { SaveButton } from "@/components/save-button";
 import { Screen, useGoBack } from "@/components/screen";
+import { ShareButton } from "@/components/share-button";
 import { SidewaysList } from "@/components/sideways-list";
 import { Text } from "@/components/text";
 import { ApiError } from "@/api/errors";
@@ -61,6 +63,7 @@ export default function JobScreen() {
 
 function JobDetails({ job }: { job: Job }) {
   const strings = useStrings();
+  const router = useRouter();
   const { colors, category } = useTheme();
   const tint = category(categoryLook(job.category));
   const districtName = useDistrictName();
@@ -119,13 +122,13 @@ function JobDetails({ job }: { job: Job }) {
           </Section>
         )}
         <Section title={strings.job.employer}>
-          <View style={styles.employer}>
-            {job.company.logo && (
-              <Image
-                source={{ uri: job.company.logo.url }}
-                style={[styles.logo, { backgroundColor: colors.surfaceMuted }]}
-              />
-            )}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={fill(strings.companies.openPage, { name: job.company.name })}
+            onPress={() => router.push({ pathname: "/company/[id]", params: { id: job.company.id } })}
+            style={({ pressed }) => [styles.employer, pressed && styles.pressed]}
+          >
+            <CompanyLogo name={job.company.name} logo={job.company.logo} size={48} />
             <View style={styles.lineText}>
               <Text weight="600">{job.company.name}</Text>
               {job.company.isPrivatePerson && (
@@ -134,7 +137,8 @@ function JobDetails({ job }: { job: Job }) {
                 </Text>
               )}
             </View>
-          </View>
+            <Icon name="chevron" size={20} color={colors.textPlaceholder} />
+          </Pressable>
           <ContactButton contact={job.contact} />
         </Section>
         <View style={styles.report}>
@@ -200,7 +204,10 @@ function Cover({ job }: { job: Job }) {
       </View>
       <View style={[styles.coverButtons, { top: insets.top + spacing.xs }]}>
         <IconButton icon="back" label={strings.back} raised onPress={goBack} />
-        <SaveButton job={job} raised />
+        <View style={styles.coverEnd}>
+          <ShareButton job={job} raised />
+          <SaveButton job={job} raised />
+        </View>
       </View>
     </View>
   );
@@ -240,6 +247,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
   },
+  coverEnd: { flexDirection: "row", gap: spacing.xs },
   content: {
     width: "100%",
     maxWidth: 640,
@@ -269,5 +277,5 @@ const styles = StyleSheet.create({
   report: { alignItems: "flex-start", marginTop: spacing.lg },
   photo: { width: 220, height: 150, borderRadius: radius.tile },
   employer: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  logo: { width: 48, height: 48, borderRadius: radius.control },
+  pressed: { opacity: 0.6 },
 });

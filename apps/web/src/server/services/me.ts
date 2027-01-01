@@ -6,7 +6,8 @@ import { getUnseenOfferCount } from "@/lib/job-offer-queries";
 import { SOCIAL_KINDS, parseSocialLinks, type SocialKind } from "@/lib/social-links";
 import { approveContactChange, dropResetLinks, type ContactChangeKey, type EmailNotice } from "./contact-change";
 import { apiImage } from "./job-view";
-import { numberTaken } from "./numbers";
+import { countUnreadChats } from "./messages";
+import { codeNumber, numbersSelect, numberTaken } from "./numbers";
 import { profileShape } from "./profile-view";
 import { fail, ok, type Result, type Viewer } from "./result";
 
@@ -15,22 +16,25 @@ export async function getMe(userId: string): Promise<Me> {
   const user = await db.user.findUniqueOrThrow({
     where: { id: userId },
     select: {
-      id: true, role: true, name: true, email: true, phone: true, avatarId: true, createdAt: true,
+      id: true, role: true, name: true, email: true, avatarId: true, createdAt: true, ...numbersSelect,
       instagram: true, facebook: true, tiktok: true, whatsapp: true, telegram: true,
       resume: { select: { id: true, fileName: true, mimeType: true, size: true, createdAt: true } },
       workerProfile: { include: { location: { select: { name: true } }, portfolio: { select: { id: true }, orderBy: { position: "asc" } } } },
     },
   });
-  const [unreadNotifications, unseenOffers] = await Promise.all([
+  const [unreadNotifications, unseenOffers, unreadChats] = await Promise.all([
     db.notification.count({ where: { userId, readAt: null } }),
     getUnseenOfferCount(userId, user.role),
+    countUnreadChats(user),
   ]);
 
   const { avatarId, resume, workerProfile: profile, instagram, facebook, tiktok, whatsapp, telegram, createdAt, ...account } = user;
+  const { number, confirmed } = codeNumber(user);
   const seeker = user.role === "SEEKER";
   // Parsed because some columns are plain text where the contract has a fixed list; it also drops what it does not name
   return meSchema.parse({
     ...account,
+    codeNumber: number ? { number, confirmed } : null,
     avatar: avatarId ? apiImage(avatarId) : null,
     socialLinks: { instagram, facebook, tiktok, whatsapp, telegram },
     resume: seeker && resume ? { ...resume, createdAt: resume.createdAt.toISOString() } : null,
@@ -44,6 +48,7 @@ export async function getMe(userId: string): Promise<Me> {
         : null,
     unreadNotifications,
     unseenOffers,
+    unreadChats,
     createdAt: createdAt.toISOString(),
   });
 }

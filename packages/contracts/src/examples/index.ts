@@ -8,6 +8,7 @@ import type { JobSummary } from "../common";
 import type { ContactMethod } from "../enums";
 import type { JobCard, JobContact, JobDetail } from "../jobs";
 import type { Me } from "../me";
+import type { WorkItem } from "../work";
 import type { OwnWorkerProfile } from "../workers";
 
 const SITE = "https://baito.work";
@@ -169,12 +170,15 @@ const me: Me = {
   name: seeker.name,
   email: "ali@example.com",
   phone: "+994501110001",
+  whatsappPhone: null,
+  codeNumber: { number: "+994501110001", confirmed: false },
   avatar: seeker.avatar,
   socialLinks: { instagram: "ali.mammadov", facebook: null, tiktok: null, whatsapp: "994501110001", telegram: null },
   resume,
   workerProfile,
   unreadNotifications: 2,
   unseenOffers: 1,
+  unreadChats: 1,
   createdAt: "2026-10-02T10:00:00.000Z",
 };
 
@@ -196,7 +200,7 @@ const reviewOfRestaurant = {
   jobTitle: "Toy üçün ofisiant",
 };
 
-const workOf = ({ workStart, durationHours, place }: JobCard, contact: JobContact): AcceptedWork => ({ workStart, durationHours, place, contact });
+const workOf = ({ workStart, durationHours, place }: JobCard, contact: JobContact): AcceptedWork => ({ workStart, durationHours, place, contact, employerId: "cmuser0000kamran00003" });
 
 const application = {
   id: "cmapplication00000001",
@@ -219,8 +223,37 @@ const offer = {
   isNew: true,
   employer: { id: restaurantOwner.id, name: restaurantOwner.name, avatar: restaurantOwner.avatar, company: restaurantOwner.company },
   job: summary(waiterJob),
+  canCancel: false,
   createdAt: "2026-12-24T13:10:00.000Z",
 };
+const acceptedOffer = { ...offer, status: "ACCEPTED" as const, reply: "Salam! Bəli, şənbə günü gələ bilərəm.", respondedAt: "2026-12-24T15:10:00.000Z", isNew: false, canCancel: true };
+
+const farmerChat = { id: "cmuser0000kamran00003", name: farmer.name, avatar: farmer.logo, active: true };
+const lastMessage = { seq: 3, mine: false, text: "Yox, hamısı var. Sağ olun!", createdAt: "2026-12-24T14:06:00.000Z", clientKey: null };
+const chatMessages = [
+  { seq: 1, mine: false, text: "Salam, Əli! Səhər saat 9-da gələ bilərsiniz?", createdAt: "2026-12-24T14:02:00.000Z", clientKey: null },
+  { seq: 2, mine: true, text: "Salam! Bəli, gələrəm. Alət gətirim?", createdAt: "2026-12-24T14:05:00.000Z", clientKey: "example-key-0002" },
+  lastMessage,
+];
+
+const workItem: WorkItem = {
+  id: "cmapplication00000004",
+  source: "application",
+  hiredAt: "2026-11-30T12:10:00.000Z",
+  job: { id: "cmjob00000000odun0007", title: "Odun doğranması", employmentType: "ONE_DAY", open: false },
+  company: { ...farmer, ownerId: farmerChat.id },
+  place: yardJob.place,
+  pay: yardJob.pay,
+  workStart: yardJob.workStart,
+  durationHours: yardJob.durationHours,
+  completed: false,
+  ended: false,
+  contact: jobContactExamples.PHONE,
+  address: "Nizami küçəsi 5, Car",
+  canReview: false,
+  reviewsFrom: "2026-12-26T10:00:00.000Z",
+};
+const jobAlert = { id: "cmalert00000000000001", district: "zaqatala", category: "service" };
 
 const workerCard = { id: seeker.id, name: seeker.name, avatar: seeker.avatar, rating: { average: 5, count: 1 }, completedJobs: 2, ...publicProfile };
 
@@ -270,6 +303,16 @@ export const examples = {
         items: [{ slug: "first_aid", name: { az: "İlk yardım", en: "First aid", ja: "応急手当", ru: "Первая помощь" } }],
       },
     ],
+    whatsapp: {
+      number: "+994500000000",
+      messages: {
+        az: "Baito hesabım üçün kod istəyirəm",
+        en: "I would like a code for my Baito account",
+        ja: "Baitoアカウントのコードをください",
+        ru: "Мне нужен код для аккаунта Baito",
+      },
+      codeMinutes: 10,
+    },
   },
   getLocations: {
     items: [
@@ -283,6 +326,7 @@ export const examples = {
   login: authSession,
   logout: null,
   requestPasswordReset: null,
+  resetPasswordWithCode: null,
 
   getJobs: { items: [salesJob, yardJob, waiterJob, orchardJob], nextCursor: "eyJjIjoiMjAyNi0xMi0xOCJ9" },
   getJobsMap: {
@@ -366,6 +410,8 @@ export const examples = {
 
   getMe: me,
   updateMe: me,
+  setWhatsapp: { ...me, whatsappPhone: "+905321234567", codeNumber: { number: "+905321234567", confirmed: false } },
+  confirmPhone: { ...me, codeNumber: { number: "+994501110001", confirmed: true } },
   deleteMe: null,
   saveWorkerProfile: me,
   setAvatar: { avatar: me.avatar },
@@ -390,7 +436,33 @@ export const examples = {
     ],
     nextCursor: null,
   },
-  replyToOffer: { ...offer, status: "ACCEPTED", reply: "Salam! Bəli, şənbə günü gələ bilərəm.", respondedAt: "2026-12-24T15:10:00.000Z", isNew: false },
+  replyToOffer: acceptedOffer,
+  cancelOffer: { ...acceptedOffer, status: "CANCELLED", canCancel: false },
+
+  // The same page has the past work with `view=past`
+  getWork: {
+    items: [workItem],
+    nextCursor: null,
+    currentCount: 1,
+    pastCount: 1,
+    agreements: [{ id: "cmoffer00000000000003", agreedAt: "2026-12-20T09:00:00.000Z", personId: marketOwner.id, name: market.name, avatar: marketOwner.avatar }],
+  },
+
+  getChats: {
+    items: [
+      { partner: farmerChat, jobTitle: workItem.job.title, unread: 1, last: lastMessage },
+      { partner: { id: marketOwner.id, name: market.name, avatar: marketOwner.avatar, active: true }, jobTitle: null, unread: 0, last: null },
+    ],
+  },
+  getChat: { partner: farmerChat, jobTitle: workItem.job.title, messages: chatMessages, lastSeq: 3 },
+  sendChatMessage: { seq: 4 },
+  readChat: null,
+  reportChat: null,
+
+  getJobAlerts: { items: [jobAlert], max: 5 },
+  addJobAlert: { id: "cmalert00000000000002", district: null, category: "agriculture" },
+  deleteJobAlert: null,
+
   getMyReviews: {
     rating: { average: 5, count: 1 },
     pending: [{ job: { id: harvestJob.id, title: harvestJob.title, completedAt: "2026-12-06T14:00:00.000Z" }, subject: restaurantOwner }],

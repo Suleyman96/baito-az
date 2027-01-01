@@ -1,5 +1,9 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import * as codeResetRoute from "@/app/api/v1/auth/password-reset/code/route";
+import * as configRoute from "@/app/api/v1/config/route";
+import * as confirmRoute from "@/app/api/v1/me/phone/confirm/route";
+import * as whatsappRoute from "@/app/api/v1/me/whatsapp/route";
 import { GET, POST } from "@/app/api/whatsapp/route";
 import { getDictionary } from "@/i18n/dictionaries";
 import { updateAccount } from "@/lib/auth/account-actions";
@@ -10,6 +14,7 @@ import { confirmPhone, resetWithCode } from "@/lib/auth/phone-code-actions";
 import { db } from "@/lib/db";
 import { softDeleteUser } from "@/server/services/account-deletion";
 import { deleteExpiredCodes } from "@/server/services/phone-codes";
+import * as api from "./api";
 import { createAdmin, createSeeker, PASSWORD } from "./data";
 import { actAs, afterResponse, form, redirectOf } from "./request";
 
@@ -267,4 +272,44 @@ test("a reset link from a code ends when the number changes", async () => {
   await actAs(person);
   await updateAccount(undefined, form({ name: person.name, email: person.email, phone: newNumber(), currentPassword: PASSWORD }));
   expect(await db.passwordResetToken.count({ where: { id: hashResetToken(token) } })).toBe(0);
+});
+
+test("the app gets our number, and sets a new password with a code", async () => {
+  const { json } = await api.callApi("getConfig", configRoute);
+  expect(json.whatsapp).toMatchObject({ number: expect.stringMatching(/^\+\d+$/), codeMinutes: 10, messages: { en: ready.message } });
+
+  const person = await phoneUser();
+  await api.tokenOf(person);
+  const code = await askForCode(person.phone);
+  const reset = (body: object) => api.callApi("resetPasswordWithCode", codeResetRoute, { body: { phone: person.phone, code, newPassword: "brand-new-1234", ...body } });
+  // A password that is too short does not use the code up
+  expect(await reset({ newPassword: "short" })).toMatchObject({ status: 422, fields: { newPassword: "passwordShort" } });
+  expect(await reset({ code: "12" })).toMatchObject({ status: 422, fields: { code: "codeInvalid" } });
+  expect(await reset({ phone: "" })).toMatchObject({ status: 422, fields: { phone: "whatsappInvalid" } });
+  expect(await reset({ code: wrong(code) })).toMatchObject({ status: 422, fields: { code: "codeWrong" } });
+  expect(await reset({ phone: newNumber() })).toMatchObject({ status: 422, fields: { code: "codeWrong" } });
+  expect(await reset({ code: `${code.slice(0, 3)} ${code.slice(3)}` })).toMatchObject({ status: 204 });
+  expect((await user(person.id)).passwordHash).not.toBe(person.passwordHash);
+  expect(await db.session.count({ where: { userId: person.id } })).toBe(0);
+  expect(await reset({})).toMatchObject({ status: 422, fields: { code: "codeWrong" } });
+
+  const withEmail = await phoneUser({ email: true });
+  expect(await reset({ phone: withEmail.phone, code: await askForCode(withEmail.phone) })).toMatchObject({ status: 409, fields: { form: "useEmail" } });
+});
+
+test("the app saves a WhatsApp number from abroad and confirms it", async () => {
+  const person = await phoneUser({ email: true });
+  const token = await api.tokenOf(person);
+  const number = `+9053${String(Math.floor(10_000_000 + Math.random() * 89_999_999))}`;
+  const save = (body: object) => api.callApi("setWhatsapp", whatsappRoute, { token, body: { number, shown: false, ...body } });
+  expect(await save({})).toMatchObject({ status: 422, fields: { currentPassword: "currentPasswordRequired" } });
+  const taken = await phoneUser();
+  expect(await save({ number: taken.phone, currentPassword: PASSWORD })).toMatchObject({ status: 409, fields: { number: "phoneTaken" } });
+  expect(await save({ currentPassword: PASSWORD })).toMatchObject({ status: 200, json: { whatsappPhone: number, codeNumber: { number, confirmed: false }, socialLinks: { whatsapp: null } } });
+  expect(await save({ shown: true })).toMatchObject({ status: 200, json: { socialLinks: { whatsapp: number.slice(1) } } });
+
+  const code = await askForCode(number);
+  const confirm = (typed: string) => api.callApi("confirmPhone", confirmRoute, { token, body: { code: typed } });
+  expect(await confirm(wrong(code))).toMatchObject({ status: 422, fields: { code: "codeWrong" } });
+  expect(await confirm(code)).toMatchObject({ status: 200, json: { codeNumber: { number, confirmed: true } } });
 });

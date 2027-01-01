@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { dateTimeSchema, emailInput, idSchema, imageSchema, newPasswordInput, personNameInput, phoneInput } from "./common";
+import { dateTimeSchema, emailInput, idSchema, imageSchema, newPasswordInput, personNameInput, phoneInput, whatsappInput } from "./common";
 import { LOCALES, ROLES, SOCIAL_KINDS } from "./enums";
 import type { FieldErrorKey } from "./errors";
 import { resumeSchema } from "./resumes";
@@ -12,6 +12,10 @@ export const meSchema = z.object({
   name: z.string(),
   email: z.string().nullable(),
   phone: z.string().nullable(),
+  /** A number for WhatsApp other than `phone`, of any country; null when there is none or it is the same */
+  whatsappPhone: z.string().nullable(),
+  /** The number that gets WhatsApp codes: whatsappPhone, or else phone. confirmed: a code showed that it is the user's */
+  codeNumber: z.object({ number: z.string(), confirmed: z.boolean() }).nullable(),
   avatar: imageSchema.nullable(),
   /** As stored (usernames), for the edit form */
   socialLinks: z.record(z.enum(SOCIAL_KINDS), z.string().nullable()),
@@ -21,6 +25,8 @@ export const meSchema = z.object({
   unreadNotifications: z.number().int().nonnegative(),
   /** Offers received (job seeker) or answers to offers (employer) not looked at yet */
   unseenOffers: z.number().int().nonnegative(),
+  /** Conversations with something new in them */
+  unreadChats: z.number().int().nonnegative(),
   createdAt: dateTimeSchema,
 });
 export type Me = z.output<typeof meSchema>;
@@ -44,6 +50,13 @@ export const updateMeBodySchema = z
     if (email === null && phone === null) ctx.addIssue({ code: "custom", path: ["email"], message: "contactRequired" satisfies FieldErrorKey });
   });
 export type UpdateMeBody = z.input<typeof updateMeBodySchema>;
+
+/**
+ * PUT /me/whatsapp. `number` null, or the same as the phone: no number of its own. `shown`: everyone sees it on the public
+ * profile. A new number, or removing one, needs `currentPassword`, as in PATCH /me
+ */
+export const whatsappBodySchema = z.object({ number: whatsappInput, shown: z.boolean(), currentPassword: z.string().optional() });
+export type WhatsappBody = z.input<typeof whatsappBodySchema>;
 
 /** DELETE /me: `confirm` is the user's tick in the "delete my profile" box */
 export const deleteMeBodySchema = z.object({

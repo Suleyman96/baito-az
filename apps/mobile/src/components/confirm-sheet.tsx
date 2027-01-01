@@ -12,6 +12,8 @@ type ConfirmSheetProps = {
   title: string;
   text: string;
   confirmLabel: string;
+  /** Instead of "Cancel", which says nothing where the question is about cancelling */
+  keepLabel?: string;
   busy?: boolean;
   error?: string | null;
   onConfirm: () => void;
@@ -19,7 +21,7 @@ type ConfirmSheetProps = {
 };
 
 /** Asks before something that cannot be taken back */
-export function ConfirmSheet({ visible, title, text, confirmLabel, busy, error, onConfirm, onClose }: ConfirmSheetProps) {
+export function ConfirmSheet({ visible, title, text, confirmLabel, keepLabel, busy, error, onConfirm, onClose }: ConfirmSheetProps) {
   const strings = useStrings();
   return (
     <BottomSheet visible={visible} onClose={onClose} title={title} closeLabel={strings.filters.close}>
@@ -31,7 +33,7 @@ export function ConfirmSheet({ visible, title, text, confirmLabel, busy, error, 
           </Text>
         )}
         <Button label={confirmLabel} busy={busy} onPress={onConfirm} />
-        <Button label={strings.profile.cancel} variant="quiet" onPress={onClose} />
+        <Button label={keepLabel ?? strings.profile.cancel} variant="quiet" onPress={onClose} />
       </View>
     </BottomSheet>
   );

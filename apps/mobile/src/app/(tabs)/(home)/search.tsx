@@ -6,6 +6,7 @@ import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, Sty
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useIsOnline } from "@/api/query-client";
+import { useRequireLogin } from "@/auth/require-login";
 import { Button } from "@/components/button";
 import { Chip } from "@/components/chip";
 import { EmptyState } from "@/components/empty-state";
@@ -53,6 +54,7 @@ export default function SearchScreen() {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const online = useIsOnline();
+  const requireLogin = useRequireLogin();
   const params = useLocalSearchParams<SearchParams & { focus?: string }>();
   const [filters, setFilters] = useState(() => readSearchParams(params));
   const [searching, setSearching] = useState(params.focus === "1");
@@ -74,6 +76,19 @@ export default function SearchScreen() {
   function openJob(job: JobCard) {
     rememberSearch(filters.text);
     router.push({ pathname: "/job/[id]", params: { id: job.id } });
+  }
+
+  /** An alert is for one district and one category, so several of them mean any */
+  function openAlerts() {
+    const [district, otherDistrict] = filters.districts;
+    const [category, otherCategory] = filters.categories;
+    router.push({
+      pathname: "/alerts",
+      params: {
+        ...(district && !otherDistrict ? { district } : {}),
+        ...(category && !otherCategory ? { category } : {}),
+      },
+    });
   }
 
   async function refresh() {
@@ -164,6 +179,11 @@ export default function SearchScreen() {
                     onPress={() => (byDistance ? setNearestFirst(false) : findMe(() => setNearestFirst(true)))}
                   />
                 )}
+              </View>
+            )}
+            {results.data && (
+              <View style={styles.alert}>
+                <Button variant="link" label={strings.alerts.cta} onPress={() => requireLogin(openAlerts)} />
               </View>
             )}
           </>
@@ -388,6 +408,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   count: { flexShrink: 1 },
+  alert: { alignItems: "flex-start", marginTop: -spacing.xs },
   outdated: { opacity: 0.5 },
   more: { gap: spacing.sm, paddingVertical: spacing.xl },
   centered: { textAlign: "center" },

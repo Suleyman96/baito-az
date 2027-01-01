@@ -13,7 +13,7 @@ import { useReadNotifications } from "@/notifications/queries";
 import { isPushAvailable, leavePush, loadNotifications, registerForPush } from "./push";
 
 /** What the server sends along (docs/api.md). It is also enough for a type that this version does not know */
-const pushDataSchema = z.object({ notificationId: z.string(), type: z.string() });
+const pushDataSchema = z.object({ notificationId: z.string(), type: z.string(), jobId: z.string().nullish().catch(null) });
 
 /** Keeps push messages in step with the login, and opens the right screen when the user taps one */
 export function usePush() {
@@ -33,7 +33,7 @@ export function usePush() {
     const { success, data } = pushDataSchema.safeParse(notification.request.content.data);
     if (success && getSession().status === "user") read.mutate({ ids: [data.notificationId] });
     reload();
-    openNotificationScreen(router, (success && notificationScreen(data.type)) || "/notifications");
+    openNotificationScreen(router, (success && notificationScreen(data.type, data.jobId)) || "/notifications");
   });
 
   const refresh = useEffectEvent(() => registerForPush(language));

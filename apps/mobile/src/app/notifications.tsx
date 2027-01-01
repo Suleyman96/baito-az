@@ -42,9 +42,9 @@ function Notifications() {
   const unread = useUnreadCount();
   const read = useReadNotifications();
 
-  function open({ id, type, read: wasRead }: OwnNotification) {
+  function open({ id, type, job, read: wasRead }: OwnNotification) {
     if (!wasRead) read.mutate({ ids: [id] });
-    const target = notificationScreen(type);
+    const target = notificationScreen(type, job?.id);
     if (target) openNotificationScreen(router, target);
   }
 

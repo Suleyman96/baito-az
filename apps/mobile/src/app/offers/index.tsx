@@ -4,12 +4,14 @@ import { StyleSheet, View } from "react-native";
 
 import type { ReceivedOffer } from "@/api/responses";
 import { useSession } from "@/auth/session";
+import { MessageButton } from "@/chats/message-button";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { LoginPrompt } from "@/components/login-prompt";
 import { PagedScreen } from "@/components/paged-screen";
 import { Screen } from "@/components/screen";
 import { useStrings } from "@/i18n";
+import { CancelOfferButton } from "@/offers/cancel-offer-button";
 import { employerName, OfferDetails } from "@/offers/offer-details";
 import { useOffers } from "@/offers/queries";
 import { ReportButton } from "@/reports/report-button";
@@ -52,7 +54,7 @@ function OfferCard({ offer }: { offer: ReceivedOffer }) {
   const { offers: texts, applications } = useStrings();
   const router = useRouter();
   const { colors } = useTheme();
-  const { id, job, status } = offer;
+  const { id, job, status, employer, canCancel } = offer;
   const name = employerName(offer);
   return (
     <View style={[styles.card, { borderBottomColor: colors.borderSubtle }]}>
@@ -65,6 +67,7 @@ function OfferCard({ offer }: { offer: ReceivedOffer }) {
           onPress={() => router.push({ pathname: "/offers/[id]", params: { id } })}
         />
       )}
+      {status === "ACCEPTED" && <MessageButton userId={employer.id} name={name} />}
       <View style={styles.links}>
         {job?.open && (
           <Button
@@ -74,6 +77,7 @@ function OfferCard({ offer }: { offer: ReceivedOffer }) {
             onPress={() => router.push({ pathname: "/job/[id]", params: { id: job.id } })}
           />
         )}
+        {canCancel && <CancelOfferButton offerId={id} name={name} />}
         <ReportButton targetType="OFFER" targetId={id} subject={name} />
       </View>
     </View>

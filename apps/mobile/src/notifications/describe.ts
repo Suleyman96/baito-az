@@ -21,7 +21,7 @@ export function notificationText(notification: OwnNotification, { notifications 
   return fill(text, { name: notification.actorName ?? "", reason: notification.rejectReason ?? "" });
 }
 
-const icons: Partial<Record<string, IconName>> = { APPLICATION_STATUS: "send", JOB_CLOSED: "send", NEW_OFFER: "briefcase", OFFER_CANCELLED: "briefcase" };
+const icons: Partial<Record<string, IconName>> = { APPLICATION_STATUS: "send", JOB_CLOSED: "send", NEW_OFFER: "briefcase", OFFER_CANCELLED: "briefcase", NEW_JOB: "search" };
 export const notificationIcon = (type: string): IconName => icons[type] ?? "bell";
 
 /** Applications are a tab, so what lies above the tabs is closed for it. Unsaved changes there are asked about first */
@@ -34,7 +34,8 @@ export function openNotificationScreen(router: ImperativeRouter, screen: Href) {
  * The screen that shows more about it. null when the app has none: the events of employers, who use the website, and
  * types that were added later
  */
-export function notificationScreen(type: string): Href | null {
+export function notificationScreen(type: string, jobId?: string | null): Href | null {
+  if (type === "NEW_JOB" && jobId) return { pathname: "/job/[id]", params: { id: jobId } };
   if (type === "APPLICATION_STATUS" || type === "JOB_CLOSED") return "/applications";
   if (type === "NEW_OFFER" || type === "OFFER_CANCELLED") return "/offers";
   return null;

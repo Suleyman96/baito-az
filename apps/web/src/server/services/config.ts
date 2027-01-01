@@ -4,9 +4,15 @@ import { MIN_APP_VERSION } from "@/config/app-version";
 import { professionGroups, skillGroups } from "@/config/professions";
 import { regions } from "@/config/regions";
 import { isDistrict } from "@/config/site";
+import { locales, type Locale } from "@/i18n/config";
+import { getDictionary } from "@/i18n/dictionaries";
 import { db } from "@/lib/db";
 import { getDistrictPlaces, visible } from "@/lib/jobs";
+import { CODE_MINUTES } from "@/lib/phone-code";
+import { whatsApp } from "@/server/whatsapp";
 import { fail, ok, type Result } from "./result";
+
+const codeMessages = Object.fromEntries(locales.map((lang) => [lang, getDictionary(lang).phoneCode.message])) as Record<Locale, string>;
 
 /** What the app loads at start: categories with their open jobs, districts, professions and skills. */
 export async function getConfig(now = new Date()): Promise<Result<Config>> {
@@ -22,6 +28,7 @@ export async function getConfig(now = new Date()): Promise<Result<Config>> {
     districts: regions.filter(({ slug }) => centers.has(slug)).map(({ slug, name }) => ({ slug, name, center: centers.get(slug) ?? null })),
     professionGroups,
     skillGroups,
+    whatsapp: whatsApp && { number: `+${whatsApp.number}`, messages: codeMessages, codeMinutes: CODE_MINUTES },
   });
 }
 

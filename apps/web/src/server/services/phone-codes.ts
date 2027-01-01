@@ -9,7 +9,7 @@ import { describeError } from "@/server/log";
 import { whatsApp } from "@/server/whatsapp";
 import { byNumber, codeNumber, numbersSelect } from "./numbers";
 import { checkLimits } from "./rate-limit";
-import type { Client, Viewer } from "./result";
+import { fail, failForm, type Client, type Failure, type Viewer } from "./result";
 
 // Someone writes to our WhatsApp number, and the code comes back as the answer. So it only reaches the
 // WhatsApp of that number, whatever number was typed on the site. With it the owner confirms the number or sets a new password
@@ -22,6 +22,12 @@ const readyMessages: Record<Locale, string> = {
 };
 
 export type CodeError = "codeWrong" | "useEmail" | "notConfirmed" | "tooManyRequests";
+
+/** The same as an error of the API */
+export function codeProblem(error: CodeError): Failure<CodeError> {
+  if (error === "codeWrong") return fail("VALIDATION", { code: error });
+  return failForm(error === "tooManyRequests" ? "RATE_LIMITED" : "CONFLICT", error);
+}
 
 /** A message Meta reports later than this is not answered: nobody waits for the code any more */
 const OLDEST_MESSAGE = CODE_MINUTES * 60 * 1000;

@@ -11,7 +11,7 @@ export const acceptedWorkSelect = {
   durationHours: true,
   location: { select: { id: true, name: true, district: { select: { slug: true } } } },
   ...contactRuleSelect,
-  company: { select: { ...contactRuleSelect.company.select, owner: { select: { blockedAt: true, deletedAt: true } } } },
+  company: { select: { ...contactRuleSelect.company.select, owner: { select: { id: true, blockedAt: true, deletedAt: true } } } },
 } as const satisfies Prisma.JobSelect;
 
 type Row = {
@@ -21,7 +21,7 @@ type Row = {
     workStart: Date | null;
     durationHours: number | null;
     location: { id: number; name: string; district: { slug: string } };
-    company: { owner: { blockedAt: Date | null; deletedAt: Date | null } };
+    company: { owner: { id: string; blockedAt: Date | null; deletedAt: Date | null } };
   };
 };
 
@@ -44,5 +44,6 @@ export function workForApplicant(application: Row): AcceptedWork | null {
     durationHours,
     place: { district: location.district.slug, locationId: location.id, name: location.name },
     contact: publicContact(application.job),
+    employerId: application.job.company.owner.id,
   };
 }

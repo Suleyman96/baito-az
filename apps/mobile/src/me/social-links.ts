@@ -24,6 +24,6 @@ function toTyped(kind: SocialKind, stored: string | null): string {
 export const typedLinks = (links: Me["socialLinks"]) =>
   Object.fromEntries(SOCIAL_KINDS.map((kind) => [kind, toTyped(kind, links[kind])])) as Record<SocialKind, string>;
 
-/** An empty field removes the link */
-export const linksBody = (typed: Record<SocialKind, string>): BodyOf<"updateMe">["socialLinks"] =>
-  Object.fromEntries(SOCIAL_KINDS.map((kind) => [kind, typed[kind].trim() || null]));
+/** An empty field removes the link, and one that is left out keeps it */
+export const linksBody = (typed: Partial<Record<SocialKind, string>>): BodyOf<"updateMe">["socialLinks"] =>
+  Object.fromEntries(Object.entries(typed).map(([kind, link]) => [kind, link.trim() || null]));

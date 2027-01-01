@@ -10,6 +10,8 @@ import {
   pageOf,
   type EndpointKey,
   type ResponseOf,
+  workItemSchema,
+  workPageSchema,
 } from "@baito/contracts";
 import { z } from "zod";
 
@@ -41,6 +43,9 @@ const ownNotificationSchema = notificationSchema.extend({
 });
 export type OwnNotification = z.output<typeof ownNotificationSchema>;
 
+const ownWorkSchema = workItemSchema.extend({ contact: contact.nullable() });
+export type OwnWork = z.output<typeof ownWorkSchema>;
+
 /** Used instead of the contract's own. Every endpoint that answers with an application or an offer belongs here */
 const tolerantSchemas = {
   getJob: jobSchema,
@@ -49,6 +54,8 @@ const tolerantSchemas = {
   getMyApplications: pageOf(ownApplicationSchema),
   getOffers: pageOf(receivedOfferSchema),
   replyToOffer: receivedOfferSchema,
+  cancelOffer: receivedOfferSchema,
+  getWork: workPageSchema.extend({ items: z.array(ownWorkSchema) }),
   getNotifications: notificationsPageSchema.extend({ items: z.array(ownNotificationSchema) }),
 };
 type TolerantKey = keyof typeof tolerantSchemas;

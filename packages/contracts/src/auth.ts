@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { dateTimeSchema, emailInput, newPasswordInput, personNameInput, phoneInput } from "./common";
+import { dateTimeSchema, emailInput, newPasswordInput, personNameInput, phoneInput, whatsappInput } from "./common";
 import { LOCALES } from "./enums";
 import type { FieldErrorKey } from "./errors";
 import { meSchema } from "./me";
@@ -19,21 +19,23 @@ const companyName = z
     return name || null;
   });
 
-/** At least one of email and phone. companyName is for employers with a company; ignored for job seekers */
+/** At least one of email, phone and whatsappPhone. companyName is for employers with a company; ignored for job seekers */
 export const registerBodySchema = z
   .object({
     role: z.enum(["SEEKER", "EMPLOYER"]).default("SEEKER"),
     name: personNameInput,
     email: emailInput.default(null),
     phone: phoneInput.default(null),
+    /** When it is not the contact number; of any country. Counts as a contact */
+    whatsappPhone: whatsappInput.default(null),
     password: newPasswordInput,
     companyName,
     /** The user ticked the box for the Terms of Use and the Privacy Policy */
     acceptTerms: z.literal(true, "termsRequired" satisfies FieldErrorKey),
     deviceName,
   })
-  .superRefine(({ email, phone }, ctx) => {
-    if (!email && !phone) ctx.addIssue({ code: "custom", path: ["email"], message: "contactRequired" satisfies FieldErrorKey });
+  .superRefine(({ email, phone, whatsappPhone }, ctx) => {
+    if (!email && !phone && !whatsappPhone) ctx.addIssue({ code: "custom", path: ["email"], message: "contactRequired" satisfies FieldErrorKey });
   })
   .transform((body) => (body.role === "EMPLOYER" ? body : { ...body, companyName: null }));
 export type RegisterBody = z.input<typeof registerBodySchema>;
@@ -67,3 +69,21 @@ export const passwordResetBodySchema = z.object({
   locale: z.enum(LOCALES).default("az"),
 });
 export type PasswordResetBody = z.input<typeof passwordResetBodySchema>;
+
+/** The six digits of a typed or pasted code, also written like "123 456" */
+const codeInput = z
+  .string("codeInvalid" satisfies FieldErrorKey)
+  .transform((value) => value.replace(/[\s-]/g, ""))
+  .pipe(z.string().regex(/^\d{6}$/, "codeInvalid" satisfies FieldErrorKey));
+
+/** A new password with a code from WhatsApp (`whatsapp` of GET /config), for the number the user wrote from */
+export const codeResetBodySchema = z.object({
+  phone: whatsappInput.pipe(z.string("whatsappInvalid" satisfies FieldErrorKey)),
+  code: codeInput,
+  newPassword: newPasswordInput,
+});
+export type CodeResetBody = z.input<typeof codeResetBodySchema>;
+
+/** Shows with a code from WhatsApp that `codeNumber` of GET /me is the user's */
+export const confirmPhoneBodySchema = z.object({ code: codeInput });
+export type ConfirmPhoneBody = z.input<typeof confirmPhoneBodySchema>;
