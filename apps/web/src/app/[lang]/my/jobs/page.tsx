@@ -101,7 +101,7 @@ async function MyJobs({
                 {/* The job's photo, or its category's drawing */}
                 {job.images[0] ? (
                   // eslint-disable-next-line @next/next/no-img-element -- our own image route with long caching
-                  <img src={imageUrl(job.images[0].id)} alt="" loading="lazy" className="hidden size-16 shrink-0 rounded-tile object-cover sm:block" />
+                  <img src={imageUrl(job.images[0].id, "small")} alt="" loading="lazy" className="hidden size-16 shrink-0 rounded-tile object-cover sm:block" />
                 ) : (
                   <span className="hidden size-16 shrink-0 items-center justify-center rounded-tile sm:flex" style={categoryTint(job.category.slug)}>
                     <CategoryIcon slug={job.category.slug} className="size-7.5" />

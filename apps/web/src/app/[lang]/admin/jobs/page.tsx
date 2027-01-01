@@ -120,7 +120,7 @@ async function AdminJobs({
                       <li key={image.id}>
                         <a href={imageUrl(image.id)} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-small border border-line">
                           {/* eslint-disable-next-line @next/next/no-img-element -- our own image route with long caching */}
-                          <img src={imageUrl(image.id)} alt="" loading="lazy" className="size-20 object-cover" />
+                          <img src={imageUrl(image.id, "small")} alt="" loading="lazy" className="size-20 object-cover" />
                         </a>
                       </li>
                     ))}

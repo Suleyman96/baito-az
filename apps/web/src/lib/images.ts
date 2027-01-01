@@ -27,5 +27,10 @@ export function checkImage(bytes: Uint8Array): { type: ImageType } | { error: Im
   return type ? { type } : { error: "imageType" };
 }
 
-/** Where an image is served from (see app/api/images/[id]). */
-export const imageUrl = (id: string) => `/api/images/${id}`;
+/** Smaller copies, by the shorter side in pixels: for a list or a photo of a person, and for a picture as wide as a phone */
+export const IMAGE_SIZES = { small: 320, medium: 960 } as const;
+export type ImageSize = keyof typeof IMAGE_SIZES;
+export const isImageSize = (size: string | null): size is ImageSize => size !== null && Object.hasOwn(IMAGE_SIZES, size);
+
+/** Where an image is served from (see app/api/images/[id]). Without a size: as it was sent, up to 2000 px. */
+export const imageUrl = (id: string, size?: ImageSize) => `/api/images/${id}${size ? `?size=${size}` : ""}`;

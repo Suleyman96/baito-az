@@ -1,8 +1,10 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import sharp from "sharp";
 import type { Prisma } from "@/generated/prisma/client";
 import { canViewResume } from "@/lib/applications";
 import { db } from "@/lib/db";
+import { IMAGE_SIZES, type ImageSize } from "@/lib/images";
 import { describeError } from "@/server/log";
 import { getStorage } from "@/server/storage";
 import { extensionOf } from "./file-check";
@@ -103,6 +105,22 @@ export async function openImage(id: string): Promise<OpenFile | null> {
   const image = await db.image.findUnique({ where: { id }, select: { storageKey: true, mimeType: true } });
   const body = image && (await open(image.storageKey, () => db.image.findUnique({ where: { id }, select: { data: true } })));
   return body ? { body, mimeType: image.mimeType } : null;
+}
+
+/**
+ * A picture with its shorter side no longer than asked. One that is smaller already, or cannot be opened, stays as it
+ * is. Made anew for every browser, which then keeps it for a week: nothing more is stored or has to be deleted.
+ */
+export async function shrinkImage({ body, mimeType }: OpenFile, size: ImageSize): Promise<{ body: BodyInit; mimeType: string }> {
+  const original = new Uint8Array(await new Response(body).arrayBuffer());
+  const side = IMAGE_SIZES[size];
+  try {
+    const small = await sharp(original).autoOrient().resize({ width: side, height: side, fit: "outside", withoutEnlargement: true }).webp({ quality: 78 }).toBuffer();
+    if (small.byteLength < original.byteLength) return { body: new Uint8Array(small), mimeType: "image/webp" };
+  } catch {
+    // An old picture that was never drawn anew
+  }
+  return { body: original, mimeType };
 }
 
 /** null for everyone who may not read this CV, as for one that does not exist. */

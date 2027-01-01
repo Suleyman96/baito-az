@@ -15,7 +15,7 @@ If the browser cannot reach storage, small files (4 MB in all) are sent with the
 
 A trigger writes the address of every deleted `Image` or `Resume` row into `FileDeletion`, however the row was deleted. The files go right after the answer, and what fails is repeated by `GET /api/cron/clean-files`, daily at 00:30 UTC. It also deletes unused uploads. It needs `CRON_SECRET`, like the archive run.
 
-From then on `/api/images/{id}` answers 404. Pictures are never kept in shared caches (`Cache-Control: private`), only by the browsers that already showed them, for up to a week.
+From then on `/api/images/{id}` answers 404. Smaller copies (`?size=small` or `medium`) are made for each request and never stored. Pictures are never kept in shared caches (`Cache-Control: private`), only by the browsers that already showed them, for up to a week.
 
 ## Setting up production
 
