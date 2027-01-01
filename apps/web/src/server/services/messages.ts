@@ -125,10 +125,10 @@ export const getChatJobTitle = async (viewer: Person, partnerId: string) => (awa
 const refuse = (error: MessageErrorKey) => ({ ok: false as const, error });
 
 /**
- * Saves a message. `clientKey` names it: the same one sent again, after a lost answer or a double click, is saved once.
+ * Saves a message. `clientKey` names it: the same one sent again, after a lost answer or a double click, is saved once, and the answer says `again`.
  * There is no limit on how much people write; messageMinute only stops programs.
  */
-export async function sendMessage(viewer: Person, partnerId: string, { text: typed, clientKey }: { text: string; clientKey: string }): Promise<{ ok: true; seq: number } | { ok: false; error: MessageErrorKey }> {
+export async function sendMessage(viewer: Person, partnerId: string, { text: typed, clientKey }: { text: string; clientKey: string }): Promise<{ ok: true; seq: number; again: boolean } | { ok: false; error: MessageErrorKey }> {
   if (!canWrite(viewer)) return refuse("closed");
   const text = cleanText(typed);
   if (!text) return refuse("empty");
@@ -174,7 +174,7 @@ export async function sendMessage(viewer: Person, partnerId: string, { text: typ
 
   if (outcome === "closed") return refuse("closed");
   if (outcome.again) await giveBack("messageMinute", viewer.id);
-  return { ok: true, seq: outcome.seq };
+  return { ok: true, ...outcome };
 }
 
 /** The viewer has seen everything up to this number. Never goes back. changed: whether something was unread. */

@@ -37,6 +37,9 @@ export const LIMITS = {
   adminEmail: { max: 1, seconds: HOUR },
   /** Messages of one user, by user id: no person writes this fast, only a program does */
   messageMinute: { max: 60, seconds: MINUTE },
+  /** Emails about unread messages: for one side of a conversation, and for one person whoever writes */
+  messageEmailHour: { max: 1, seconds: HOUR },
+  messageEmailDay: { max: 5, seconds: 24 * HOUR },
   /** Codes sent to one phone over WhatsApp, by its number: each is a message of ours */
   phoneCodeHour: { max: 5, seconds: HOUR },
   phoneCodeDay: { max: 10, seconds: 24 * HOUR },

@@ -41,8 +41,8 @@ describe("who can write", () => {
     const { employer, seeker, job } = await pair();
     expect(await texts(seeker, employer)).toEqual([]);
     expect(await listChats(seeker)).toMatchObject([{ partner: { id: employer.id }, jobTitle: job.title, last: null, unread: 0 }]);
-    expect(await write(seeker, employer, "  Saat neçədə?\u202e ")).toEqual({ ok: true, seq: 1 });
-    expect(await write(employer, seeker, "Doqquzda")).toEqual({ ok: true, seq: 2 });
+    expect(await write(seeker, employer, "  Saat neçədə?\u202e ")).toMatchObject({ ok: true, seq: 1 });
+    expect(await write(employer, seeker, "Doqquzda")).toMatchObject({ ok: true, seq: 2 });
     expect(await texts(employer, seeker)).toEqual(["them: Saat neçədə?", "me: Doqquzda"]);
     expect(await texts(seeker, employer)).toEqual(["me: Saat neçədə?", "them: Doqquzda"]);
   });
@@ -96,10 +96,11 @@ describe("sending", () => {
     const { employer, seeker } = await pair();
     const key = randomUUID();
     const answers = await Promise.all([write(seeker, employer, "Bir", key), write(seeker, employer, "Bir", key), write(seeker, employer, "Bir", key)]);
-    expect(answers).toEqual([1, 1, 1].map((seq) => ({ ok: true, seq })));
+    expect(answers).toMatchObject([1, 1, 1].map((seq) => ({ ok: true, seq })));
+    expect(answers.filter((answer) => answer.ok && !answer.again)).toHaveLength(1);
     // The same key of the other person is another message
-    expect(await write(employer, seeker, "İki", key)).toEqual({ ok: true, seq: 2 });
-    expect(await write(seeker, employer, "Bir", key)).toEqual({ ok: true, seq: 1 });
+    expect(await write(employer, seeker, "İki", key)).toMatchObject({ ok: true, seq: 2 });
+    expect(await write(seeker, employer, "Bir", key)).toMatchObject({ ok: true, seq: 1 });
     expect(await getChat(seeker, employer.id)).toMatchObject({ data: { lastSeq: 2, messages: [{ text: "Bir" }, { text: "İki" }] } });
   });
 
