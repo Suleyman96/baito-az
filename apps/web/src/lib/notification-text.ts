@@ -30,6 +30,7 @@ export function notificationPath({ type, application }: Notification) {
       return "/my/applications";
     case "NEW_OFFER":
     case "OFFER_REPLY":
+    case "OFFER_CANCELLED":
       return "/my/offers";
     default:
       return "/my/jobs";

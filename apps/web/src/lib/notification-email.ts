@@ -136,7 +136,7 @@ export function buildAnswerEmail(input: { to: string; jobTitle: string; link: st
 }
 
 type OfferText = { subject: string; news: string; subjectNoJob: string; newsNoJob: string; link: string };
-const OFFER_TEXTS: Record<Locale, { hello: string; offer: OfferText; reply: OfferText }> = {
+const OFFER_TEXTS: Record<Locale, { hello: string; offer: OfferText; reply: OfferText; cancel: OfferText }> = {
   az: {
     hello: "Salam,",
     offer: {
@@ -152,6 +152,13 @@ const OFFER_TEXTS: Record<Locale, { hello: string; offer: OfferText; reply: Offe
       subjectNoJob: "İş təklifinizə cavab var",
       newsNoJob: "Göndərdiyiniz iş təklifinə cavab gəldi.",
       link: "Cavaba baxmaq üçün (hesabınıza daxil olmaq lazımdır):",
+    },
+    cancel: {
+      subject: "Razılaşdırılmış iş ləğv edildi: {job}",
+      news: "«{job}» elanı üzrə razılaşdırılmış iş ləğv edildi.",
+      subjectNoJob: "Razılaşdırılmış iş ləğv edildi",
+      newsNoJob: "İş təklifi üzrə razılaşdırılmış iş ləğv edildi.",
+      link: "Ətraflı baxmaq üçün (hesabınıza daxil olmaq lazımdır):",
     },
   },
   en: {
@@ -170,6 +177,13 @@ const OFFER_TEXTS: Record<Locale, { hello: string; offer: OfferText; reply: Offe
       newsNoJob: "The job offer you sent was answered.",
       link: "See the answer (you need to log in):",
     },
+    cancel: {
+      subject: "The agreed work was cancelled: {job}",
+      news: "The work agreed on for the job “{job}” was cancelled.",
+      subjectNoJob: "The agreed work was cancelled",
+      newsNoJob: "The work agreed on in a job offer was cancelled.",
+      link: "See more (you need to log in):",
+    },
   },
   ru: {
     hello: "Здравствуйте!",
@@ -186,6 +200,13 @@ const OFFER_TEXTS: Record<Locale, { hello: string; offer: OfferText; reply: Offe
       subjectNoJob: "Есть ответ на ваше предложение",
       newsNoJob: "На отправленное вами предложение работы пришёл ответ.",
       link: "Посмотреть ответ (нужно войти в аккаунт):",
+    },
+    cancel: {
+      subject: "Договорённость о работе отменена: {job}",
+      news: "Договорённость по объявлению «{job}» отменена.",
+      subjectNoJob: "Договорённость о работе отменена",
+      newsNoJob: "Договорённость по предложению работы отменена.",
+      link: "Подробнее (нужно войти в аккаунт):",
     },
   },
   ja: {
@@ -204,14 +225,21 @@ const OFFER_TEXTS: Record<Locale, { hello: string; offer: OfferText; reply: Offe
       newsNoJob: "送信した仕事のオファーに返答がありました。",
       link: "返答を見る（ログインが必要です）：",
     },
+    cancel: {
+      subject: "決まっていた仕事がキャンセルされました：{job}",
+      news: "求人「{job}」で決まっていた仕事がキャンセルされました。",
+      subjectNoJob: "決まっていた仕事がキャンセルされました",
+      newsNoJob: "オファーで決まっていた仕事がキャンセルされました。",
+      link: "詳しく見る（ログインが必要です）：",
+    },
   },
 };
 
 /**
  * The email about a job offer: `offer` to the job seeker who received it, `reply` to the employer whose offer was
- * answered. It names the job, if the offer is about one, but no person, message or decision: those are behind login.
+ * answered, `cancel` to the other side when an accepted one was called off. It names the job, if the offer is about one, but no person, message or decision: those are behind login.
  */
-export function buildOfferEmail(input: { to: string; kind: "offer" | "reply"; jobTitle: string | null; link: string; lang: Locale; idempotencyKey: string }): Email {
+export function buildOfferEmail(input: { to: string; kind: "offer" | "reply" | "cancel"; jobTitle: string | null; link: string; lang: Locale; idempotencyKey: string }): Email {
   const { hello, [input.kind]: text } = OFFER_TEXTS[input.lang];
   const [subject, news] =
     input.jobTitle === null ? [text.subjectNoJob, text.newsNoJob] : [text.subject, text.news].map((line) => t(line, { job: input.jobTitle! }));

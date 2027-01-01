@@ -20,5 +20,6 @@ export const notificationKey = {
   jobReviewed: (jobId: string) => `JOB_REVIEWED:${jobId}`,
   /** Once per application, also when the job is opened and closed again */
   jobClosed: (applicationId: string) => `JOB_CLOSED:${applicationId}`,
+  offerCancelled: (offerId: string) => `OFFER_CANCELLED:${offerId}`,
   offerReply: (offerId: string) => `OFFER_REPLY:${offerId}`,
 };

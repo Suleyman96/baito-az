@@ -873,6 +873,7 @@
       "OFFER_REPLY": "{name}さんがオファーに返信しました",
       "JOB_ARCHIVED": "求人の掲載期間が終了しました",
       "JOB_CLOSED": "応募した求人の募集が終了しました",
+      "OFFER_CANCELLED": "{name}さんが決まっていた仕事をキャンセルしました",
       "JOB_APPROVED": "求人が承認され、サイトに掲載されました",
       "JOB_REJECTED": "求人が承認されませんでした",
       "JOB_REJECTED_REASON": "求人が承認されませんでした。理由：{reason}",
@@ -1281,8 +1282,12 @@
     "status": {
       "PENDING": "返信待ち",
       "ACCEPTED": "承諾",
-      "DECLINED": "辞退"
+      "DECLINED": "辞退",
+      "CANCELLED": "キャンセル済み"
     },
+    "cancel": "この約束をキャンセル",
+    "cancelNote": "相手に通知されます。元に戻すことはできず、新しいオファーが必要になります。",
+    "cancelConfirm": "はい、キャンセルします",
     "new": "新着",
     "about": "求人：{title}",
     "generalOffer": "求人の指定なし",

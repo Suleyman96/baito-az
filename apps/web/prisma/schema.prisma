@@ -488,6 +488,8 @@ enum NotificationType {
   JOB_REJECTED
   /// To a job seeker: a job they applied to was closed before its employer answered them
   JOB_CLOSED
+  /// To either side of an accepted offer: the other one cancelled it
+  OFFER_CANCELLED
 }
 
 /// A message about something that happened, for one user. Shown on the site; emailed when an email
@@ -631,6 +633,8 @@ enum OfferStatus {
   PENDING
   ACCEPTED
   DECLINED
+  /// Accepted first, then called off by either side
+  CANCELLED
 }
 
 /// An employer's message or job offer to a job seeker, sent from the seeker's public profile

@@ -2,6 +2,8 @@ import "server-only";
 import type { Offer, OffersPage } from "@baito/contracts";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { hireJobSelect } from "@/lib/hire-queries";
+import { canCancelOffer } from "@/lib/hires";
 import { notificationKey } from "@/lib/notification-key";
 import { OFFERS_PER_DAY, type OfferErrorKey } from "@/lib/job-offers";
 import { getListedIds, jobSummarySelect, toJobSummary } from "./job-view";
@@ -77,6 +79,27 @@ export async function replyToOffer(viewer: Pick<Viewer, "id">, offerId: string, 
   return failForm(answered ? "CONFLICT" : "NOT_FOUND", "offerClosed");
 }
 
+/**
+ * Either side calls off an offer that was accepted (rules: canCancelOffer). It is new again for the other side, who is
+ * also told. After its answer the caller runs notifyOfferCancelled(offerId).
+ */
+export async function cancelOffer(viewer: Pick<Viewer, "id">, offerId: string): Promise<Result<null, OfferErrorKey>> {
+  const cancelled = await db.$transaction(async (tx) => {
+    const offer = await tx.jobOffer.findFirst({
+      where: { id: offerId, status: "ACCEPTED", OR: [{ workerId: viewer.id }, { employerId: viewer.id }] },
+      select: { status: true, employerId: true, workerId: true, createdAt: true, respondedAt: true, job: { select: hireJobSelect } },
+    });
+    if (!offer || !canCancelOffer(offer, new Date())) return false;
+    const byWorker = offer.workerId === viewer.id;
+    // Both at once: the second finds it cancelled
+    const { count } = await tx.jobOffer.updateMany({ where: { id: offerId, status: "ACCEPTED" }, data: { status: "CANCELLED", ...(byWorker ? { replySeenAt: null } : { seenAt: null }) } });
+    if (count === 0) return false;
+    await tx.notification.create({ data: { type: "OFFER_CANCELLED", sendKey: notificationKey.offerCancelled(offerId), offerId, userId: byWorker ? offer.employerId : offer.workerId } });
+    return true;
+  });
+  return cancelled ? ok(null) : failForm("CONFLICT", "offerClosed");
+}
+
 const offerSelect = {
   id: true, message: true, status: true, reply: true, respondedAt: true, seenAt: true, createdAt: true,
   employer: { select: personSelect },
@@ -98,7 +121,7 @@ function toOffer({ seenAt, employer, job, ...offer }: Prisma.JobOfferGetPayload<
 /** Marks these offers as seen by the job seeker, and the notifications about them as read */
 async function markSeen(viewer: Pick<Viewer, "id">, ids: string[]) {
   await db.jobOffer.updateMany({ where: { id: { in: ids }, workerId: viewer.id, seenAt: null }, data: { seenAt: new Date() } });
-  await markRead(viewer, { type: "NEW_OFFER", offerId: { in: ids } });
+  await markRead(viewer, { type: { in: ["NEW_OFFER", "OFFER_CANCELLED"] }, offerId: { in: ids } });
 }
 
 /** Offers the job seeker received, newest first. What is returned counts as seen from then on. */

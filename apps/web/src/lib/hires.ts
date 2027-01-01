@@ -1,4 +1,4 @@
-import type { EmploymentType, JobStatus } from "@/generated/prisma/enums";
+import type { EmploymentType, JobStatus, OfferStatus } from "@/generated/prisma/enums";
 import { bakuDate } from "./job-expiry";
 
 // Who was hired for which job, and whether that work is over. No database here, so it is unit-tested
@@ -78,6 +78,11 @@ export function isSettled(hire: Pick<Hire, "hiredAt" | "job">, now: Date): boole
   if (job.status === "COMPLETED" || hasNewDate(hire)) return true;
   if (job.employmentType === "ONE_DAY" && job.workStart) return job.workStart <= now;
   return hiredAt.getTime() + REVIEW_AFTER_DAYS * 24 * HOUR <= now.getTime();
+}
+
+/** Either side may call off an accepted offer until that work is settled. One that names no job leads to no reviews */
+export function canCancelOffer(offer: { status: OfferStatus; createdAt: Date; respondedAt: Date | null; job: HireJob | null }, now: Date): boolean {
+  return offer.status === "ACCEPTED" && !(offer.job && isSettled({ hiredAt: offer.respondedAt ?? offer.createdAt, job: offer.job }, now));
 }
 
 /** Nobody can be hired for work that is over: the employer could review someone who never worked there */

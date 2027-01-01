@@ -6,6 +6,7 @@ const looks: Record<keyof Strings["offers"]["status"], { background: ColorName; 
   PENDING: { background: "statusNewBackground", text: "statusNewText" },
   ACCEPTED: { background: "statusAcceptedBackground", text: "statusAcceptedText" },
   DECLINED: { background: "statusViewedBackground", text: "statusViewedText" },
+  CANCELLED: { background: "statusViewedBackground", text: "statusViewedText" },
   UNKNOWN: { background: "statusViewedBackground", text: "statusViewedText" },
 };
 

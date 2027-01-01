@@ -26,7 +26,7 @@ export type OfferErrorKey =
   | "offerClosed"
   | "failed";
 
-export type OfferStatusValue = "PENDING" | "ACCEPTED" | "DECLINED";
+export type OfferStatusValue = "PENDING" | "ACCEPTED" | "DECLINED" | "CANCELLED";
 
 export function parseOffer(input: { message?: string; jobId?: string }):
   | { success: true; data: { message: string; jobId: string | null } }

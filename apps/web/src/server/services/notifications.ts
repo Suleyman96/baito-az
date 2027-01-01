@@ -16,18 +16,18 @@ type Person = Pick<Viewer, "id">;
 
 const jobSelect = { select: { id: true, title: true } } as const;
 const notificationSelect = {
-  id: true, type: true, readAt: true, createdAt: true,
+  id: true, type: true, userId: true, readAt: true, createdAt: true,
   application: { select: { id: true, status: true, user: { select: { name: true } }, job: { select: { ...jobSelect.select, company: { select: companySelect } } } } },
-  offer: { select: { id: true, status: true, employer: { select: personSelect }, worker: { select: { name: true } }, job: jobSelect } },
+  offer: { select: { id: true, status: true, employerId: true, employer: { select: personSelect }, worker: { select: { name: true } }, job: jobSelect } },
   job: { select: { ...jobSelect.select, status: true, rejectReason: true } },
 } as const satisfies Prisma.NotificationSelect;
 type Row = Prisma.NotificationGetPayload<{ select: typeof notificationSelect }>;
 
 /** The other side: the company for the job seeker, the person for the employer */
-function actorName({ type, application, offer }: Row): string | null {
+function actorName({ type, userId, application, offer }: Row): string | null {
   if (application) return type === "APPLICATION_STATUS" ? toCompany(application.job.company).name : application.user.name;
   if (!offer) return null;
-  if (type === "OFFER_REPLY") return offer.worker.name;
+  if (type === "OFFER_REPLY" || userId === offer.employerId) return offer.worker.name;
   const employer = toPerson(offer.employer);
   return employer.company?.name ?? employer.name;
 }
@@ -84,7 +84,7 @@ export async function markRead({ id }: Person, which: Omit<Prisma.NotificationWh
 export async function readNotifications(viewer: Person, body: ReadNotificationsBody): Promise<Result<{ unreadCount: number }>> {
   const which = "ids" in body ? { id: { in: body.ids } } : {};
   // Offers have their own mark, which the number next to them in the menu counts
-  const unreadOffers = (type: "NEW_OFFER" | "OFFER_REPLY") => ({ notifications: { some: { ...which, type, userId: viewer.id, readAt: null } } });
+  const unreadOffers = (type: "NEW_OFFER" | "OFFER_REPLY") => ({ notifications: { some: { ...which, type: { in: [type, "OFFER_CANCELLED" as const] }, userId: viewer.id, readAt: null } } });
   const seenAt = new Date();
   await db.jobOffer.updateMany({ where: { workerId: viewer.id, seenAt: null, ...unreadOffers("NEW_OFFER") }, data: { seenAt } });
   await db.jobOffer.updateMany({ where: { employerId: viewer.id, replySeenAt: null, ...unreadOffers("OFFER_REPLY") }, data: { replySeenAt: seenAt } });
