@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { EmailNews } from "@/components/auth/EmailNews";
 import { ActionForm } from "@/components/forms/ActionForm";
 import { CategoryIcon, categoryTint } from "@/components/CategoryIcon";
 import { CompleteJob } from "@/components/CompleteJob";
@@ -73,6 +74,7 @@ async function MyJobs({
   return (
     <>
       {newReviews + newlyArchived > 0 && <RefreshOnce />}
+      <EmailNews lang={lang} t={dict.account} />
       {(created || updated) && (
         <p role="status" className={noticeClass.success}>
           ✓ {created ? dict.myJobs.created : dict.manageJob.updated}

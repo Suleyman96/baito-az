@@ -202,7 +202,8 @@
       "whatsappInvalid": "Nömrə düzgün deyil. Xarici nömrəni + və ölkə kodu ilə yazın, məsələn: +90 532 123 45 67"
     },
     "whatsappPhone": "WhatsApp nömrəsi",
-    "whatsappPhoneHint": "Mobil nömrənizlə eynidirsə, boş saxlayın. Xarici nömrəni ölkə kodu ilə yazın: +90 532 123 45 67. Başqalarına göstərilmir."
+    "whatsappPhoneHint": "Mobil nömrənizlə eynidirsə, boş saxlayın. Xarici nömrəni ölkə kodu ilə yazın: +90 532 123 45 67. Başqalarına göstərilmir.",
+    "emailHint": "İstəyə bağlıdır. Yazsanız, müraciət və elanlarınıza cavab gələndə sizə məktub göndərəcəyik."
   },
   "validation": {
     "required": "Bu sahəni doldurun.",
@@ -328,7 +329,8 @@
     "whatsappNumber": "WhatsApp nömrəniz",
     "whatsappNumberHint": "Xarici nömrəni ölkə kodu ilə yazın, məsələn: +90 532 123 45 67",
     "whatsappShown": "Profilimdə hamıya göstər",
-    "whatsappShownHint": "Seçməsəniz, nömrə profilinizdə görünmür."
+    "whatsappShownHint": "Seçməsəniz, nömrə profilinizdə görünmür.",
+    "emailNews": "Cavablar emailinizə də gəlsin: hesabınıza email əlavə edin. Hazırda onları yalnız saytda görürsünüz."
   },
   "postJob": {
     "title": "Elan yerləşdir",
@@ -455,7 +457,8 @@
       "FAILED": "Bildiriş emaili göndərilə bilmədi.",
       "NOT_CONFIGURED": "Bildiriş emaili göndərilmədi: saytda email göndərişi qoşulmayıb.",
       "NO_ADDRESS": "Bildiriş emaili göndərilmədi: hesabınızda email yoxdur."
-    }
+    },
+    "reviewedTooLate": "İş başlayana qədər elan yoxlanıla bilmədi. Yeni tarix yazıb elanı yenidən göndərin."
   },
   "manageJob": {
     "editTitle": "Elanı redaktə et",

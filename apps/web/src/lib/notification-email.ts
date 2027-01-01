@@ -298,6 +298,16 @@ export function buildArchiveEmail(input: { to: string; jobTitle: string; jobType
   };
 }
 
+/** The email to an admin: how many jobs and reports wait for them. Nothing about their content, which is behind login. */
+export function buildAdminEmail({ to, jobs, reports, link }: { to: string; jobs: number; reports: number; link: string }): Email {
+  const waiting = [...(jobs > 0 ? [`${jobs} elan`] : []), ...(reports > 0 ? [`${reports} şikayət`] : [])].join(", ");
+  return {
+    to,
+    subject: `Yoxlama gözləyir: ${waiting}`,
+    text: ["Salam,", "", `Saytda yoxlamanızı gözləyir: ${waiting}.`, "", "Baxmaq üçün (hesabınıza daxil olmaq lazımdır):", link, "", "Baito"].join("\n"),
+  };
+}
+
 /**
  * Tries to email one notification and says what to record. Never throws: a mail problem must
  * not turn a saved application into an error for the job seeker. Already-sent ones are skipped,
