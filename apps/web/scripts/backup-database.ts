@@ -1,24 +1,14 @@
-import { spawnSync } from "node:child_process";
 import { existsSync, renameSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { ask } from "./ask";
 import { backupName, KEEP_DAYS, nextRemoval, openBackupFolder, removeOldBackups, UNFINISHED } from "./backup-files";
 import { databaseTarget } from "./database-target";
 import { assertToolsNotOlder, checkDump, connectionEnv, run, serverMajor } from "./postgres-tools";
+import { keepOutOfTimeMachine } from "./time-machine";
 
 // npm run db:backup saves the whole database in a private folder and deletes our own backups older than KEEP_DAYS.
 // Asks for the address without showing it, unless DATABASE_URL is set. Reads no .env, so that a developer's own
 // database is never taken for the real one. How to use it: docs/deploy.md, "Backups"
-
-/** Time Machine would keep copies for longer than we promise */
-function keepOutOfTimeMachine(folder: string) {
-  if (process.platform !== "darwin") return;
-  spawnSync("tmutil", ["addexclusion", folder], { stdio: "ignore" });
-  const answer = spawnSync("tmutil", ["isexcluded", folder], { encoding: "utf8" }).stdout ?? "";
-  if (!answer.includes("[Excluded]")) {
-    console.warn(`Warning: exclude ${folder} from Time Machine yourself, or it keeps copies for longer than ${KEEP_DAYS} days.`);
-  }
-}
 
 async function address() {
   if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
@@ -54,7 +44,7 @@ async function main() {
     rmSync(unfinished, { force: true });
   }
   console.log(`Saved and checked: ${file} (${Math.ceil(statSync(file).size / 1024)} KB)`);
-  console.log("It does not hold photos and CVs: those are in the file store.");
+  console.log("It does not hold photos and CVs: npm run files:backup copies those.");
   console.log(`Run this again by ${nextRemoval(folder)?.toISOString().slice(0, 10)} at the latest: old backups are deleted only when it runs.`);
 }
 

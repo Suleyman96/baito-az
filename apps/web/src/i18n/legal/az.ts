@@ -135,7 +135,7 @@ export const privacyPolicy: LegalDocument = {
             "Elanlar dərcdən əvvəl administrator tərəfindən yoxlanılır; qaydaları pozan hesablar bloklana bilər.",
           ],
         },
-        "Məlumatları qorumaq üçün ağlabatan texniki və təşkilati tədbirlər görürük, lakin internet üzərindən heç bir ötürmə və saxlama üsulu tam təhlükəsizliyə zəmanət vermir. Hesabınızdan icazəsiz istifadə etdiyindən şübhələnirsinizsə, dərhal şifrənizi dəyişin və bizimlə əlaqə saxlayın.",
+        "Məlumatları qorumaq üçün ağlabatan texniki və təşkilati tədbirlər görürük, lakin internet üzərindən heç bir ötürmə və saxlama üsulu tam təhlükəsizliyə zəmanət vermir. Hesabınızdan icazəsiz istifadə edildiyindən şübhələnirsinizsə, dərhal şifrənizi dəyişin və bizimlə əlaqə saxlayın.",
       ],
     },
     {
@@ -152,7 +152,7 @@ export const privacyPolicy: LegalDocument = {
             "CV-ni dəyişdikdə və ya sildikdə köhnə fayl, heç bir müraciətə qoşulmayıbsa, silinir. Müraciətlə göndərilmiş CV, həmin işəgötürənin müraciəti görə bilməsi üçün müraciətlə birlikdə saxlanılır; müraciəti geri götürdükdə isə müraciətdən ayrılır və başqa yerdə istifadə olunmursa, silinir.",
             "Mesajlar hər iki tərəfin hesabı aktiv olduğu müddətdə saxlanılır. İş bitdikdə, müraciət geri götürüldükdə və ya cavab dəyişdikdə yazışma silinmir. Şikayətə əlavə olunmuş surət şikayətlə birlikdə, ona baxıldıqdan 12 ay sonra silinir.",
             "Hesabı sildikdən sonra nəyin silindiyi və nəyin saxlandığı aşağıdakı «Hesabın silinməsi» bölməsində izah olunur.",
-            "Ehtiyat nüsxələrdə məlumatların saxlanma müddəti: {backupRetention}.",
+            "Ehtiyat nüsxələr (verilənlər bazası, şəkillər və CV-lər) saytın operatorunun kompüterində, yalnız onun aça bildiyi qovluqda saxlanılır. Orada məlumatların saxlanma müddəti: {backupRetention}.",
           ],
         },
       ],

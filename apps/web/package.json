@@ -14,6 +14,7 @@
     "db:setup": "tsx scripts/setup-production.ts",
     "db:backup": "tsx scripts/backup-database.ts",
     "db:restore": "tsx scripts/restore-database.ts",
+    "files:backup": "tsx scripts/backup-stored-files.ts",
     "files:move": "tsx --conditions=react-server scripts/move-files-to-storage.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
