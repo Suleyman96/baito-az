@@ -481,7 +481,7 @@
   },
   "manageJob": {
     "editTitle": "Edit job",
-    "editNote": "After saving, the job is reviewed again and hidden until approved.",
+    "editNote": "Pay, time, place and number of workers change at once. If you change the text, category, job type or contact, or add a photo, the job is reviewed again and hidden until approved.",
     "save": "Save and send for review",
     "edit": "Edit",
     "duplicate": "Duplicate",
@@ -490,6 +490,7 @@
     "reopenNote": "A reopened job appears after admin review.",
     "reopenStarted": "The work's start time has passed. To publish the job again, edit it and pick a new date.",
     "updated": "Changes saved. The job was sent for review again.",
+    "updatedLive": "Changes saved. The job is still on the site.",
     "complete": "Mark as completed",
     "completeNote": "The work is done: you and the workers you accepted can review each other.",
     "completeFinal": "This can't be undone.",
