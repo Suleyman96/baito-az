@@ -476,7 +476,7 @@
   },
   "manageJob": {
     "editTitle": "Elanı redaktə et",
-    "editNote": "Yadda saxladıqdan sonra elan yenidən yoxlanılır və təsdiqə qədər saytda görünmür.",
+    "editNote": "Maaş, vaxt, yer və işçi sayı dərhal yenilənir. Mətni, sahəni, iş növünü və ya əlaqəni dəyişsəniz, yaxud şəkil əlavə etsəniz, elan yenidən yoxlanılır və təsdiqə qədər saytda görünmür.",
     "save": "Yadda saxla və yoxlamaya göndər",
     "edit": "Redaktə et",
     "duplicate": "Təkrarla",
@@ -485,6 +485,7 @@
     "reopenNote": "Yenidən açılan elan admin yoxlamasından sonra görünəcək.",
     "reopenStarted": "İşin başlama vaxtı keçib. Elanı yenidən dərc etmək üçün onu redaktə edib yeni tarix seçin.",
     "updated": "Dəyişikliklər yadda saxlandı. Elan yenidən yoxlamaya göndərildi.",
+    "updatedLive": "Dəyişikliklər yadda saxlandı. Elan saytda görünməyə davam edir.",
     "complete": "Tamamlandı kimi işarələ",
     "completeNote": "İş görülüb: siz və qəbul etdiyiniz işçilər bir-birinizə rəy yaza biləcəksiniz.",
     "completeFinal": "Bunu geri qaytarmaq olmur.",

@@ -77,7 +77,7 @@ async function MyJobs({
       <EmailNews lang={lang} t={dict.account} />
       {(created || updated) && (
         <p role="status" className={noticeClass.success}>
-          ✓ {created ? dict.myJobs.created : dict.manageJob.updated}
+          ✓ {created ? dict.myJobs.created : updated === "live" ? dict.manageJob.updatedLive : dict.manageJob.updated}
         </p>
       )}
       {jobs.length === 0 ? (
