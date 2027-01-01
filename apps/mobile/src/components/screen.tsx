@@ -1,7 +1,7 @@
 import { spacing } from "@baito/tokens";
 import { useRouter } from "expo-router";
 import type { ReactElement, ReactNode } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type RefreshControlProps } from "react-native";
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View, type RefreshControlProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useStrings } from "@/i18n";
@@ -34,10 +34,7 @@ export function Screen({ title, back = false, refreshControl, children }: Screen
   const { colors } = useTheme();
   const { onFocus, ...scrolling } = useFieldAboveKeyboard(insets.top);
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-      style={[styles.page, { backgroundColor: colors.background }]}
-    >
+    <KeyboardAvoidingView behavior="padding" style={[styles.page, { backgroundColor: colors.background }]}>
       <ScrollView
         {...scrolling}
         contentContainerStyle={[
@@ -62,6 +59,8 @@ export function Screen({ title, back = false, refreshControl, children }: Screen
           {children}
         </View>
       </ScrollView>
+      {/* What scrolls up must not run through the phone's clock */}
+      <View pointerEvents="none" style={[styles.statusBar, { height: insets.top, backgroundColor: colors.background }]} />
     </KeyboardAvoidingView>
   );
 }
@@ -70,6 +69,7 @@ export const screenTitleStyle = { fontSize: 32, lineHeight: 38, marginTop: spaci
 
 const styles = StyleSheet.create({
   page: { flex: 1 },
+  statusBar: { position: "absolute", top: 0, left: 0, right: 0 },
   content: { flexGrow: 1, alignItems: "center" },
   // Keeps lines readable on tablets and phones held sideways
   column: { flex: 1, width: "100%", maxWidth: 640, paddingHorizontal: spacing.lg },

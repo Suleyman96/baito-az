@@ -23,7 +23,10 @@ export function JobPlace({ job }: { job: Job }) {
   const { colors } = useTheme();
   const { position, address } = job;
   const way = [formatDistance(job, strings), formatWalk(job, strings)].filter(Boolean).join(" · ");
-  if (!position && !address) return null;
+  // The sentence about the circle belongs to the map, which a phone may not have
+  const approximate = hasMap && position?.approximate;
+  const canShowWay = position !== null && !position.approximate;
+  if (!address && way === "" && !approximate && !canShowWay) return null;
 
   const delta = position?.approximate ? approximateDelta : exactDelta;
   const region: Region | null = position && { ...position, latitudeDelta: delta, longitudeDelta: delta };
@@ -61,16 +64,15 @@ export function JobPlace({ job }: { job: Job }) {
             {way}
           </Text>
         )}
-        {position?.approximate ? (
+        {approximate && (
           <Text variant="small" color="textSecondary">
             {strings.job.approximate}
           </Text>
-        ) : (
-          position && (
-            <View style={styles.directions}>
-              <Button variant="link" label={strings.job.directions} onPress={openDirections} />
-            </View>
-          )
+        )}
+        {canShowWay && (
+          <View style={styles.directions}>
+            <Button variant="link" label={strings.job.directions} onPress={openDirections} />
+          </View>
         )}
       </View>
     </View>
