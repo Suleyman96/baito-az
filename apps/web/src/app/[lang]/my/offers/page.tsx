@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { EmailNews } from "@/components/auth/EmailNews";
 import { Avatar } from "@/components/Avatar";
 import { OfferReplyForm } from "@/components/offers/OfferReplyForm";
 import { NewBadge } from "@/components/NewBadge";
@@ -72,6 +73,7 @@ async function ReceivedOffers({ lang, dict, userId }: { lang: Locale; dict: Dict
     <div className={pageClass}>
       {seenNow > 0 && <RefreshOnce />}
       <PageHeader title={o.titleSeeker} subtitle={o.subtitleSeeker} />
+      <EmailNews lang={lang} t={dict.account} />
       {offers.length === 0 ? (
         <EmptyState text={o.emptySeeker}>
           <Link href={`/${lang}/my/profile`} className={buttonClass.primary}>
@@ -136,6 +138,7 @@ async function SentOffers({ lang, dict, userId }: { lang: Locale; dict: Dictiona
     <div className={pageClass}>
       {seenNow > 0 && <RefreshOnce />}
       <PageHeader title={o.titleEmployer} subtitle={o.subtitleEmployer} />
+      <EmailNews lang={lang} t={dict.account} />
       {offers.length === 0 ? (
         <EmptyState text={o.emptyEmployer}>
           <Link href={`/${lang}/workers`} className={buttonClass.primary}>

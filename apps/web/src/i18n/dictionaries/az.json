@@ -202,7 +202,8 @@
       "whatsappInvalid": "Nömrə düzgün deyil. Xarici nömrəni + və ölkə kodu ilə yazın, məsələn: +90 532 123 45 67"
     },
     "whatsappPhone": "WhatsApp nömrəsi",
-    "whatsappPhoneHint": "Mobil nömrənizlə eynidirsə, boş saxlayın. Xarici nömrəni ölkə kodu ilə yazın: +90 532 123 45 67. Başqalarına göstərilmir."
+    "whatsappPhoneHint": "Mobil nömrənizlə eynidirsə, boş saxlayın. Xarici nömrəni ölkə kodu ilə yazın: +90 532 123 45 67. Başqalarına göstərilmir.",
+    "emailHint": "İstəyə bağlıdır. Yazsanız, müraciət və elanlarınıza cavab gələndə sizə məktub göndərəcəyik."
   },
   "validation": {
     "required": "Bu sahəni doldurun.",
@@ -328,7 +329,8 @@
     "whatsappNumber": "WhatsApp nömrəniz",
     "whatsappNumberHint": "Xarici nömrəni ölkə kodu ilə yazın, məsələn: +90 532 123 45 67",
     "whatsappShown": "Profilimdə hamıya göstər",
-    "whatsappShownHint": "Seçməsəniz, nömrə profilinizdə görünmür."
+    "whatsappShownHint": "Seçməsəniz, nömrə profilinizdə görünmür.",
+    "emailNews": "Cavablar emailinizə də gəlsin: hesabınıza email əlavə edin. Hazırda onları yalnız saytda görürsünüz."
   },
   "postJob": {
     "title": "Elan yerləşdir",
@@ -455,7 +457,8 @@
       "FAILED": "Bildiriş emaili göndərilə bilmədi.",
       "NOT_CONFIGURED": "Bildiriş emaili göndərilmədi: saytda email göndərişi qoşulmayıb.",
       "NO_ADDRESS": "Bildiriş emaili göndərilmədi: hesabınızda email yoxdur."
-    }
+    },
+    "reviewedTooLate": "İş başlayana qədər elan yoxlanıla bilmədi. Yeni tarix yazıb elanı yenidən göndərin."
   },
   "manageJob": {
     "editTitle": "Elanı redaktə et",
@@ -620,6 +623,18 @@
     "refusedText": "Məkana icazə verilməyib. Axtarış yenə işləyir, işləri rayona görə də seçə bilərsiniz. Fikrinizi dəyişsəniz, brauzerin ayarlarında bu sayta icazə verin.",
     "notFoundTitle": "Yerinizi tapmaq olmadı",
     "notFoundText": "Cihazda məkan xidmətinin açıq olduğunu yoxlayın və bir az sonra yenidən cəhd edin. Axtarış onsuz da işləyir."
+  },
+  "workerMap": {
+    "title": "Xəritədə işçilər",
+    "show": "Xəritədə nə göstərilsin",
+    "label": "İşçilərin xəritəsi",
+    "found": "Xəritədə {count} işçi",
+    "group": "{count} işçi",
+    "samePlace": "Bu yerdə {count} işçi",
+    "approximateNote": "≈ Təxmini yer: kəndin və ya şəhərin mərkəzi göstərilir, ev ünvanı deyil.",
+    "openProfile": "Profilə bax",
+    "tooMany": "Xəritədə {count} işçi göstərilir.",
+    "unavailableText": "Bunun əvəzinə işçiləri siyahıda göstəririk. Axtarış və filtrlər həmişəki kimi işləyir."
   },
   "companies": {
     "title": "Şirkətlər",
@@ -1105,8 +1120,8 @@
       "ANY": "Fərqi yoxdur"
     },
     "portfolioHint": "İşlərinizdən nümunə şəkillər (istəyə bağlı). Ən çox {max} şəkil.",
-    "visible": "Profilimi «İş axtaranlar» səhifəsində və işəgötürənlərin ana səhifəsində göstər",
-    "visibleHint": "Söndürülübsə, profil siyahıda görünmür. Telefon və email heç vaxt göstərilmir.",
+    "visible": "Profilimi «İş axtaranlar» səhifəsində, xəritədə və işəgötürənlərin ana səhifəsində göstər",
+    "visibleHint": "Söndürülübsə, profil siyahıda görünmür. Telefon və email heç vaxt göstərilmir. Xəritədə yalnız peşəniz və kəndinizin mərkəzi görünür.",
     "save": "Yadda saxla",
     "saved": "Profil yadda saxlandı.",
     "viewPublic": "Açıq profilə bax",

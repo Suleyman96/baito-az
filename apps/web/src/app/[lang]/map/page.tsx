@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ChosenFilters, JobResults, JobSearchForm, JobTypeTabs } from "@/components/jobs/JobSearch";
 import { JobMap } from "@/components/map/JobMap";
+import { MapTabs } from "@/components/map/MapTabs";
 import { getAllSaved } from "@/components/SaveJob";
 import { JobRowsSkeleton } from "@/components/Skeletons";
 import type { Locale } from "@/i18n/config";
@@ -25,6 +26,7 @@ export default async function MapPage({ searchParams }: PageProps<"/[lang]/map">
   return (
     <div className="space-y-3 lg:space-y-5 lg:pb-10 lg:pt-3">
       <h1 className="max-lg:sr-only lg:text-display">{dict.map.title}</h1>
+      <MapTabs lang={lang} dict={dict} current="jobs" />
       <JobSearchForm lang={lang} dict={dict} searchParams={searchParams} page="map" />
       <Suspense fallback={<JobRowsSkeleton label={dict.home.loading} />}>
         <MapSearch lang={lang} dict={dict} searchParams={searchParams} />

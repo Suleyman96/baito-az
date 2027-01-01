@@ -3,7 +3,7 @@ import { toBounds, type Region } from "./areas";
 import type { CreateJobCanvas, PinView } from "./canvas";
 import { drawAreas, openMap, toLngLat } from "./maplibre";
 
-const PIN = "flex h-9 items-center whitespace-nowrap rounded-full border-2 px-3 text-small font-extrabold shadow-[0_3px_10px_rgba(11,27,51,0.25)]";
+const PIN = "block h-9 max-w-44 truncate rounded-full border-2 px-3 text-small leading-8 font-extrabold shadow-[0_3px_10px_rgba(11,27,51,0.25)]";
 const LOOK: Record<PinView["look"], string> = {
   exact: "border-surface bg-surface text-foreground",
   // Also without color it is another kind of pin: "≈" and a broken line
@@ -17,7 +17,7 @@ const toLngLatBounds = (region: Region): [number, number, number, number] => {
   return [west, south, east, north];
 };
 
-/** The job map. Its pins are buttons: Tab goes through those that the map shows, Enter opens one. */
+/** The map of jobs, or of job seekers. Its pins are buttons: Tab goes through those that the map shows, Enter opens one. */
 export const createJobCanvas: CreateJobCanvas = async (element, { region, texts, label, onRest, onChoose, onBroken }) => {
   const { map, destroy } = await openMap(element, { bounds: toLngLatBounds(region), texts, label, zoomButtons: true, leaveRoomToScroll: "short", onBroken });
   const setAreas = drawAreas(map);

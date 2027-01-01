@@ -2,6 +2,7 @@ import { ArrowLeft, Check } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cache, Suspense, type ReactNode } from "react";
+import { EmailNews } from "@/components/auth/EmailNews";
 import { ApplyPanel } from "@/components/ApplyPanel";
 import { Avatar } from "@/components/Avatar";
 import { CategoryIcon, categoryName, categoryTint } from "@/components/CategoryIcon";
@@ -262,6 +263,7 @@ async function ApplySection({ lang, dict, job, user }: { lang: Locale; dict: Dic
             {a.seeAll}
           </Link>
         </div>
+        <EmailNews lang={lang} t={dict.account} />
         {canWithdraw({ status: application.status, answeredAt: application.updatedAt, job }, new Date()) && <WithdrawApplication lang={lang} dict={dict} id={application.id} />}
         <StickyApply href={`/${lang}/my/applications`} label={a.sentStatus} tone={rejected ? "neutral" : "success"} />
       </>

@@ -143,7 +143,7 @@ export function RegisterForm({ lang, next, role, t, checks }: { lang: Locale; ne
             className={inputClass}
           />
         </Field>
-        <Field label={t.email} error={err("email")}>
+        <Field label={t.email} hint={t.emailHint} error={err("email")}>
           <input
             name="email"
             type="email"

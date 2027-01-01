@@ -3,8 +3,10 @@
 import { reportBodySchema, type ReportTarget } from "@baito/contracts";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { defaultLocale, hasLocale } from "@/i18n/config";
 import { getCurrentUser } from "@/lib/auth/session";
+import { notifyAdmins } from "@/lib/notify-admins";
 import * as reports from "@/server/services/reports";
 
 export type ReportErrorKey = "loginRequired" | "reasonRequired" | "textTooLong" | "notAvailable" | "ownContent" | "tooManyRequests";
@@ -23,7 +25,10 @@ export async function sendReport(targetType: ReportTarget, targetId: string, _pr
     return { errors: { ...(wrong.has("reason") && { reason: "reasonRequired" }), ...(wrong.has("details") && { details: "textTooLong" }) }, values };
   }
   const result = await reports.createReport(user, parsed.data);
-  if (result.ok) return { errors: {}, values: {}, sent: true };
+  if (result.ok) {
+    after(notifyAdmins);
+    return { errors: {}, values: {}, sent: true };
+  }
   const form = result.code === "RATE_LIMITED" ? "tooManyRequests" : result.code === "NOT_FOUND" ? "notAvailable" : "ownContent";
   return { errors: { form }, values };
 }
@@ -40,7 +45,10 @@ export async function sendChatReport(partnerId: string, formData: FormData): Pro
     return { errors: { ...(wrong.has("reason") && { reason: "reasonRequired" }), ...(wrong.has("details") && { details: "textTooLong" }) }, values };
   }
   const result = await reports.reportChat(user, partnerId, parsed.data);
-  if (result.ok) return { errors: {}, values: {}, sent: true };
+  if (result.ok) {
+    after(notifyAdmins);
+    return { errors: {}, values: {}, sent: true };
+  }
   return { errors: { form: result.code === "RATE_LIMITED" ? "tooManyRequests" : "notAvailable" }, values };
 }
 
