@@ -166,8 +166,13 @@ export const notifyOffer = (offerId: string) => notifyAboutOffer(offerId, "offer
 /** Tells the employer that their offer was answered, which replyToOffer has recorded, in the same way. */
 export const notifyOfferReply = (offerId: string) => notifyAboutOffer(offerId, "reply");
 
-async function notifyAboutOffer(offerId: string, kind: "offer" | "reply") {
-  const sendKey = kind === "offer" ? notificationKey.newOffer(offerId) : notificationKey.offerReply(offerId);
+/** Tells the other side that an accepted offer was cancelled, which cancelOffer has recorded, in the same way. */
+export const notifyOfferCancelled = (offerId: string) => notifyAboutOffer(offerId, "cancel");
+
+const OFFER_KEYS = { offer: notificationKey.newOffer, reply: notificationKey.offerReply, cancel: notificationKey.offerCancelled };
+
+async function notifyAboutOffer(offerId: string, kind: keyof typeof OFFER_KEYS) {
+  const sendKey = OFFER_KEYS[kind](offerId);
   await sendPush({ sendKey });
   try {
     const notification = await db.notification.findUnique({

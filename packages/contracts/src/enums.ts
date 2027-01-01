@@ -25,7 +25,8 @@ export type ContactMethod = (typeof CONTACT_METHODS)[number];
 export const APPLICATION_STATUSES = ["NEW", "REVIEWED", "ACCEPTED", "REJECTED", "WITHDRAWN"] as const;
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
 
-export const OFFER_STATUSES = ["PENDING", "ACCEPTED", "DECLINED"] as const;
+/** CANCELLED: accepted first, then called off by either side */
+export const OFFER_STATUSES = ["PENDING", "ACCEPTED", "DECLINED", "CANCELLED"] as const;
 export type OfferStatus = (typeof OFFER_STATUSES)[number];
 
 export const WORKPLACES = ["ONSITE", "REMOTE", "ANY"] as const;
@@ -40,7 +41,7 @@ export type SessionKind = (typeof SESSION_KINDS)[number];
 export const DEVICE_PLATFORMS = ["IOS", "ANDROID"] as const;
 export type DevicePlatform = (typeof DEVICE_PLATFORMS)[number];
 
-export const NOTIFICATION_TYPES = ["NEW_APPLICATION", "APPLICATION_STATUS", "APPLICATION_WITHDRAWN", "NEW_OFFER", "OFFER_REPLY", "JOB_ARCHIVED", "JOB_APPROVED", "JOB_REJECTED", "JOB_CLOSED"] as const;
+export const NOTIFICATION_TYPES = ["NEW_APPLICATION", "APPLICATION_STATUS", "APPLICATION_WITHDRAWN", "NEW_OFFER", "OFFER_REPLY", "JOB_ARCHIVED", "JOB_APPROVED", "JOB_REJECTED", "JOB_CLOSED", "OFFER_CANCELLED"] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
 export const UPLOAD_PURPOSES = ["AVATAR", "JOB_IMAGE", "PORTFOLIO", "RESUME"] as const;

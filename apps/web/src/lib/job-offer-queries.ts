@@ -1,10 +1,11 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { hireJobSelect } from "@/lib/hire-queries";
 import { markRead } from "@/server/services/notifications";
 import { notFromBlocked } from "@/server/services/offers";
 
 const employerSelect = { id: true, name: true, avatarId: true, company: { select: { id: true, name: true } } } as const;
-const jobSelect = { id: true, title: true, status: true } as const;
+const jobSelect = { id: true, title: true, ...hireJobSelect } as const;
 
 /** Offers a job seeker received, newest first. Contact details of either side are not included. */
 export function getReceivedOffers(workerId: string) {
@@ -47,7 +48,7 @@ export function getSentOffers(employerId: string) {
 /** Opening the offers page marks what it shows as seen (the menu badge counts the rest). Returns how much was new. */
 export async function markOffersSeen(userId: string, role: "SEEKER" | "EMPLOYER") {
   // First, because it keeps a page made in advance from marking anything
-  await markRead({ id: userId }, { type: role === "SEEKER" ? "NEW_OFFER" : "OFFER_REPLY" });
+  await markRead({ id: userId }, { type: { in: [role === "SEEKER" ? "NEW_OFFER" : "OFFER_REPLY", "OFFER_CANCELLED"] } });
   const now = new Date();
   const { count } =
     role === "SEEKER"

@@ -15,6 +15,7 @@ type Texts = Record<Exclude<NotificationType, "APPLICATION_STATUS" | "NEW_OFFER"
   /** An offer that names no job */
   NEW_OFFER_GENERAL: Text;
   OFFER_REPLY_GENERAL: Text;
+  OFFER_CANCELLED_GENERAL: Text;
 };
 
 const TEXTS: Record<Locale, Texts> = {
@@ -32,6 +33,8 @@ const TEXTS: Record<Locale, Texts> = {
     JOB_APPROVED: { title: "Elanınız təsdiqləndi", body: "«{job}» elanınız təsdiqləndi və saytda görünür." },
     JOB_REJECTED: { title: "Elanınız təsdiqlənmədi", body: "«{job}» elanınız təsdiqlənmədi. Ətraflı məlumat saytda, «Elanlarım» səhifəsindədir." },
     JOB_CLOSED: { title: "Elan bağlandı", body: "Müraciət etdiyiniz «{job}» elanı bağlandı." },
+    OFFER_CANCELLED: { title: "Razılaşdırılmış iş ləğv edildi", body: "«{job}» elanı üzrə razılaşdırılmış iş ləğv edildi." },
+    OFFER_CANCELLED_GENERAL: { title: "Razılaşdırılmış iş ləğv edildi", body: "İş təklifi üzrə razılaşdırılmış iş ləğv edildi." },
   },
   en: {
     NEW_APPLICATION: { title: "New application", body: "Someone applied for your job “{job}”." },
@@ -47,6 +50,8 @@ const TEXTS: Record<Locale, Texts> = {
     JOB_APPROVED: { title: "Job approved", body: "Your job “{job}” was approved and is now on the site." },
     JOB_REJECTED: { title: "Job not approved", body: "Your job “{job}” was not approved. See “My jobs” on the site." },
     JOB_CLOSED: { title: "Job closed", body: "The job “{job}” you applied for was closed." },
+    OFFER_CANCELLED: { title: "The agreed work was cancelled", body: "The work agreed on for the job “{job}” was cancelled." },
+    OFFER_CANCELLED_GENERAL: { title: "The agreed work was cancelled", body: "The work agreed on in a job offer was cancelled." },
   },
   ru: {
     NEW_APPLICATION: { title: "Новый отклик", body: "На ваше объявление «{job}» пришёл новый отклик." },
@@ -62,6 +67,8 @@ const TEXTS: Record<Locale, Texts> = {
     JOB_APPROVED: { title: "Объявление одобрено", body: "Ваше объявление «{job}» одобрено и опубликовано на сайте." },
     JOB_REJECTED: { title: "Объявление не одобрено", body: "Ваше объявление «{job}» не одобрено. Подробнее — в ваших объявлениях на сайте." },
     JOB_CLOSED: { title: "Объявление закрыто", body: "Объявление «{job}», на которое вы откликнулись, закрыто." },
+    OFFER_CANCELLED: { title: "Договорённость о работе отменена", body: "Договорённость по объявлению «{job}» отменена." },
+    OFFER_CANCELLED_GENERAL: { title: "Договорённость о работе отменена", body: "Договорённость по предложению работы отменена." },
   },
   ja: {
     NEW_APPLICATION: { title: "新しい応募", body: "求人「{job}」に新しい応募がありました。" },
@@ -77,6 +84,8 @@ const TEXTS: Record<Locale, Texts> = {
     JOB_APPROVED: { title: "求人が承認されました", body: "求人「{job}」が承認され、サイトに掲載されました。" },
     JOB_REJECTED: { title: "求人が承認されませんでした", body: "求人「{job}」は承認されませんでした。詳しくはサイトの求人一覧をご覧ください。" },
     JOB_CLOSED: { title: "募集終了", body: "応募した求人「{job}」の募集が終了しました。" },
+    OFFER_CANCELLED: { title: "決まっていた仕事がキャンセルされました", body: "求人「{job}」で決まっていた仕事がキャンセルされました。" },
+    OFFER_CANCELLED_GENERAL: { title: "決まっていた仕事がキャンセルされました", body: "オファーで決まっていた仕事がキャンセルされました。" },
   },
 };
 
@@ -87,7 +96,7 @@ export function pushText(locale: string, { type, jobTitle, applicationStatus }: 
   if (type === "APPLICATION_STATUS") {
     if (applicationStatus !== "REVIEWED" && applicationStatus !== "ACCEPTED" && applicationStatus !== "REJECTED") return null;
     text = texts[applicationStatus];
-  } else if (jobTitle === null && (type === "NEW_OFFER" || type === "OFFER_REPLY")) text = texts[`${type}_GENERAL`];
+  } else if (jobTitle === null && (type === "NEW_OFFER" || type === "OFFER_REPLY" || type === "OFFER_CANCELLED")) text = texts[`${type}_GENERAL`];
   else text = texts[type];
   return { title: text.title, body: t(text.body, { job: jobTitle ?? "" }) };
 }

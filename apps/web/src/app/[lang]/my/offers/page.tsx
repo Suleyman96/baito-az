@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { EmailNews } from "@/components/auth/EmailNews";
 import { Avatar } from "@/components/Avatar";
+import { CancelOffer } from "@/components/offers/CancelOffer";
 import { OfferReplyForm } from "@/components/offers/OfferReplyForm";
 import { NewBadge } from "@/components/NewBadge";
 import { MessageLink } from "@/components/messages/MessageLink";
@@ -16,6 +17,7 @@ import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/auth/session";
 import { t } from "@/lib/format";
+import { canCancelOffer } from "@/lib/hires";
 import { getReceivedOffers, getSentOffers, markOffersSeen } from "@/lib/job-offer-queries";
 import type { OfferStatusValue } from "@/lib/job-offers";
 import { isNew } from "@/lib/seen";
@@ -44,7 +46,7 @@ async function Offers({ lang, dict }: { lang: Locale; dict: Dictionary }) {
 }
 
 const date = (lang: Locale, d: Date) => new Intl.DateTimeFormat(lang, { timeZone: "Asia/Baku", dateStyle: "medium" }).format(d);
-const STATUS_TONE: Record<OfferStatusValue, BadgeTone> = { PENDING: "info", ACCEPTED: "success", DECLINED: "neutral" };
+const STATUS_TONE: Record<OfferStatusValue, BadgeTone> = { PENDING: "info", ACCEPTED: "success", DECLINED: "neutral", CANCELLED: "neutral" };
 
 function StatusBadge({ status, dict }: { status: OfferStatusValue; dict: Dictionary }) {
   return <Badge result tone={STATUS_TONE[status]}>{dict.offers.status[status]}</Badge>;
@@ -68,6 +70,7 @@ async function ReceivedOffers({ lang, dict, userId }: { lang: Locale; dict: Dict
   const offers = await getReceivedOffers(userId);
   // The offers were read before this, so new ones still say so (isNew also after RefreshOnce)
   const seenNow = await markOffersSeen(userId, "SEEKER");
+  const now = new Date();
 
   return (
     <div className={pageClass}>
@@ -119,6 +122,7 @@ async function ReceivedOffers({ lang, dict, userId }: { lang: Locale; dict: Dict
                   )
                 )}
                 {offer.status === "ACCEPTED" && <MessageLink lang={lang} dict={dict} to={offer.employer.id} name={company?.name ?? offer.employer.name} />}
+                {canCancelOffer(offer, now) && <CancelOffer lang={lang} dict={dict} id={offer.id} name={company?.name ?? offer.employer.name} />}
                 <Report viewerId={userId} ownerId={offer.employer.id} targetType="OFFER" targetId={offer.id} subject={company?.name ?? offer.employer.name} back={`/${lang}/my/offers`} lang={lang} dict={dict} />
               </li>
             );
@@ -133,6 +137,7 @@ async function SentOffers({ lang, dict, userId }: { lang: Locale; dict: Dictiona
   const o = dict.offers;
   const offers = await getSentOffers(userId);
   const seenNow = await markOffersSeen(userId, "EMPLOYER");
+  const now = new Date();
 
   return (
     <div className={pageClass}>
@@ -170,6 +175,7 @@ async function SentOffers({ lang, dict, userId }: { lang: Locale; dict: Dictiona
                 </div>
                 <p className="max-w-prose whitespace-pre-line break-words leading-relaxed text-muted">{offer.message}</p>
                 {offer.status === "ACCEPTED" && <MessageLink lang={lang} dict={dict} to={offer.worker.id} name={offer.worker.name} />}
+                {canCancelOffer(offer, now) && <CancelOffer lang={lang} dict={dict} id={offer.id} name={offer.worker.name} />}
                 {offer.reply && (
                   <div className="space-y-1">
                     <p className="rounded-control bg-token-surface-subtle px-4 py-3 text-small">

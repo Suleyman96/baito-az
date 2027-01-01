@@ -867,6 +867,7 @@
       "OFFER_REPLY": "{name} replied to your offer",
       "JOB_ARCHIVED": "Your job post has expired",
       "JOB_CLOSED": "A job you applied for was closed",
+      "OFFER_CANCELLED": "{name} cancelled the agreed work",
       "JOB_APPROVED": "Your job post was approved and is on the site",
       "JOB_REJECTED": "Your job post was not approved",
       "JOB_REJECTED_REASON": "Your job post was not approved. Reason: {reason}",
@@ -1275,8 +1276,12 @@
     "status": {
       "PENDING": "Awaiting reply",
       "ACCEPTED": "Accepted",
-      "DECLINED": "Declined"
+      "DECLINED": "Declined",
+      "CANCELLED": "Cancelled"
     },
+    "cancel": "Cancel this agreement",
+    "cancelNote": "The other side will be told. This cannot be undone: it takes a new offer.",
+    "cancelConfirm": "Yes, cancel it",
     "new": "New",
     "about": "Job: {title}",
     "generalOffer": "General offer",

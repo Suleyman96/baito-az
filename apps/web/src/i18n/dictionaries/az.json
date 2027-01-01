@@ -867,6 +867,7 @@
       "OFFER_REPLY": "{name} təklifinizə cavab verdi",
       "JOB_ARCHIVED": "Elanınızın müddəti bitdi",
       "JOB_CLOSED": "Müraciət etdiyiniz elan bağlandı",
+      "OFFER_CANCELLED": "{name} razılaşdırılmış işi ləğv etdi",
       "JOB_APPROVED": "Elanınız təsdiqləndi və saytda görünür",
       "JOB_REJECTED": "Elanınız təsdiqlənmədi",
       "JOB_REJECTED_REASON": "Elanınız təsdiqlənmədi. Səbəb: {reason}",
@@ -1275,8 +1276,12 @@
     "status": {
       "PENDING": "Cavab gözləyir",
       "ACCEPTED": "Qəbul edildi",
-      "DECLINED": "İmtina edildi"
+      "DECLINED": "İmtina edildi",
+      "CANCELLED": "Ləğv edildi"
     },
+    "cancel": "Razılaşmanı ləğv et",
+    "cancelNote": "Qarşı tərəfə xəbər gedəcək. Ləğv etdikdən sonra geri qaytarmaq olmur: yeni təklif lazım olacaq.",
+    "cancelConfirm": "Bəli, ləğv et",
     "new": "Yeni",
     "about": "Elan: {title}",
     "generalOffer": "Ümumi təklif",

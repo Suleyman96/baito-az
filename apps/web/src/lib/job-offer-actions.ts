@@ -6,7 +6,7 @@ import { after } from "next/server";
 import { defaultLocale, hasLocale } from "@/i18n/config";
 import { getCurrentUser } from "@/lib/auth/session";
 import { parseOffer, parseReply, type OfferErrorKey } from "@/lib/job-offers";
-import { notifyOffer, notifyOfferReply } from "@/lib/notify";
+import { notifyOffer, notifyOfferCancelled, notifyOfferReply } from "@/lib/notify";
 import * as offers from "@/server/services/offers";
 
 export type OfferFormState = {
@@ -50,4 +50,15 @@ export async function respondToOffer(offerId: string, _prev: OfferFormState, for
   after(() => notifyOfferReply(offerId));
   refresh();
   return { errors: {}, values: {}, sent: true };
+}
+
+/** Either side calls off an accepted offer. When that is no longer possible, the page just shows the offer as it is now. */
+export async function cancelJobOffer(formData: FormData) {
+  const lang = String(formData.get("lang") ?? "");
+  const user = await getCurrentUser();
+  if (!user) redirect(`/${hasLocale(lang) ? lang : defaultLocale}/login`);
+  const offerId = String(formData.get("id") ?? "");
+  const result = await offers.cancelOffer(user, offerId);
+  if (result.ok) after(() => notifyOfferCancelled(offerId));
+  refresh();
 }

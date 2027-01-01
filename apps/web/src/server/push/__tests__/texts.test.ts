@@ -13,7 +13,7 @@ describe("pushText", () => {
       expect(text?.body).toContain("Ofisiant");
       expect(text?.body).not.toMatch(/[{}]/);
     }
-    for (const type of ["NEW_OFFER", "OFFER_REPLY"] as const) expect(pushText(locale, { type, jobTitle: null })?.body).not.toMatch(/[{}]|null|«|“/);
+    for (const type of ["NEW_OFFER", "OFFER_REPLY", "OFFER_CANCELLED"] as const) expect(pushText(locale, { type, jobTitle: null })?.body).not.toMatch(/[{}]|null|«|“/);
   });
 
   it("does not say no on a locked screen", () => {
