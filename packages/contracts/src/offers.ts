@@ -19,6 +19,8 @@ export const offerSchema = z.object({
   employer: z.object({ id: idSchema, name: z.string(), avatar: imageSchema.nullable(), company: z.object({ id: idSchema, name: z.string() }).nullable() }),
   /** null when the offer names no job, or that job was deleted */
   job: jobSummarySchema.nullable(),
+  /** Accepted, and the work has not started: either side can still call it off */
+  canCancel: z.boolean(),
   createdAt: dateTimeSchema,
 });
 export type Offer = z.output<typeof offerSchema>;

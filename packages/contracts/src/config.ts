@@ -24,6 +24,11 @@ export const configSchema = z.object({
   ),
   professionGroups: z.array(optionGroupSchema),
   skillGroups: z.array(optionGroupSchema),
+  /**
+   * How to get a code: the user sends `messages[language]` to this WhatsApp number ("+…"), and the answer has a code for
+   * `codeMinutes`. null: not offered
+   */
+  whatsapp: z.object({ number: z.string(), messages: localizedTextSchema, codeMinutes: z.number().int().positive() }).nullable(),
 });
 export type Config = z.output<typeof configSchema>;
 

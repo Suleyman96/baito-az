@@ -103,7 +103,7 @@ export async function cancelOffer(viewer: Pick<Viewer, "id">, offerId: string): 
 const offerSelect = {
   id: true, message: true, status: true, reply: true, respondedAt: true, seenAt: true, createdAt: true,
   employer: { select: personSelect },
-  job: { select: jobSummarySelect },
+  job: { select: { ...hireJobSelect, ...jobSummarySelect } },
 } as const satisfies Prisma.JobOfferSelect;
 
 function toOffer({ seenAt, employer, job, ...offer }: Prisma.JobOfferGetPayload<{ select: typeof offerSelect }>, listed: Set<string>): Offer {
@@ -113,6 +113,7 @@ function toOffer({ seenAt, employer, job, ...offer }: Prisma.JobOfferGetPayload<
     isNew: seenAt === null,
     employer: { id, name, avatar, company },
     job: job && toJobSummary(job, listed.has(job.id)),
+    canCancel: canCancelOffer({ ...offer, job }, new Date()),
     respondedAt: offer.respondedAt?.toISOString() ?? null,
     createdAt: offer.createdAt.toISOString(),
   };

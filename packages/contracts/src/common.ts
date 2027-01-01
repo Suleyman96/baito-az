@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { EMPLOYMENT_TYPES, JOB_STATUSES, LOCALES, PAY_PERIODS, SOCIAL_KINDS } from "./enums";
 import type { FieldErrorKey } from "./errors";
-import { cleanText, EMAIL, isPersonName, MAX_AMOUNT, MAX_EMAIL_LENGTH, normalizePhone, parseAmount, passwordProblem, squeezeSpaces } from "./validation-rules";
+import { cleanText, EMAIL, isPersonName, MAX_AMOUNT, MAX_EMAIL_LENGTH, normalizePhone, normalizeWhatsApp, parseAmount, passwordProblem, squeezeSpaces } from "./validation-rules";
 
 export const idSchema = z.string().min(1).max(64);
 /** Category, district, profession or skill code, e.g. "zaqatala" or "cook_assistant" */
@@ -94,6 +94,17 @@ export const phoneInput = z
     const phone = normalizePhone(value);
     if (!phone) ctx.addIssue({ code: "custom", message: "phoneInvalid" satisfies FieldErrorKey });
     return phone;
+  });
+
+/** The number of a WhatsApp in any country, with "+" and the country code unless it is Azerbaijani; "" and null = none */
+export const whatsappInput = z
+  .string()
+  .nullable()
+  .transform((value, ctx) => {
+    if (!value?.trim()) return null;
+    const number = normalizeWhatsApp(value);
+    if (!number) ctx.addIssue({ code: "custom", message: "whatsappInvalid" satisfies FieldErrorKey });
+    return number;
   });
 
 export const newPasswordInput = z.string("passwordShort" satisfies FieldErrorKey).superRefine((value, ctx) => {

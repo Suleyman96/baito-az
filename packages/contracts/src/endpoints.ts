@@ -1,19 +1,22 @@
 import { z } from "zod";
 import { applicationSchema, applicationsPageSchema, applyBodySchema } from "./applications";
-import { authSessionSchema, loginBodySchema, passwordResetBodySchema, registerBodySchema } from "./auth";
+import { authSessionSchema, codeResetBodySchema, confirmPhoneBodySchema, loginBodySchema, passwordResetBodySchema, registerBodySchema } from "./auth";
+import { chatMessageBodySchema, chatQuerySchema, chatSchema, chatsSchema, readChatBodySchema, sentMessageSchema } from "./chats";
 import { pageQuerySchema } from "./common";
 import { companiesPageSchema, companyDetailSchema } from "./companies";
 import { configSchema, locationsSchema } from "./config";
+import { jobAlertBodySchema, jobAlertSchema, jobAlertsSchema } from "./job-alerts";
 import { jobDetailSchema, jobsMapQuerySchema, jobsMapSchema, jobsPageSchema, jobsQuerySchema } from "./jobs";
-import { avatarBodySchema, avatarSchema, deleteMeBodySchema, meSchema, myResumeSchema, passwordBodySchema, resumeBodySchema, updateMeBodySchema } from "./me";
+import { avatarBodySchema, avatarSchema, deleteMeBodySchema, meSchema, myResumeSchema, passwordBodySchema, resumeBodySchema, updateMeBodySchema, whatsappBodySchema } from "./me";
 import { notificationsPageSchema, readNotificationsBodySchema, readNotificationsSchema } from "./notifications";
 import { offerReplyBodySchema, offerSchema, offersPageSchema } from "./offers";
-import { reportBodySchema } from "./reports";
+import { chatReportBodySchema, reportBodySchema } from "./reports";
 import { resumeQuerySchema } from "./resumes";
 import { myReviewsSchema, reviewBodySchema, writtenReviewSchema } from "./reviews";
 import { savedJobsPageSchema } from "./saved-jobs";
 import { pushTokenBodySchema, sessionsSchema } from "./sessions";
 import { uploadBodySchema, uploadSchema, uploadTicketSchema } from "./uploads";
+import { workPageSchema, workQuerySchema } from "./work";
 import { workerDetailSchema, workerProfileBodySchema, workersPageSchema, workersQuerySchema } from "./workers";
 
 export const API_BASE_PATH = "/api/v1";
@@ -50,6 +53,7 @@ export const endpoints = {
   login: { method: "POST", path: "/auth/login", auth: "none", body: loginBodySchema, status: 200, response: authSessionSchema },
   logout: { method: "POST", path: "/auth/logout", auth: "user", status: 204, response: null },
   requestPasswordReset: { method: "POST", path: "/auth/password-reset", auth: "none", body: passwordResetBodySchema, status: 204, response: null },
+  resetPasswordWithCode: { method: "POST", path: "/auth/password-reset/code", auth: "none", body: codeResetBodySchema, status: 204, response: null },
 
   getJobs: { method: "GET", path: "/jobs", auth: "optional", query: jobsQuerySchema, status: 200, response: jobsPageSchema },
   getJobsMap: { method: "GET", path: "/jobs/map", auth: "none", query: jobsMapQuerySchema, status: 200, response: jobsMapSchema },
@@ -75,9 +79,25 @@ export const endpoints = {
   setAvatar: { method: "PUT", path: "/me/avatar", auth: "user", body: avatarBodySchema, status: 200, response: avatarSchema },
   setResume: { method: "PUT", path: "/me/resume", auth: "seeker", body: resumeBodySchema, status: 200, response: myResumeSchema },
   changePassword: { method: "PUT", path: "/me/password", auth: "user", body: passwordBodySchema, status: 204, response: null },
+  setWhatsapp: { method: "PUT", path: "/me/whatsapp", auth: "user", body: whatsappBodySchema, status: 200, response: meSchema },
+  confirmPhone: { method: "POST", path: "/me/phone/confirm", auth: "user", body: confirmPhoneBodySchema, status: 200, response: meSchema },
 
   getOffers: { method: "GET", path: "/me/offers", auth: "seeker", query: pageQuerySchema, status: 200, response: offersPageSchema },
   replyToOffer: { method: "POST", path: "/me/offers/{id}/reply", auth: "seeker", body: offerReplyBodySchema, status: 200, response: offerSchema },
+  cancelOffer: { method: "POST", path: "/me/offers/{id}/cancel", auth: "seeker", status: 200, response: offerSchema },
+
+  getWork: { method: "GET", path: "/me/work", auth: "seeker", query: workQuerySchema, status: 200, response: workPageSchema },
+
+  getChats: { method: "GET", path: "/me/chats", auth: "user", status: 200, response: chatsSchema },
+  getChat: { method: "GET", path: "/me/chats/{userId}", auth: "user", query: chatQuerySchema, status: 200, response: chatSchema },
+  sendChatMessage: { method: "POST", path: "/me/chats/{userId}/messages", auth: "user", body: chatMessageBodySchema, status: 201, response: sentMessageSchema },
+  readChat: { method: "POST", path: "/me/chats/{userId}/read", auth: "user", body: readChatBodySchema, status: 204, response: null },
+  reportChat: { method: "POST", path: "/me/chats/{userId}/report", auth: "user", body: chatReportBodySchema, status: 204, response: null },
+
+  getJobAlerts: { method: "GET", path: "/me/job-alerts", auth: "seeker", status: 200, response: jobAlertsSchema },
+  addJobAlert: { method: "POST", path: "/me/job-alerts", auth: "seeker", body: jobAlertBodySchema, status: 201, response: jobAlertSchema },
+  deleteJobAlert: { method: "DELETE", path: "/me/job-alerts/{id}", auth: "seeker", status: 204, response: null },
+
   getMyReviews: { method: "GET", path: "/me/reviews", auth: "user", status: 200, response: myReviewsSchema },
   createReview: { method: "POST", path: "/reviews", auth: "user", body: reviewBodySchema, status: 201, response: writtenReviewSchema },
 

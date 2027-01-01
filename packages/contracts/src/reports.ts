@@ -12,3 +12,7 @@ export const reportBodySchema = z.object({
   details: textInput(MAX_REPORT_DETAILS, "textTooLong"),
 });
 export type ReportBody = z.input<typeof reportBodySchema>;
+
+/** Reports the other person of a conversation. The admins get a copy of their latest messages; sent again, the report is brought up to date */
+export const chatReportBodySchema = reportBodySchema.pick({ reason: true, details: true });
+export type ChatReportBody = z.input<typeof chatReportBodySchema>;

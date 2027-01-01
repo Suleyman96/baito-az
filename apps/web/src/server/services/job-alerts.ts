@@ -1,4 +1,5 @@
 import "server-only";
+import type { JobAlert } from "@baito/contracts";
 import { isDistrict } from "@/config/site";
 import { Prisma } from "@/generated/prisma/client";
 import { defaultLocale } from "@/i18n/config";
@@ -7,7 +8,7 @@ import { mailer } from "@/lib/mailer";
 import { notificationKey } from "@/lib/notification-key";
 import { appUrl, buildNewJobsEmail, deliver } from "@/lib/notification-email";
 import { visible } from "./job-search";
-import type { Viewer } from "./result";
+import { fail, failForm, ok, type Result, type Viewer } from "./result";
 
 // Job seekers ask to hear about new jobs of a district and a category. The site tells them at once, an email once a day
 
@@ -21,22 +22,34 @@ const JOBS_PER_EMAIL = 10;
 
 type Person = Pick<Viewer, "id" | "role">;
 
-export const listAlerts = ({ id }: Pick<Viewer, "id">) =>
-  db.jobAlert.findMany({ where: { userId: id }, orderBy: [{ createdAt: "asc" }, { id: "asc" }], select: { id: true, district: { select: { slug: true } }, category: { select: { slug: true } } } });
+const alertSelect = { id: true, district: { select: { slug: true } }, category: { select: { slug: true } } } as const satisfies Prisma.JobAlertSelect;
+type AlertRow = Prisma.JobAlertGetPayload<{ select: typeof alertSelect }>;
 
-/** An empty or unknown value means any. The same alert twice, or one more than MAX_ALERTS, changes nothing. */
-export async function addAlert(viewer: Person, { district, category }: { district: string; category: string }): Promise<void> {
-  if (viewer.role !== "SEEKER") return;
+export const listAlerts = ({ id }: Pick<Viewer, "id">) =>
+  db.jobAlert.findMany({ where: { userId: id }, orderBy: [{ createdAt: "asc" }, { id: "asc" }], select: alertSelect });
+
+export const toApiAlert = ({ id, district, category }: AlertRow): JobAlert => ({ id, district: district?.slug ?? null, category: category?.slug ?? null });
+
+/** An empty value means any. The same alert twice gives the first one, with added: false. */
+export async function addAlert(
+  viewer: Person,
+  { district, category }: { district: string; category: string },
+): Promise<Result<{ alert: AlertRow; added: boolean }, "seekersOnly" | "invalid" | "tooManyAlerts">> {
+  if (viewer.role !== "SEEKER") return failForm("FORBIDDEN", "seekersOnly");
   const [d, c] = await Promise.all([
     isDistrict(district) ? db.district.findUnique({ where: { slug: district }, select: { id: true } }) : null,
     category ? db.category.findUnique({ where: { slug: category }, select: { id: true } }) : null,
   ]);
+  if (district && !d) return fail("VALIDATION", { district: "invalid" });
+  if (category && !c) return fail("VALIDATION", { category: "invalid" });
   const alert = { userId: viewer.id, districtId: d?.id ?? null, categoryId: c?.id ?? null };
-  await db.$transaction(async (tx) => {
+  return db.$transaction(async (tx) => {
     // One at a time, so a double click cannot get past the two checks
     await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${viewer.id} FOR UPDATE`;
-    if ((await tx.jobAlert.count({ where: alert })) > 0 || (await tx.jobAlert.count({ where: { userId: viewer.id } })) >= MAX_ALERTS) return;
-    await tx.jobAlert.create({ data: alert });
+    const earlier = await tx.jobAlert.findFirst({ where: alert, select: alertSelect });
+    if (earlier) return ok({ alert: earlier, added: false });
+    if ((await tx.jobAlert.count({ where: { userId: viewer.id } })) >= MAX_ALERTS) return failForm("CONFLICT", "tooManyAlerts");
+    return ok({ alert: await tx.jobAlert.create({ data: alert, select: alertSelect }), added: true });
   });
 }
 

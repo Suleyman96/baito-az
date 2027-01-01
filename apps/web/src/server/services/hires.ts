@@ -75,17 +75,18 @@ export async function listWork(viewer: Person, { past, page }: { past: boolean; 
         /** A job can be there twice: once more for those hired for an earlier date */
         key: `${job.id}:${dated}`,
         title: job.title,
+        employmentType: job.employmentType,
         hasPage: withPage.has(job.id),
         completed: job.status === "COMPLETED",
         workStart: dated ? job.workStart : null,
         durationHours: job.durationHours,
         pay: { salaryMin: job.salaryMin, salaryMax: job.salaryMax, payPeriod: job.payPeriod },
-        place: { name: job.location.name, district: job.location.district },
+        place: { id: job.location.id, name: job.location.name, district: job.location.district },
         /** The employer can say that the work is done: not before it starts, and not when only an earlier date is meant */
         canComplete: viewer.role === "EMPLOYER" && dated && started && (job.status === "ACTIVE" || job.status === "CLOSED" || job.status === "ARCHIVED"),
         ended: dated && !!end && end <= now,
         unanswered: job._count.applications > 0,
-        company: { id: job.company.id, ownerId: owner.id, name: job.company.name, avatarId: owner.avatarId, hasPage: !owner.blockedAt && !owner.deletedAt },
+        company: { id: job.company.id, ownerId: owner.id, name: job.company.name, avatarId: owner.avatarId, hasPage: !owner.blockedAt && !owner.deletedAt, isPrivatePerson: job.company.nameKey === null },
         hires: group.map((hire) => {
           const application = hire.source === "application" ? { status: "ACCEPTED" as const, job } : null;
           const worker = workerById.get(hire.workerId);

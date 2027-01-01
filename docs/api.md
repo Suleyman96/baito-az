@@ -75,6 +75,7 @@ Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `s
 | `login` | `POST /auth/login` | none | 401 `invalidCredentials`, 429 `tooManyAttempts`. After a correct password also 403 `blocked` or `adminsUseWebsite` |
 | `logout` | `POST /auth/logout` | user | Also stops push messages to this phone |
 | `requestPasswordReset` | `POST /auth/password-reset` | none | Same answer whether or not the account exists. The link opens the website. 429 `tooManyRequests` |
+| `resetPasswordWithCode` | `POST /auth/password-reset/code` | none | A new password with a code from WhatsApp (below), for the number the user wrote from. Logs out everywhere. 422 `code: codeWrong`, also for a number without an account. 409 `useEmail` or `notConfirmed` when the number was not confirmed before and the account has another way in. 429 `tooManyRequests` |
 | `getJobs` | `GET /jobs` | optional | Filters in `jobsQuerySchema`. `sort=distance` and `radiusKm` need `X-Position` (422 `position: positionRequired`; 422 `position: locationInvalid` when the header cannot be read). Jobs without a position come last by distance and are in no radius. `sort=workStart` lists only one-day jobs that have not started. `q` also finds districts by the start of their name, in any language of the site. |
 | `getJobsMap` | `GET /jobs/map` | none | `north`, `south`, `east`, `west` and the same filters. Jobs without a position are left out. At most 300 pins, the newest; `truncated` says that there are more. A pin has the job's title, type, category, employer, place and pay, never a street address; with `position.approximate` it must look different from an exact one. |
 | `getJob` | `GET /jobs/{id}` | optional | 404 when the job is no longer listed; with `form: jobStarted` for a one-day job that has just started, which is listed only until its `workStart`. `address` is null for a private person, except for the job seeker they accepted. `contact` is what the employer chose, see below. |
@@ -95,8 +96,20 @@ Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `s
 | `setAvatar` | `PUT /me/avatar` | user | `uploadId: null` removes it |
 | `setResume` | `PUT /me/resume` | seeker | `uploadId: null` removes it |
 | `changePassword` | `PUT /me/password` | user | Logs out every other device. 429 `tooManyAttempts` |
+| `setWhatsapp` | `PUT /me/whatsapp` | user | The WhatsApp number when it is not the phone, of any country, and whether everyone sees it on the public profile. A new one needs `currentPassword`, as in `updateMe`. 409 `number: phoneTaken` |
+| `confirmPhone` | `POST /me/phone/confirm` | user | Shows with a code from WhatsApp that `codeNumber` of `getMe` is the user's. 422 `code: codeWrong`, 429 `tooManyRequests` |
 | `getOffers` | `GET /me/offers` | seeker | Marks the returned offers as seen, so do not load it in advance |
 | `replyToOffer` | `POST /me/offers/{id}/reply` | seeker | 404 `offerClosed` when it is not theirs or was withdrawn, 409 `offerClosed` when already answered |
+| `cancelOffer` | `POST /me/offers/{id}/cancel` | seeker | Calls off an accepted offer while `canCancel` is true; the employer is told. 409 `offerClosed` otherwise |
+| `getWork` | `GET /me/work` | seeker | `view=current` (all at once, with `agreements`: accepted offers about no job) or `view=past` (pages). `contact` and `address` only from an accepted application while the work is ahead |
+| `getChats` | `GET /me/chats` | user | Everyone the user can write to or has written with. A conversation opens with an accepted application or offer and then stays open |
+| `getChat` | `GET /me/chats/{userId}` | user | At most 50 messages, the oldest first: the newest, those `after` a number (an open screen asks every few seconds), or those `before` one. Marks nothing as read. 404 for someone the user has nothing to do with |
+| `sendChatMessage` | `POST /me/chats/{userId}/messages` | user | Make a random `clientKey` for each message and keep it when sending again: then it is saved once, and the answer is 200 instead of 201. 409 `chatClosed`, 429 `tooManyRequests` |
+| `readChat` | `POST /me/chats/{userId}/read` | user | Everything up to `seq` was shown. Repeating it, or a lower number, changes nothing |
+| `reportChat` | `POST /me/chats/{userId}/report` | user | The admins get a copy of the other person's latest 20 messages. 404 when there are none, 429 `tooManyRequests` |
+| `getJobAlerts` | `GET /me/job-alerts` | seeker | The districts and categories the user hears about, and how many they can have |
+| `addJobAlert` | `POST /me/job-alerts` | seeker | `null` means any. One that exists already comes back with 200. 409 `tooManyAlerts` |
+| `deleteJobAlert` | `DELETE /me/job-alerts/{id}` | seeker | 404 for one that is not the user's own |
 | `getMyReviews` | `GET /me/reviews` | user | Received, written, and still to write |
 | `createReview` | `POST /reviews` | user | Open once a one-day job is over, 7 days after hiring for other jobs, or when the job is completed; also for accepted offers about a job. 403 `notParticipant` or `selfReview`, 409 `notCompleted` or `alreadyReviewed` |
 | `getSessions` | `GET /me/sessions` | user | Devices where the user is logged in |
@@ -129,13 +142,17 @@ Employer endpoints come in a later version. Admins use the website only: they ca
 | `OFFER_CANCELLED` | either side | the other side cancelled an accepted offer |
 | `JOB_ARCHIVED` | employer | the listing period of their job ended |
 | `JOB_APPROVED`, `JOB_REJECTED` | employer | an admin reviewed their job. Only the newest review is kept. `rejectReason` is the admin's reason, if they gave one and the job is still rejected; it is never pushed |
-| `NEW_JOB` | job seeker | a job was published that one of their alerts asks for. Alerts are set on the website |
+| `NEW_JOB` | job seeker | a job was published that one of their alerts asks for (`addJobAlert`) |
 | `JOB_CLOSED` | job seeker | a job they applied to was closed or completed before its employer answered them |
 
 - A push message has a title and a text in the token's `locale`, and `data` with `notificationId`, `type` and, when there is one, `jobId`, `applicationId` or `offerId`. It names the job, never a person. Read the rest from the API.
 - Notifications also become read when the user sees the matter elsewhere: `getOffers` for the offers it returns, and the website's pages for applications, offers and own jobs.
 - Accepted and rejected applications, reviewed jobs, job offers, the answers to them and their cancellation are also emailed; jobs of an alert once a day, together, when the account has an email.
 - Push is best effort: a message can be missing or come late. The list is what counts, so load it when the app opens.
+
+### Codes from WhatsApp
+
+`whatsapp` of `getConfig` has our number and a ready message in each language; `null` means that codes are not offered. The user sends that message from their own WhatsApp (`https://wa.me/<digits>?text=...`), and the answer has six digits that work once, for `codeMinutes`. The app sends them to `confirmPhone` or `resetPasswordWithCode`. We never write first: `whatsapp.md` explains why.
 
 ### The contact of a job
 
