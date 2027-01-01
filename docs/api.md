@@ -128,6 +128,7 @@ Employer endpoints come in a later version. Admins use the website only: they ca
 | `OFFER_REPLY` | employer | the job seeker accepted or declined |
 | `JOB_ARCHIVED` | employer | the listing period of their job ended |
 | `JOB_APPROVED`, `JOB_REJECTED` | employer | an admin reviewed their job. Only the newest review is kept. `rejectReason` is the admin's reason, if they gave one and the job is still rejected; it is never pushed |
+| `JOB_CLOSED` | job seeker | a job they applied to was closed or completed before its employer answered them |
 
 - A push message has a title and a text in the token's `locale`, and `data` with `notificationId`, `type` and, when there is one, `jobId`, `applicationId` or `offerId`. It names the job, never a person. Read the rest from the API.
 - Notifications also become read when the user sees the matter elsewhere: `getOffers` for the offers it returns, and the website's pages for applications, offers and own jobs.

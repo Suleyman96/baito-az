@@ -26,6 +26,7 @@ export function notificationPath({ type, application }: Notification) {
     case "APPLICATION_WITHDRAWN":
       return application ? `/my/applications/${application.id}` : "/my/applications";
     case "APPLICATION_STATUS":
+    case "JOB_CLOSED":
       return "/my/applications";
     case "NEW_OFFER":
     case "OFFER_REPLY":
