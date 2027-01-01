@@ -476,7 +476,7 @@ export const az = {
     jobUnavailable: "Bu elan artıq bağlanıb.",
     jobStarted: "İş artıq başlayıb, müraciət qəbul olunmur.",
     seekersOnly: "Bunun üçün iş axtaran hesabı lazımdır.",
-    notWithdrawable: "Bu müraciəti artıq geri götürmək olmaz: işəgötürən imtina edib və ya iş tamamlanıb.",
+    notWithdrawable: "Bu müraciəti artıq geri götürmək olmaz: işəgötürən imtina edib və ya iş başlayıb və ya tamamlanıb.",
     phoneRequired: "Mobil nömrəni yaz.",
     professionRequired: "Əsas peşəni seç.",
     tooManyProfessions: "Ən çox 5 əlavə peşə seçmək olar.",

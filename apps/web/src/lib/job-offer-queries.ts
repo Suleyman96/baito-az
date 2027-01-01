@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { markRead } from "@/server/services/notifications";
+import { notFromBlocked } from "@/server/services/offers";
 
 const employerSelect = { id: true, name: true, avatarId: true, company: { select: { id: true, name: true } } } as const;
 const jobSelect = { id: true, title: true, status: true } as const;
@@ -8,7 +9,7 @@ const jobSelect = { id: true, title: true, status: true } as const;
 /** Offers a job seeker received, newest first. Contact details of either side are not included. */
 export function getReceivedOffers(workerId: string) {
   return db.jobOffer.findMany({
-    where: { workerId },
+    where: { workerId, ...notFromBlocked },
     orderBy: { createdAt: "desc" },
     select: {
       id: true,
@@ -57,7 +58,7 @@ export async function markOffersSeen(userId: string, role: "SEEKER" | "EMPLOYER"
 
 /** New offers (job seeker) or new answers (employer) not yet seen. */
 export function getUnseenOfferCount(userId: string, role: string) {
-  if (role === "SEEKER") return db.jobOffer.count({ where: { workerId: userId, seenAt: null } });
+  if (role === "SEEKER") return db.jobOffer.count({ where: { workerId: userId, seenAt: null, ...notFromBlocked } });
   if (role === "EMPLOYER") return db.jobOffer.count({ where: { employerId: userId, respondedAt: { not: null }, replySeenAt: null } });
   return Promise.resolve(0);
 }

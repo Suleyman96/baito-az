@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { byJob, canReview, isPast, mergeHires, sortHires, workEnd, type Hire, type HireJob } from "../hires";
+import { byJob, canHire, canReview, isPast, isSettled, mergeHires, sortHires, workEnd, type Hire, type HireJob } from "../hires";
 
 const at = (time: string) => new Date(`2026-12-${time}:00+04:00`);
 const oneDay = (data: Partial<HireJob> = {}): HireJob => ({ status: "ACTIVE", employmentType: "ONE_DAY", completedAt: null, publishedAt: null, workStart: at("20T10:00"), durationHours: 5, ...data });
@@ -50,6 +50,22 @@ describe("canReview", () => {
   });
 });
 
+describe("isSettled and canHire", () => {
+  it("a one-day hire is settled from the start of the work, and new people can be hired until its end", () => {
+    expect(isSettled(hire(), at("20T09:59"))).toBe(false);
+    expect(isSettled(hire(), at("20T10:00"))).toBe(true);
+    expect(canHire(oneDay(), at("20T14:59"))).toBe(true);
+    expect(canHire(oneDay(), at("20T15:00"))).toBe(false);
+  });
+
+  it("other work is settled when reviews open, and hires until it is completed", () => {
+    expect(isSettled(hire({ job: monthly() }), at("25T11:59"))).toBe(false);
+    expect(isSettled(hire({ job: monthly() }), at("25T12:00"))).toBe(true);
+    expect(canHire(monthly(), at("30T12:00"))).toBe(true);
+    expect(canHire(monthly({ status: "COMPLETED", completedAt: at("19T10:00") }), at("19T10:00"))).toBe(false);
+  });
+});
+
 describe("mergeHires", () => {
   const offer = hire({ source: "offer", id: "o" });
   const pair = { jobId: "job", workerId: "worker" };
@@ -61,8 +77,12 @@ describe("mergeHires", () => {
   });
 
   it("drops an offer after a later no, not after an earlier one", () => {
-    expect(mergeHires([], [offer], [{ ...pair, appliedAt: at("19T10:00") }])).toEqual([]);
-    expect(ids(mergeHires([], [offer], [{ ...pair, appliedAt: at("10T10:00") }]))).toEqual(["o"]);
+    expect(mergeHires([], [offer], [{ ...pair, appliedAt: at("19T10:00"), endedAt: at("19T11:00") }])).toEqual([]);
+    expect(ids(mergeHires([], [offer], [{ ...pair, appliedAt: at("10T10:00"), endedAt: at("19T11:00") }]))).toEqual(["o"]);
+  });
+
+  it("keeps an offer when the no or the withdrawal came after the work began", () => {
+    expect(ids(mergeHires([], [offer], [{ ...pair, appliedAt: at("19T10:00"), endedAt: at("21T10:00") }]))).toEqual(["o"]);
   });
 
   it("drops an offer that was accepted when the work was over", () => {

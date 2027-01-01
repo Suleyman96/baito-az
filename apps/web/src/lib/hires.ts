@@ -20,8 +20,8 @@ export type HireJob = {
 /** `id` is the application's or the offer's. `gone`: the employer or the worker deleted their account */
 export type Hire = { source: "application" | "offer"; id: string; jobId: string; workerId: string; employerId: string; hiredAt: Date; gone: boolean; job: HireJob };
 
-/** A "no" or a withdrawal, which ends what an earlier offer agreed on */
-export type Ended = { jobId: string; workerId: string; appliedAt: Date };
+/** A "no" or a withdrawal, which ends what an earlier offer agreed on, unless it came after the work (isSettled) */
+export type Ended = { jobId: string; workerId: string; appliedAt: Date; endedAt: Date };
 
 /** When a one-day job is over: after its hours or, if they are not known, with its day in Baku. Null for other jobs */
 export function workEnd({ employmentType, workStart, durationHours }: HireJob): Date | null {
@@ -36,17 +36,18 @@ const inTime = ({ hiredAt, job }: Hire) => [job.completedAt, workEnd(job)].every
 /** One entry per worker and job, from accepted applications and accepted offers. The application tells more, so it wins. */
 export function mergeHires(applications: Hire[], offers: Hire[], ended: Ended[]): Hire[] {
   const pair = ({ jobId, workerId }: { jobId: string; workerId: string }) => `${jobId}:${workerId}`;
-  const endedAt = new Map(ended.map((each) => [pair(each), each.appliedAt]));
+  const ends = new Map(ended.map((each) => [pair(each), each]));
   const hires = new Map(applications.map((each) => [pair(each), each]));
   for (const offer of offers) {
-    const refused = endedAt.get(pair(offer));
-    if (!hires.has(pair(offer)) && inTime(offer) && !(refused && refused > offer.hiredAt)) hires.set(pair(offer), offer);
+    const end = ends.get(pair(offer));
+    const refused = !!end && end.appliedAt > offer.hiredAt && !isSettled(offer, end.endedAt);
+    if (!hires.has(pair(offer)) && inTime(offer) && !refused) hires.set(pair(offer), offer);
   }
   return [...hires.values()];
 }
 
 /** The one-day job got a new date after this person was hired: they worked on the earlier one, which is no longer known */
-export const hasNewDate = ({ hiredAt, job }: Hire) => job.employmentType === "ONE_DAY" && !!job.publishedAt && job.publishedAt > hiredAt;
+export const hasNewDate = ({ hiredAt, job }: Pick<Hire, "hiredAt" | "job">) => job.employmentType === "ONE_DAY" && !!job.publishedAt && job.publishedAt > hiredAt;
 
 /** Full-time and part-time work goes on until the employer marks the job as completed, also when its listing ended. */
 export function isPast(hire: Hire, now: Date): boolean {
@@ -65,6 +66,24 @@ export function reviewsOpenAt(hire: Hire): Date | null {
 export function canReview(hire: Hire, now: Date): boolean {
   const from = reviewsOpenAt(hire);
   return !!from && from <= now;
+}
+
+/**
+ * Who was hired is a fact from here on: the employer cannot take the "yes" back, nor the worker their application, or
+ * either could stop the other's review. For a one-day job from its start, so that someone who did not come can be
+ * reviewed too; for other work from when reviews open.
+ */
+export function isSettled(hire: Pick<Hire, "hiredAt" | "job">, now: Date): boolean {
+  const { hiredAt, job } = hire;
+  if (job.status === "COMPLETED" || hasNewDate(hire)) return true;
+  if (job.employmentType === "ONE_DAY" && job.workStart) return job.workStart <= now;
+  return hiredAt.getTime() + REVIEW_AFTER_DAYS * 24 * HOUR <= now.getTime();
+}
+
+/** Nobody can be hired for work that is over: the employer could review someone who never worked there */
+export function canHire(job: HireJob, now: Date): boolean {
+  const end = workEnd(job);
+  return job.status !== "COMPLETED" && !(end && end <= now);
 }
 
 const pastSince = (hire: Hire) => {

@@ -4,7 +4,9 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { mergeHires, type Hire } from "@/lib/hires";
 
-const timesSelect = { status: true, employmentType: true, completedAt: true, publishedAt: true, workStart: true, durationHours: true, company: { select: { ownerId: true, owner: { select: { deletedAt: true } } } } } as const satisfies Prisma.JobSelect;
+/** What the rules of src/lib/hires.ts need of a job */
+export const hireJobSelect = { status: true, employmentType: true, completedAt: true, publishedAt: true, workStart: true, durationHours: true } as const satisfies Prisma.JobSelect;
+const timesSelect = { ...hireJobSelect, company: { select: { ownerId: true, owner: { select: { deletedAt: true } } } } } as const satisfies Prisma.JobSelect;
 
 /** Everyone this employer hired, or every job this job seeker got. Kept for the request: a page and its menu both need it */
 export const readHires = cache(async (id: string, role: "SEEKER" | "EMPLOYER"): Promise<Hire[]> => {
@@ -28,6 +30,6 @@ export const readHires = cache(async (id: string, role: "SEEKER" | "EMPLOYER"): 
     offers.flatMap((o) =>
       o.jobId && o.job ? [{ source: "offer" as const, id: o.id, jobId: o.jobId, workerId: o.workerId, employerId: o.job.company.ownerId, hiredAt: o.respondedAt ?? o.createdAt, gone: !!(o.worker.deletedAt ?? o.job.company.owner.deletedAt), job: o.job }] : [],
     ),
-    others.map((a) => ({ jobId: a.jobId, workerId: a.userId, appliedAt: a.createdAt })),
+    others.map((a) => ({ jobId: a.jobId, workerId: a.userId, appliedAt: a.createdAt, endedAt: a.updatedAt })),
   );
 });

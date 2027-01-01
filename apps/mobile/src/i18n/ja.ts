@@ -480,7 +480,7 @@ export const ja: Strings = {
     jobUnavailable: "この求人は掲載が終了しています。",
     jobStarted: "仕事はすでに始まっているため、応募は受け付けていません。",
     seekersOnly: "求職者アカウントが必要です。",
-    notWithdrawable: "この応募はもう取り下げられません。不採用になったか、仕事が完了しています。",
+    notWithdrawable: "この応募はもう取り下げられません。不採用になったか、仕事が始まっているか完了しています。",
     phoneRequired: "携帯電話番号を入力してください。",
     professionRequired: "主な職業を選んでください。",
     tooManyProfessions: "その他の職業は5つまでです。",

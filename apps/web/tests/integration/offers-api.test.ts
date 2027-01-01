@@ -61,6 +61,21 @@ describe("GET /me/offers", () => {
 });
 
 describe("answering an offer", () => {
+  it("waits while the employer is blocked: not shown, not counted and not answered", async () => {
+    const [employer, worker] = [await createEmployer(), await createWorker()];
+    const open = await offer(employer, worker);
+    const answered = await offer(employer, worker, { status: "ACCEPTED", respondedAt: new Date(), seenAt: new Date() });
+    const block = (blockedAt: Date | null) => db.user.update({ where: { id: employer.id }, data: { blockedAt } });
+    const unseen = async () => (await callApi("getMe", meRoute, { token: await tokenOf(worker) })).json.unseenOffers;
+    await block(new Date());
+    expect(await unseen()).toBe(0);
+    expect((await received(worker)).json.items.map(({ id }: { id: string }) => id)).toEqual([answered.id]);
+    expect(await reply(worker, open.id)).toMatchObject({ status: 409, fields: { form: "offerClosed" } });
+    await block(null);
+    expect(await unseen()).toBe(1);
+    expect(await reply(worker, open.id)).toMatchObject({ status: 200 });
+  });
+
   it("works once, and only for its recipient", async () => {
     const [employer, worker, stranger] = [await createEmployer(), await createWorker(), await createWorker()];
     const { id } = await offer(employer, worker);

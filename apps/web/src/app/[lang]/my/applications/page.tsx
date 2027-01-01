@@ -15,7 +15,6 @@ import { WithdrawApplication } from "@/components/WithdrawApplication";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { getEmployerApplications, getSeekerApplications, markAnswersSeen } from "@/lib/application-queries";
-import { canWithdraw } from "@/lib/applications";
 import { getCurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { mailer } from "@/lib/mailer";
@@ -107,7 +106,7 @@ async function SeekerApplications({ lang, dict, userId }: { lang: Locale; dict: 
                   </Link>
                 </div>
               )}
-              {canWithdraw(app.status, app.job.status) && (
+              {app.withdrawable && (
                 <div className="basis-full">
                   <WithdrawApplication lang={lang} dict={dict} id={app.id} jobTitle={app.job.title} />
                 </div>
