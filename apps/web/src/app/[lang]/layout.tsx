@@ -12,6 +12,7 @@ import { MainNav, NavList, type NavItem } from "@/components/MainNav";
 import { Logo } from "@/components/Logo";
 import { EARLY_FORMS_SCRIPT } from "@/components/forms/early-forms";
 import { INSTALL_SCRIPT } from "@/components/install-script";
+import { EARLY_INPUT_SCRIPT } from "@/components/forms/early-input";
 import { MobileMenu } from "@/components/MobileMenu";
 import { Notice } from "@/components/Notice";
 import { PageStart } from "@/components/PageStart";
@@ -95,6 +96,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: EARLY_FORMS_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: INSTALL_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: EARLY_INPUT_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
         <a
