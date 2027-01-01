@@ -36,6 +36,20 @@
     "tabWork": "My work",
     "tabHiring": "Hiring"
   },
+  "addToPhone": {
+    "button": "Add to phone",
+    "title": "Add Baito to your home screen",
+    "intro": "Baito gets its own icon and opens like an app. Nothing to download.",
+    "iphone": "iPhone (Safari)",
+    "iphoneShare": "Tap Share: the square with an arrow pointing up. If you do not see it, tap ••• first.",
+    "iphoneAdd": "Choose “Add to Home Screen”.",
+    "iphoneConfirm": "Tap “Add”.",
+    "iphoneNote": "You may have to log in again the first time you open it from the icon.",
+    "android": "Android (Chrome)",
+    "androidMenu": "Tap the three dots ⋮ at the top.",
+    "androidAdd": "Choose “Add to Home screen”.",
+    "androidConfirm": "Tap “Install” or “Add”."
+  },
   "home": {
     "title": "What are you looking for?",
     "titleEmployer": "Looking for workers?",

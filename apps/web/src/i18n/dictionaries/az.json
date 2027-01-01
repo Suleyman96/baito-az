@@ -36,6 +36,20 @@
     "tabWork": "İşlərim",
     "tabHiring": "İşçilərim"
   },
+  "addToPhone": {
+    "button": "Telefona əlavə et",
+    "title": "Baito-nu telefonun ekranına əlavə edin",
+    "intro": "Baito öz ikonu ilə, tətbiq kimi açılacaq. Yükləmək lazım deyil.",
+    "iphone": "iPhone (Safari)",
+    "iphoneShare": "«Paylaş» düyməsinə basın: yuxarı oxu olan kvadrat. Görünmürsə, əvvəl ••• düyməsinə basın.",
+    "iphoneAdd": "«Ana ekrana əlavə et» (Add to Home Screen) sətrini seçin.",
+    "iphoneConfirm": "«Əlavə et» (Add) düyməsinə basın.",
+    "iphoneNote": "İkondan ilk dəfə açanda yenidən daxil olmaq lazım ola bilər.",
+    "android": "Android (Chrome)",
+    "androidMenu": "Yuxarıdakı üç nöqtəyə ⋮ basın.",
+    "androidAdd": "«Əsas ekrana əlavə edin» (Add to Home screen) sətrini seçin.",
+    "androidConfirm": "«Quraşdırın» (Install) və ya «Əlavə edin» düyməsinə basın."
+  },
   "home": {
     "title": "Nə axtarırsan?",
     "titleEmployer": "İşçi axtarırsınız?",

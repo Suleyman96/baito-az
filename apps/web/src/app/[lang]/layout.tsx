@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { AddToPhone } from "@/components/AddToPhone";
 import { Announcer } from "@/components/Announcer";
 import { EmailReminder } from "@/components/auth/EmailReminder";
 import { ErrorTextsProvider } from "@/components/errors/ErrorTexts";
@@ -10,6 +11,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { MainNav, NavList, type NavItem } from "@/components/MainNav";
 import { Logo } from "@/components/Logo";
 import { EARLY_FORMS_SCRIPT } from "@/components/forms/early-forms";
+import { INSTALL_SCRIPT } from "@/components/install-script";
 import { MobileMenu } from "@/components/MobileMenu";
 import { Notice } from "@/components/Notice";
 import { PageStart } from "@/components/PageStart";
@@ -29,6 +31,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { getHomeChoice } from "@/lib/home-choice";
 import { t } from "@/lib/format";
 import { appUrl } from "@/lib/notification-email";
+import { BACKGROUND } from "@/lib/page-colors";
 import { countUnreadChats } from "@/server/services/messages";
 import { countUnread } from "@/server/services/notifications";
 import "./globals.css";
@@ -46,10 +49,21 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     description: dict.meta.description,
     // Prerendered pages read it while building: a new address needs a new deployment
     metadataBase: new URL(appUrl()),
+    manifest: `/${lang}/app.webmanifest`,
+    // The name under the icon on an iPhone; without it, the title of the page that was open
+    appleWebApp: { title: site.name },
     // For the preview of a shared link: Next.js adds each page's own title and description, and opengraph-image.png
     openGraph: { type: "website", siteName: site.name },
   };
 }
+
+// The phone's status bar has the color of the page
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: BACKGROUND.light },
+    { media: "(prefers-color-scheme: dark)", color: BACKGROUND.dark },
+  ],
+};
 
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
@@ -80,6 +94,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         {/* Applies the saved theme before the first paint, so the page does not flash */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: EARLY_FORMS_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: INSTALL_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
         <a
@@ -118,6 +133,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
                   <span aria-hidden>{dict.nav.theme}</span>
                   <ThemeToggle label={dict.nav.theme} />
                 </div>
+                <AddToPhone t={dict.addToPhone} close={dict.offers.close} />
                 <hr className="my-3 border-line" />
                 <Suspense>
                   <UserMenu lang={lang} dict={dict} layout="column" />
