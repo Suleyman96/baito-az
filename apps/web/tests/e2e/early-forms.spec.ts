@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
-import { accountDetails, demo, en, fillLogin, jobLink, logIn, newPerson, newPhone, randomLetters, register, searchFor } from "./helpers";
+import { accountDetails, demo, en, fillLogin, jobLink, logIn, newPerson, newPhone, randomLetters, register, searchFor, untilItWorks } from "./helpers";
 
 // A slow connection: the page is there, its scripts are not yet. A form sent now has to wait for them, once
 
@@ -204,4 +204,72 @@ test("a district that the browser puts back has its villages, and a slow list sa
   // Not every browser keeps the choice; if it is shown, its villages are there
   if ((await district.inputValue()) === "") await pickDistrict(page, en.districts.qax);
   await villages(page).selectOption({ label: "İlisu" });
+});
+
+/** Something else in the header, as an extension may put there: React does not recognise the page and draws it anew */
+const disturb = (page: Page) => page.evaluate(() => document.querySelector("header > div")!.prepend(document.createElement("aside")));
+
+test("what was filled in early is still there when React draws the page anew", async ({ page }) => {
+  await logIn(page, demo.restaurant);
+  const { arrive } = await holdScripts(page);
+  const redrawn = page.waitForEvent("pageerror", (error) => error.message.includes("418"));
+  const form = page.getByRole("main");
+  await open(page, "/en/jobs/new");
+  await form.getByRole("radio", { name: en.jobType.PART_TIME }).check({ force: true });
+  await form.getByRole("textbox", { name: en.postJob.titleLabel }).fill("Early gardener");
+  await form.getByRole("radio", { name: en.categories.other }).check({ force: true });
+  await form.getByRole("textbox", { name: en.postJob.description }).fill("Water the plants every morning.");
+  await pickDistrict(page, en.districts.qax);
+  await form.getByLabel(en.upload.addImages).setInputFiles({
+    name: "one.jpg",
+    mimeType: "image/jpeg",
+    buffer: await sharp({ create: { width: 1200, height: 900, channels: 3, background: "#c33" } }).jpeg().toBuffer(),
+  });
+  await disturb(page);
+  arrive();
+  await redrawn;
+  await expect(form.getByRole("textbox", { name: en.postJob.titleLabel })).toHaveValue("Early gardener");
+  await expect(form.getByRole("textbox", { name: en.postJob.description })).toHaveValue("Water the plants every morning.");
+  await expect(form.getByRole("radio", { name: en.categories.other })).toBeChecked();
+  await expect(form.getByRole("radio", { name: en.jobType.PART_TIME })).toBeChecked();
+  await expect(page.getByRole("group", { name: en.upload.imagesTitle }).getByRole("button", { name: en.upload.removeImage })).toHaveCount(1);
+  // React knows the district too: its villages came
+  await villages(page).selectOption({ label: "İlisu" });
+  await expect(form.getByRole("combobox", { name: en.postJob.chooseDistrict })).toHaveValue("qax");
+  // And the preview shows the title
+  await expect(form.getByText("Early gardener")).toBeVisible();
+});
+
+test("a login filled in early works when React draws the page anew", async ({ page }) => {
+  const { arrive } = await holdScripts(page);
+  const redrawn = page.waitForEvent("pageerror", (error) => error.message.includes("418"));
+  const main = page.getByRole("main");
+  await open(page, "/en/login");
+  await main.getByRole("textbox", { name: en.auth.identifier }).fill(demo.seeker);
+  await main.getByLabel(en.auth.password).fill(demo.password);
+  await disturb(page);
+  arrive();
+  await redrawn;
+  await expect(main.getByRole("textbox", { name: en.auth.identifier })).toHaveValue(demo.seeker);
+  await expect(main.getByLabel(en.auth.password)).toHaveValue(demo.password);
+  await main.getByRole("button", { name: en.auth.submitLogin, exact: true }).click();
+  await expect(page).toHaveURL("/en");
+});
+
+test("a photo chosen early is not put back once it has been saved", async ({ page }) => {
+  await register(page, newPerson());
+  const { arrive } = await holdScripts(page);
+  const main = page.getByRole("main");
+  await open(page, "/en/account");
+  const buffer = await sharp({ create: { width: 600, height: 600, channels: 3, background: "#36c" } }).jpeg().toBuffer();
+  const choose = () => main.getByLabel(en.upload.choosePhoto).or(main.getByLabel(en.upload.changePhoto)).setInputFiles({ name: "me.jpg", mimeType: "image/jpeg", buffer });
+  await choose();
+  arrive();
+  const chosen = main.locator('img[src^="blob:"]');
+  await untilItWorks(choose, () => expect(chosen).toBeVisible({ timeout: 500 }));
+  await main.locator("form").filter({ has: page.locator('input[name="avatar"]') }).getByRole("button", { name: en.account.save }).click();
+  await expect(main.locator('img[src^="/api/images/"]')).toBeVisible();
+  // As long as early fields are watched
+  await page.waitForTimeout(1500);
+  await expect(chosen).toHaveCount(0);
 });
