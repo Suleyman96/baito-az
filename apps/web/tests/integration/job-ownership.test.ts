@@ -40,6 +40,38 @@ describe("who can post and edit a job", () => {
     expect(await getActiveJob(job.id)).toBeNull();
   });
 
+  describe("a published job that is edited", () => {
+    /** What the form sends when nothing was changed */
+    const unchanged = (job: Awaited<ReturnType<typeof createJob>>, changes: Record<string, string> = {}) =>
+      form({
+        employmentType: job.employmentType, title: job.title, description: job.description, requirements: job.requirements ?? "", categoryId: String(job.categoryId),
+        locationId: String(job.locationId), district: edited.get("district") ?? "", contactMethod: job.contactMethod, contactPhone: job.contactPhone ?? "", salaryPeriod: "MONTH", ...changes,
+      });
+    const published = () => createJob(employer, { contactMethod: "PHONE", contactPhone: "+994501234567", description: "A long enough description of this work.", expiresAt: new Date(Date.now() + 86_400_000) });
+    beforeEach(() => actAs(employer));
+
+    it("stays on the site with another pay", async () => {
+      const job = await published();
+      expect(await redirectOf(updateJob(job.id, undefined, unchanged(job, { salaryMin: "900" })))).toBe("/en/my/jobs?updated=live");
+      expect(await jobNow(job)).toMatchObject({ status: "ACTIVE", salaryMin: 900, expiresAt: job.expiresAt });
+      expect(await getActiveJob(job.id)).not.toBeNull();
+    });
+
+    it.each<Record<string, string>>([{ title: "Another title" }, { description: "Another description of this work, also long." }, { requirements: "Money first" }, { contactPhone: "+994559876543" }, { contactMethod: "SITE_ONLY" }, { employmentType: "FULL_TIME" }])(
+      "is read by an admin again with %o", async (change) => {
+        const job = await published();
+        expect(await redirectOf(updateJob(job.id, undefined, unchanged(job, change)))).toBe("/en/my/jobs?updated=1");
+        expect(await jobNow(job)).toMatchObject({ status: "PENDING" });
+      });
+
+    it.each(["REJECTED", "CLOSED", "ARCHIVED", "PENDING"] as const)("waits for an admin when it was %s", async (status) => {
+      const job = await published();
+      await db.job.update({ where: { id: job.id }, data: { status } });
+      await redirectOf(updateJob(job.id, undefined, unchanged(job, { salaryMin: "900" })));
+      expect(await jobNow(job)).toMatchObject({ status: "PENDING" });
+    });
+  });
+
   it("saves the requirements, removes emptied ones, and keeps the text when it is too long", async () => {
     const job = await createJob(employer);
     await actAs(employer);
