@@ -1,7 +1,9 @@
 import "server-only";
 import type { Application, ApplicationsPage } from "@baito/contracts";
 import { Prisma } from "@/generated/prisma/client";
-import { applyProblem, canWithdraw, type ApplicationStatusValue, type ApplyErrorKey, type EmployerStatus } from "@/lib/applications";
+import { hireJobSelect } from "@/lib/hire-queries";
+import { canHire, isSettled } from "@/lib/hires";
+import { applyProblem, canWithdraw, type ApplyErrorKey, type EmployerStatus } from "@/lib/applications";
 import { db } from "@/lib/db";
 import { visible } from "@/lib/jobs";
 import { notificationKey } from "@/lib/notification-key";
@@ -140,14 +142,14 @@ export async function withdrawApplication(viewer: Person, applicationId: string)
 
   const outcome = await db.$transaction(async (tx) => {
     // Locked, so an answer of the employer or the completion of the job happens wholly before this or wholly after
-    const [row] = await tx.$queryRaw<{ status: ApplicationStatusValue; jobStatus: string; resumeId: string | null }[]>`
-      SELECT a."status", j."status" AS "jobStatus", a."resumeId"
-      FROM "Application" a JOIN "Job" j ON j."id" = a."jobId"
+    await tx.$queryRaw`
+      SELECT 1 FROM "Application" a JOIN "Job" j ON j."id" = a."jobId"
       WHERE a."id" = ${applicationId} AND a."userId" = ${viewer.id}
       FOR UPDATE OF a FOR SHARE OF j`;
+    const row = await tx.application.findFirst({ where: { id: applicationId, userId: viewer.id }, select: { status: true, resumeId: true, updatedAt: true, job: { select: hireJobSelect } } });
     if (!row) return "missing";
     if (row.status === "WITHDRAWN") return "unchanged";
-    if (!canWithdraw(row.status, row.jobStatus)) return "refused";
+    if (!canWithdraw({ status: row.status, answeredAt: row.updatedAt, job: row.job }, new Date())) return "refused";
 
     await tx.application.update({ where: { id: applicationId }, data: { status: "WITHDRAWN", resumeId: null, answerEmailedAt: null } });
     // Replaced since it was sent, and kept only for this employer
@@ -177,20 +179,20 @@ export async function setApplicationStatus(viewer: Person, applicationId: string
     await tx.$queryRaw`
       SELECT 1 FROM "Application" a JOIN "Job" j ON j."id" = a."jobId"
       WHERE a."id" = ${applicationId} FOR UPDATE OF a FOR SHARE OF j`;
-    // A withdrawn application has no answer any more. Once the job is completed, who was hired is settled: un-hiring a
-    // worker would take away their review of the employer, and hiring someone who never worked there would let the
-    // employer review them
-    const settled = status === "ACCEPTED" ? { job: { status: "COMPLETED" as const } } : { status: "ACCEPTED" as const, job: { status: "COMPLETED" as const } };
+    const row = await tx.application.findFirst({ where: own, select: { status: true, updatedAt: true, job: { select: hireJobSelect } } });
+    if (!row) return fail("NOT_FOUND");
+    if (row.status === status) return ok(null);
+    // A withdrawn application has no answer any more. Un-hiring someone after the work would take away their review of
+    // the employer, and hiring someone who never worked there would let the employer review them
+    const now = new Date();
+    const refused = row.status === "WITHDRAWN" || (status === "ACCEPTED" ? !canHire(row.job, now) : row.status === "ACCEPTED" && isSettled({ hiredAt: row.updatedAt, job: row.job }, now));
+    if (refused) return fail("NOT_FOUND");
     const seen = await tx.notification.count({ where: { applicationId, type: "APPLICATION_STATUS", readAt: { not: null } } });
-    const { count } = await tx.application.updateMany({
-      where: { ...own, status: { notIn: ["WITHDRAWN", status] }, NOT: settled },
+    await tx.application.update({
+      where: { id: applicationId },
       // They saw the answer before this one, so this one may be emailed again
       data: { status, ...(seen > 0 ? { answerEmailedAt: null } : {}) },
     });
-    if (count === 0) {
-      const unchanged = await tx.application.findFirst({ where: { ...own, status }, select: { id: true } });
-      return unchanged ? ok(null) : fail("NOT_FOUND");
-    }
 
     // Only the newest answer counts, and "new" is none
     await tx.notification.deleteMany({ where: { applicationId, type: "APPLICATION_STATUS" } });

@@ -12,7 +12,8 @@ const COMPANY_PHONE = "+994507654321";
 const JOB_PHONE = "+994501234567";
 /** Any of the numbers here. Whole ones only: "994" and a digit is also found in random ids */
 const ANY_NUMBER = /994\d{9}/;
-const START = new Date("2026-12-27T06:00:00.000Z");
+/** Ahead: once the work began, a hired person cannot withdraw any more */
+const START = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
 const APPLICATION_STATUSES = ["NEW", "REVIEWED", "ACCEPTED", "REJECTED", "WITHDRAWN"] as const;
 const JOB_STATUSES = ["PENDING", "ACTIVE", "CLOSED", "REJECTED", "ARCHIVED", "COMPLETED"] as const;
 

@@ -54,6 +54,9 @@ export async function sendOffer(viewer: Person, workerId: string, { message, job
   });
 }
 
+/** An offer waiting for an answer counts only while its employer may use the site; after unblocking it is back */
+export const notFromBlocked = { OR: [{ status: { not: "PENDING" } }, { employer: { blockedAt: null, deletedAt: null } }] } satisfies Prisma.JobOfferWhereInput;
+
 /**
  * The job seeker accepts or declines an offer they received. Only once, and only the recipient. After its answer the
  * caller runs notifyOfferReply(offerId).
@@ -61,7 +64,7 @@ export async function sendOffer(viewer: Person, workerId: string, { message, job
 export async function replyToOffer(viewer: Pick<Viewer, "id">, offerId: string, { status, reply }: { status: "ACCEPTED" | "DECLINED"; reply: string | null }): Promise<Result<null, OfferErrorKey>> {
   const replied = await db.$transaction(async (tx) => {
     const { count } = await tx.jobOffer.updateMany({
-      where: { id: offerId, workerId: viewer.id, status: "PENDING" },
+      where: { id: offerId, workerId: viewer.id, status: "PENDING", ...notFromBlocked },
       data: { status, reply, respondedAt: new Date() },
     });
     if (count === 0) return false;
@@ -105,7 +108,7 @@ export async function listReceivedOffers(viewer: Person, query: PageQuery): Prom
   if (!cursor.ok) return cursor;
   const after = cursor.data;
   const rows = await db.jobOffer.findMany({
-    where: { workerId: viewer.id, ...(after ? { OR: [{ createdAt: { lt: after.createdAt } }, { createdAt: after.createdAt, id: { lt: after.id } }] } : {}) },
+    where: { workerId: viewer.id, AND: [notFromBlocked, ...(after ? [{ OR: [{ createdAt: { lt: after.createdAt } }, { createdAt: after.createdAt, id: { lt: after.id } }] }] : [])] },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: query.limit + 1,
     select: offerSelect,

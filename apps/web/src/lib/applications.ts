@@ -1,3 +1,4 @@
+import { isSettled, type HireJob } from "./hires";
 import { z } from "zod";
 import type { ResumeErrorKey } from "./resumes";
 import { cleanText } from "./validation-rules";
@@ -12,10 +13,11 @@ export type ApplicationStatusValue = EmployerStatus | "WITHDRAWN";
 
 /**
  * May the job seeker take their application back? Not after a "no": withdrawing and applying again would be a way
- * around it. Not once the job is completed: a hired worker and the employer can then review each other.
+ * around it. Not once they were hired and the work began or is done: they and the employer can then review each other.
  */
-export function canWithdraw(status: ApplicationStatusValue, jobStatus: string) {
-  return status !== "WITHDRAWN" && status !== "REJECTED" && jobStatus !== "COMPLETED";
+export function canWithdraw({ status, answeredAt, job }: { status: ApplicationStatusValue; answeredAt: Date; job: HireJob }, now: Date) {
+  if (status === "WITHDRAWN" || status === "REJECTED" || job.status === "COMPLETED") return false;
+  return status !== "ACCEPTED" || !isSettled({ hiredAt: answeredAt, job }, now);
 }
 
 export type ApplyErrorKey = ResumeErrorKey | "messageLong" | "jobUnavailable" | "jobStarted" | "seekersOnly" | "tooManyRequests";

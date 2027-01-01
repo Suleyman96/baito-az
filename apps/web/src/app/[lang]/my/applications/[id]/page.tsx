@@ -14,6 +14,7 @@ import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { RatingSummary } from "@/components/reviews/RatingSummary";
 import { RefreshOnce } from "@/components/RefreshOnce";
 import { getEmployerApplication, markApplicationSeen } from "@/lib/application-queries";
+import { canHire, isSettled } from "@/lib/hires";
 import { getRatingSummary } from "@/lib/review-queries";
 import { getCurrentUser } from "@/lib/auth/session";
 import { formatFileSize, t } from "@/lib/format";
@@ -52,6 +53,7 @@ async function Application({ lang, dict, params }: { lang: Locale; dict: Diction
 
   const a = dict.applications;
   const withdrawn = app.status === "WITHDRAWN";
+  const now = new Date();
   const isPdf = app.resume?.mimeType === "application/pdf";
 
   return (
@@ -86,7 +88,7 @@ async function Application({ lang, dict, params }: { lang: Locale; dict: Diction
           </Link>
           <p className="text-small text-muted">{t(a.appliedOn, { date: date(lang, app.createdAt) })}</p>
         </div>
-        {app.status !== "WITHDRAWN" && <AnswerApplication lang={lang} dict={dict} id={app.id} status={app.status} completed={app.job.status === "COMPLETED"} applicant={app.user.blockedAt || app.user.deletedAt ? null : { id: app.user.id, name: app.user.name }} />}
+        {app.status !== "WITHDRAWN" && <AnswerApplication lang={lang} dict={dict} id={app.id} status={app.status} settled={isSettled({ hiredAt: app.updatedAt, job: app.job }, now)} canAccept={canHire(app.job, now)} applicant={app.user.blockedAt || app.user.deletedAt ? null : { id: app.user.id, name: app.user.name }} />}
         {/* Contact details are shown to the employer this person applied to */}
         {!withdrawn && (
           <div className="border-t border-line pt-4">

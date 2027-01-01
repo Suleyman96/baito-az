@@ -14,8 +14,10 @@ type AnswerApplicationProps = {
   dict: Dictionary;
   id: string;
   status: Exclude<ApplicationStatusValue, "WITHDRAWN">;
-  /** The job is completed: who was hired is settled, see setApplicationStatus */
-  completed: boolean;
+  /** The "yes" cannot be taken back any more (isSettled in src/lib/hires.ts) */
+  settled: boolean;
+  /** Not for work that is over (canHire) */
+  canAccept: boolean;
   /** null: they cannot be written to any more */
   applicant: { id: string; name: string } | null;
 };
@@ -23,7 +25,7 @@ type AnswerApplicationProps = {
 const summaryClass = "cursor-pointer list-none [&::-webkit-details-marker]:hidden";
 
 /** The employer's answer to an application: accept or reject, what was answered, and a way to change it. */
-export function AnswerApplication({ lang, dict, id, status, completed, applicant }: AnswerApplicationProps) {
+export function AnswerApplication({ lang, dict, id, status, settled, canAccept, applicant }: AnswerApplicationProps) {
   const a = dict.applications;
   const [state, action, pending] = useFormAction<NonNullable<AnswerState>>(async (_prev, formData) => {
     try {
@@ -63,7 +65,7 @@ export function AnswerApplication({ lang, dict, id, status, completed, applicant
             {a.accepted}
           </p>
           {applicant && <MessageLink lang={lang} dict={dict} to={applicant.id} name={applicant.name} className={`${buttonClass.primary} w-full`} />}
-          {completed ? (
+          {settled ? (
             <p className="text-small text-muted">{a.statusLocked}</p>
           ) : (
             // key: closed again once the answer has changed
@@ -79,7 +81,7 @@ export function AnswerApplication({ lang, dict, id, status, completed, applicant
           <p data-result className={noticeClass.info}>
             {a.rejected}
           </p>
-          {completed ? (
+          {!canAccept ? (
             <p className="text-small text-muted">{a.acceptClosed}</p>
           ) : (
             <details key={status}>
@@ -95,7 +97,7 @@ export function AnswerApplication({ lang, dict, id, status, completed, applicant
       {(status === "NEW" || status === "REVIEWED") && (
         <>
           <h2 className="text-body-strong">{a.question}</h2>
-          {completed ? <p className="text-small text-muted">{a.acceptClosed}</p> : accept}
+          {!canAccept ? <p className="text-small text-muted">{a.acceptClosed}</p> : accept}
           <details key={status}>
             <summary className={`${buttonClass.secondary} ${dangerHover} ${summaryClass} w-full`}>
               <X className="size-5" aria-hidden />

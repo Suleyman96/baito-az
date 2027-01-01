@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { updateApplicationStatus } from "@/lib/application-actions";
 import { getEmployerApplication } from "@/lib/application-queries";
 import { db } from "@/lib/db";
+import { withdrawApplication } from "@/server/services/applications";
 import { applicationStatus, createAdmin, createApplication, createEmployer, createJob, createSeeker } from "./data";
 import { actAs, form, redirectOf } from "./request";
 
@@ -71,5 +72,23 @@ describe("who can change an application's status", () => {
     expect(await db.notification.count({ where: { applicationId: application.id, type: "APPLICATION_STATUS" } })).toBe(0);
     await updateApplicationStatus(form({ id: application.id, status: "REJECTED" }));
     expect(await applicationStatus(application)).toBe("REJECTED");
+  });
+
+  it("neither side can undo a hire once the work began, nor can the employer hire when it is over", async () => {
+    await actAs(employer);
+    const ago = (hours: number) => new Date(Date.now() - hours * 60 * 60 * 1000);
+    const oneDay = await createJob(employer, { employmentType: "ONE_DAY", publishedAt: null, workStart: ago(5), durationHours: 2 });
+    const hired = [
+      await createApplication(oneDay, seeker, { status: "ACCEPTED", updatedAt: ago(48) }),
+      await createApplication(await createJob(employer), seeker, { status: "ACCEPTED", updatedAt: ago(7 * 24 + 1) }),
+    ];
+    for (const { id } of hired) {
+      await updateApplicationStatus(form({ id, status: "REJECTED" }));
+      expect(await withdrawApplication(seeker, id)).toMatchObject({ ok: false, code: "CONFLICT" });
+      expect(await applicationStatus({ id })).toBe("ACCEPTED");
+    }
+    const late = await createApplication(oneDay, await createSeeker());
+    await updateApplicationStatus(form({ id: late.id, status: "ACCEPTED" }));
+    expect(await applicationStatus(late)).toBe("NEW");
   });
 });

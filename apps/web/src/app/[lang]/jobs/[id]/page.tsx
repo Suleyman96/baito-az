@@ -20,6 +20,7 @@ import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentResume, getMyApplication } from "@/lib/application-queries";
 import { canWithdraw, resumeRequired } from "@/lib/applications";
+import type { HireJob } from "@/lib/hires";
 import { getCurrentUser } from "@/lib/auth/session";
 import { formatPlace, formatRelativeDate, formatWorkDate, formatWorkTime, t } from "@/lib/format";
 import { getActiveJob } from "@/lib/jobs";
@@ -231,7 +232,7 @@ async function JobDetail({ lang, dict, params }: { lang: Locale; dict: Dictionar
 }
 
 /** The way to apply, for each kind of visitor. On phones the main step is also in a bar at the bottom of the screen. */
-async function ApplySection({ lang, dict, job, user }: { lang: Locale; dict: Dictionary; job: Pick<Job, "id" | "employmentType" | "status">; user: User }) {
+async function ApplySection({ lang, dict, job, user }: { lang: Locale; dict: Dictionary; job: Pick<Job, "id" | keyof HireJob>; user: User }) {
   const a = dict.apply;
   if (!user) {
     const login = `/${lang}/login?next=${encodeURIComponent(`/${lang}/jobs/${job.id}`)}`;
@@ -263,7 +264,7 @@ async function ApplySection({ lang, dict, job, user }: { lang: Locale; dict: Dic
           </Link>
         </div>
         <EmailNews lang={lang} t={dict.account} />
-        {canWithdraw(application.status, job.status) && <WithdrawApplication lang={lang} dict={dict} id={application.id} />}
+        {canWithdraw({ status: application.status, answeredAt: application.updatedAt, job }, new Date()) && <WithdrawApplication lang={lang} dict={dict} id={application.id} />}
         <StickyApply href={`/${lang}/my/applications`} label={a.sentStatus} tone={rejected ? "neutral" : "success"} />
       </>
     );

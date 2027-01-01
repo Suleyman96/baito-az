@@ -1,7 +1,9 @@
 import "server-only";
 import { cache } from "react";
 import type { Prisma } from "@/generated/prisma/client";
+import { canWithdraw } from "@/lib/applications";
 import { db } from "@/lib/db";
+import { hireJobSelect } from "@/lib/hire-queries";
 import { acceptedWorkSelect, workForApplicant } from "@/server/services/accepted-work";
 import { addressForApplicant, addressRuleSelect } from "@/server/services/company-address";
 import { justStarted, visible } from "@/server/services/job-search";
@@ -40,6 +42,7 @@ export async function getSeekerApplications(userId: string) {
       job: {
         select: {
           ...acceptedWorkSelect,
+          ...hireJobSelect,
           id: true,
           title: true,
           company: { select: { name: true, ownerId: true, ...addressRuleSelect.job.select.company.select, ...acceptedWorkSelect.company.select } },
@@ -48,9 +51,11 @@ export async function getSeekerApplications(userId: string) {
     },
   });
   const withPage = await getIdsWithPage(applications.map(({ job }) => job.id));
+  const now = new Date();
   return applications.map((application) => {
     const { id, title, status, company } = application.job;
-    return { ...application, address: addressForApplicant(application), work: workForApplicant(application), job: { id, title, status, hasPage: withPage.has(id), company: { name: company.name, ownerId: company.ownerId } } };
+    const withdrawable = canWithdraw({ status: application.status, answeredAt: application.updatedAt, job: application.job }, now);
+    return { ...application, withdrawable, address: addressForApplicant(application), work: workForApplicant(application), job: { id, title, status, hasPage: withPage.has(id), company: { name: company.name, ownerId: company.ownerId } } };
   });
 }
 
@@ -86,7 +91,7 @@ export async function getEmployerApplication(employerId: string, applicationId: 
       updatedAt: true,
       resume: { select: { id: true, fileName: true, mimeType: true, size: true } },
       user: { select: { id: true, name: true, avatarId: true, email: true, phone: true, createdAt: true, blockedAt: true, deletedAt: true } },
-      job: { select: { id: true, title: true, employmentType: true, status: true } },
+      job: { select: { id: true, title: true, ...hireJobSelect } },
     },
   });
   if (application?.status !== "WITHDRAWN") return application;

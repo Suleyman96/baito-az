@@ -478,7 +478,7 @@ export const en: Strings = {
     jobUnavailable: "This job is already closed.",
     jobStarted: "The work has already started, so applications are closed.",
     seekersOnly: "You need a job seeker account for this.",
-    notWithdrawable: "This application can no longer be withdrawn: the employer rejected it or the job is completed.",
+    notWithdrawable: "This application can no longer be withdrawn: the employer rejected it or the work has started or is completed.",
     phoneRequired: "Enter your mobile number.",
     professionRequired: "Choose your main profession.",
     tooManyProfessions: "You can choose up to 5 other professions.",
