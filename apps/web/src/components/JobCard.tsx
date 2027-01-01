@@ -49,7 +49,7 @@ function shiftDetails(job: Job, dict: Dictionary, time?: string) {
 /** The job's photo filling its (positioned) parent. */
 function Cover({ id }: { id: string }) {
   // eslint-disable-next-line @next/next/no-img-element -- our own image route with long caching
-  return <img src={imageUrl(id)} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />;
+  return <img src={imageUrl(id, "small")} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />;
 }
 
 /** Upright card for a strip or grid of one-day jobs: category color and drawing (or photo) with the date on it, then pay and place. */

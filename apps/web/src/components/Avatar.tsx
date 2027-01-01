@@ -26,7 +26,7 @@ export function Avatar({ name, imageId, size = "md" }: { name: string; imageId?:
   const box = `${SIZES[size]} shrink-0 overflow-hidden`;
   if (imageId) {
     // eslint-disable-next-line @next/next/no-img-element -- served by our own route with long caching; next/image adds nothing here
-    return <img src={imageUrl(imageId)} alt="" loading="lazy" className={`${box} bg-surface-2 object-cover`} />;
+    return <img src={imageUrl(imageId, "small")} alt="" loading="lazy" className={`${box} bg-surface-2 object-cover`} />;
   }
   return (
     <span aria-hidden className={`${box} flex items-center justify-center bg-token-action-quiet font-extrabold text-token-on-action-quiet`}>

@@ -176,7 +176,7 @@ export function ImagesField({
           return (
             <li key={id} className={tile}>
               {/* eslint-disable-next-line @next/next/no-img-element -- our own image route */}
-              <img src={imageUrl(id)} alt="" className={`size-full object-cover ${isRemoved ? "opacity-30 grayscale" : ""}`} />
+              <img src={imageUrl(id, "small")} alt="" className={`size-full object-cover ${isRemoved ? "opacity-30 grayscale" : ""}`} />
               {isRemoved ? (
                 <button
                   type="button"

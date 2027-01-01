@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
 import * as webResume from "@/app/api/resumes/[id]/route";
 import * as imagesRoute from "@/app/api/images/[id]/route";
@@ -241,5 +242,31 @@ describe("moving the old files out of the database", () => {
 
   it("never leaves a row without a file", async () => {
     await expect(db.image.create({ data: { mimeType: "image/png", size: 1 } })).rejects.toThrow();
+  });
+});
+
+describe("GET /images/{id}?size=", () => {
+  const show = async (id: string, query = "") => {
+    const response = await imagesRoute.GET(new Request(`http://test/api/images/${id}${query}`), { params: Promise.resolve({ id }) });
+    return { type: response.headers.get("Content-Type"), data: new Uint8Array(await response.arrayBuffer()) };
+  };
+  const inDatabase = async (data: Uint8Array<ArrayBuffer>, mimeType: string) => (await db.image.create({ data: { data, mimeType, size: data.byteLength } })).id;
+
+  it("gives a smaller copy by the shorter side, and the picture itself without a known size", async () => {
+    const large = new Uint8Array(await sharp({ create: { width: 1600, height: 1200, channels: 3, background: "#248", noise: { type: "gaussian", mean: 120, sigma: 30 } } }).jpeg().toBuffer());
+    const id = await inDatabase(large, "image/jpeg");
+    for (const [size, width, height] of [["small", 427, 320], ["medium", 1280, 960]] as const) {
+      const { type, data } = await show(id, `?size=${size}`);
+      expect([type, data.byteLength < large.byteLength]).toEqual(["image/webp", true]);
+      expect(await sharp(data).metadata()).toMatchObject({ width, height });
+    }
+    for (const query of ["", "?size=huge", "?size=toString"]) expect(await show(id, query)).toEqual({ type: "image/jpeg", data: large });
+  });
+
+  it("leaves a picture as it is when it is small already or cannot be opened", async () => {
+    const small = new Uint8Array(await sharp({ create: { width: 20, height: 20, channels: 3, background: "#248" } }).webp().toBuffer());
+    const broken = new Uint8Array([0xff, 0xd8, 0xff, 1, 2, 3]);
+    expect(await sharp((await show(await inDatabase(small, "image/webp"), "?size=small")).data).metadata()).toMatchObject({ width: 20, height: 20 });
+    expect(await show(await inDatabase(broken, "image/jpeg"), "?size=small")).toEqual({ type: "image/jpeg", data: broken });
   });
 });
