@@ -130,6 +130,11 @@
     "qax": "Qakh",
     "sheki": "Shaki"
   },
+  "share": {
+    "share": "Share this job",
+    "copied": "Link copied",
+    "failed": "The link was not copied. Take it from the address bar."
+  },
   "job": {
     "negotiable": "Negotiable",
     "from": "From {min} {currency}",

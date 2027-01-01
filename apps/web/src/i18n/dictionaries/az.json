@@ -130,6 +130,11 @@
     "qax": "Qax",
     "sheki": "Şəki"
   },
+  "share": {
+    "share": "Elanı paylaş",
+    "copied": "Link kopyalandı",
+    "failed": "Link kopyalanmadı. Onu brauzerin ünvan sətrindən götürün."
+  },
   "job": {
     "negotiable": "Razılaşma yolu ilə",
     "from": "{min} {currency}-dən",
