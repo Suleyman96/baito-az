@@ -9,6 +9,7 @@ import { CategoryIcon, categoryName, categoryTint } from "@/components/CategoryI
 import { JobContact } from "@/components/JobContact";
 import { JobGallery } from "@/components/JobGallery";
 import { JobPay } from "@/components/JobPay";
+import { SeenJob } from "@/components/jobs/SeenJob";
 import { CompanyLocation } from "@/components/maps/CompanyLocation";
 import { Report } from "@/components/Report";
 import { RatingSummary } from "@/components/reviews/RatingSummary";
@@ -62,6 +63,9 @@ export default async function JobPage({ params }: PageProps<"/[lang]/jobs/[id]">
       </Link>
       <Suspense fallback={<JobSkeleton label={dict.home.loading} />}>
         <JobDetail lang={lang} dict={dict} params={params} />
+      </Suspense>
+      <Suspense>
+        <SeenJob params={params} />
       </Suspense>
     </div>
   );

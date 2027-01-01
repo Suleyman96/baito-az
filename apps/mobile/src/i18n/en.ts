@@ -272,6 +272,7 @@ export const en: Strings = {
       JOB_ARCHIVED: "Your job post has expired",
       JOB_CLOSED: "A job you applied for was closed",
       OFFER_CANCELLED: "{name} cancelled the agreed work",
+      NEW_JOB: "A new job for you",
       JOB_APPROVED: "Your job post was approved and is on the site",
       JOB_REJECTED: "Your job post was not approved",
       JOB_REJECTED_REASON: "Your job post was not approved. Reason: {reason}",

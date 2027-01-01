@@ -109,6 +109,9 @@ export async function UserMenu({ lang, dict, layout }: { lang: Locale; dict: Dic
       )}
       {user.role === "SEEKER" && (
         <>
+          <Link href={`/${lang}/my/alerts`} className={link}>
+            {dict.alerts.title}
+          </Link>
           <Link href={`/${lang}/my/profile`} className={link}>
             {dict.nav.myProfile}
           </Link>

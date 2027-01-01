@@ -35,6 +35,7 @@ const TEXTS: Record<Locale, Texts> = {
     JOB_CLOSED: { title: "Elan bağlandı", body: "Müraciət etdiyiniz «{job}» elanı bağlandı." },
     OFFER_CANCELLED: { title: "Razılaşdırılmış iş ləğv edildi", body: "«{job}» elanı üzrə razılaşdırılmış iş ləğv edildi." },
     OFFER_CANCELLED_GENERAL: { title: "Razılaşdırılmış iş ləğv edildi", body: "İş təklifi üzrə razılaşdırılmış iş ləğv edildi." },
+    NEW_JOB: { title: "Yeni elan", body: "Seçiminizə uyğun yeni elan var: «{job}»." },
   },
   en: {
     NEW_APPLICATION: { title: "New application", body: "Someone applied for your job “{job}”." },
@@ -52,6 +53,7 @@ const TEXTS: Record<Locale, Texts> = {
     JOB_CLOSED: { title: "Job closed", body: "The job “{job}” you applied for was closed." },
     OFFER_CANCELLED: { title: "The agreed work was cancelled", body: "The work agreed on for the job “{job}” was cancelled." },
     OFFER_CANCELLED_GENERAL: { title: "The agreed work was cancelled", body: "The work agreed on in a job offer was cancelled." },
+    NEW_JOB: { title: "New job", body: "A new job that matches your alert: “{job}”." },
   },
   ru: {
     NEW_APPLICATION: { title: "Новый отклик", body: "На ваше объявление «{job}» пришёл новый отклик." },
@@ -69,6 +71,7 @@ const TEXTS: Record<Locale, Texts> = {
     JOB_CLOSED: { title: "Объявление закрыто", body: "Объявление «{job}», на которое вы откликнулись, закрыто." },
     OFFER_CANCELLED: { title: "Договорённость о работе отменена", body: "Договорённость по объявлению «{job}» отменена." },
     OFFER_CANCELLED_GENERAL: { title: "Договорённость о работе отменена", body: "Договорённость по предложению работы отменена." },
+    NEW_JOB: { title: "Новое объявление", body: "Появилось подходящее объявление: «{job}»." },
   },
   ja: {
     NEW_APPLICATION: { title: "新しい応募", body: "求人「{job}」に新しい応募がありました。" },
@@ -86,6 +89,7 @@ const TEXTS: Record<Locale, Texts> = {
     JOB_CLOSED: { title: "募集終了", body: "応募した求人「{job}」の募集が終了しました。" },
     OFFER_CANCELLED: { title: "決まっていた仕事がキャンセルされました", body: "求人「{job}」で決まっていた仕事がキャンセルされました。" },
     OFFER_CANCELLED_GENERAL: { title: "決まっていた仕事がキャンセルされました", body: "オファーで決まっていた仕事がキャンセルされました。" },
+    NEW_JOB: { title: "新しい求人", body: "条件に合う新しい求人「{job}」があります。" },
   },
 };
 

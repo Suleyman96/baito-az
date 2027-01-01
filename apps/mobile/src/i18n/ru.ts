@@ -272,6 +272,7 @@ export const ru: Strings = {
       JOB_ARCHIVED: "Срок объявления закончился",
       JOB_CLOSED: "Объявление с твоим откликом закрыто",
       OFFER_CANCELLED: "Договорённость отменена: {name}",
+      NEW_JOB: "Новое объявление для тебя",
       JOB_APPROVED: "Объявление одобрено и опубликовано на сайте",
       JOB_REJECTED: "Объявление не одобрено",
       JOB_REJECTED_REASON: "Объявление не одобрено. Причина: {reason}",

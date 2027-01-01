@@ -289,6 +289,57 @@ export function buildMessageEmail(input: { to: string; link: string; lang: Local
   };
 }
 
+const NEW_JOBS_TEXTS: Record<Locale, { subject: string; hello: string; news: string; more: string; link: string; stop: string }> = {
+  az: {
+    subject: "Sizin üçün yeni elanlar: {count}",
+    hello: "Salam,",
+    news: "Baito-da yandırdığınız bildirişə uyğun yeni elanlar var:",
+    more: "Və daha {count} elan:",
+    link: "Bütün bildirişlər (hesabınıza daxil olmaq lazımdır):",
+    stop: "Bu məktubları istəmirsinizsə, bildirişi burada silin:",
+  },
+  en: {
+    subject: "New jobs for you: {count}",
+    hello: "Hello,",
+    news: "There are new jobs on Baito that match your alert:",
+    more: "And {count} more:",
+    link: "All notifications (you need to log in):",
+    stop: "To stop these emails, remove the alert here:",
+  },
+  ru: {
+    subject: "Новые объявления для вас: {count}",
+    hello: "Здравствуйте!",
+    news: "На Baito появились объявления по вашему уведомлению:",
+    more: "И ещё {count}:",
+    link: "Все уведомления (нужно войти в аккаунт):",
+    stop: "Чтобы не получать эти письма, удалите уведомление здесь:",
+  },
+  ja: {
+    subject: "条件に合う新しい求人：{count}件",
+    hello: "こんにちは。",
+    news: "Baitoに、お知らせの条件に合う新しい求人があります。",
+    more: "ほか{count}件：",
+    link: "すべてのお知らせ（ログインが必要です）：",
+    stop: "このメールを止めるには、こちらでお知らせを削除してください：",
+  },
+};
+
+/** The daily email to a job seeker about new jobs of their alerts. `more`: how many it does not name. */
+export function buildNewJobsEmail(input: { to: string; jobs: { title: string; link: string }[]; more: number; listLink: string; alertsLink: string; lang: Locale; idempotencyKey: string }): Email {
+  const text = NEW_JOBS_TEXTS[input.lang];
+  return {
+    to: input.to,
+    subject: t(text.subject, { count: input.jobs.length + input.more }),
+    text: [
+      text.hello, "", text.news, "",
+      ...input.jobs.flatMap(({ title, link }) => [title, link, ""]),
+      ...(input.more > 0 ? [t(text.more, { count: input.more })] : []),
+      text.link, input.listLink, "", text.stop, input.alertsLink, "", "Baito",
+    ].join("\n"),
+    idempotencyKey: input.idempotencyKey,
+  };
+}
+
 type ReviewText = { subject: string; news: string };
 const REVIEW_TEXTS: Record<Locale, { hello: string; approved: ReviewText; rejected: ReviewText; reason: string; edit: string; link: string }> = {
   az: {

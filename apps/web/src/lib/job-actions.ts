@@ -17,6 +17,7 @@ import { notifyAdmins } from "@/lib/notify-admins";
 import type { UploadErrorKey } from "@/lib/uploads";
 import { cleanText } from "@/lib/validation-rules";
 import { deleteQueuedFiles } from "@/server/services/files";
+import { tellAlerts } from "@/server/services/job-alerts";
 import { workStarted } from "@/server/services/job-search";
 import { sendPush } from "@/server/services/push";
 import { checkLimits, giveBack } from "@/server/services/rate-limit";
@@ -283,9 +284,12 @@ async function decide(id: string, where: Prisma.JobWhereInput, data: Prisma.JobU
     // Approved after the work started: it is not on the site, which the notice would say. The next archive run tells the employer
     if (data.status === "ACTIVE" && expiresAt && expiresAt <= new Date()) return false;
     await tx.notification.create({ data: { type: data.status === "ACTIVE" ? "JOB_APPROVED" : "JOB_REJECTED", sendKey, jobId: id, userId: company.ownerId } });
+    if (data.status === "ACTIVE") await tellAlerts(tx, id);
     return true;
   });
-  if (decided) after(() => notifyReview(id));
+  if (!decided) return;
+  after(() => notifyReview(id));
+  if (data.status === "ACTIVE") after(() => sendPush({ type: "NEW_JOB" }));
 }
 
 /**

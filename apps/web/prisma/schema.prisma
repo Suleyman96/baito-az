@@ -113,6 +113,7 @@ model User {
   /// Phones that receive this user's push messages
   pushTokens   DevicePushToken[]
   savedJobs    SavedJob[]
+  jobAlerts    JobAlert[]
   /// Files sent to storage and not used yet
   uploads      Upload[]
   reportsMade     Report[]   @relation("ReportAuthor")
@@ -270,6 +271,7 @@ model Category {
   id   Int    @id @default(autoincrement())
   slug String @unique
   jobs Job[]
+  alerts JobAlert[]
 }
 
 /// District names are translated in the UI by slug (see dictionaries)
@@ -282,6 +284,7 @@ model District {
   latitude  Float?
   longitude Float?
   locations Location[]
+  alerts    JobAlert[]
 }
 
 /// Town or village inside a district
@@ -377,6 +380,21 @@ model Job {
 }
 
 /// A job a user saved for later. Kept when the job closes or expires (shown as closed)
+/// A job seeker wants to hear about new jobs of this district and category. Null: of any
+model JobAlert {
+  id         String    @id @default(cuid())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     String
+  district   District? @relation(fields: [districtId], references: [id], onDelete: Cascade)
+  districtId Int?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  categoryId Int?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+  @@index([districtId, categoryId])
+}
+
 model SavedJob {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId    String
@@ -490,6 +508,8 @@ enum NotificationType {
   JOB_CLOSED
   /// To either side of an accepted offer: the other one cancelled it
   OFFER_CANCELLED
+  /// To a job seeker: a job was published that one of their alerts asks for
+  NEW_JOB
 }
 
 /// A message about something that happened, for one user. Shown on the site; emailed when an email
