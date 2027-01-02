@@ -23,8 +23,10 @@ type FindMe = {
   locationSheet: ReactElement;
 };
 
-/** For buttons that need the user's position */
-export function useFindMe(): FindMe {
+type NoticeTexts = Record<Notice, { title: string; text: string }>;
+
+/** For buttons that need the user's position. Without texts of its own a screen is about jobs */
+export function useFindMe(texts?: NoticeTexts): FindMe {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [finding, setFinding] = useState(false);
   const [afterFound, setAfterFound] = useState<{ run?: OnFound }>({});
@@ -54,19 +56,19 @@ export function useFindMe(): FindMe {
   return {
     findMe,
     finding,
-    locationSheet: <LocationSheet notice={notice} onContinue={ask} onClose={() => setNotice(null)} />,
+    locationSheet: <LocationSheet notice={notice} texts={texts} onContinue={ask} onClose={() => setNotice(null)} />,
   };
 }
 
-type LocationSheetProps = { notice: Notice | null; onContinue: () => void; onClose: () => void };
+type LocationSheetProps = { notice: Notice | null; texts?: NoticeTexts; onContinue: () => void; onClose: () => void };
 
-function LocationSheet({ notice, onContinue, onClose }: LocationSheetProps) {
+function LocationSheet({ notice, texts, onContinue, onClose }: LocationSheetProps) {
   const strings = useStrings();
   const { location } = strings;
   // Keeps its content while the sheet fades out
   const [shown, setShown] = useState<Notice>("explain");
   if (notice && notice !== shown) setShown(notice);
-  const { title, text } = location[shown];
+  const { title, text } = (texts ?? location)[shown];
 
   return (
     <BottomSheet visible={notice !== null} onClose={onClose} title={title} closeLabel={strings.filters.close}>

@@ -17,7 +17,7 @@ import { LoadProblem } from "./problem";
 import { Text } from "./text";
 
 /** Shown before the full list of districts; the others are one tap further */
-const mainDistricts = ["baki", "sumqayit", "gence", "sheki", "zaqatala", "qax"];
+export const mainDistricts = ["baki", "sumqayit", "gence", "sheki", "zaqatala", "qax"];
 
 type FilterSheetProps = {
   visible: boolean;
@@ -47,7 +47,10 @@ export function FilterSheet({ visible, onClose, filters, onChange, resultLabel }
         footer={<Button label={texts.done} onPress={() => setList(null)} />}
       >
         {list === "districts" ? (
-          <DistrictOptions filters={filters} onChange={onChange} />
+          <DistrictOptions
+            chosen={filters.districts}
+            onToggle={(slug) => onChange(changeFilters(filters, { districts: toggle(filters.districts, slug) }))}
+          />
         ) : (
           <PlaceOptions filters={filters} onChange={onChange} onDone={() => setList(null)} />
         )}
@@ -86,7 +89,7 @@ function FilterGroups({ filters, onChange, onOpenList }: FilterGroupsProps) {
 
   return (
     <ScrollView contentContainerStyle={styles.groups} keyboardShouldPersistTaps="handled">
-      <Group title={texts.type}>
+      <FilterGroup title={texts.type}>
         {[...EMPLOYMENT_TYPES].reverse().map((type) => (
           <Chip
             key={type}
@@ -95,8 +98,8 @@ function FilterGroups({ filters, onChange, onOpenList }: FilterGroupsProps) {
             onPress={() => change({ types: toggle(filters.types, type) })}
           />
         ))}
-      </Group>
-      <Group title={texts.district}>
+      </FilterGroup>
+      <FilterGroup title={texts.district}>
         {shownDistricts.map((slug) => (
           <Chip
             key={slug}
@@ -106,17 +109,17 @@ function FilterGroups({ filters, onChange, onOpenList }: FilterGroupsProps) {
           />
         ))}
         <Button variant="link" label={texts.allDistricts} onPress={() => onOpenList("districts")} />
-      </Group>
+      </FilterGroup>
       {filters.districts.length === 1 && (
-        <Group title={texts.place}>
+        <FilterGroup title={texts.place}>
           <Chip
             label={filters.place?.name ?? texts.anyPlace}
             selected={filters.place !== null}
             onPress={() => onOpenList("places")}
           />
-        </Group>
+        </FilterGroup>
       )}
-      <Group title={texts.category}>
+      <FilterGroup title={texts.category}>
         {categorySlugs.map((slug) => (
           <Chip
             key={slug}
@@ -125,8 +128,8 @@ function FilterGroups({ filters, onChange, onOpenList }: FilterGroupsProps) {
             onPress={() => change({ categories: toggle(filters.categories, slug) })}
           />
         ))}
-      </Group>
-      <Group title={texts.pay}>
+      </FilterGroup>
+      <FilterGroup title={texts.pay}>
         {PAY_PERIODS.map((period) => (
           <Chip
             key={period}
@@ -135,9 +138,9 @@ function FilterGroups({ filters, onChange, onOpenList }: FilterGroupsProps) {
             onPress={() => change({ pay: filters.pay === period ? null : period })}
           />
         ))}
-      </Group>
+      </FilterGroup>
       {filters.pay && (
-        <Group title={texts.payMin}>
+        <FilterGroup title={texts.payMin}>
           {payMinimums[filters.pay].map((amount) => (
             <Chip
               key={amount}
@@ -146,13 +149,13 @@ function FilterGroups({ filters, onChange, onOpenList }: FilterGroupsProps) {
               onPress={() => change({ payMin: filters.payMin === amount ? null : amount })}
             />
           ))}
-        </Group>
+        </FilterGroup>
       )}
     </ScrollView>
   );
 }
 
-function Group({ title, children }: { title: string; children: ReactNode }) {
+export function FilterGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View>
       <Text variant="bodyStrong" accessibilityRole="header" style={styles.groupTitle}>
@@ -165,7 +168,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 
 type OptionsProps = Pick<FilterSheetProps, "filters" | "onChange">;
 
-function DistrictOptions({ filters, onChange }: OptionsProps) {
+export function DistrictOptions({ chosen, onToggle }: { chosen: string[]; onToggle: (slug: string) => void }) {
   const { filters: texts } = useStrings();
   const config = useConfig();
   const districtName = useDistrictName();
@@ -174,8 +177,8 @@ function DistrictOptions({ filters, onChange }: OptionsProps) {
     <OptionList
       multiple
       options={config.data.districts.map(({ slug }) => ({ value: slug, label: districtName(slug) }))}
-      isSelected={(slug) => filters.districts.includes(slug)}
-      onPress={({ value }) => onChange(changeFilters(filters, { districts: toggle(filters.districts, value) }))}
+      isSelected={(slug) => chosen.includes(slug)}
+      onPress={({ value }) => onToggle(value)}
       searchLabel={texts.districtSearch}
     />
   );

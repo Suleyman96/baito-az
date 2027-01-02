@@ -4,12 +4,15 @@ import {
   endpoints,
   jobContactSchema,
   jobDetailSchema,
+  jobSummarySchema,
   notificationSchema,
   notificationsPageSchema,
   offerSchema,
   pageOf,
+  sentOfferSchema,
   type EndpointKey,
   type ResponseOf,
+  workerOffersSchema,
   workItemSchema,
   workPageSchema,
 } from "@baito/contracts";
@@ -37,6 +40,9 @@ export type Job = z.output<typeof jobSchema>;
 const receivedOfferSchema = offerSchema.extend({ status });
 export type ReceivedOffer = z.output<typeof receivedOfferSchema>;
 
+const ownSentOfferSchema = sentOfferSchema.extend({ status, job: jobSummarySchema.extend({ status }).nullable() });
+export type OwnSentOffer = z.output<typeof ownSentOfferSchema>;
+
 const ownNotificationSchema = notificationSchema.extend({
   application: notificationSchema.shape.application.unwrap().extend({ status }).nullable(),
   offer: notificationSchema.shape.offer.unwrap().extend({ status }).nullable(),
@@ -55,6 +61,10 @@ const tolerantSchemas = {
   getOffers: pageOf(receivedOfferSchema),
   replyToOffer: receivedOfferSchema,
   cancelOffer: receivedOfferSchema,
+  getWorkerOffers: workerOffersSchema.extend({ offers: z.array(ownSentOfferSchema) }),
+  sendOffer: ownSentOfferSchema,
+  getSentOffers: pageOf(ownSentOfferSchema),
+  cancelSentOffer: ownSentOfferSchema,
   getWork: workPageSchema.extend({ items: z.array(ownWorkSchema) }),
   getNotifications: notificationsPageSchema.extend({ items: z.array(ownNotificationSchema) }),
 };

@@ -74,6 +74,8 @@ export function PagedScreen<Item>({
       renderItem={({ item }) => renderItem(item)}
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.sm }]}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
       onEndReached={loadMore}
       onEndReachedThreshold={0.6}
       refreshControl={

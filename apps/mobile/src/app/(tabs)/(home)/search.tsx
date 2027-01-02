@@ -1,7 +1,7 @@
 import { type EmploymentType, type JobCard } from "@baito/contracts";
-import { radius, size, spacing } from "@baito/tokens";
+import { size, spacing } from "@baito/tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -11,6 +11,7 @@ import { Button } from "@/components/button";
 import { Chip } from "@/components/chip";
 import { EmptyState } from "@/components/empty-state";
 import { FilterSheet } from "@/components/filter-sheet";
+import { FiltersButton } from "@/components/filters-button";
 import { Icon } from "@/components/icon";
 import { IconButton } from "@/components/icon-button";
 import { Input } from "@/components/input";
@@ -19,6 +20,7 @@ import { JobRowPlaceholders } from "@/components/placeholders";
 import { LoadProblem, OfflineNotice } from "@/components/problem";
 import { useGoBack } from "@/components/screen";
 import { Text } from "@/components/text";
+import { typingPauseMs, useSettled } from "@/components/use-settled";
 import { fill, useStrings } from "@/i18n";
 import {
   changeFilters,
@@ -35,18 +37,6 @@ import { useUserPosition } from "@/location/position";
 import { useFindMe } from "@/location/use-find-me";
 import { useStore } from "@/storage/store";
 import { useTheme } from "@/theme/theme";
-
-/** Long enough to finish a word, short enough to feel immediate */
-const typingPauseMs = 350;
-
-function useSettled<Value>(value: Value, delayMs: number): Value {
-  const [settled, setSettled] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setSettled(value), delayMs);
-    return () => clearTimeout(timer);
-  }, [value, delayMs]);
-  return settled;
-}
 
 export default function SearchScreen() {
   const strings = useStrings();
@@ -244,7 +234,6 @@ function SearchBar({ filters, autoFocus, onChangeText, onFocus, onSubmit, onOpen
   const strings = useStrings();
   const goBack = useGoBack();
   const { colors } = useTheme();
-  const count = countFilters(filters);
   return (
     <View style={styles.searchBar}>
       <View style={styles.back}>
@@ -266,21 +255,7 @@ function SearchBar({ filters, autoFocus, onChangeText, onFocus, onSubmit, onOpen
           maxLength={100}
         />
       </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={count ? fill(strings.filters.openWithCount, { count }) : strings.filters.open}
-        onPress={onOpenFilters}
-        style={({ pressed }) => [styles.filters, { backgroundColor: colors.actionStrong }, pressed && styles.pressed]}
-      >
-        <Icon name="filters" size={22} color={colors.onActionStrong} strokeWidth={2} />
-        {count > 0 && (
-          <View style={[styles.badge, { backgroundColor: colors.actionPrimary, borderColor: colors.background }]}>
-            <Text variant="caption" weight="700" color="onActionPrimary" maxFontSizeMultiplier={1}>
-              {count}
-            </Text>
-          </View>
-        )}
-      </Pressable>
+      <FiltersButton count={countFilters(filters)} onPress={onOpenFilters} />
     </View>
   );
 }
@@ -377,25 +352,6 @@ const styles = StyleSheet.create({
   searchBar: { flexDirection: "row", alignItems: "center", gap: spacing.xs, paddingHorizontal: spacing.lg },
   back: { marginLeft: -12, marginRight: -4 },
   input: { flex: 1, minWidth: 0 },
-  filters: {
-    width: size.input,
-    height: size.input,
-    borderRadius: radius.control,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  badge: {
-    position: "absolute",
-    top: -6,
-    right: -6,
-    minWidth: 24,
-    height: 24,
-    paddingHorizontal: 5,
-    borderRadius: 12,
-    borderWidth: 2,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   tabs: { gap: spacing.lg, paddingHorizontal: spacing.lg, marginTop: spacing.xs },
   tab: { minHeight: size.touchTarget, minWidth: size.touchTarget, justifyContent: "center", borderBottomWidth: 2 },
   results: { ...pageWidth, flexGrow: 1, paddingHorizontal: spacing.lg, paddingBottom: spacing.xxl },
