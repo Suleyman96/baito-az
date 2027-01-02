@@ -25,6 +25,8 @@ const withEmployer = (language: Language) => ({
   employerAuth: employerAuth[language],
   employerTabs: employerTabs[language],
   ownJobs: ownJobs[language],
+  // What the server says about the job form, for fieldErrorText
+  fieldErrors: { ...common[language].fieldErrors, ...ownJobs[language].errors },
   workers: workers[language],
   hiring: hiring[language],
   company: company[language],
