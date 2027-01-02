@@ -8,6 +8,7 @@ import { useStrings } from "@/i18n";
 import { useTheme } from "@/theme/theme";
 
 import { IconButton } from "./icon-button";
+import { ErrorsProvider, useErrors } from "./reveal-error";
 import { Text } from "./text";
 import { useFieldAboveKeyboard } from "./use-field-above-keyboard";
 
@@ -32,7 +33,8 @@ export function Screen({ title, back = false, refreshControl, children }: Screen
   const strings = useStrings();
   const goBack = useGoBack();
   const { colors } = useTheme();
-  const { onFocus, ...scrolling } = useFieldAboveKeyboard(insets.top);
+  const { onFocus, offset, ...scrolling } = useFieldAboveKeyboard(insets.top);
+  const errors = useErrors(scrolling.ref, offset, insets.top);
   return (
     <KeyboardAvoidingView behavior="padding" style={[styles.page, { backgroundColor: colors.background }]}>
       <ScrollView
@@ -56,7 +58,7 @@ export function Screen({ title, back = false, refreshControl, children }: Screen
               {title}
             </Text>
           )}
-          {children}
+          <ErrorsProvider value={errors}>{children}</ErrorsProvider>
         </View>
       </ScrollView>
       {/* What scrolls up must not run through the phone's clock */}
