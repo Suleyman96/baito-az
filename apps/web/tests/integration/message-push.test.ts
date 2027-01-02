@@ -54,6 +54,8 @@ it("tells every phone of either side, and neither who wrote nor what", async () 
   await write(employer, seeker);
   expect(fake.sent.map(({ to, title }) => `${to} ${title}`).sort()).toEqual([`${first} New message`, `${second} Новое сообщение`].sort());
   expect(fake.sent[0].data).toEqual({ type: "NEW_MESSAGE", chatUserId: employer.id });
+  // One message per conversation, which the phone shows by itself
+  expect(fake.sent[0]).toMatchObject({ threadId: `chat-${employer.id}`, tag: `chat-${employer.id}` });
   fake.sent = [];
   await write(seeker, employer);
   expect(fake.sent).toMatchObject([{ to: boss, data: { chatUserId: seeker.id } }]);

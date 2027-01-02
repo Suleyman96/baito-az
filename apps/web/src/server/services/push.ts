@@ -53,7 +53,7 @@ function toMessages({ id, type, application, offer, job, user }: Prisma.Notifica
   };
   return user.pushTokens.flatMap(({ token, locale, session }) => {
     const text = session.expiresAt > now ? pushText(locale, { type, jobTitle, applicationStatus: application?.status }) : null;
-    return text ? [{ to: token, ...text, data }] : [];
+    return text ? [{ to: token, ...text, data, threadId: id }] : [];
   });
 }
 
@@ -90,7 +90,7 @@ export async function pushNewMessage(readerId: string, writerId: string) {
       where: { userId: readerId, user: { blockedAt: null, deletedAt: null, role: { not: "ADMIN" } }, session: { expiresAt: { gt: new Date() } } },
       select: { token: true, locale: true },
     });
-    const messages = tokens.map(({ token, locale }) => ({ to: token, ...newMessageText(locale), data: { type: "NEW_MESSAGE", chatUserId: writerId }, tag: `chat-${writerId}` }));
+    const messages = tokens.map(({ token, locale }) => ({ to: token, ...newMessageText(locale), data: { type: "NEW_MESSAGE", chatUserId: writerId }, threadId: `chat-${writerId}`, tag: `chat-${writerId}` }));
     for (let i = 0; i < messages.length; i += MAX_PUSH_MESSAGES) await sendBatch(messages.slice(i, i + MAX_PUSH_MESSAGES));
   } catch (error) {
     console.error("Sending push messages failed:", describeError(error));
