@@ -168,6 +168,7 @@ Admins use the website only: they cannot log in here, and the tokens of an accou
 - Notifications also become read when the user sees the matter elsewhere: `getOffers` and `getSentOffers` for the offers they return, `getOwnJobs` and `getOwnJob` for decisions and archived jobs, `getReceivedApplication` for that application, and the website's pages for applications, offers and own jobs.
 - Accepted and rejected applications, reviewed jobs, job offers, the answers to them and their cancellation are also emailed; jobs of an alert once a day, together, when the account has an email.
 - A new chat message is pushed too, when it is still unread after 10 seconds; of several in a row only the last. It is not in the list of notifications: its `data` has `type` `NEW_MESSAGE` and `chatUserId`, the user the conversation is with. It says neither who wrote nor what.
+- Every notification and every conversation has its own `threadId`, so phones show them one by one and a tap opens the right screen. Android still puts many of them together.
 - Push is best effort: a message can be missing or come late. The list is what counts, so load it when the app opens.
 
 ### Codes from WhatsApp

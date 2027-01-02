@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createExpoSender } from "../expo";
 
-const message = { to: "ExponentPushToken[secret-1]", title: "Yeni müraciət", body: "Salam", data: { type: "NEW_APPLICATION" } };
+const message = { to: "ExponentPushToken[secret-1]", title: "Yeni müraciət", body: "Salam", data: { type: "NEW_APPLICATION" }, threadId: "n1" };
 const reply = (status: number, body: unknown) => vi.fn(async () => new Response(JSON.stringify(body), { status }));
 const callOf = (fetch: ReturnType<typeof reply>) => fetch.mock.calls[0] as unknown as [string, RequestInit];
 

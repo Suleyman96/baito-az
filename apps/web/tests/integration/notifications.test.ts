@@ -107,6 +107,7 @@ describe("what people are told", () => {
     });
     expect(pushedTo(pushToken).map(({ title }) => title)).toEqual(["Your application was reviewed", "Your application was accepted"]);
     expect(pushedTo(pushToken)[1].data).toEqual({ notificationId: json.items[0].id, type: "APPLICATION_STATUS", applicationId: application.id });
+    expect(pushedTo(pushToken)[1].threadId).toBe(json.items[0].id);
 
     // No, and yes again: that is news
     await answer(employer, application.id, "REJECTED");
