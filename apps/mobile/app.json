@@ -56,7 +56,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Baito yaxınlıqdakı işləri və onlara qədər məsafəni göstərmək üçün mövqeyindən istifadə edir. Mövqeyin saxlanılmır.",
+          "locationWhenInUsePermission": "Baito yaxınlıqdakı işləri və onlara qədər məsafəni göstərmək üçün mövqeyindən istifadə edir. Mövqeyin yalnız onu elanın və ya şirkətin yeri kimi özün seçəndə saxlanılır.",
           "locationAlwaysAndWhenInUsePermission": false,
           "locationAlwaysPermission": false,
           "locationFullAccuracyPermission": false,
