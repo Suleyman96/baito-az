@@ -282,11 +282,11 @@ export const en: Strings = {
   },
   push: {
     title: "Hear back right away",
-    text: "We can notify you on this phone when an employer replies or offers you a job. No advertising. When you tap the button, your phone will ask for permission.",
+    text: "We can notify you on this phone when an employer replies, offers you a job or writes to you. No advertising. When you tap the button, your phone will ask for permission.",
     turnOn: "Turn on notifications",
     refusedTitle: "Notifications are off",
     refusedText: "To see replies on your phone right away, allow notifications in your phone’s settings.",
-    channel: "Applications and offers",
+    channel: "Applications, offers and messages",
   },
   offers: {
     title: "Job offers",

@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/empty-state";
 import { LoadProblem } from "@/components/problem";
 import { Screen } from "@/components/screen";
 import { useStrings } from "@/i18n";
+import { PushPrompt } from "@/push/push-prompt";
 
 import { EmployerOnly, useIsEmployer } from "./employer-only";
 import { JobForm } from "./job-form";
@@ -107,6 +108,7 @@ function Saved({ job, isNew }: { job: OwnJob; isNew: boolean }) {
         text={isNew ? texts.createdText : savedText}
         action={{ label: texts.title, onPress: () => router.dismissTo("/my-jobs") }}
       />
+      <PushPrompt onlyNew />
     </View>
   );
 }

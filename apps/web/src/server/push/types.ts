@@ -1,4 +1,5 @@
-export type PushMessage = { to: string; title: string; body: string; data: Record<string, string> };
+/** tag: on Android a message takes the place of an earlier one with the same tag */
+export type PushMessage = { to: string; title: string; body: string; data: Record<string, string>; tag?: string };
 
 /** This phone no longer has the app, or no longer allows messages: its token is of no use */
 export const DEVICE_GONE = "DeviceNotRegistered";

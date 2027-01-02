@@ -5,6 +5,7 @@ import type { PushReceipt, PushSender, PushTicketResult } from "./types";
 const API = "https://exp.host/--/api/v2/push";
 /** A phone that was off longer than this does not get the message any more: by then it is old news */
 const TTL_SECONDS = 24 * 60 * 60;
+// priority "high": with Android's usual one a phone that sleeps gets the message only when someone picks it up
 
 type Outcome = { status?: unknown; id?: unknown; details?: { error?: unknown } };
 const errorOf = ({ details }: Outcome) => (typeof details?.error === "string" ? details.error : "Unknown");
@@ -31,7 +32,7 @@ export function createExpoSender(options: { accessToken?: string; fetch?: typeof
   return {
     configured: !!accessToken,
     async send(messages) {
-      const tickets = await post("send", messages.map((message) => ({ ...message, sound: "default", ttl: TTL_SECONDS })));
+      const tickets = await post("send", messages.map((message) => ({ ...message, sound: "default", priority: "high", ttl: TTL_SECONDS })));
       if (!Array.isArray(tickets) || tickets.length !== messages.length) throw new Error("Expo send: unexpected answer");
       return tickets.map((ticket: Outcome): PushTicketResult => (ticket.status === "ok" && typeof ticket.id === "string" ? { id: ticket.id } : { error: errorOf(ticket) }));
     },

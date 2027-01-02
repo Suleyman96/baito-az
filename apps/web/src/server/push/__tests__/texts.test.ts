@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { NotificationType } from "@/generated/prisma/enums";
 import { locales } from "@/i18n/config";
-import { pushText } from "../texts";
+import { newMessageText, pushText } from "../texts";
 
 describe("pushText", () => {
   it.each(locales)("has a finished text for everything in %s", (locale) => {
@@ -27,5 +27,11 @@ describe("pushText", () => {
 
   it("uses Azerbaijani for a language the site does not have", () => {
     expect(pushText("de", { type: "NEW_APPLICATION", jobTitle: "A" })).toEqual(pushText("az", { type: "NEW_APPLICATION", jobTitle: "A" }));
+  });
+
+  it.each(locales)("has a text for a new message in %s", (locale) => {
+    const { title, body } = newMessageText(locale);
+    expect(title && body).toBeTruthy();
+    expect(title + body).not.toMatch(/[{}]/);
   });
 });

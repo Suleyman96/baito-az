@@ -16,6 +16,7 @@ import { Screen } from "@/components/screen";
 import { Text } from "@/components/text";
 import { fill, useStrings } from "@/i18n";
 import { Avatar } from "@/me/avatar";
+import { PushPrompt } from "@/push/push-prompt";
 import { useTheme } from "@/theme/theme";
 
 export default function ChatsScreen() {
@@ -41,7 +42,11 @@ function Chats() {
     <PagedScreen
       back
       title={texts.title}
-      header={<View style={styles.top} />}
+      header={
+        <View style={styles.top}>
+          <PushPrompt onlyNew />
+        </View>
+      }
       // The server gives all of them at once
       list={{ ...list, hasNextPage: false, isFetchingNextPage: false, isFetchNextPageError: false, fetchNextPage: refetch }}
       keyOf={({ partner }) => partner.id}
@@ -100,7 +105,7 @@ function ChatRow({ chat: { partner, jobTitle, unread, last }, onPress }: { chat:
 }
 
 const styles = StyleSheet.create({
-  top: { height: spacing.xs },
+  top: { paddingTop: spacing.xs },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingVertical: spacing.sm, borderBottomWidth: 1 },
   texts: { flex: 1, gap: 2 },
   line: { flexDirection: "row", alignItems: "center", gap: spacing.xs },

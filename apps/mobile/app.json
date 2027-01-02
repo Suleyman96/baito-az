@@ -20,7 +20,7 @@
     },
     "android": {
       "package": "az.baito.app",
-      "versionCode": 4,
+      "versionCode": 5,
       "adaptiveIcon": {
         "backgroundColor": "#173B65",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -75,10 +75,14 @@
         "expo-notifications",
         { "icon": "./assets/android-icon-monochrome.png", "color": "#2457F5", "defaultChannel": "default" }
       ],
-      "./plugins/with-room-constructors"
+      "./plugins/with-room-constructors",
+      "./plugins/with-quiet-messaging"
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "eas": { "projectId": "17174268-4929-49e1-88bb-d617f65c0944" }
     }
   }
 }
