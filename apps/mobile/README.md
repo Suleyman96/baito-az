@@ -29,6 +29,12 @@ carries the login. Photos are first made smaller and written as a new JPEG (`src
 takes no HEIC, and so that the place where a photo was taken stays on the phone. The website's server in development
 stores them on the computer itself.
 
+## An Android build
+
+The release build is shrunk, which the development app is not, so a build must be opened once on a phone or an emulator
+before anyone gets it. `plugins/with-room-constructors.js` keeps the code that the shrinker would remove and without
+which the app closes at its start.
+
 ## The map
 
 - iPhones use Apple Maps, which needs no key. Browsers have no map and show a list instead.

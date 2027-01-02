@@ -1,5 +1,6 @@
 import { roundPosition, type UserPosition } from "@baito/contracts";
 import * as Location from "expo-location";
+import { Platform } from "react-native";
 
 import { createStore, useStore } from "@/storage/store";
 
@@ -26,6 +27,8 @@ export const requestPermission = async () => toPermission(await Location.request
 
 const minute = 60_000;
 const longestWaitMs = 12_000;
+/** Android uses GPS only for a high accuracy, and a phone without Google's "Location Accuracy" has nothing else */
+const accuracy = Platform.OS === "android" ? Location.Accuracy.High : Location.Accuracy.Balanced;
 
 const giveUpAfter = (ms: number) => new Promise<null>((resolve) => setTimeout(() => resolve(null), ms));
 
@@ -36,7 +39,9 @@ export async function findPosition(): Promise<UserPosition | null> {
     const found =
       recent ??
       (await Promise.race([
-        Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
+        // Android would offer Google's "Location Accuracy" in a window of its own, and after a "no" again at once,
+        // because the app coming back to the front looks for the user again
+        Location.getCurrentPositionAsync({ accuracy, mayShowUserSettingsDialog: false }),
         giveUpAfter(longestWaitMs),
       ]));
     if (!found) return null;

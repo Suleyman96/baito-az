@@ -4,7 +4,8 @@ import { Keyboard, Platform, TextInput, type NativeScrollEvent, type NativeSynth
 
 /**
  * Keeps the field being filled in above the keyboard. iOS does it for fields of one line, but leaves a field of several
- * lines behind the keyboard, and stops a field of one line right at its edge. Android makes the window smaller instead.
+ * lines behind the keyboard, and stops a field of one line right at its edge. Android does nothing by itself, because the
+ * app draws behind the system's bars and its window keeps its size.
  */
 export function useFieldAboveKeyboard(topInset: number) {
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -12,7 +13,7 @@ export function useFieldAboveKeyboard(topInset: number) {
 
   function reveal() {
     const keyboard = Keyboard.metrics();
-    if (Platform.OS !== "ios" || !keyboard) return;
+    if (Platform.OS === "web" || !keyboard) return;
     TextInput.State.currentlyFocusedInput()?.measureInWindow((_x, y, _width, height) => {
       const hidden = y + height + spacing.lg - keyboard.screenY;
       if (hidden <= 0) return;

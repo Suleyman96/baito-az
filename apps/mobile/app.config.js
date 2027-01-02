@@ -6,7 +6,11 @@ module.exports = ({ config }) => {
   const androidGoogleMapsApiKey = process.env.GOOGLE_MAPS_ANDROID_KEY?.trim();
   return {
     ...config,
-    plugins: [...config.plugins, ["react-native-maps", androidGoogleMapsApiKey ? { androidGoogleMapsApiKey } : {}]],
+    plugins: [
+      ...config.plugins,
+      ["react-native-maps", androidGoogleMapsApiKey ? { androidGoogleMapsApiKey } : {}],
+      "./plugins/with-room-constructors",
+    ],
     extra: { ...config.extra, hasGoogleMapsKey: Boolean(androidGoogleMapsApiKey) },
   };
 };
