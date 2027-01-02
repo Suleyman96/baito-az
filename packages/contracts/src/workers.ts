@@ -1,7 +1,7 @@
 import { z } from "zod";
 import {
   amountInput, amountParam, dateSchema, dateTimeSchema, idSchema, imageSchema, intParam, listParam, pageOf, pageQueryShape, personNameInput,
-  phoneInput, placeSchema, ratingSchema, searchParam, slugSchema, socialLinkSchema, textInput,
+  phoneInput, placeSchema, positionSchema, ratingSchema, searchParam, slugSchema, socialLinkSchema, textInput,
 } from "./common";
 import { AGE_RANGES, EMPLOYMENT_TYPES, EXPECTED_PAY_PERIODS, SOCIAL_KINDS, WEEKDAYS, WORKPLACES } from "./enums";
 import type { FieldErrorKey } from "./errors";
@@ -18,25 +18,27 @@ export const MAX_PORTFOLIO_IMAGES = 5;
 export const AVAILABILITY_FILTERS = ["now", "weekdays", "weekends"] as const;
 export const WORKER_SORTS = ["relevance", "rating"] as const;
 
-export const workersQuerySchema = z
-  .object({
-    /** Text in the name, a profession or a skill */
-    q: searchParam,
-    professionGroup: slugSchema.optional(),
-    /** Used instead of professionGroup when both are given */
-    profession: slugSchema.optional(),
-    /** Lives there or wants to work there */
-    districts: listParam(slugSchema),
-    types: listParam(z.enum(EMPLOYMENT_TYPES)),
-    minExperience: intParam(0, 60),
-    pay: z.enum(EXPECTED_PAY_PERIODS).optional(),
-    /** The most the employer can pay; people whose pay is by agreement always match */
-    payMax: amountParam,
-    availability: z.enum(AVAILABILITY_FILTERS).optional(),
-    sort: z.enum(WORKER_SORTS).default("relevance"),
-    ...pageQueryShape,
-  })
-  .transform((query) => (query.payMax !== undefined && !query.pay ? { ...query, pay: "MONTH" as const } : query));
+const workerFilterShape = {
+  /** Text in the name, a profession or a skill */
+  q: searchParam,
+  professionGroup: slugSchema.optional(),
+  /** Used instead of professionGroup when both are given */
+  profession: slugSchema.optional(),
+  /** Lives there or wants to work there */
+  districts: listParam(slugSchema),
+  types: listParam(z.enum(EMPLOYMENT_TYPES)),
+  minExperience: intParam(0, 60),
+  pay: z.enum(EXPECTED_PAY_PERIODS).optional(),
+  /** The most the employer can pay; people whose pay is by agreement always match */
+  payMax: amountParam,
+  availability: z.enum(AVAILABILITY_FILTERS).optional(),
+};
+const workerSort = z.enum(WORKER_SORTS).default("relevance");
+/** An amount without a period is per month */
+const monthlyPay = <Filters extends { pay?: (typeof EXPECTED_PAY_PERIODS)[number]; payMax?: number }>(filters: Filters): Filters =>
+  filters.payMax !== undefined && !filters.pay ? { ...filters, pay: "MONTH" as const } : filters;
+
+export const workersQuerySchema = z.object({ ...workerFilterShape, sort: workerSort, ...pageQueryShape }).transform(monthlyPay);
 export type WorkersQuery = z.output<typeof workersQuerySchema>;
 
 /** amount in AZN; null = by agreement */
@@ -76,6 +78,20 @@ export type WorkerCard = z.output<typeof workerCardSchema>;
 
 export const workersPageSchema = pageOf(workerCardSchema);
 export type WorkersPage = z.output<typeof workersPageSchema>;
+
+/** People on one map */
+export const MAX_WORKER_PINS = 300;
+/** The same filters as the list; with more than MAX_WORKER_PINS people its order decides who is on the map */
+export const workersMapQuerySchema = z.object({ ...workerFilterShape, sort: workerSort }).transform(monthlyPay);
+export type WorkersMapQuery = z.output<typeof workersMapQuerySchema>;
+
+/** A profession at the centre of a village, town or district: never a name, and always approximate */
+export const workerPinSchema = z.object({ /** As in /workers/{id} */ id: idSchema, profession: slugSchema, place: placeSchema, position: positionSchema });
+export type WorkerPin = z.output<typeof workerPinSchema>;
+
+/** truncated: more than MAX_WORKER_PINS people match; the list has the rest */
+export const workersMapSchema = z.object({ items: z.array(workerPinSchema).max(MAX_WORKER_PINS), truncated: z.boolean() });
+export type WorkersMap = z.output<typeof workersMapSchema>;
 
 export const workerDetailSchema = z.object({
   ...personShape,

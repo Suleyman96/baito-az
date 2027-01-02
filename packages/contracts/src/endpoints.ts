@@ -5,19 +5,24 @@ import { chatMessageBodySchema, chatQuerySchema, chatSchema, chatsSchema, readCh
 import { pageQuerySchema } from "./common";
 import { companiesPageSchema, companyDetailSchema } from "./companies";
 import { configSchema, locationsSchema } from "./config";
+import { hiresPageSchema } from "./hires";
 import { jobAlertBodySchema, jobAlertSchema, jobAlertsSchema } from "./job-alerts";
 import { jobDetailSchema, jobsMapQuerySchema, jobsMapSchema, jobsPageSchema, jobsQuerySchema } from "./jobs";
 import { avatarBodySchema, avatarSchema, deleteMeBodySchema, meSchema, myResumeSchema, passwordBodySchema, resumeBodySchema, updateMeBodySchema, whatsappBodySchema } from "./me";
+import { myCompanyBodySchema, myCompanySchema } from "./my-company";
 import { notificationsPageSchema, readNotificationsBodySchema, readNotificationsSchema } from "./notifications";
 import { offerReplyBodySchema, offerSchema, offersPageSchema } from "./offers";
+import { createJobBodySchema, ownJobDetailSchema, ownJobQuerySchema, ownJobSchema, ownJobsPageSchema, reactivateJobBodySchema, updateJobBodySchema } from "./own-jobs";
+import { answerApplicationBodySchema, receivedApplicationDetailSchema, receivedApplicationsPageSchema, receivedApplicationsQuerySchema } from "./received-applications";
 import { chatReportBodySchema, reportBodySchema } from "./reports";
 import { resumeQuerySchema } from "./resumes";
 import { myReviewsSchema, reviewBodySchema, writtenReviewSchema } from "./reviews";
 import { savedJobsPageSchema } from "./saved-jobs";
+import { sendOfferBodySchema, sentOfferSchema, sentOffersPageSchema, workerOffersSchema } from "./sent-offers";
 import { pushTokenBodySchema, sessionsSchema } from "./sessions";
 import { uploadBodySchema, uploadSchema, uploadTicketSchema } from "./uploads";
 import { workPageSchema, workQuerySchema } from "./work";
-import { workerDetailSchema, workerProfileBodySchema, workersPageSchema, workersQuerySchema } from "./workers";
+import { workerDetailSchema, workerProfileBodySchema, workersMapQuerySchema, workersMapSchema, workersPageSchema, workersQuerySchema } from "./workers";
 
 export const API_BASE_PATH = "/api/v1";
 
@@ -35,8 +40,8 @@ type EndpointDefinition = {
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   /** Under API_BASE_PATH, with {name} for path values */
   path: string;
-  /** none: a token is not read. optional: works without one, adds personal data with one. seeker: job seekers only */
-  auth: "none" | "optional" | "user" | "seeker";
+  /** none: a token is not read. optional: works without one, adds personal data with one. seeker, employer: only they */
+  auth: "none" | "optional" | "user" | "seeker" | "employer";
   query?: z.ZodType;
   body?: z.ZodType;
   /** Status of a successful answer */
@@ -62,6 +67,7 @@ export const endpoints = {
   getCompanies: { method: "GET", path: "/companies", auth: "none", query: pageQuerySchema, status: 200, response: companiesPageSchema },
   getCompany: { method: "GET", path: "/companies/{id}", auth: "none", status: 200, response: companyDetailSchema },
   getWorkers: { method: "GET", path: "/workers", auth: "none", query: workersQuerySchema, status: 200, response: workersPageSchema },
+  getWorkersMap: { method: "GET", path: "/workers/map", auth: "none", query: workersMapQuerySchema, status: 200, response: workersMapSchema },
   getWorker: { method: "GET", path: "/workers/{id}", auth: "optional", status: 200, response: workerDetailSchema },
 
   getSavedJobs: { method: "GET", path: "/me/saved-jobs", auth: "user", query: pageQuerySchema, status: 200, response: savedJobsPageSchema },
@@ -87,6 +93,29 @@ export const endpoints = {
   cancelOffer: { method: "POST", path: "/me/offers/{id}/cancel", auth: "seeker", status: 200, response: offerSchema },
 
   getWork: { method: "GET", path: "/me/work", auth: "seeker", query: workQuerySchema, status: 200, response: workPageSchema },
+
+  getOwnJobs: { method: "GET", path: "/me/jobs", auth: "employer", query: pageQuerySchema, status: 200, response: ownJobsPageSchema },
+  createJob: { method: "POST", path: "/me/jobs", auth: "employer", body: createJobBodySchema, status: 201, response: ownJobSchema },
+  getOwnJob: { method: "GET", path: "/me/jobs/{id}", auth: "employer", query: ownJobQuerySchema, status: 200, response: ownJobDetailSchema },
+  updateJob: { method: "PUT", path: "/me/jobs/{id}", auth: "employer", body: updateJobBodySchema, status: 200, response: ownJobSchema },
+  closeJob: { method: "POST", path: "/me/jobs/{id}/close", auth: "employer", status: 200, response: ownJobSchema },
+  reopenJob: { method: "POST", path: "/me/jobs/{id}/reopen", auth: "employer", status: 200, response: ownJobSchema },
+  reactivateJob: { method: "POST", path: "/me/jobs/{id}/reactivate", auth: "employer", body: reactivateJobBodySchema, status: 200, response: ownJobSchema },
+  completeJob: { method: "POST", path: "/me/jobs/{id}/complete", auth: "employer", status: 200, response: ownJobSchema },
+
+  getReceivedApplications: { method: "GET", path: "/me/received-applications", auth: "employer", query: receivedApplicationsQuerySchema, status: 200, response: receivedApplicationsPageSchema },
+  getReceivedApplication: { method: "GET", path: "/me/received-applications/{id}", auth: "employer", status: 200, response: receivedApplicationDetailSchema },
+  answerApplication: { method: "POST", path: "/me/received-applications/{id}/answer", auth: "employer", body: answerApplicationBodySchema, status: 200, response: receivedApplicationDetailSchema },
+
+  getWorkerOffers: { method: "GET", path: "/workers/{id}/offers", auth: "employer", status: 200, response: workerOffersSchema },
+  sendOffer: { method: "POST", path: "/workers/{id}/offers", auth: "employer", body: sendOfferBodySchema, status: 201, response: sentOfferSchema },
+  getSentOffers: { method: "GET", path: "/me/sent-offers", auth: "employer", query: pageQuerySchema, status: 200, response: sentOffersPageSchema },
+  cancelSentOffer: { method: "POST", path: "/me/sent-offers/{id}/cancel", auth: "employer", status: 200, response: sentOfferSchema },
+
+  getHires: { method: "GET", path: "/me/hires", auth: "employer", query: workQuerySchema, status: 200, response: hiresPageSchema },
+
+  getMyCompany: { method: "GET", path: "/me/company", auth: "employer", status: 200, response: myCompanySchema },
+  updateMyCompany: { method: "PUT", path: "/me/company", auth: "employer", body: myCompanyBodySchema, status: 200, response: myCompanySchema },
 
   getChats: { method: "GET", path: "/me/chats", auth: "user", status: 200, response: chatsSchema },
   getChat: { method: "GET", path: "/me/chats/{userId}", auth: "user", query: chatQuerySchema, status: 200, response: chatSchema },

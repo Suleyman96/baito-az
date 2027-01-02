@@ -41,7 +41,7 @@ The position is a header because web addresses are written to server logs, and t
 
 `?limit=20&cursor=...` returns `{ items, nextCursor }`. The limit is at most 50. Send `nextCursor` back unchanged, with the same filters; `null` means the last page. Do not read or build cursors. Cursors of lists by distance are encrypted; one that is refused (422 `cursor: invalid`) means: load the list from the start.
 
-`getSessions`, `getMyReviews` and `getLocations` return everything at once. `getJobsMap` returns at most 300 pins, with `truncated: true` when there are more.
+`getSessions`, `getMyReviews`, `getLocations` and `getWorkerOffers` return everything at once. `getJobsMap` and `getWorkersMap` return at most 300 pins, with `truncated: true` when there are more.
 
 ## Errors
 
@@ -52,7 +52,7 @@ The position is a header because web addresses are written to server logs, and t
 | Code | Status | Meaning |
 |---|---|---|
 | `UNAUTHENTICATED` | 401 | Token missing, expired or ended: delete it and ask for login. From `login`: `form: invalidCredentials`. |
-| `FORBIDDEN` | 403 | Not allowed, for example `form: seekersOnly` or `form: blocked` |
+| `FORBIDDEN` | 403 | Not allowed, for example `form: seekersOnly`, `form: employersOnly` or `form: blocked` |
 | `NOT_FOUND` | 404 | Does not exist, or the user may not know that it does |
 | `CONFLICT` | 409 | Clashes with saved data, for example `phone: phoneTaken` or `form: offerClosed` |
 | `TOO_LARGE` | 413 | `size: imageTooLarge` or `resumeTooLarge` |
@@ -65,12 +65,12 @@ The position is a header because web addresses are written to server logs, and t
 
 ## Endpoints
 
-Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `seeker` = job seekers only. With `optional`, a token that no longer works still gives 401, so the app learns that the login ended; without a token the answer is public.
+Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `seeker` = job seekers only, `employer` = employers only (403 `seekersOnly` or `employersOnly` for the others). With `optional`, a token that no longer works still gives 401, so the app learns that the login ended; without a token the answer is public.
 
 | Name | Request | Login | Notes |
 |---|---|---|---|
 | `getConfig` | `GET /config` | none | Categories, districts, professions, oldest allowed app version |
-| `getLocations` | `GET /districts/{slug}/locations` | none | Towns and villages of a district |
+| `getLocations` | `GET /districts/{slug}/locations` | none | Towns and villages of a district. `center` is where a map for choosing a point can start; `null` when it is not known |
 | `register` | `POST /auth/register` | none | Duplicates: 409 with `emailTaken`, `phoneTaken`, `companyNameTaken`. 429 `tooManyRequests` |
 | `login` | `POST /auth/login` | none | 401 `invalidCredentials`, 429 `tooManyAttempts`. After a correct password also 403 `blocked` or `adminsUseWebsite` |
 | `logout` | `POST /auth/logout` | user | Also stops push messages to this phone |
@@ -82,6 +82,7 @@ Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `s
 | `getCompanies` | `GET /companies` | none | Companies that hire now, most jobs first |
 | `getCompany` | `GET /companies/{id}` | none | Its jobs: `GET /jobs?companyId=`. `address` is null for a private person. |
 | `getWorkers` | `GET /workers` | none | Job seekers who show their profile. Same filters and order as on the website |
+| `getWorkersMap` | `GET /workers/map` | none | The same filters as the list, without pages. A pin is a profession in a village or town (or the middle of its district), never a name or an address, and always `approximate`; many share one point. People in a place without a known centre are left out |
 | `getWorker` | `GET /workers/{id}` | optional | `profile` is `null` when hidden, except for its owner; name, rating and the newest 20 reviews stay public. 404 for anyone who is not a job seeker |
 | `getSavedJobs` | `GET /me/saved-jobs` | user | Closed jobs stay, with `open: false`. Jobs waiting for approval after a change and jobs of blocked employers are left out until they are back. No distance |
 | `saveJob` | `PUT /me/saved-jobs/{jobId}` | user | Repeating it changes nothing. 404 `jobUnavailable` for a job that is not listed |
@@ -89,7 +90,7 @@ Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `s
 | `apply` | `POST /jobs/{id}/applications` | seeker | Sends the current CV. Applying again returns the first application with 200. After withdrawing it makes that application new again (201, same id), at most 5 times a day. At most 30 new applications a day in all (429 `tooManyRequests` for both). 404 `jobUnavailable`, or `jobStarted` for a one-day job that has just started, 422 `resumeRequired` (in `form`). |
 | `withdrawApplication` | `POST /me/applications/{id}/withdraw` | seeker | Until the job is completed, also after being accepted. The employer is told and loses the CV, message and contacts; the job seeker loses a private person's address. Repeating it changes nothing. 409 `notWithdrawable` once rejected or completed |
 | `getMyApplications` | `GET /me/applications` | seeker | `address` is set only when a private person accepted the application. `work` (date, hours, village or town, and `contact`, see below) is set for every accepted one, also when the job is closed or archived, until it is completed; not when the employer is blocked or deleted their account |
-| `getMe` | `GET /me` | user | Account, CV, work profile, unread counts |
+| `getMe` | `GET /me` | user | Account, CV, work profile, unread counts. For an employer also `company`, `newApplications` and `newJobDecisions` |
 | `updateMe` | `PATCH /me` | user | Changes only the fields sent. A new `email` or `phone`, or `null` for one, needs `currentPassword`: 422 `currentPassword: currentPasswordRequired` or `currentPasswordWrong`, 429 `tooManyAttempts`. Values that stay the same need none. The old email gets a message in `locale` when the email changes, and unused password reset links stop working when either changes. 409 `emailTaken` or `phoneTaken`, 429 `tooManyRequests` after many new ones. A link that cannot be read gives `socialInvalid` under its own name, for example `instagram` |
 | `deleteMe` | `DELETE /me` | user | JSON body with `confirm` and `password`. 403 `deleteNotAllowed` for admins. |
 | `saveWorkerProfile` | `PUT /me/worker-profile` | seeker | Replaces the whole profile, and saves name, phone and links. A `phone` that is not the account's needs `currentPassword`, as in `updateMe`. Photos not in `portfolioImageIds` are deleted. 409 `phoneTaken`, 429 `tooManyRequests` after many new numbers, 422 `locationInvalid` when the place is not in `district` |
@@ -102,6 +103,24 @@ Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `s
 | `replyToOffer` | `POST /me/offers/{id}/reply` | seeker | 404 `offerClosed` when it is not theirs or was withdrawn, 409 `offerClosed` when already answered |
 | `cancelOffer` | `POST /me/offers/{id}/cancel` | seeker | Calls off an accepted offer while `canCancel` is true; the employer is told. 409 `offerClosed` otherwise |
 | `getWork` | `GET /me/work` | seeker | `view=current` (all at once, with `agreements`: accepted offers about no job) or `view=past` (pages). `contact` and `address` only from an accepted application while the work is ahead |
+| `getOwnJobs` | `GET /me/jobs` | employer | The employer's own jobs in every status, newest first, with the counts of their applications. `can` says what is possible now: show only those buttons. Marks the decisions about the returned jobs as seen, so do not load it in advance |
+| `createJob` | `POST /me/jobs` | employer | Waits for an admin (`PENDING`). Errors under the names of the body's fields; 422 `imageUploadIds: uploadInvalid` or `imagesTooMany`. At most 10 a day: 429 `tooManyJobs`. When the answer is lost, look in `getOwnJobs` before sending it again: a second request makes a second job |
+| `getOwnJob` | `GET /me/jobs/{id}` | employer | With `form`, the values for the job form. `?purpose=copy` gives them for a new job. Also marks its decision as seen |
+| `updateJob` | `PUT /me/jobs/{id}` | employer | Replaces everything. A new text, category, contact, type or photo sends the job back to the admins (`PENDING`); with only another pay, time or place, or fewer photos, a listed job stays `ACTIVE`. 422 `workplace: pinRequired` when the place changed but the pin did not. 409 `jobChanged` for a completed job |
+| `closeJob` | `POST /me/jobs/{id}/close` | employer | Off the site. Applicants without an answer are told. This and the next three: repeating it changes nothing, 409 `jobChanged` when the job's status does not allow it |
+| `reopenJob` | `POST /me/jobs/{id}/reopen` | employer | Back to the admins (`PENDING`). Not once the work of a one-day job has started: edit it with a new date |
+| `reactivateJob` | `POST /me/jobs/{id}/reactivate` | employer | An archived job is listed again at once. A one-day job needs `workDate` and `startTime` (422 `workDate`), the others `{}` |
+| `completeJob` | `POST /me/jobs/{id}/complete` | employer | Final. Opens the reviews with the people who were hired; applicants without an answer are told |
+| `getReceivedApplications` | `GET /me/received-applications` | employer | Applications to the employer's jobs, or to one (`jobId`). `newCount` is always of all. Marks nothing as seen |
+| `getReceivedApplication` | `GET /me/received-applications/{id}` | employer | With message, CV and contacts; only the name and photo after a withdrawal. Marks it as seen, so do not load it in advance. The CV's file: `getResumeFile` |
+| `answerApplication` | `POST /me/received-applications/{id}/answer` | employer | `ACCEPTED`, `REJECTED`, `REVIEWED` or `NEW` (takes the answer back). The job seeker is told. 409 `answerClosed` when `canAccept` or `canReject` no longer holds |
+| `getWorkerOffers` | `GET /workers/{id}/offers` | employer | For the offer form: the own jobs that can be named, which offers still wait for an answer, and all that were sent to this person. 404 `notAvailable` for anyone who is not a job seeker |
+| `sendOffer` | `POST /workers/{id}/offers` | employer | 404 `notAvailable` when the profile is hidden, 422 `jobId: jobInvalid` for a job that is not listed, 409 `alreadySent` while the same offer waits, 429 `tooMany` after the day's limit |
+| `getSentOffers` | `GET /me/sent-offers` | employer | Marks the returned answers as seen, so do not load it in advance |
+| `cancelSentOffer` | `POST /me/sent-offers/{id}/cancel` | employer | As `cancelOffer`, from the employer's side |
+| `getHires` | `GET /me/hires` | employer | The people who were hired, by job. `view` and pages as in `getWork` |
+| `getMyCompany` | `GET /me/company` | employer | What others see of the employer, with the point where the job form's "at our address" is. `companyName` is `null` for a private person |
+| `updateMyCompany` | `PUT /me/company` | employer | Replaces all but the links, of which only those sent change. Jobs at the company's point move with it. 409 `companyName: companyNameTaken`, 422 `position: locationInvalid`. The logo is `setAvatar`, WhatsApp `setWhatsapp` |
 | `getChats` | `GET /me/chats` | user | Everyone the user can write to or has written with. A conversation opens with an accepted application or offer and then stays open |
 | `getChat` | `GET /me/chats/{userId}` | user | At most 50 messages, the oldest first: the newest, those `after` a number (an open screen asks every few seconds), or those `before` one. Marks nothing as read. 404 for someone the user has nothing to do with |
 | `sendChatMessage` | `POST /me/chats/{userId}/messages` | user | Make a random `clientKey` for each message and keep it when sending again: then it is saved once, and the answer is 200 instead of 201. 409 `chatClosed`, 429 `tooManyRequests` |
@@ -122,9 +141,9 @@ Login: `none` = not needed, `optional` = adds personal data, `user` = needed, `s
 | `getResumeFile` | `GET /resumes/{id}` | user | The file itself, not JSON. 404 for everyone it was not sent to. |
 | `createReport` | `POST /reports` | user | Repeating it changes nothing. 404 for what the user cannot see, 422 `targetId: invalid` for their own things, 429 `tooManyRequests`. Only admins see reports; the reported person is not told |
 
-Employer endpoints come in a later version. Admins use the website only: they cannot log in here, and the tokens of an account that becomes an admin give 401.
+Admins use the website only: they cannot log in here, and the tokens of an account that becomes an admin give 401.
 
-**Sending a file:** call `createUpload`, send the file to the `url` it returns with that `method` and those `headers`, call `completeUpload`, then use the id as `uploadId` (`setAvatar`, `setResume`) or in `portfolioUploadIds` (`saveWorkerProfile`). An unusable id gives 422 `uploadInvalid`. Images: JPEG, PNG or WebP up to 3 MB. CVs: PDF, DOC or DOCX up to 5 MB.
+**Sending a file:** call `createUpload`, send the file to the `url` it returns with that `method` and those `headers`, call `completeUpload`, then use the id as `uploadId` (`setAvatar`, `setResume`) or in `portfolioUploadIds` (`saveWorkerProfile`) or `imageUploadIds` (`createJob`, `updateJob`; at most 5 photos a job). An unusable id gives 422 `uploadInvalid`. Images: JPEG, PNG or WebP up to 3 MB. CVs: PDF, DOC or DOCX up to 5 MB.
 
 - The body is the file's bytes, not a form (`multipart/form-data`). Send only the given headers, never the user's token: the address is not ours.
 - Send the file within 15 minutes, call `completeUpload` within an hour and use the id within a day. An id works once.
@@ -146,7 +165,7 @@ Employer endpoints come in a later version. Admins use the website only: they ca
 | `JOB_CLOSED` | job seeker | a job they applied to was closed or completed before its employer answered them |
 
 - A push message has a title and a text in the token's `locale`, and `data` with `notificationId`, `type` and, when there is one, `jobId`, `applicationId` or `offerId`. It names the job, never a person. Read the rest from the API.
-- Notifications also become read when the user sees the matter elsewhere: `getOffers` for the offers it returns, and the website's pages for applications, offers and own jobs.
+- Notifications also become read when the user sees the matter elsewhere: `getOffers` and `getSentOffers` for the offers they return, `getOwnJobs` and `getOwnJob` for decisions and archived jobs, `getReceivedApplication` for that application, and the website's pages for applications, offers and own jobs.
 - Accepted and rejected applications, reviewed jobs, job offers, the answers to them and their cancellation are also emailed; jobs of an alert once a day, together, when the account has an email.
 - Push is best effort: a message can be missing or come late. The list is what counts, so load it when the app opens.
 
@@ -202,7 +221,7 @@ Answers are `no-store` unless the endpoint sets `publicCache`. An unexpected err
 | New emails and phones of a logged-in user | 10 per hour | – |
 | Reports | 10 per hour, 30 per day | – |
 | New applications | 30 per day, and 5 per day for one job after withdrawing | – |
-| New jobs (website) | 10 per day | – |
+| New jobs | 10 per day | – |
 
 "Account" is the email or phone sent, registered or not; for the current password it is the logged-in user. Only hashes are stored, and they are removed after the window.
 

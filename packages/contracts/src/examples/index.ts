@@ -1,5 +1,6 @@
 // Realistic answers of every endpoint, for building the app before the server exists. They describe one
-// evening, 24 December 2026, seen by the job seeker Əli Məmmədov near Zaqatala, and agree with each other.
+// evening, 24 December 2026, seen by the job seeker Əli Məmmədov near Zaqatala, and agree with each other. What only
+// employers get is seen by Leyla Quliyeva of "Dağ Restoranı", who wrote to him.
 // For development and tests only: import from "@baito/contracts/examples", never in a released screen.
 import type { AcceptedWork } from "../applications";
 import type { EndpointKey, ResponseOf } from "../endpoints";
@@ -9,6 +10,9 @@ import type { ContactMethod } from "../enums";
 import type { JobCard, JobContact, JobDetail } from "../jobs";
 import type { Me } from "../me";
 import type { WorkItem } from "../work";
+import type { OwnJob, OwnJobDetail } from "../own-jobs";
+import type { ReceivedApplicationDetail } from "../received-applications";
+import type { SentOffer } from "../sent-offers";
 import type { OwnWorkerProfile } from "../workers";
 
 const SITE = "https://baito.work";
@@ -179,6 +183,9 @@ const me: Me = {
   unreadNotifications: 2,
   unseenOffers: 1,
   unreadChats: 1,
+  company: null,
+  newApplications: 0,
+  newJobDecisions: 0,
   createdAt: "2026-10-02T10:00:00.000Z",
 };
 
@@ -257,6 +264,111 @@ const jobAlert = { id: "cmalert00000000000001", district: "zaqatala", category: 
 
 const workerCard = { id: seeker.id, name: seeker.name, avatar: seeker.avatar, rating: { average: 5, count: 1 }, completedJobs: 2, ...publicProfile };
 
+// ---- What the employer sees
+
+const nothingToDo = { edit: false, close: false, reopen: false, reactivate: false, complete: false, review: false };
+const ownWaiterJob: OwnJob = {
+  id: waiterJob.id,
+  title: waiterJob.title,
+  employmentType: waiterJob.employmentType,
+  category: waiterJob.category,
+  place: waiterJob.place,
+  pay: waiterJob.pay,
+  workStart: null,
+  durationHours: null,
+  workersNeeded: null,
+  image: null,
+  createdAt: waiterJob.createdAt,
+  status: "ACTIVE",
+  rejectReason: null,
+  lastDay: waiterJob.lastDay,
+  archivedOn: null,
+  newDecision: false,
+  applications: { total: 2, new: 1, unanswered: 1 },
+  can: { ...nothingToDo, edit: true, close: true, complete: true },
+};
+const weddingJob: OwnJob = {
+  ...ownWaiterJob,
+  id: "cmjob00000000toy00008",
+  title: "Toy üçün ofisiant",
+  employmentType: "ONE_DAY",
+  pay: { min: 60, max: null, period: "JOB" },
+  workStart: "2026-12-27T10:00:00.000Z",
+  durationHours: 8,
+  workersNeeded: 4,
+  createdAt: "2026-12-24T12:00:00.000Z",
+  status: "PENDING",
+  lastDay: null,
+  applications: { total: 0, new: 0, unanswered: 0 },
+  can: { ...nothingToDo, edit: true },
+};
+const ownWaiterJobDetail: OwnJobDetail = {
+  ...ownWaiterJob,
+  images: [],
+  form: {
+    employmentType: "PART_TIME",
+    title: waiterJob.title,
+    description: "Axşam növbəsində zala xidmət. Həftədə üç gün, saat 18:00-dan.",
+    requirements: null,
+    category: "service",
+    district: "sheki",
+    locationId: 3802,
+    workplace: { kind: "COMPANY" },
+    contactMethod: "PHONE",
+    contactPhone: "+994500000002",
+    payMin: 3.5,
+    payMax: null,
+    payPeriod: "HOUR",
+    workDate: null,
+    startTime: null,
+    durationHours: null,
+    workersNeeded: null,
+  },
+};
+
+const receivedApplication = {
+  id: "cmapplication00000005",
+  status: "NEW" as const,
+  isNew: true,
+  hasResume: true,
+  applicant: { id: seeker.id, name: seeker.name, avatar: seeker.avatar },
+  job: { id: waiterJob.id, title: waiterJob.title },
+  createdAt: "2026-12-24T11:30:00.000Z",
+};
+const receivedApplicationDetail: ReceivedApplicationDetail = {
+  ...receivedApplication,
+  applicant: { ...receivedApplication.applicant, memberSince: me.createdAt, rating: { average: 5, count: 1 }, phone: me.phone, email: me.email, hasPage: true },
+  message: "Salam! Axşamlar işləyə bilərəm.",
+  resume: { id: resume.id, fileName: resume.fileName, mimeType: resume.mimeType, size: resume.size },
+  canAccept: true,
+  canReject: true,
+  updatedAt: receivedApplication.createdAt,
+};
+
+const offeredWorker = { id: seeker.id, name: seeker.name, avatar: seeker.avatar, hasPage: true };
+const sentOffer: SentOffer = {
+  id: offer.id,
+  message: offer.message,
+  status: "PENDING",
+  reply: null,
+  respondedAt: null,
+  isNew: false,
+  worker: offeredWorker,
+  job: summary(waiterJob),
+  canCancel: false,
+  createdAt: offer.createdAt,
+};
+const answeredOffer: SentOffer = { ...sentOffer, id: "cmoffer00000000000004", status: "ACCEPTED", reply: "Salam! Razıyam.", respondedAt: "2026-12-22T09:00:00.000Z", isNew: true, job: null, canCancel: true, createdAt: "2026-12-21T18:00:00.000Z" };
+
+const myCompany = {
+  ...restaurant,
+  companyName: restaurant.name,
+  description: "Şəkidə milli mətbəx restoranı.",
+  phone: "+994500000002",
+  address: "M. F. Axundzadə prospekti 18, Şəki",
+  position: { latitude: 41.2048, longitude: 47.1709 },
+};
+
 /** The successful answer of every endpoint; null where there is no JSON body */
 export const examples = {
   getConfig: {
@@ -316,9 +428,9 @@ export const examples = {
   },
   getLocations: {
     items: [
-      { id: 4101, name: "Zaqatala şəhəri" },
-      { id: 4102, name: "Əliabad qəsəbəsi" },
-      { id: 4117, name: "Car" },
+      { id: 4101, name: "Zaqatala şəhəri", center: { latitude: 41.6316, longitude: 46.6448 } },
+      { id: 4102, name: "Əliabad qəsəbəsi", center: { latitude: 41.4786, longitude: 46.6217 } },
+      { id: 4117, name: "Car", center: null },
     ],
   },
 
@@ -359,6 +471,10 @@ export const examples = {
     reviews: [{ ...reviewOfRestaurant, author: seeker }],
   },
   getWorkers: { items: [workerCard], nextCursor: null },
+  getWorkersMap: {
+    items: [{ id: seeker.id, profession: publicProfile.primaryProfession, place: publicProfile.place, position: { latitude: 41.6316, longitude: 46.6448, approximate: true } }],
+    truncated: false,
+  },
   getWorker: {
     id: seeker.id,
     name: seeker.name,
@@ -447,6 +563,61 @@ export const examples = {
     pastCount: 1,
     agreements: [{ id: "cmoffer00000000000003", agreedAt: "2026-12-20T09:00:00.000Z", personId: marketOwner.id, name: market.name, avatar: marketOwner.avatar }],
   },
+
+  getOwnJobs: { items: [weddingJob, ownWaiterJob], nextCursor: null },
+  createJob: weddingJob,
+  getOwnJob: ownWaiterJobDetail,
+  // Another pay only: the job stays on the site
+  updateJob: { ...ownWaiterJob, pay: { min: 4, max: null, period: "HOUR" } },
+  closeJob: { ...ownWaiterJob, status: "CLOSED", lastDay: null, can: { ...nothingToDo, edit: true, reopen: true, complete: true } },
+  reopenJob: { ...ownWaiterJob, status: "PENDING", lastDay: null, can: { ...nothingToDo, edit: true } },
+  reactivateJob: { ...ownWaiterJob, lastDay: "2027-01-23" },
+  completeJob: { ...ownWaiterJob, status: "COMPLETED", lastDay: null, can: { ...nothingToDo, review: true } },
+
+  getReceivedApplications: { items: [receivedApplication], nextCursor: null, newCount: 1 },
+  getReceivedApplication: receivedApplicationDetail,
+  answerApplication: { ...receivedApplicationDetail, status: "ACCEPTED", isNew: false, canAccept: false, updatedAt: "2026-12-24T15:10:00.000Z" },
+
+  getWorkerOffers: { available: true, jobs: [{ id: waiterJob.id, title: waiterJob.title, waiting: true }], generalWaiting: false, offers: [sentOffer, answeredOffer] },
+  sendOffer: sentOffer,
+  getSentOffers: { items: [sentOffer, answeredOffer], nextCursor: null },
+  cancelSentOffer: { ...answeredOffer, status: "CANCELLED", isNew: false, canCancel: false },
+
+  getHires: {
+    items: [
+      {
+        key: `${waiterJob.id}:true`,
+        job: { id: waiterJob.id, title: waiterJob.title, employmentType: "PART_TIME", open: true },
+        place: waiterJob.place,
+        pay: waiterJob.pay,
+        workStart: null,
+        durationHours: null,
+        completed: false,
+        ended: false,
+        canComplete: true,
+        completeReminder: false,
+        unanswered: true,
+        hires: [
+          {
+            id: "cmapplication00000006",
+            source: "application",
+            hiredAt: "2026-12-22T16:00:00.000Z",
+            worker: { id: "cmuser000000aysel0011", name: "Aysel Kərimova", avatar: null, hasPage: true },
+            phone: "+994500000003",
+            canReview: false,
+            reviewsFrom: "2026-12-29T16:00:00.000Z",
+          },
+        ],
+      },
+    ],
+    nextCursor: null,
+    currentCount: 1,
+    pastCount: 1,
+    agreements: [{ id: answeredOffer.id, agreedAt: "2026-12-22T09:00:00.000Z", personId: seeker.id, name: seeker.name, avatar: seeker.avatar }],
+  },
+
+  getMyCompany: myCompany,
+  updateMyCompany: myCompany,
 
   getChats: {
     items: [

@@ -1,23 +1,12 @@
 import { z } from "zod";
-import { dateTimeSchema, emailInput, newPasswordInput, personNameInput, phoneInput, whatsappInput } from "./common";
+import { companyNameInput, dateTimeSchema, emailInput, newPasswordInput, personNameInput, phoneInput, whatsappInput } from "./common";
 import { LOCALES } from "./enums";
 import type { FieldErrorKey } from "./errors";
 import { meSchema } from "./me";
-import { EMAIL, isCompanyName, MAX_EMAIL_LENGTH, squeezeSpaces } from "./validation-rules";
+import { EMAIL, MAX_EMAIL_LENGTH } from "./validation-rules";
 
 /** Shown in the user's device list, e.g. "iPhone 15" */
 const deviceName = z.string().trim().max(100).transform((value) => value || null).nullable().default(null);
-
-const companyName = z
-  .string()
-  .nullable()
-  .default(null)
-  .transform((value, ctx) => {
-    const name = squeezeSpaces(value ?? "");
-    if (name.length > 100) ctx.addIssue({ code: "custom", message: "companyNameLong" satisfies FieldErrorKey });
-    else if (name && !isCompanyName(name)) ctx.addIssue({ code: "custom", message: "companyNameInvalid" satisfies FieldErrorKey });
-    return name || null;
-  });
 
 /** At least one of email, phone and whatsappPhone. companyName is for employers with a company; ignored for job seekers */
 export const registerBodySchema = z
@@ -29,7 +18,7 @@ export const registerBodySchema = z
     /** When it is not the contact number; of any country. Counts as a contact */
     whatsappPhone: whatsappInput.default(null),
     password: newPasswordInput,
-    companyName,
+    companyName: companyNameInput.default(null),
     /** The user ticked the box for the Terms of Use and the Privacy Policy */
     acceptTerms: z.literal(true, "termsRequired" satisfies FieldErrorKey),
     deviceName,
