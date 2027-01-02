@@ -25,7 +25,7 @@ describe("createExpoSender", () => {
     const [url, init] = callOf(fetch);
     expect(url).toBe("https://exp.host/--/api/v2/push/send");
     expect((init.headers as Record<string, string>).Authorization).toBe("Bearer expo_test");
-    expect(JSON.parse(String(init.body))[0]).toEqual({ ...message, sound: "default", ttl: 86400 });
+    expect(JSON.parse(String(init.body))[0]).toEqual({ ...message, sound: "default", priority: "high", ttl: 86400 });
   });
 
   it("asks for receipts by id", async () => {
