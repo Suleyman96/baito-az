@@ -20,6 +20,7 @@ import {
   notificationText,
   openNotificationScreen,
 } from "@/notifications/describe";
+import { useSide } from "@/auth/side";
 import { useNotifications, useReadNotifications, useUnreadCount } from "@/notifications/queries";
 import { PushPrompt } from "@/push/push-prompt";
 import { useTheme } from "@/theme/theme";
@@ -41,10 +42,11 @@ function Notifications() {
   const router = useRouter();
   const unread = useUnreadCount();
   const read = useReadNotifications();
+  const side = useSide();
 
-  function open({ id, type, job, read: wasRead }: OwnNotification) {
+  function open({ id, type, job, application, read: wasRead }: OwnNotification) {
     if (!wasRead) read.mutate({ ids: [id] });
-    const target = notificationScreen(type, job?.id);
+    const target = notificationScreen(type, job?.id, { side, applicationId: application?.id });
     if (target) openNotificationScreen(router, target);
   }
 

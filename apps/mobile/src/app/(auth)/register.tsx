@@ -6,8 +6,10 @@ import { Linking, StyleSheet, View } from "react-native";
 
 import { websiteUrl } from "@/api/config";
 import { register } from "@/auth/actions";
+import { useSide } from "@/auth/side";
 import { useAfterLogin } from "@/auth/use-after-login";
 import { Button } from "@/components/button";
+import { ChoiceField } from "@/components/choice-field";
 import { Checkbox } from "@/components/checkbox";
 import { FormField, PasswordField } from "@/components/form-field";
 import { FormFooter } from "@/components/form-footer";
@@ -17,20 +19,21 @@ import { WebsiteOnly } from "@/components/website-only";
 import { useForm } from "@/forms/use-form";
 import { fill, useLanguage, useStrings } from "@/i18n";
 
-const fields = ["name", "email", "phone", "whatsappPhone", "password", "acceptTerms"] as const;
-type TextFieldName = Exclude<(typeof fields)[number], "acceptTerms">;
+const fields = ["role", "name", "companyName", "email", "phone", "whatsappPhone", "password", "acceptTerms"] as const;
+type TextFieldName = Exclude<(typeof fields)[number], "role" | "acceptTerms">;
 
 export default function RegisterScreen() {
-  const { auth, whatsapp, workProfile } = useStrings();
+  const { auth, employerAuth, whatsapp, workProfile } = useStrings();
   const language = useLanguage();
   const router = useRouter();
-  const [values, setValues] = useState<Record<TextFieldName, string>>({ name: "", email: "", phone: "", whatsappPhone: "", password: "" });
+  const [values, setValues] = useState<Record<TextFieldName, string>>({ name: "", companyName: "", email: "", phone: "", whatsappPhone: "", password: "" });
+  const [role, setRole] = useState(useSide());
   const [accepted, setAccepted] = useState(false);
   const { finish, websiteOnly } = useAfterLogin();
   const form = useForm({ schema: registerBodySchema, submit: register, fields });
 
   // The schema takes only true; without the tick it answers termsRequired before anything is sent
-  const submit = () => form.send({ ...values, acceptTerms: accepted as true }, { onSuccess: finish });
+  const submit = () => form.send({ ...values, role, companyName: role === "EMPLOYER" ? values.companyName : null, acceptTerms: accepted as true }, { onSuccess: finish });
   const field = (name: TextFieldName) => ({
     value: values[name],
     onChangeText: (value: string) => {
@@ -41,13 +44,22 @@ export default function RegisterScreen() {
   });
   const openPage = (page: string) => Linking.openURL(`${websiteUrl}/${language}/${page}`);
 
-  if (websiteOnly) return <WebsiteOnly role={websiteOnly} />;
+  if (websiteOnly) return <WebsiteOnly />;
 
   return (
     <Screen back title={auth.registerTitle}>
       <Text color="textSecondary" style={styles.intro}>
         {auth.registerText}
       </Text>
+      <ChoiceField
+        label={employerAuth.roleQuestion}
+        options={[
+          { value: "SEEKER", label: employerAuth.roleSeeker },
+          { value: "EMPLOYER", label: employerAuth.roleEmployer },
+        ]}
+        value={role}
+        onChange={setRole}
+      />
       <FormField
         label={auth.name}
         {...field("name")}
@@ -55,6 +67,15 @@ export default function RegisterScreen() {
         textContentType="name"
         autoCapitalize="words"
       />
+      {role === "EMPLOYER" && (
+        <FormField
+          label={fill(workProfile.optional, { field: employerAuth.companyName })}
+          hint={employerAuth.companyHint}
+          {...field("companyName")}
+          autoComplete="organization"
+          textContentType="organizationName"
+        />
+      )}
       <FormField
         label={auth.email}
         {...field("email")}
@@ -108,9 +129,6 @@ export default function RegisterScreen() {
         <Text color="textSecondary">{auth.haveAccount}</Text>
         <Button variant="link" label={auth.submitLogin} onPress={() => router.replace("/login")} />
       </View>
-      <Text variant="small" color="textSecondary" style={styles.employers}>
-        {auth.employerHint}
-      </Text>
     </Screen>
   );
 }
@@ -126,5 +144,4 @@ const styles = StyleSheet.create({
     columnGap: spacing.xs,
     marginTop: spacing.sm,
   },
-  employers: { textAlign: "center", marginTop: spacing.xs },
 });

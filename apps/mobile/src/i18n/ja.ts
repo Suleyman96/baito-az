@@ -491,7 +491,7 @@ export const ja: Strings = {
     loginTitle: "ログイン",
     loginText: "ログインすると、求人の保存や応募ができます。",
     registerTitle: "新規登録",
-    registerText: "仕事を探す方向けです。無料です。",
+    registerText: "無料です。",
     identifier: "メールアドレスまたは電話番号",
     password: "パスワード",
     passwordHint: "8文字以上、文字と数字を含む",
@@ -520,13 +520,10 @@ export const ja: Strings = {
     ended: "ログアウトされました。続けるには、もう一度ログインしてください。",
     needLogin: "ログインが必要です",
     websiteOnlyTitle: "ウェブサイトをご利用ください",
-    websiteOnlyText:
-      "このアプリは今のところ仕事を探す方向けです。求人の掲載や応募の確認は baito.work にログインしてご利用ください。スマートフォンでも快適に使えます。",
     websiteOnlyAdminText:
       "管理者アカウントはウェブサイトでのみご利用いただけます。baito.work にログインしてください。スマートフォンでも快適に使えます。",
     openWebsite: "ウェブサイトを開く",
     keepBrowsing: "求人を見続ける",
-    employerHint: "人を募集していますか？ 求人は baito.work で掲載できます。",
   },
   devices: {
     title: "ログイン中の端末",

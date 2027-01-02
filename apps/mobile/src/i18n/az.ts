@@ -487,7 +487,7 @@ export const az = {
     loginTitle: "Daxil ol",
     loginText: "Elanları saxlamaq və müraciət etmək üçün hesabına daxil ol.",
     registerTitle: "Qeydiyyat",
-    registerText: "İş axtaranlar üçün. Pulsuzdur.",
+    registerText: "Pulsuzdur.",
     identifier: "Email və ya telefon",
     password: "Şifrə",
     passwordHint: "Ən azı 8 simvol, hərf və rəqəm",
@@ -516,13 +516,10 @@ export const az = {
     ended: "Hesabdan çıxmısan. Davam etmək üçün yenidən daxil ol.",
     needLogin: "Əvvəlcə daxil ol",
     websiteOnlyTitle: "Hesabın saytda səni gözləyir",
-    websiteOnlyText:
-      "Bu tətbiq hələlik iş axtaranlar üçündür. Elan yerləşdirmək və müraciətlərə baxmaq üçün baito.work saytına daxil ol: telefonda da rahat işləyir.",
     websiteOnlyAdminText:
       "Admin hesabları yalnız saytda işləyir. baito.work saytına daxil ol: telefonda da rahat işləyir.",
     openWebsite: "Saytı aç",
     keepBrowsing: "Elanlara baxmağa davam et",
-    employerHint: "İşçi axtarırsan? Elanı baito.work saytında yerləşdir.",
   },
   devices: {
     title: "Daxil olduğun cihazlar",

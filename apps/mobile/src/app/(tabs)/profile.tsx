@@ -14,6 +14,7 @@ import { MenuRow } from "@/components/menu-row";
 import { LoadProblem } from "@/components/problem";
 import { Screen } from "@/components/screen";
 import { Text } from "@/components/text";
+import { EmployerProfile } from "@/company/employer-profile";
 import { useStrings } from "@/i18n";
 import { Avatar } from "@/me/avatar";
 import { useMe } from "@/me/queries";
@@ -22,18 +23,15 @@ import { WorkProfileCard } from "@/me/work-profile-card";
 import { ConfirmPhoneNotice } from "@/phone-code/confirm-phone-notice";
 
 export default function ProfileScreen() {
-  const { profile, auth } = useStrings();
+  const { profile } = useStrings();
   const session = useSession();
   return (
     <Screen title={profile.title}>
       {session.status === "user" ? (
-        <AccountDetails account={session.account} />
+        session.account.role === "EMPLOYER" ? <EmployerProfile account={session.account} /> : <AccountDetails account={session.account} />
       ) : (
         <>
           <LoginPrompt icon="person" title={profile.guestTitle} text={profile.guestText} />
-          <Text variant="small" color="textSecondary" style={styles.employers}>
-            {auth.employerHint}
-          </Text>
           <View style={styles.section}>
             <LanguageRow />
           </View>
@@ -130,7 +128,6 @@ function AccountDetails({ account }: { account: Account }) {
 }
 
 const styles = StyleSheet.create({
-  employers: { textAlign: "center", marginTop: spacing.md },
   person: { flexDirection: "row", alignItems: "center", gap: spacing.md, marginTop: spacing.lg },
   names: { flex: 1, gap: 2 },
   edit: { marginTop: spacing.md },

@@ -28,7 +28,7 @@ export default function LoginScreen() {
   const form = useForm({ schema: loginBodySchema, submit: logIn, fields: [] });
   const submit = () => form.send({ identifier, password }, { onSuccess: finish });
 
-  if (websiteOnly) return <WebsiteOnly role={websiteOnly} />;
+  if (websiteOnly) return <WebsiteOnly />;
 
   return (
     <Screen back title={auth.loginTitle}>
