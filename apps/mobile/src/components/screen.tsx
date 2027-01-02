@@ -9,6 +9,7 @@ import { useTheme } from "@/theme/theme";
 
 import { IconButton } from "./icon-button";
 import { ErrorsProvider, useErrors } from "./reveal-error";
+import { StatusBarCover } from "./status-bar-cover";
 import { Text } from "./text";
 import { useFieldAboveKeyboard } from "./use-field-above-keyboard";
 
@@ -61,8 +62,7 @@ export function Screen({ title, back = false, refreshControl, children }: Screen
           <ErrorsProvider value={errors}>{children}</ErrorsProvider>
         </View>
       </ScrollView>
-      {/* What scrolls up must not run through the phone's clock */}
-      <View pointerEvents="none" style={[styles.statusBar, { height: insets.top, backgroundColor: colors.background }]} />
+      <StatusBarCover />
     </KeyboardAvoidingView>
   );
 }
@@ -72,7 +72,6 @@ export const screenTitleStyle = { fontSize: 32, lineHeight: 42, marginTop: spaci
 
 const styles = StyleSheet.create({
   page: { flex: 1 },
-  statusBar: { position: "absolute", top: 0, left: 0, right: 0 },
   content: { flexGrow: 1, alignItems: "center" },
   // Keeps lines readable on tablets and phones held sideways
   column: { flex: 1, width: "100%", maxWidth: 640, paddingHorizontal: spacing.lg },
