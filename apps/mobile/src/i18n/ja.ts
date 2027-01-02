@@ -153,6 +153,7 @@ export const ja: Strings = {
     removeTitle: "履歴書を削除しますか？",
     removeText: "送信済みの応募には残ります。正社員の求人に応募するには、新しい履歴書が必要です。",
   },
+  language: { title: "言語", ofPhone: "端末の言語（{name}）" },
   profile: {
     title: "プロフィール",
     guestTitle: "ログインしましょう",

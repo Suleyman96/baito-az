@@ -20,7 +20,8 @@ type OptionListProps<Value> = {
   options: Option<Value>[];
   isSelected: (value: Value) => boolean;
   onPress: (option: Option<Value>) => void;
-  searchLabel: string;
+  /** Left out for a short list, which needs no search */
+  searchLabel?: string;
   /** Any number can be chosen, not just one */
   multiple?: boolean;
   /** As many are chosen as may be: the others cannot be added */
@@ -38,7 +39,7 @@ export function foldForSearch(text: string): string {
     .trim();
 }
 
-/** A long list to choose from, with a field that shortens it */
+/** A list to choose from; a long one has a field that shortens it */
 export function OptionList<Value extends string | number | null>({
   options,
   isSelected,
@@ -54,21 +55,23 @@ export function OptionList<Value extends string | number | null>({
 
   return (
     <View style={styles.container}>
-      <Input
-        icon="search"
-        label={searchLabel}
-        placeholder={searchLabel}
-        clearLabel={strings.discover.clearSearch}
-        value={text}
-        onChangeText={setText}
-        autoCorrect={false}
-      />
+      {searchLabel && (
+        <Input
+          icon="search"
+          label={searchLabel}
+          placeholder={searchLabel}
+          clearLabel={strings.discover.clearSearch}
+          value={text}
+          onChangeText={setText}
+          autoCorrect={false}
+        />
+      )}
       <FlatList
         data={shown}
         extraData={isSelected}
         keyExtractor={({ value }) => String(value)}
         keyboardShouldPersistTaps="handled"
-        style={styles.list}
+        style={searchLabel ? styles.list : styles.shortList}
         renderItem={({ item, index }) => {
           const selected = isSelected(item.value);
           const disabled = full && !selected;
@@ -125,6 +128,7 @@ const styles = StyleSheet.create({
   container: { flexShrink: 1, paddingTop: spacing.xs, paddingHorizontal: spacing.lg },
   // The sheet keeps its height while the list gets shorter
   list: { height: 420, flexShrink: 1, marginTop: spacing.xs },
+  shortList: { flexGrow: 0 },
   option: {
     minHeight: size.touchTarget + 4,
     flexDirection: "row",

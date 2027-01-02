@@ -1,5 +1,9 @@
-import { useLocales } from "expo-localization";
+import { getLocales, useLocales, type Locale } from "expo-localization";
 import { createContext, use, type ReactNode } from "react";
+import { z } from "zod";
+
+import { createSavedValue } from "@/storage/saved-value";
+import { useStore } from "@/storage/store";
 
 import { az, type Strings } from "./az";
 import { en } from "./en";
@@ -10,6 +14,9 @@ export type { Strings };
 
 export const dictionaries = { az, en, ja, ru };
 export type Language = keyof typeof dictionaries;
+
+/** Each language is named in itself, so that people can find their own */
+export const languageNames: Record<Language, string> = { az: "Azərbaycanca", en: "English", ja: "日本語", ru: "Русский" };
 
 const defaultLanguage: Language = "az";
 
@@ -22,10 +29,21 @@ export function pickLanguage(phoneLanguages: (string | null)[]): Language {
   return phoneLanguages.find(isLanguage) ?? defaultLanguage;
 }
 
+/** The language the user picked in the app; null to follow the phone */
+export const chosenLanguage = createSavedValue<Language | null>("baito.language", z.enum(["az", "en", "ja", "ru"]).nullable(), null);
+
+const phoneLanguage = (locales: Locale[]) => pickLanguage(locales.map((locale) => locale.languageCode));
+
+export const usePhoneLanguage = (): Language => phoneLanguage(useLocales());
+
+/** Outside React */
+export const getLanguage = (): Language => chosenLanguage.get() ?? phoneLanguage(getLocales());
+
 const LanguageContext = createContext<Language>(defaultLanguage);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const language = pickLanguage(useLocales().map((locale) => locale.languageCode));
+  const ofPhone = usePhoneLanguage();
+  const language = useStore(chosenLanguage) ?? ofPhone;
   return <LanguageContext value={language}>{children}</LanguageContext>;
 }
 
