@@ -8,6 +8,7 @@ import { logOut } from "@/auth/actions";
 import { useSession, type Account } from "@/auth/session";
 import { Button } from "@/components/button";
 import { ConfirmSheet } from "@/components/confirm-sheet";
+import { LanguageRow } from "@/components/language-row";
 import { LoginPrompt } from "@/components/login-prompt";
 import { MenuRow } from "@/components/menu-row";
 import { LoadProblem } from "@/components/problem";
@@ -33,6 +34,9 @@ export default function ProfileScreen() {
           <Text variant="small" color="textSecondary" style={styles.employers}>
             {auth.employerHint}
           </Text>
+          <View style={styles.section}>
+            <LanguageRow />
+          </View>
         </>
       )}
     </Screen>
@@ -109,6 +113,7 @@ function AccountDetails({ account }: { account: Account }) {
       <MenuRow icon="star" label={reviews.title} onPress={() => router.push("/reviews")} />
       <MenuRow icon="call" label={whatsapp.title} onPress={() => router.push("/whatsapp")} />
       <MenuRow icon="phone" label={profile.devices} onPress={() => router.push("/devices")} />
+      <LanguageRow />
       <MenuRow icon="logOut" label={profile.logOut} onPress={() => setConfirming(true)} />
       <MenuRow icon="trash" label={deleteAccount.title} onPress={() => router.push("/delete-account")} />
       <ConfirmSheet

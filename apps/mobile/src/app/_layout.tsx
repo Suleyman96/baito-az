@@ -9,7 +9,7 @@ import { createQueryClient, useQueryLifecycle } from "@/api/query-client";
 import { useUpdateRequired } from "@/api/update-required";
 import { restoreSession } from "@/auth/session";
 import { UpdateRequired } from "@/components/update-required";
-import { LanguageProvider } from "@/i18n";
+import { chosenLanguage, LanguageProvider } from "@/i18n";
 import { savedArea } from "@/jobs/area";
 import { savedConfig } from "@/jobs/queries";
 import { recentSearches } from "@/jobs/recent-searches";
@@ -25,7 +25,7 @@ export const unstable_settings = { anchor: "(tabs)" };
 
 /** What the phone has kept, read before the first screen so that nothing jumps when it arrives */
 const readSavedData = () =>
-  Promise.all([restoreSession(), savedArea.load(), savedConfig.load(), recentSearches.load()]);
+  Promise.all([restoreSession(), chosenLanguage.load(), savedArea.load(), savedConfig.load(), recentSearches.load()]);
 
 export default function RootLayout() {
   const [queryClient] = useState(createQueryClient);

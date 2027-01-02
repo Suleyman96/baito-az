@@ -151,6 +151,7 @@ export const ru: Strings = {
     removeTitle: "Удалить резюме?",
     removeText: "В уже отправленных откликах оно останется. Для работы на полный день нужно будет загрузить новое.",
   },
+  language: { title: "Язык", ofPhone: "Язык телефона ({name})" },
   profile: {
     title: "Профиль",
     guestTitle: "Войди в аккаунт",

@@ -151,6 +151,7 @@ export const en: Strings = {
     removeTitle: "Remove your CV?",
     removeText: "Applications you have already sent keep it. For full-time jobs you will need to upload a new one.",
   },
+  language: { title: "Language", ofPhone: "Phone language ({name})" },
   profile: {
     title: "Profile",
     guestTitle: "Log in to your account",

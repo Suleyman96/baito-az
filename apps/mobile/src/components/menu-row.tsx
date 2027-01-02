@@ -12,6 +12,8 @@ import { Text } from "./text";
 type MenuRowProps = {
   icon: IconName;
   label: string;
+  /** What is set now, in words */
+  value?: string;
   /** Something new behind it, and how to say that to screen readers */
   count?: number;
   countLabel?: string;
@@ -19,12 +21,12 @@ type MenuRowProps = {
 };
 
 /** A line that leads to another screen */
-export function MenuRow({ icon, label, count = 0, countLabel = "", onPress }: MenuRowProps) {
+export function MenuRow({ icon, label, value, count = 0, countLabel = "", onPress }: MenuRowProps) {
   const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={count > 0 ? `${label}. ${fill(countLabel, { count })}` : label}
+      accessibilityLabel={count > 0 ? `${label}. ${fill(countLabel, { count })}` : value ? `${label}: ${value}` : label}
       onPress={onPress}
       style={({ pressed }) => [styles.row, { borderBottomColor: colors.borderSubtle }, pressed && styles.pressed]}
     >
@@ -32,6 +34,7 @@ export function MenuRow({ icon, label, count = 0, countLabel = "", onPress }: Me
       <Text weight="600" style={styles.rowLabel}>
         {label}
       </Text>
+      {value && <Text color="textSecondary">{value}</Text>}
       <CountBadge count={count} />
       <Icon name="chevron" size={20} color={colors.textPlaceholder} />
     </Pressable>
