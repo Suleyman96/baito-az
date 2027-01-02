@@ -50,17 +50,16 @@ which the app closes at its start.
 
 ## Push messages
 
-Push messages are off until the app has a project at Expo. Without a project id, in Expo Go and in browsers the app asks
+The app's project at Expo is "baito"; its id is in `app.json`. Without a project id, in Expo Go and in browsers the app asks
 and sends nothing; the list of notifications in the app always works. To switch them on:
 
-1. Create the project at expo.dev and add its id to `app.json`: `"extra": { "eas": { "projectId": "…" } }`.
-2. iPhone: with a membership of the Apple Developer Program, give Expo a push key (`npx eas-cli credentials`).
-3. Android: create a Firebase project with the Android app `az.baito.app`. Put its `google-services.json` into this
+1. iPhone: with a membership of the Apple Developer Program, give Expo a push key (`npx eas-cli credentials`).
+2. Android: create a Firebase project with the Android app `az.baito.app`. Put its `google-services.json` into this
    folder; `app.config.js` finds it there. Then make a key for a service account (Firebase → Project settings → Service
-   accounts) and upload it at expo.dev → the project → Credentials → Android → FCM V1. Git ignores both files. The key
+   accounts) and give it to Expo with `npx eas-cli credentials` (the website asks for a signing key first). Git ignores both files. The key
    is secret: delete it from the computer after the upload.
-4. Website: set `EXPO_ACCESS_TOKEN` (`apps/web/.env.example` says where it comes from).
-5. Run `npx expo prebuild --platform android`, build the app and try it on a phone.
+3. Website: set `EXPO_ACCESS_TOKEN` (`apps/web/.env.example` says where it comes from).
+4. Run `npx expo prebuild --platform android`, build the app and try it on a phone.
 
 `src/push/push.ts` registers the phone after the login, at every start, and when the token or the language changes. The
 system's question comes only after the user has read what it is for (`push-prompt.tsx`): after an application and above
