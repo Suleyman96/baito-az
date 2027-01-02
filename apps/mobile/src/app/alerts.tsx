@@ -7,6 +7,7 @@ import { AccessibilityInfo, StyleSheet, View } from "react-native";
 import { useAddAlert, useJobAlerts, useRemoveAlert } from "@/alerts/queries";
 import { errorText } from "@/api/errors";
 import { useIsOnline } from "@/api/query-client";
+import { SeekerOnly } from "@/auth/seeker-only";
 import { useSession } from "@/auth/session";
 import { Button } from "@/components/button";
 import { FormFooter } from "@/components/form-footer";
@@ -24,6 +25,14 @@ import { useTheme } from "@/theme/theme";
 
 /** New jobs the user wants to hear about. The search opens it with the district and category that were chosen there */
 export default function AlertsScreen() {
+  return (
+    <SeekerOnly>
+      <AlertsContent />
+    </SeekerOnly>
+  );
+}
+
+function AlertsContent() {
   const { alerts: texts } = useStrings();
   const online = useIsOnline();
   const isUser = useSession().status === "user";

@@ -1,6 +1,6 @@
 import { chatMessageBodySchema, MAX_CHAT_MESSAGE, toFieldErrors, type ChatMessage, type OpenChat } from "@baito/contracts";
 import { radius, size, spacing } from "@baito/tokens";
-import { useIsFocused, useLocalSearchParams } from "expo-router";
+import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import {
   AccessibilityInfo,
@@ -10,6 +10,7 @@ import {
   Keyboard,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   StyleSheet,
   View,
 } from "react-native";
@@ -17,7 +18,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ApiError, errorText, fieldErrorText } from "@/api/errors";
 import { useIsOnline } from "@/api/query-client";
+import { useIsEmployer } from "@/auth/seeker-only";
 import { useSession } from "@/auth/session";
+import { useSideTexts } from "@/auth/side-texts";
 import { lastWithoutGap, messageDay, messageTime, newClientKey } from "@/chats/messages";
 import { useChat, useReadChat, useSendMessage } from "@/chats/queries";
 import { Button } from "@/components/button";
@@ -33,10 +36,11 @@ import { Avatar } from "@/me/avatar";
 import { ReportButton } from "@/reports/report-button";
 import { useTheme } from "@/theme/theme";
 
-/** The conversation with one employer; the address has their user id */
+/** The conversation with one employer or, for an employer, with one worker; the address has their user id */
 export default function ChatScreen() {
   const { id } = useLocalSearchParams<"/chats/[id]">();
   const { chats: texts } = useStrings();
+  const { chatNotFound } = useSideTexts();
   const online = useIsOnline();
   const isUser = useSession().status === "user";
   const chat = useChat(id, { watching: useIsFocused() });
@@ -47,7 +51,7 @@ export default function ChatScreen() {
       {!isUser ? (
         <LoginPrompt icon="chat" text={texts.guestText} />
       ) : chat.error instanceof ApiError && chat.error.code === "NOT_FOUND" ? (
-        <EmptyState icon="chat" title={texts.notFound} text={texts.notFoundText} />
+        <EmptyState icon="chat" title={texts.notFound} text={chatNotFound} />
       ) : (
         <LoadProblem error={chat.error} loading={online && chat.isLoading} onRetry={chat.refetch} />
       )}
@@ -203,21 +207,33 @@ type ChatHeaderProps = { partner: OpenChat["partner"]; jobTitle: string | null; 
 function ChatHeader({ partner, jobTitle, reportable }: ChatHeaderProps) {
   const strings = useStrings();
   const goBack = useGoBack();
+  const router = useRouter();
   const { colors } = useTheme();
+  // Of an employer only the user is known here, not the company that has a page
+  const hasPage = useIsEmployer() && partner.active;
   return (
     <View style={[styles.header, { borderBottomColor: colors.borderSubtle }]}>
       <IconButton icon="back" label={strings.back} color={colors.textPrimary} onPress={goBack} />
-      <Avatar name={partner.name} image={partner.avatar} size={40} />
-      <View style={styles.names}>
-        <Text variant="bodyStrong" accessibilityRole="header" numberOfLines={1} maxFontSizeMultiplier={1.4}>
-          {partner.name}
-        </Text>
-        {jobTitle && (
-          <Text variant="small" color="textSecondary" numberOfLines={1} maxFontSizeMultiplier={1.4}>
-            {jobTitle}
+      <Pressable
+        disabled={!hasPage}
+        accessible={hasPage}
+        accessibilityRole={hasPage ? "button" : undefined}
+        accessibilityLabel={hasPage ? [`${strings.hiring.viewProfile}: ${partner.name}`, jobTitle].filter(Boolean).join(". ") : undefined}
+        onPress={() => router.push({ pathname: "/worker/[id]", params: { id: partner.id } })}
+        style={({ pressed }) => [styles.partner, pressed && styles.pressed]}
+      >
+        <Avatar name={partner.name} image={partner.avatar} size={40} />
+        <View style={styles.names}>
+          <Text variant="bodyStrong" accessibilityRole="header" numberOfLines={1} maxFontSizeMultiplier={1.4}>
+            {partner.name}
           </Text>
-        )}
-      </View>
+          {jobTitle && (
+            <Text variant="small" color="textSecondary" numberOfLines={1} maxFontSizeMultiplier={1.4}>
+              {jobTitle}
+            </Text>
+          )}
+        </View>
+      </Pressable>
       {reportable && <ReportButton chat targetType="USER" targetId={partner.id} subject={partner.name} />}
     </View>
   );
@@ -378,6 +394,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
     borderBottomWidth: 1,
   },
+  partner: { flex: 1, flexDirection: "row", alignItems: "center", gap: spacing.sm, minHeight: size.touchTarget },
+  pressed: { opacity: 0.6 },
   names: { flex: 1 },
   messages: { ...pageWidth, flexGrow: 1, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   message: { paddingVertical: spacing.xxs },

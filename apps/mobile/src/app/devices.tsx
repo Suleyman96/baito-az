@@ -8,6 +8,7 @@ import { api } from "@/api";
 import { ApiError, errorText } from "@/api/errors";
 import { useIsOnline } from "@/api/query-client";
 import { useSession } from "@/auth/session";
+import { useSideTexts } from "@/auth/side-texts";
 import { Button } from "@/components/button";
 import { ConfirmSheet } from "@/components/confirm-sheet";
 import { Icon } from "@/components/icon";
@@ -21,13 +22,14 @@ import { useTheme } from "@/theme/theme";
 
 export default function DevicesScreen() {
   const strings = useStrings();
+  const { loginText } = useSideTexts();
   const session = useSession();
   return (
     <Screen back title={strings.devices.title}>
       {session.status === "user" ? (
         <Devices />
       ) : (
-        <LoginPrompt icon="phone" text={strings.auth.loginText} />
+        <LoginPrompt icon="phone" text={loginText} />
       )}
     </Screen>
   );

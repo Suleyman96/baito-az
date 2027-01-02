@@ -6,6 +6,7 @@ import { AccessibilityInfo, StyleSheet, View } from "react-native";
 
 import { useIsOnline } from "@/api/query-client";
 import type { ReceivedOffer } from "@/api/responses";
+import { SeekerOnly } from "@/auth/seeker-only";
 import { useSession } from "@/auth/session";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
@@ -22,6 +23,14 @@ import { useOffers, useReplyToOffer } from "@/offers/queries";
 
 /** Accepting or declining an offer from the list */
 export default function OfferReplyScreen() {
+  return (
+    <SeekerOnly instead="/sent-offers">
+      <OfferReplyContent />
+    </SeekerOnly>
+  );
+}
+
+function OfferReplyContent() {
   const { id } = useLocalSearchParams<"/offers/[id]">();
   const { offers: texts } = useStrings();
   const online = useIsOnline();

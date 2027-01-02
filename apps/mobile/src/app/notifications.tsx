@@ -5,6 +5,8 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { errorText } from "@/api/errors";
 import type { OwnNotification } from "@/api/responses";
 import { useSession } from "@/auth/session";
+import { useSide } from "@/auth/side";
+import { useSideTexts } from "@/auth/side-texts";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { Icon } from "@/components/icon";
@@ -20,7 +22,6 @@ import {
   notificationText,
   openNotificationScreen,
 } from "@/notifications/describe";
-import { useSide } from "@/auth/side";
 import { useNotifications, useReadNotifications, useUnreadCount } from "@/notifications/queries";
 import { PushPrompt } from "@/push/push-prompt";
 import { useTheme } from "@/theme/theme";
@@ -43,6 +44,7 @@ function Notifications() {
   const unread = useUnreadCount();
   const read = useReadNotifications();
   const side = useSide();
+  const { notifications: emptyText } = useSideTexts();
 
   function open({ id, type, job, application, read: wasRead }: OwnNotification) {
     if (!wasRead) read.mutate({ ids: [id] });
@@ -75,7 +77,7 @@ function Notifications() {
       }
       keyOf={({ id }) => id}
       renderItem={(notification) => <NotificationRow notification={notification} onPress={() => open(notification)} />}
-      empty={<EmptyState icon="bell" title={texts.emptyTitle} text={texts.emptyText} />}
+      empty={<EmptyState icon="bell" title={texts.emptyTitle} text={emptyText} />}
     />
   );
 }

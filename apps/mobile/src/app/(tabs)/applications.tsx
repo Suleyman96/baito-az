@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 
 import { ApplicationCard } from "@/applications/application-card";
 import { useMyApplications } from "@/applications/queries";
+import { SeekerOnly } from "@/auth/seeker-only";
 import { useSession } from "@/auth/session";
 import { EmptyState } from "@/components/empty-state";
 import { LoginPrompt } from "@/components/login-prompt";
@@ -13,6 +14,14 @@ import { Screen } from "@/components/screen";
 import { useStrings } from "@/i18n";
 
 export default function ApplicationsScreen() {
+  return (
+    <SeekerOnly instead="/hiring">
+      <ApplicationsContent />
+    </SeekerOnly>
+  );
+}
+
+function ApplicationsContent() {
   const strings = useStrings();
   return useSession().status === "user" ? (
     <MyApplications />
