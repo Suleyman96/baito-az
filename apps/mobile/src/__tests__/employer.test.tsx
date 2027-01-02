@@ -13,7 +13,7 @@ it("gives an employer who logs in the tabs of their side", async () => {
   server["POST /auth/login"] = () => ok(employer);
   await openApp("/login");
   await logIn();
-  expect(await findHeading("İşçilər")).toBeOnTheScreen();
+  expect(await findHeading("İşçi axtarırsan?")).toBeOnTheScreen();
   await press("Elanlarım");
   expect(screen).toHavePathname("/my-jobs");
   expect(screen.queryByRole("button", { name: "Seçilmiş" })).toBeNull();
@@ -52,7 +52,7 @@ it("registers an employer, with the name of the company", async () => {
   await type("Şifrə", "parol1234");
   await fireEvent.press(screen.getByRole("checkbox"));
   await press("Qeydiyyatdan keç");
-  expect(await findHeading("İşçilər")).toBeOnTheScreen();
+  expect(await findHeading("İşçi axtarırsan?")).toBeOnTheScreen();
   expect(sent).toMatchObject({ role: "EMPLOYER", companyName: "Dağ Restoranı", name: "Leyla Quliyeva" });
 });
 

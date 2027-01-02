@@ -24,7 +24,7 @@ type FindMe = {
 };
 
 /** What the sheet says, where the position is not for finding jobs */
-type LocationTexts = Pick<Strings["location"], Notice | "privacy">;
+type LocationTexts = Pick<Strings["location"], Notice> & Partial<Pick<Strings["location"], "privacy">>;
 
 /** For buttons that need the user's position */
 export function useFindMe(texts?: LocationTexts): FindMe {
@@ -69,7 +69,7 @@ function LocationSheet({ texts, notice, onContinue, onClose }: LocationSheetProp
   // Keeps its content while the sheet fades out
   const [shown, setShown] = useState<Notice>("explain");
   if (notice && notice !== shown) setShown(notice);
-  const { title, text } = location[shown];
+  const { title, text } = (texts ?? location)[shown];
 
   return (
     <BottomSheet visible={notice !== null} onClose={onClose} title={title} closeLabel={strings.filters.close}>

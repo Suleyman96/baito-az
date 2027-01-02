@@ -19,7 +19,7 @@ import { circleAround, useMapStyle } from "@/map/free-map-style";
 import { useTheme } from "@/theme/theme";
 
 import { Button } from "./button";
-import { approximateRadiusMetres, PinFace, usePinGroups, usePinTexts, type JobMapProps } from "./job-map-parts";
+import { approximateRadiusMetres, PinFace, usePinGroups, usePinTexts, type AnyPin, type JobMapProps } from "./job-map-parts";
 import { Text } from "./text";
 
 const toLngLatBounds = (region: Region): LngLatBounds => {
@@ -34,8 +34,8 @@ const toRegion = ([west, south, east, north]: LngLatBounds): Region => ({
   longitudeDelta: east - west,
 });
 
-/** Pay on the map of OpenFreeMap, the one of the website: free and without a key */
-export function FreeMap({
+/** Pay, or professions, on the map of OpenFreeMap, the one of the website: free and without a key */
+export function FreeMap<Pin extends AnyPin>({
   ref,
   initialRegion,
   pins,
@@ -45,7 +45,7 @@ export function FreeMap({
   onRegionChange,
   showsUser = false,
   padding = { top: 0, bottom: 0 },
-}: JobMapProps) {
+}: JobMapProps<Pin>) {
   const { mode, colors } = useTheme();
   const interactive = onPressGroup !== undefined;
   const style = useMapStyle(mode);
@@ -130,7 +130,7 @@ export function FreeMap({
   );
 }
 
-type GroupMarkerProps = { group: PinGroup; selected: boolean; onPress?: () => void };
+type GroupMarkerProps = { group: PinGroup<AnyPin>; selected: boolean; onPress?: () => void };
 
 function GroupMarker({ group, selected, onPress }: GroupMarkerProps) {
   const { label, joined, approximate } = usePinTexts(group);
@@ -150,13 +150,13 @@ function GroupMarker({ group, selected, onPress }: GroupMarkerProps) {
   );
 }
 
-type PinsForScreenReadersProps = { groups: PinGroup[]; region: Region; onPressGroup: (group: PinGroup) => void };
+type PinsForScreenReadersProps<Pin extends AnyPin> = { groups: PinGroup<Pin>[]; region: Region; onPressGroup: (group: PinGroup<Pin>) => void };
 
 /**
  * The library draws its pins without telling the phone their size, so a screen reader does not find them. These
  * buttons lie over them unseen, where the map has come to rest, and let every touch through to the map.
  */
-function PinsForScreenReaders({ groups, region, onPressGroup }: PinsForScreenReadersProps) {
+function PinsForScreenReaders<Pin extends AnyPin>({ groups, region, onPressGroup }: PinsForScreenReadersProps<Pin>) {
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       {groups.map((group) => {
@@ -167,7 +167,7 @@ function PinsForScreenReaders({ groups, region, onPressGroup }: PinsForScreenRea
   );
 }
 
-function SpokenPin({ group, place, onPress }: { group: PinGroup; place: { x: number; y: number }; onPress: () => void }) {
+function SpokenPin({ group, place, onPress }: { group: PinGroup<AnyPin>; place: { x: number; y: number }; onPress: () => void }) {
   const { spokenLabel } = usePinTexts(group);
   return (
     <Pressable

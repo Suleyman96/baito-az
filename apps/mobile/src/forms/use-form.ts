@@ -13,11 +13,14 @@ type FormOptions<Values, Result> = {
   submit: (values: Values) => Promise<Result>;
   /** Problems of other fields are shown under the button */
   fields: readonly string[];
+  /** Words for problems that only this form has, or says in its own way */
+  problemTexts?: Partial<Record<FieldErrorKey, string>>;
 };
 
 /** Checks a form before it is sent and turns every problem into a text at the right place */
-export function useForm<Values extends object, Result>({ schema, submit, fields }: FormOptions<Values, Result>) {
-  const strings = useStrings();
+export function useForm<Values extends object, Result>({ schema, submit, fields, problemTexts }: FormOptions<Values, Result>) {
+  const common = useStrings();
+  const strings = problemTexts ? { ...common, fieldErrors: { ...common.fieldErrors, ...problemTexts } } : common;
   const [problems, setProblems] = useState<Record<string, FieldErrorKey>>({});
   const revealError = useRevealError();
   const mutation = useMutation({

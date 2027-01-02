@@ -1,20 +1,15 @@
 import type { JobCard as Job } from "@baito/contracts";
-import { radius, size, spacing } from "@baito/tokens";
+import { spacing } from "@baito/tokens";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, RefreshControl, StyleSheet, View } from "react-native";
+import { RefreshControl, StyleSheet, View } from "react-native";
 
 import { useIsOnline } from "@/api/query-client";
-import { ChatsButton } from "@/chats/chats-button";
-import { AreaSheet } from "@/components/area-sheet";
-import { BellButton } from "@/components/bell-button";
 import { CategoryTile } from "@/components/category-tile";
 import { EmptyState } from "@/components/empty-state";
-import { Icon } from "@/components/icon";
 import { JobCard } from "@/components/job-card";
 import { JobRow } from "@/components/job-row";
-import { Logo } from "@/components/logo";
 import { JobCardPlaceholders, JobRowPlaceholders } from "@/components/placeholders";
 import { MenuRow } from "@/components/menu-row";
 import { NearbySection } from "@/components/nearby-section";
@@ -23,13 +18,17 @@ import { Screen } from "@/components/screen";
 import { SectionHeader } from "@/components/section-header";
 import { SidewaysList } from "@/components/sideways-list";
 import { Text } from "@/components/text";
-import { fill, useStrings } from "@/i18n";
+import { useStrings } from "@/i18n";
 import { savedArea } from "@/jobs/area";
 import { categorySlugs } from "@/jobs/categories";
 import type { SearchParams } from "@/jobs/job-filters";
-import { useDistrictName, useJobSection } from "@/jobs/queries";
+import { useJobSection } from "@/jobs/queries";
 import { useStore } from "@/storage/store";
 import { useTheme } from "@/theme/theme";
+
+import { SearchButton } from "./search-button";
+import { TopBar } from "./top-bar";
+import { VisitorQuestion, VisitorSwitch } from "./visitor-choice";
 
 /** As in the design, which leaves out IT and office: few of those jobs are part-time or for one day */
 const shownCategories = categorySlugs.filter((slug) => slug !== "it" && slug !== "office");
@@ -74,22 +73,14 @@ export function SeekerHome() {
         />
       }
     >
-      <TopBar />
+      <TopBar withArea />
+      <VisitorSwitch />
       <OfflineNoticeWhen shown={Boolean(oneDay.data || recent.data)} />
       <Text variant="display" accessibilityRole="header" style={styles.title}>
         {discover.title}
       </Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={discover.openSearch}
-        onPress={() => search({ focus: "1" })}
-        style={({ pressed }) => [styles.search, { backgroundColor: colors.surfaceMuted }, pressed && styles.pressed]}
-      >
-        <Icon name="search" size={22} color={colors.textPrimary} strokeWidth={2} />
-        <Text color="textSecondary" style={styles.searchText}>
-          {discover.searchPlaceholder}
-        </Text>
-      </Pressable>
+      <VisitorQuestion />
+      <SearchButton label={discover.openSearch} placeholder={discover.searchPlaceholder} onPress={() => search({ focus: "1" })} />
       <SidewaysList>
         {shownCategories.map((slug) => (
           <CategoryTile key={slug} slug={slug} onPress={() => search({ categories: slug })} />
@@ -115,37 +106,6 @@ export function SeekerHome() {
 }
 
 const OfflineNoticeWhen = ({ shown }: { shown: boolean }) => (shown ? <OfflineNotice /> : null);
-
-function TopBar() {
-  const { discover } = useStrings();
-  const { colors } = useTheme();
-  const districtName = useDistrictName();
-  const area = useStore(savedArea);
-  const [choosing, setChoosing] = useState(false);
-  const areaName = area ? districtName(area) : discover.wholeCountry;
-
-  return (
-    <View style={styles.topBar}>
-      <Logo />
-      <View style={styles.topBarEnd}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={fill(discover.area, { name: areaName })}
-          onPress={() => setChoosing(true)}
-          style={({ pressed }) => [styles.area, { backgroundColor: colors.surfaceMuted }, pressed && styles.pressed]}
-        >
-          <Icon name="pin" size={17} color={colors.textLink} strokeWidth={2} />
-          <Text variant="small" weight="700" numberOfLines={1} maxFontSizeMultiplier={1.2} style={styles.areaName}>
-            {area ? areaName : discover.chooseArea}
-          </Text>
-        </Pressable>
-        <ChatsButton />
-        <BellButton />
-      </View>
-      <AreaSheet visible={choosing} onClose={() => setChoosing(false)} />
-    </View>
-  );
-}
 
 type SectionsProps = {
   /** null while loading */
@@ -206,29 +166,6 @@ function Sections({ oneDayJobs, recentJobs, onOpenJob, onSearch, onOpenMap }: Se
 }
 
 const styles = StyleSheet.create({
-  topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.xs },
-  topBarEnd: { flexDirection: "row", alignItems: "center", flexShrink: 1, gap: spacing.xxs, marginRight: -11 },
-  area: {
-    flexDirection: "row",
-    alignItems: "center",
-    flexShrink: 1,
-    gap: 6,
-    minHeight: size.touchTarget,
-    paddingHorizontal: spacing.sm,
-    borderRadius: radius.full,
-  },
-  areaName: { flexShrink: 1 },
   title: { marginTop: spacing.xl, marginBottom: spacing.md },
-  search: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    minHeight: 58,
-    paddingHorizontal: 18,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.control,
-  },
-  searchText: { flex: 1 },
   companies: { marginTop: spacing.xl },
-  pressed: { opacity: 0.7 },
 });
