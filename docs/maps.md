@@ -12,7 +12,7 @@ The job form asks "where should the job be on the map?" and offers the village's
 
 ## The job map (`/map`)
 
-- `src/lib/map/areas.ts` and `jobs.ts` decide what is searched, grouped and written on the pins; `job-canvas.ts` draws it. The iPhone app has the same rules in `apps/mobile/src/map/areas.ts`.
+- `src/lib/map/areas.ts` and `jobs.ts` decide what is searched, grouped and written on the pins; `job-canvas.ts` draws it. The mobile app has the same rules in `apps/mobile/src/map/areas.ts`.
 - A job whose place is not exact has "≈" and a broken line on its pin, a circle of 1 km, and a sentence on its card.
 - One map is made when `/map` is opened. Filters, searches and the change between light and dark keep it.
 - The visitor's position is asked for after an explanation, rounded to about 100 m and kept in the open page only. With a map, the distances are worked out in the browser, and the searched rectangle is on a coarse grid because addresses are logged. Without a map the position goes to `GET /api/v1/jobs` in the `X-Position` header. OpenFreeMap can tell which area the map shows.
@@ -34,4 +34,4 @@ The job form asks "where should the job be on the map?" and offers the village's
 - The browser asks OpenFreeMap directly. What it can see is in the [privacy policy](../apps/web/src/i18n/legal/az.ts); theirs is at <https://openfreemap.org/privacy/>.
 - "Open in Google Maps" is only a link (`src/lib/maps-link.ts`) and needs no key.
 
-There is no address search: the map starts at the chosen village, and the employer puts the pin. So a point is always the employer's own information. The mobile app uses Apple's and Google's maps instead (`apps/mobile/README.md`).
+There is no address search: the map starts at the chosen village, and the employer puts the pin. So a point is always the employer's own information. The mobile app uses the same map on Android and Apple's on iPhones (`apps/mobile/README.md`).

@@ -180,7 +180,7 @@ Our 4,598 places have no coordinates today. They can come from GeoNames or OpenS
 | Base | **Expo SDK 58**, development builds | No native projects to maintain by hand. Bare React Native adds work without a benefit for us. |
 | Navigation | Expo Router | Recommended for new Expo apps. Gives typed routes and links that open the app. |
 | Server data | TanStack Query | Caching, retry, infinite lists, instant "save" |
-| Maps | `react-native-maps`, Google on both platforms | Same map everywhere. `expo-maps` offers Google only on Android (checked). Google addresses must not be shown on a non-Google map, so Apple Maps would be a licence risk. |
+| Maps | Apple Maps on iPhones (`react-native-maps`), MapLibre with OpenFreeMap on Android, as on the website | Both are free and need no key. Addresses come from the employer, never from Google, so they may be shown on any map. |
 | Styles | React Native `StyleSheet` + our tokens | Fewer dependencies and less upgrade risk than Tailwind for native |
 | Push | `expo-notifications` + Expo push service | One system for both platforms |
 | Files | Expo image and document pickers | Images are made smaller and saved as JPEG before upload |
