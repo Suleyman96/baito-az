@@ -15,7 +15,7 @@ import { buttonClass, EmptyState, Field, inputClass, linkClass, noticeClass, pag
 import { WithdrawApplication } from "@/components/WithdrawApplication";
 import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
-import { getEmployerApplications, getSeekerApplications, markAnswersSeen } from "@/lib/application-queries";
+import { getEmployerApplications, getSeekerApplications, isUnseen, markAnswersSeen } from "@/lib/application-queries";
 import { getCurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { mailer } from "@/lib/mailer";
@@ -165,7 +165,7 @@ async function EmployerApplications({ lang, dict, userId, searchParams }: { lang
       ) : (
         <ul className="divide-y divide-line border-y border-line">
           {applications.map((app) => {
-            const unseen = app.notifications.length === 0 || app.notifications.some(({ readAt }) => !readAt);
+            const unseen = isUnseen(app);
             return (
               <li key={app.id}>
                 <Link href={`/${lang}/my/applications/${app.id}`} className={`group -mx-3 flex flex-wrap items-center gap-x-3.5 gap-y-2 rounded-control px-3 py-4 transition hover:bg-token-surface-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${unseen ? "bg-accent-tint" : ""}`}>

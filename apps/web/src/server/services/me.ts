@@ -2,10 +2,12 @@ import "server-only";
 import { meSchema, type Me } from "@baito/contracts";
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { getUnseenApplicationCount } from "@/lib/application-queries";
 import { getUnseenOfferCount } from "@/lib/job-offer-queries";
+import { getUnseenReviewCount } from "@/lib/job-review-queries";
 import { SOCIAL_KINDS, parseSocialLinks, type SocialKind } from "@/lib/social-links";
 import { approveContactChange, dropResetLinks, type ContactChangeKey, type EmailNotice } from "./contact-change";
-import { apiImage } from "./job-view";
+import { apiImage, companySelect, toCompany } from "./job-view";
 import { countUnreadChats } from "./messages";
 import { codeNumber, numbersSelect, numberTaken } from "./numbers";
 import { profileShape } from "./profile-view";
@@ -18,17 +20,21 @@ export async function getMe(userId: string): Promise<Me> {
     select: {
       id: true, role: true, name: true, email: true, avatarId: true, createdAt: true, ...numbersSelect,
       instagram: true, facebook: true, tiktok: true, whatsapp: true, telegram: true,
+      company: { select: companySelect },
       resume: { select: { id: true, fileName: true, mimeType: true, size: true, createdAt: true } },
       workerProfile: { include: { location: { select: { name: true } }, portfolio: { select: { id: true }, orderBy: { position: "asc" } } } },
     },
   });
-  const [unreadNotifications, unseenOffers, unreadChats] = await Promise.all([
+  const employer = user.role === "EMPLOYER";
+  const [unreadNotifications, unseenOffers, unreadChats, newApplications, newJobDecisions] = await Promise.all([
     db.notification.count({ where: { userId, readAt: null } }),
     getUnseenOfferCount(userId, user.role),
     countUnreadChats(user),
+    employer ? getUnseenApplicationCount(userId) : 0,
+    employer ? getUnseenReviewCount(userId) : 0,
   ]);
 
-  const { avatarId, resume, workerProfile: profile, instagram, facebook, tiktok, whatsapp, telegram, createdAt, ...account } = user;
+  const { avatarId, company, resume, workerProfile: profile, instagram, facebook, tiktok, whatsapp, telegram, createdAt, ...account } = user;
   const { number, confirmed } = codeNumber(user);
   const seeker = user.role === "SEEKER";
   // Parsed because some columns are plain text where the contract has a fixed list; it also drops what it does not name
@@ -49,6 +55,9 @@ export async function getMe(userId: string): Promise<Me> {
     unreadNotifications,
     unseenOffers,
     unreadChats,
+    company: employer && company ? toCompany(company) : null,
+    newApplications,
+    newJobDecisions,
     createdAt: createdAt.toISOString(),
   });
 }

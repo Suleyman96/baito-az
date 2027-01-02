@@ -59,21 +59,24 @@ export async function getSeekerApplications(userId: string) {
   });
 }
 
-/** Applications received by an employer, optionally for one of their jobs. */
+/** Applications received by an employer, optionally for one of their jobs */
+export const receivedBy = (employerId: string, jobId?: string) => ({ job: { id: jobId, company: { ownerId: employerId } } }) satisfies Prisma.ApplicationWhereInput;
+export const receivedSelect = {
+  id: true,
+  status: true,
+  createdAt: true,
+  resumeId: true,
+  user: applicant,
+  job: { select: { id: true, title: true } },
+  notifications: { where: toEmployer, select: { readAt: true } },
+} as const satisfies Prisma.ApplicationSelect;
+
+/** Not opened by the employer since it came or was withdrawn */
+export const isUnseen = ({ notifications }: { notifications: { readAt: Date | null }[] }) => notifications.length === 0 || notifications.some(({ readAt }) => !readAt);
+
+/** The website's list of received applications. The API's list is in services/received-applications.ts */
 export function getEmployerApplications(employerId: string, jobId?: string) {
-  return db.application.findMany({
-    where: { job: { id: jobId, company: { ownerId: employerId } } },
-    orderBy: { createdAt: "desc" },
-    select: {
-      id: true,
-      status: true,
-      createdAt: true,
-      resumeId: true,
-      user: applicant,
-      job: { select: { id: true, title: true } },
-      notifications: { where: toEmployer, select: { readAt: true } },
-    },
-  });
+  return db.application.findMany({ where: receivedBy(employerId, jobId), orderBy: { createdAt: "desc" }, select: receivedSelect });
 }
 
 /**
@@ -92,6 +95,7 @@ export async function getEmployerApplication(employerId: string, applicationId: 
       resume: { select: { id: true, fileName: true, mimeType: true, size: true } },
       user: { select: { id: true, name: true, avatarId: true, email: true, phone: true, createdAt: true, blockedAt: true, deletedAt: true } },
       job: { select: { id: true, title: true, ...hireJobSelect } },
+      notifications: { where: toEmployer, select: { readAt: true } },
     },
   });
   if (application?.status !== "WITHDRAWN") return application;

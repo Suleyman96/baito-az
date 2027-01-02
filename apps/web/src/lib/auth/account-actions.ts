@@ -3,12 +3,8 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
-import { Prisma } from "@/generated/prisma/client";
 import { defaultLocale, hasLocale } from "@/i18n/config";
-import { companyNameKey } from "@/lib/company-name";
-import { db } from "@/lib/db";
 import { readFile } from "@/lib/form-files";
-import { storedPoint } from "@/lib/geo";
 import type { ImageErrorKey } from "@/lib/images";
 import { LINK_KINDS, parseSocialLinks } from "@/lib/social-links";
 import type { UploadErrorKey } from "@/lib/uploads";
@@ -16,8 +12,8 @@ import { normalizeWhatsApp } from "@/lib/validation-rules";
 import { deleteOwnAccount } from "@/server/services/account-deletion";
 import { sendEmailChangedNotice } from "@/server/services/contact-change";
 import { deleteQueuedFiles } from "@/server/services/files";
-import { updateJobPositions } from "@/server/services/job-positions";
 import * as me from "@/server/services/me";
+import { saveCompany } from "@/server/services/own-company";
 import { setAvatar } from "@/server/services/own-files";
 import * as passwords from "@/server/services/passwords";
 import { saveWhatsAppNumber } from "@/server/services/whatsapp-number";
@@ -88,41 +84,10 @@ export async function updateCompany(_prev: AccountFormState, formData: FormData)
     return { errors: { ...(parsed.success ? {} : fieldErrors(parsed.error)), ...(social.success ? {} : social.errors) }, values };
   }
 
-  // Another company already registered under this name (case and spaces ignored)
-  const nameKey = parsed.data.companyName ? companyNameKey(parsed.data.companyName) : null;
-  if (nameKey && (await db.company.findFirst({ where: { nameKey, ownerId: { not: user.id } }, select: { id: true } }))) {
-    return { errors: { companyName: "companyNameTaken" }, values };
-  }
-
-  const { latitude, longitude } = parsed.data;
-  const privatePerson = nameKey === null;
-  const point = latitude !== undefined && longitude !== undefined ? storedPoint({ latitude, longitude }, privatePerson) : { latitude: null, longitude: null };
-
-  try {
-    await db.$transaction(async (tx) => {
-      const [company] = await tx.company.updateManyAndReturn({
-        where: { ownerId: user.id },
-        select: { id: true },
-        data: {
-          // Private persons post under their own name
-          name: parsed.data.companyName ?? user.name,
-          nameKey,
-          description: parsed.data.description ?? null,
-          phone: parsed.data.phone ?? null,
-          address: parsed.data.address ?? null,
-          ...point,
-        },
-      });
-      // None for an account that is not an employer
-      if (company) await updateJobPositions(tx, company.id);
-    });
-  } catch (e) {
-    // Unique constraint: another company took this name between the check above and this save
-    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return { errors: { companyName: "companyNameTaken" }, values };
-    throw e;
-  }
-  // Social links belong to the account, so the company page shows its owner's links
-  await db.user.update({ where: { id: user.id }, data: social.data });
+  const { companyName = null, description = null, phone = null, address = null, latitude, longitude } = parsed.data;
+  const point = latitude !== undefined && longitude !== undefined ? { latitude, longitude } : null;
+  const result = await saveCompany(user, { companyName, description, phone, address, point, links: social.data });
+  if (!result.ok) return { errors: result.fields ?? {}, values };
   refresh();
   return { errors: {}, values, saved: true };
 }

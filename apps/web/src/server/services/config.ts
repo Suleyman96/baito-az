@@ -7,7 +7,7 @@ import { isDistrict } from "@/config/site";
 import { locales, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { db } from "@/lib/db";
-import { getDistrictPlaces, visible } from "@/lib/jobs";
+import { getDistrictPlacesOnMap, visible } from "@/lib/jobs";
 import { CODE_MINUTES } from "@/lib/phone-code";
 import { whatsApp } from "@/server/whatsapp";
 import { fail, ok, type Result } from "./result";
@@ -34,5 +34,7 @@ export async function getConfig(now = new Date()): Promise<Result<Config>> {
 
 /** The towns and villages of one district. */
 export async function getLocations(slug: string): Promise<Result<Locations>> {
-  return isDistrict(slug) ? ok({ items: await getDistrictPlaces(slug) }) : fail("NOT_FOUND");
+  if (!isDistrict(slug)) return fail("NOT_FOUND");
+  const places = await getDistrictPlacesOnMap(slug);
+  return ok({ items: places.map(({ id, name, latitude, longitude }) => ({ id, name, center: latitude !== null && longitude !== null ? { latitude, longitude } : null })) });
 }
