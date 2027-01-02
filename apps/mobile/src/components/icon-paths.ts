@@ -37,6 +37,7 @@ export const iconPaths = {
   share: "M12 15.500V3.500M8 7l4-3.500L16 7M7.500 11H5v9.500h14V11h-2.500",
   calendar: "M4 6h16v14.500H4zM4 10.500h16M8 3.500V7M16 3.500V7M8.500 15l2.300 2.300 4.700-4.300",
   building: "M5 20.500V4h9v16.500M14 9.500h5v11M3 20.500h18M8 8h3M8 12h3M8 16h3",
+  globe: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M3 12h18M12 3c2.500 2.500 3.800 5.600 3.800 9s-1.300 6.500-3.800 9c-2.500-2.500-3.800-5.600-3.800-9S9.500 5.500 12 3z",
 } as const;
 
 export type IconName = keyof typeof iconPaths;

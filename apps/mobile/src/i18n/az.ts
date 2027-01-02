@@ -149,6 +149,7 @@ export const az = {
     removeTitle: "CV silinsin?",
     removeText: "Göndərdiyin müraciətlərdə CV qalacaq. Tam ştat işə müraciət üçün yenisini yükləməli olacaqsan.",
   },
+  language: { title: "Dil", ofPhone: "Telefonun dili ({name})" },
   profile: {
     title: "Profil",
     guestTitle: "Hesabına daxil ol",

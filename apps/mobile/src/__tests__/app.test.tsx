@@ -17,6 +17,7 @@ import * as Maps from "react-native-maps";
 
 import { resetUpdateRequired } from "@/api/update-required";
 import { clearSession, restartSession, startSession } from "@/auth/session";
+import { chosenLanguage } from "@/i18n";
 import { savedArea } from "@/jobs/area";
 import { savedConfig } from "@/jobs/queries";
 import { recentSearches } from "@/jobs/recent-searches";
@@ -142,6 +143,7 @@ beforeEach(async () => {
   await AsyncStorage.setItem("baito.installed", "1");
   savedConfig.set(null);
   savedArea.set(null);
+  chosenLanguage.set(null);
   recentSearches.set([]);
   restartSession();
 });
@@ -217,6 +219,23 @@ describe("without an account", () => {
     setPhoneLanguage(language);
     await openApp();
     expect(heading(title)).toBeOnTheScreen();
+  });
+
+  it("changes the language in the profile, keeps it, and can follow the phone again", async () => {
+    setPhoneLanguage("en");
+    await openApp("/profile");
+    await press("Language: English");
+    await fireEvent.press(screen.getByRole("radio", { name: "Azərbaycanca" }));
+    expect(heading("Hesabına daxil ol")).toBeOnTheScreen();
+    expect(await AsyncStorage.getItem("baito.language")).toBe('"az"');
+
+    await cleanup();
+    chosenLanguage.set(null);
+    await AsyncStorage.setItem("baito.language", '"ru"');
+    await openApp("/profile");
+    await press("Язык: Русский");
+    await fireEvent.press(screen.getByRole("radio", { name: "Язык телефона (English)" }));
+    expect(screen.getByLabelText("Language: English")).toBeOnTheScreen();
   });
 });
 
@@ -1741,7 +1760,7 @@ describe("deleting the account", () => {
     expect(getUserPosition()).toBeNull();
     // What is left says nothing about the person
     const { "baito.config": _config, ...kept } = Object.fromEntries(await AsyncStorage.multiGet(await AsyncStorage.getAllKeys()));
-    expect(kept).toEqual({ "baito.installed": "1", "baito.area": "null", "baito.recentSearches": "[]" });
+    expect(kept).toEqual({ "baito.installed": "1", "baito.area": "null", "baito.language": "null", "baito.recentSearches": "[]" });
     await press("İşlərə bax");
     expect(screen).toHavePathname("/");
     await press("Profil");
