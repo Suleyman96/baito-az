@@ -7,6 +7,8 @@ import {
   notificationSchema,
   notificationsPageSchema,
   offerSchema,
+  ownJobDetailSchema,
+  ownJobSchema,
   pageOf,
   type EndpointKey,
   type ResponseOf,
@@ -46,7 +48,12 @@ export type OwnNotification = z.output<typeof ownNotificationSchema>;
 const ownWorkSchema = workItemSchema.extend({ contact: contact.nullable() });
 export type OwnWork = z.output<typeof ownWorkSchema>;
 
-/** Used instead of the contract's own. Every endpoint that answers with an application or an offer belongs here */
+const ownJob = ownJobSchema.extend({ status });
+export type OwnJob = z.output<typeof ownJob>;
+const ownJobDetail = ownJobDetailSchema.extend({ status });
+export type OwnJobDetail = z.output<typeof ownJobDetail>;
+
+/** Used instead of the contract's own. Every endpoint that answers with an application, an offer or an own job belongs here */
 const tolerantSchemas = {
   getJob: jobSchema,
   apply: ownApplicationSchema,
@@ -57,6 +64,14 @@ const tolerantSchemas = {
   cancelOffer: receivedOfferSchema,
   getWork: workPageSchema.extend({ items: z.array(ownWorkSchema) }),
   getNotifications: notificationsPageSchema.extend({ items: z.array(ownNotificationSchema) }),
+  getOwnJobs: pageOf(ownJob),
+  getOwnJob: ownJobDetail,
+  createJob: ownJob,
+  updateJob: ownJob,
+  closeJob: ownJob,
+  reopenJob: ownJob,
+  reactivateJob: ownJob,
+  completeJob: ownJob,
 };
 type TolerantKey = keyof typeof tolerantSchemas;
 

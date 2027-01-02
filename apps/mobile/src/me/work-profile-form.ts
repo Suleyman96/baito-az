@@ -60,7 +60,8 @@ const emptyValues: Omit<WorkProfileValues, "phone"> = {
   visible: false,
 };
 
-const toText = (value: number | null, separator = ".") => (value === null ? "" : String(value).replace(".", separator));
+/** A number as it is typed */
+export const toText = (value: number | null, separator = ".") => (value === null ? "" : String(value).replace(".", separator));
 
 export function toFormValues({ phone, workerProfile: profile }: Me, decimalSeparator: string): WorkProfileValues {
   if (!profile) return { ...emptyValues, phone: phone ?? "" };
@@ -92,7 +93,7 @@ export function toFormValues({ phone, workerProfile: profile }: Me, decimalSepar
 }
 
 /** NaN for what is not a number: the contract's rules refuse it at the right field */
-const toNumber = (text: string) => (text.trim() === "" ? null : Number(text.trim()));
+export const toNumber = (text: string) => (text.trim() === "" ? null : Number(text.trim()));
 
 /** The request replaces the whole profile, so everything is in it, also the name and links, which this form only passes on */
 export function toBody(values: WorkProfileValues, me: Me): BodyOf<"saveWorkerProfile"> {

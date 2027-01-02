@@ -1,4 +1,4 @@
-import type { FieldErrorKey } from "@baito/contracts";
+import type { FieldErrorKey, UploadPurpose } from "@baito/contracts";
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 
@@ -11,13 +11,13 @@ import type { WorkPhoto } from "./work-profile-form";
 /** Sharp on a full screen */
 const longestSide = 1600;
 
-/** Lets the user choose photos of their work and sends them at once; they join the profile when the form is saved */
-export function useAddPhotos(onAdd: (photo: WorkPhoto) => void) {
+/** Lets the user choose photos, of their work or a job, and sends them at once; they join it when the form is saved */
+export function useAddPhotos(onAdd: (photo: WorkPhoto) => void, purpose: UploadPurpose = "PORTFOLIO") {
   const [problem, setProblem] = useState<FieldErrorKey | null>(null);
   const shownFiles = useRef<LocalFile[]>([]);
   const sending = useMutation({
     mutationFn: async (files: LocalFile[]) => {
-      for (const file of files) onAdd({ kind: "new", id: await uploadFile("PORTFOLIO", file), uri: file.uri });
+      for (const file of files) onAdd({ kind: "new", id: await uploadFile(purpose, file), uri: file.uri });
     },
   });
 
