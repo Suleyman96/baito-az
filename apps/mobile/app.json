@@ -20,7 +20,7 @@
     },
     "android": {
       "package": "az.baito.app",
-      "versionCode": 3,
+      "versionCode": 4,
       "adaptiveIcon": {
         "backgroundColor": "#173B65",
         "foregroundImage": "./assets/android-icon-foreground.png",

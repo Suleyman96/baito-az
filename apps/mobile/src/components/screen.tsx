@@ -67,7 +67,8 @@ export function Screen({ title, back = false, refreshControl, children }: Screen
   );
 }
 
-export const screenTitleStyle = { fontSize: 32, lineHeight: 38, marginTop: spacing.md };
+// The line has room for the dot of "İ"
+export const screenTitleStyle = { fontSize: 32, lineHeight: 42, marginTop: spacing.sm };
 
 const styles = StyleSheet.create({
   page: { flex: 1 },

@@ -166,6 +166,7 @@ function Sections({ oneDayJobs, recentJobs, onOpenJob, onSearch, onOpenMap }: Se
 }
 
 const styles = StyleSheet.create({
-  title: { marginTop: spacing.xl, marginBottom: spacing.md },
+  // Room for the dot of "İ"
+  title: { marginTop: spacing.lg, marginBottom: spacing.md, lineHeight: 50 },
   companies: { marginTop: spacing.xl },
 });

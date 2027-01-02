@@ -153,7 +153,8 @@ function PostInvitation() {
 }
 
 const styles = StyleSheet.create({
-  title: { marginTop: spacing.xl, marginBottom: spacing.md },
+  // Room for the dot of "İ"
+  title: { marginTop: spacing.lg, marginBottom: spacing.md, lineHeight: 50 },
   rows: { marginTop: spacing.sm },
   invitation: { gap: spacing.sm, marginTop: spacing.lg, padding: spacing.md, borderRadius: radius.card },
 });
