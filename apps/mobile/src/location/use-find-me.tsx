@@ -7,7 +7,7 @@ import { BottomSheet } from "@/components/bottom-sheet";
 import { Button } from "@/components/button";
 import { Icon } from "@/components/icon";
 import { Text } from "@/components/text";
-import { useStrings } from "@/i18n";
+import { useStrings, type Strings } from "@/i18n";
 
 import { findPosition, readPermission, requestPermission } from "./position";
 
@@ -23,8 +23,11 @@ type FindMe = {
   locationSheet: ReactElement;
 };
 
+/** What the sheet says, where the position is not for finding jobs */
+type LocationTexts = Pick<Strings["location"], Notice | "privacy">;
+
 /** For buttons that need the user's position */
-export function useFindMe(): FindMe {
+export function useFindMe(texts?: LocationTexts): FindMe {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [finding, setFinding] = useState(false);
   const [afterFound, setAfterFound] = useState<{ run?: OnFound }>({});
@@ -54,15 +57,15 @@ export function useFindMe(): FindMe {
   return {
     findMe,
     finding,
-    locationSheet: <LocationSheet notice={notice} onContinue={ask} onClose={() => setNotice(null)} />,
+    locationSheet: <LocationSheet texts={texts} notice={notice} onContinue={ask} onClose={() => setNotice(null)} />,
   };
 }
 
-type LocationSheetProps = { notice: Notice | null; onContinue: () => void; onClose: () => void };
+type LocationSheetProps = { texts?: LocationTexts; notice: Notice | null; onContinue: () => void; onClose: () => void };
 
-function LocationSheet({ notice, onContinue, onClose }: LocationSheetProps) {
+function LocationSheet({ texts, notice, onContinue, onClose }: LocationSheetProps) {
   const strings = useStrings();
-  const { location } = strings;
+  const location = { ...strings.location, ...texts };
   // Keeps its content while the sheet fades out
   const [shown, setShown] = useState<Notice>("explain");
   if (notice && notice !== shown) setShown(notice);
