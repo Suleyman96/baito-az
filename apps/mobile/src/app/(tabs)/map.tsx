@@ -3,7 +3,6 @@ import { radius, size, spacing } from "@baito/tokens";
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
-import type MapView from "react-native-maps";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { errorText } from "@/api/errors";
@@ -13,6 +12,7 @@ import { Chip } from "@/components/chip";
 import { Icon } from "@/components/icon";
 import { IconButton } from "@/components/icon-button";
 import { JobMap } from "@/components/job-map";
+import type { JobMapHandle } from "@/components/job-map-parts";
 import { MapJobCard } from "@/components/map-job-card";
 import { NearbyList } from "@/components/nearby-list";
 import { Pay } from "@/components/pay";
@@ -58,7 +58,7 @@ function startRegion(districtCenter: Point | null): Region {
 function MapSearch({ districtCenter }: { districtCenter: Point | null }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const map = useRef<MapView>(null);
+  const map = useRef<JobMapHandle>(null);
   const position = useUserPosition();
   const { findMe, finding, locationSheet } = useFindMe();
 

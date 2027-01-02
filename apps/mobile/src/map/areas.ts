@@ -20,6 +20,19 @@ export const toBounds = ({ latitude, longitude, latitudeDelta, longitudeDelta }:
   west: longitude - longitudeDelta / 2,
 });
 
+/** How tall the map draws a latitude: more, the farther it is from the equator (Web Mercator) */
+const drawnHeight = (latitude: number) => Math.log(Math.tan(Math.PI / 4 + (latitude * Math.PI) / 360));
+
+/** Where on the visible map a point is, from 0 (left, top) to 1 (right, bottom), or null outside it */
+export function placeOnMap({ latitude, longitude }: Point, region: Region): { x: number; y: number } | null {
+  const { north, south, east, west } = toBounds(region);
+  if (latitude > north || latitude < south || longitude > east || longitude < west) return null;
+  return {
+    x: (longitude - west) / (east - west),
+    y: (drawnHeight(north) - drawnHeight(latitude)) / (drawnHeight(north) - drawnHeight(south)),
+  };
+}
+
 /** What a screen of this size shows when it is asked for a region: all of it, and more on its longer side */
 export function fitRegion(region: Region, { width, height }: { width: number; height: number }): Region {
   // A degree of longitude is shorter than one of latitude, the more so farther north
