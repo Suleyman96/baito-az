@@ -4,7 +4,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { describeError } from "@/server/log";
 import { pushSender } from "@/server/push/sender";
-import { pushText } from "@/server/push/texts";
+import { newMessageText, pushText } from "@/server/push/texts";
 import { DEVICE_GONE, MAX_PUSH_MESSAGES, MAX_PUSH_RECEIPTS, type PushMessage } from "@/server/push/types";
 import { fail, ok, type Result, type Viewer } from "./result";
 
@@ -72,6 +72,25 @@ export async function sendPush(which: Pick<Prisma.NotificationWhereInput, "sendK
       const rows = await db.notification.findMany({ where: { id: { in: claimed.slice(i, i + BATCH).map(({ id }) => id) } }, select: pushSelect });
       messages.push(...rows.flatMap((row) => toMessages(row, now)));
     }
+    for (let i = 0; i < messages.length; i += MAX_PUSH_MESSAGES) await sendBatch(messages.slice(i, i + MAX_PUSH_MESSAGES));
+  } catch (error) {
+    console.error("Sending push messages failed:", describeError(error));
+  }
+  await checkPushReceipts();
+}
+
+/**
+ * Tells someone's phones that a message of `writerId` waits in their conversation. There is no row in the list of
+ * notifications for it: the conversations count their own unread messages. Never throws.
+ */
+export async function pushNewMessage(readerId: string, writerId: string) {
+  if (!pushSender.configured) return;
+  try {
+    const tokens = await db.devicePushToken.findMany({
+      where: { userId: readerId, user: { blockedAt: null, deletedAt: null, role: { not: "ADMIN" } }, session: { expiresAt: { gt: new Date() } } },
+      select: { token: true, locale: true },
+    });
+    const messages = tokens.map(({ token, locale }) => ({ to: token, ...newMessageText(locale), data: { type: "NEW_MESSAGE", chatUserId: writerId } }));
     for (let i = 0; i < messages.length; i += MAX_PUSH_MESSAGES) await sendBatch(messages.slice(i, i + MAX_PUSH_MESSAGES));
   } catch (error) {
     console.error("Sending push messages failed:", describeError(error));

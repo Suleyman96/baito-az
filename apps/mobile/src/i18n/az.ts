@@ -280,11 +280,11 @@ export const az = {
   },
   push: {
     title: "Cavabı dərhal bil",
-    text: "İşəgötürən cavab verəndə və ya sənə iş təklif edəndə telefonuna bildiriş göndərək. Reklam göndərmirik. Düyməyə toxunsan, telefon səndən icazə istəyəcək.",
+    text: "İşəgötürən cavab verəndə, sənə iş təklif edəndə və ya mesaj yazanda telefonuna bildiriş göndərək. Reklam göndərmirik. Düyməyə toxunsan, telefon səndən icazə istəyəcək.",
     turnOn: "Bildirişləri aç",
     refusedTitle: "Bildirişlər söndürülüb",
     refusedText: "Cavabları telefonda dərhal görmək üçün bildirişlərə telefonun ayarlarında icazə ver.",
-    channel: "Müraciətlər və təkliflər",
+    channel: "Müraciətlər, təkliflər və mesajlar",
   },
   offers: {
     title: "İş təklifləri",

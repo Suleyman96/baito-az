@@ -22,6 +22,7 @@ import { useIsEmployer } from "@/auth/seeker-only";
 import { useSession } from "@/auth/session";
 import { useSideTexts } from "@/auth/side-texts";
 import { lastWithoutGap, messageDay, messageTime, newClientKey } from "@/chats/messages";
+import { useChatOnScreen } from "@/chats/on-screen";
 import { useChat, useReadChat, useSendMessage } from "@/chats/queries";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
@@ -76,6 +77,7 @@ function Conversation({ userId, chat }: ConversationProps) {
   const sendMessage = useSendMessage(userId);
   const { partner, jobTitle, messages } = chat.data;
   useRead(userId, messages);
+  useChatOnScreen(userId);
   useAnnounce(partner.name, messages);
 
   const savedKeys = new Set(messages.map(({ clientKey }) => clientKey));

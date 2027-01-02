@@ -16,6 +16,7 @@ import { chosenLanguage } from "@/i18n";
 import { savedArea } from "@/jobs/area";
 import { recentSearches } from "@/jobs/recent-searches";
 import { getUserPosition } from "@/location/position";
+import { chatOnScreen } from "@/chats/on-screen";
 import { leavePush, pushPermission } from "@/push/push";
 import {
   button,
@@ -1750,6 +1751,26 @@ describe("push messages", () => {
     await settle();
     expect(screen).toHavePathname(path);
     expect(read).toEqual(data && { ids: ["n1"] });
+  });
+
+  it("opens the conversation of a new message, and is silent while it is on the screen", async () => {
+    turnOn();
+    await openApp("/search");
+    await settle();
+    const data = { type: "NEW_MESSAGE", chatUserId: "u2" };
+    const { handleNotification } = push.setNotificationHandler.mock.calls.at(-1)![0]!;
+    const shown = async (content: unknown) => (await handleNotification(tapped(content).notification)).shouldShowBanner;
+    expect(await shown(data)).toBe(true);
+
+    const tap = push.addNotificationResponseReceivedListener.mock.calls.at(-1)![0];
+    await act(async () => tap(tapped(data)));
+    await settle();
+    expect(screen).toHavePathname("/chats/u2");
+    chatOnScreen.set("u2");
+    expect(await shown(data)).toBe(false);
+    expect(await shown({ ...data, chatUserId: "u3" })).toBe(true);
+    expect(await shown({ notificationId: "n1", type: "NEW_OFFER" })).toBe(true);
+    chatOnScreen.set(null);
   });
 
   it.each([

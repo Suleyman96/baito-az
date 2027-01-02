@@ -5,3 +5,7 @@ expo-env.d.ts
 # native projects are generated from app.json
 /ios
 /android
+
+# Firebase: the file for push messages, and the secret key that goes to Expo
+google-services.json
+*firebase-adminsdk*.json
