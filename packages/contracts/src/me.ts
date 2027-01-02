@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { dateTimeSchema, emailInput, idSchema, imageSchema, newPasswordInput, personNameInput, phoneInput, whatsappInput } from "./common";
+import { companySummarySchema, dateTimeSchema, emailInput, idSchema, imageSchema, newPasswordInput, personNameInput, phoneInput, whatsappInput } from "./common";
 import { LOCALES, ROLES, SOCIAL_KINDS } from "./enums";
 import type { FieldErrorKey } from "./errors";
 import { resumeSchema } from "./resumes";
@@ -27,6 +27,13 @@ export const meSchema = z.object({
   unseenOffers: z.number().int().nonnegative(),
   /** Conversations with something new in them */
   unreadChats: z.number().int().nonnegative(),
+  // Employers only. The defaults are for answers kept from before these fields
+  /** What others see instead of the name; the rest is at GET /me/company */
+  company: companySummarySchema.nullable().default(null),
+  /** Applications that came or were withdrawn and were not opened since */
+  newApplications: z.number().int().nonnegative().default(0),
+  /** Jobs that an admin approved or rejected, not looked at since */
+  newJobDecisions: z.number().int().nonnegative().default(0),
   createdAt: dateTimeSchema,
 });
 export type Me = z.output<typeof meSchema>;

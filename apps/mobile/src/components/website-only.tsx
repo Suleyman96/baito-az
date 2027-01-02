@@ -10,8 +10,8 @@ import { Icon } from "./icon";
 import { Screen, useGoBack } from "./screen";
 import { Text } from "./text";
 
-/** For employers and administrators, whose screens are only on the website for now */
-export function WebsiteOnly({ role }: { role: "employer" | "admin" }) {
+/** For administrators, whose screens are only on the website */
+export function WebsiteOnly() {
   const { auth } = useStrings();
   const language = useLanguage();
   const { colors } = useTheme();
@@ -24,7 +24,7 @@ export function WebsiteOnly({ role }: { role: "employer" | "admin" }) {
           {auth.websiteOnlyTitle}
         </Text>
         <Text color="textSecondary" style={styles.centered}>
-          {role === "admin" ? auth.websiteOnlyAdminText : auth.websiteOnlyText}
+          {auth.websiteOnlyAdminText}
         </Text>
       </View>
       <View style={styles.actions}>

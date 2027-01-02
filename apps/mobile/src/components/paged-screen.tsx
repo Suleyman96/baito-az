@@ -12,6 +12,7 @@ import { IconButton } from "./icon-button";
 import { JobRowPlaceholders } from "./placeholders";
 import { LoadProblem, OfflineNotice } from "./problem";
 import { screenTitleStyle, useGoBack } from "./screen";
+import { StatusBarCover } from "./status-bar-cover";
 import { Text } from "./text";
 
 /** The part of an infinite query that the list needs */
@@ -28,8 +29,8 @@ type PagedList<Item> = {
 
 type PagedScreenProps<Item> = {
   title: string;
-  /** Shows a back button above the title */
-  back?: boolean;
+  /** Shows a back button above the title. A function where "back" would not lead to where the user came from */
+  back?: boolean | (() => void);
   /** Under the title */
   header?: ReactNode;
   list: PagedList<Item>;
@@ -67,68 +68,74 @@ export function PagedScreen<Item>({
   }
 
   return (
-    <FlatList
-      testID="list"
-      data={list.data ?? []}
-      keyExtractor={keyOf}
-      renderItem={({ item }) => renderItem(item)}
-      style={{ backgroundColor: colors.background }}
-      contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.sm }]}
-      onEndReached={loadMore}
-      onEndReachedThreshold={0.6}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={refresh}
-          tintColor={colors.actionPrimary}
-          colors={[colors.actionPrimary]}
-          progressBackgroundColor={colors.surface}
-        />
-      }
-      ListHeaderComponent={
-        <>
-          {back && (
-            <View style={styles.back}>
-              <IconButton icon="back" label={strings.back} color={colors.textPrimary} onPress={goBack} />
-            </View>
-          )}
-          <Text variant="heading" accessibilityRole="header" style={screenTitleStyle}>
-            {title}
-          </Text>
-          {list.data && <OfflineNotice />}
-          {header}
-        </>
-      }
-      ListEmptyComponent={
-        list.data ? (
-          empty
-        ) : online && !list.error ? (
-          <JobRowPlaceholders count={5} />
-        ) : (
-          <LoadProblem error={list.error} onRetry={list.refetch} />
-        )
-      }
-      ListFooterComponent={
-        list.isFetchingNextPage ? (
-          <ActivityIndicator
-            accessibilityLabel={strings.errors.loading}
-            color={colors.actionPrimary}
-            style={styles.more}
+    <View style={styles.page}>
+      <FlatList
+        testID="list"
+        data={list.data ?? []}
+        keyExtractor={keyOf}
+        renderItem={({ item }) => renderItem(item)}
+        style={{ backgroundColor: colors.background }}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.sm }]}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        onEndReached={loadMore}
+        onEndReachedThreshold={0.6}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={refresh}
+            tintColor={colors.actionPrimary}
+            colors={[colors.actionPrimary]}
+            progressBackgroundColor={colors.surface}
           />
-        ) : list.isFetchNextPageError ? (
-          <View style={styles.more}>
-            <Text color="textSecondary" style={styles.centered}>
-              {strings.search.loadMoreFailed}
+        }
+        ListHeaderComponent={
+          <>
+            {back && (
+              <View style={styles.back}>
+                <IconButton icon="back" label={strings.back} color={colors.textPrimary} onPress={typeof back === "function" ? back : goBack} />
+              </View>
+            )}
+            <Text variant="heading" accessibilityRole="header" style={screenTitleStyle}>
+              {title}
             </Text>
-            <Button variant="quiet" label={strings.errors.retry} onPress={() => list.fetchNextPage()} />
-          </View>
-        ) : undefined
-      }
-    />
+            {list.data && <OfflineNotice />}
+            {header}
+          </>
+        }
+        ListEmptyComponent={
+          list.data ? (
+            empty
+          ) : online && !list.error ? (
+            <JobRowPlaceholders count={5} />
+          ) : (
+            <LoadProblem error={list.error} onRetry={list.refetch} />
+          )
+        }
+        ListFooterComponent={
+          list.isFetchingNextPage ? (
+            <ActivityIndicator
+              accessibilityLabel={strings.errors.loading}
+              color={colors.actionPrimary}
+              style={styles.more}
+            />
+          ) : list.isFetchNextPageError ? (
+            <View style={styles.more}>
+              <Text color="textSecondary" style={styles.centered}>
+                {strings.search.loadMoreFailed}
+              </Text>
+              <Button variant="quiet" label={strings.errors.retry} onPress={() => list.fetchNextPage()} />
+            </View>
+          ) : undefined
+        }
+      />
+      <StatusBarCover />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  page: { flex: 1 },
   content: {
     width: "100%",
     maxWidth: 640,

@@ -33,5 +33,14 @@ export const configSchema = z.object({
 export type Config = z.output<typeof configSchema>;
 
 /** GET /districts/{slug}/locations: the town first, then settlements and villages */
-export const locationsSchema = z.object({ items: z.array(z.object({ id: z.number().int().positive(), name: z.string() })) });
+export const locationsSchema = z.object({
+  items: z.array(
+    z.object({
+      id: z.number().int().positive(),
+      name: z.string(),
+      /** Where a map for choosing a point can start; null when it is not known. The default is for answers kept from before this field */
+      center: z.object({ latitude: z.number(), longitude: z.number() }).nullable().default(null),
+    }),
+  ),
+});
 export type Locations = z.output<typeof locationsSchema>;

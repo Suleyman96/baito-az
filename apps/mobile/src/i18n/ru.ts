@@ -489,7 +489,7 @@ export const ru: Strings = {
     loginTitle: "Вход",
     loginText: "Войди, чтобы сохранять вакансии и откликаться на них.",
     registerTitle: "Регистрация",
-    registerText: "Для тех, кто ищет работу. Это бесплатно.",
+    registerText: "Это бесплатно.",
     identifier: "Email или телефон",
     password: "Пароль",
     passwordHint: "Не менее 8 символов, буква и цифра",
@@ -518,13 +518,10 @@ export const ru: Strings = {
     ended: "Сеанс завершён. Войди снова, чтобы продолжить.",
     needLogin: "Сначала войди",
     websiteOnlyTitle: "Твой аккаунт ждёт на сайте",
-    websiteOnlyText:
-      "Пока это приложение для тех, кто ищет работу. Чтобы размещать вакансии и смотреть отклики, войди на baito.work: сайт удобен и на телефоне.",
     websiteOnlyAdminText:
       "Аккаунты администраторов работают только на сайте. Войди на baito.work: сайт удобен и на телефоне.",
     openWebsite: "Открыть сайт",
     keepBrowsing: "Смотреть вакансии дальше",
-    employerHint: "Ищешь сотрудников? Размести вакансию на baito.work.",
   },
   devices: {
     title: "Где выполнен вход",

@@ -26,10 +26,11 @@ export const AUTH_ERROR_KEYS = [
   "deleteNotAllowed", "termsRequired",
 ] as const;
 
-/** postJob.errors (for the employer endpoints that come later) */
+/** postJob.errors */
 export const JOB_FORM_ERROR_KEYS = [
   "titleRequired", "descriptionRequired", "categoryRequired", "locationRequired", "phoneInvalid", "salaryInvalid", "salaryRange",
-  "dateRequired", "dateInPast", "dateTooFar", "durationInvalid", "workersInvalid", "requirementsLong",
+  "dateRequired", "dateInPast", "dateTooFar", "durationInvalid", "workersInvalid", "requirementsLong", "pinRequired",
+  "tooManyJobs",
 ] as const;
 
 /** workerProfile.errors */
@@ -82,6 +83,10 @@ export const API_ERROR_KEYS = [
   /** Nobody can write in this conversation: one of the two is blocked or deleted, or there is no accepted application or offer */
   "chatClosed",
   "tooManyAlerts",
+  /** The job is in another state by now, so this cannot be done with it: load it again */
+  "jobChanged",
+  /** The application was withdrawn, the work is over, or someone who was accepted has begun to work: load it again */
+  "answerClosed",
 ] as const;
 
 export const FIELD_ERROR_KEYS = [

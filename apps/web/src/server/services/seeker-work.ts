@@ -1,6 +1,6 @@
 import "server-only";
 import type { WorkPage } from "@baito/contracts";
-import { listGeneralAgreements, listWork } from "./hires";
+import { listGeneralAgreements, listWork, toApiAgreement } from "./hires";
 import { apiImage, getListedIds } from "./job-view";
 import { fail, failForm, ok, type Result, type Viewer } from "./result";
 
@@ -42,12 +42,6 @@ export async function getSeekerWork({ id, role }: Pick<Viewer, "id" | "role">, {
     nextCursor: page < pageCount ? String(page + 1) : null,
     currentCount,
     pastCount,
-    agreements: agreements.map(({ id: offerId, agreedAt, personId, name, avatarId }) => ({
-      id: offerId,
-      agreedAt: agreedAt.toISOString(),
-      personId,
-      name,
-      avatar: avatarId ? apiImage(avatarId) : null,
-    })),
+    agreements: agreements.map(toApiAgreement),
   });
 }

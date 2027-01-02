@@ -29,6 +29,7 @@ export function useFieldAboveKeyboard(topInset: number) {
   });
 
   return {
+    offset,
     ref: scrollRef,
     onScroll: ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => {
       offset.current = nativeEvent.contentOffset.y;

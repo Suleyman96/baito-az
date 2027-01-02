@@ -5,10 +5,10 @@ import MapView, { Callout, Circle, Marker } from "react-native-maps";
 import type { PinGroup } from "@/map/areas";
 import { useTheme } from "@/theme/theme";
 
-import { approximateRadiusMetres, PinFace, usePinGroups, usePinTexts, type JobMapProps } from "./job-map-parts";
+import { approximateRadiusMetres, PinFace, usePinGroups, usePinTexts, type AnyPin, type JobMapProps } from "./job-map-parts";
 
-/** Pay on Apple's map. Android has its own: job-map.android.tsx */
-export function JobMap({
+/** Pay, or professions, on Apple's map. Android has its own: job-map.android.tsx */
+export function JobMap<Pin extends AnyPin>({
   ref,
   initialRegion,
   pins,
@@ -18,7 +18,7 @@ export function JobMap({
   onRegionChange,
   showsUser = false,
   padding = { top: 0, bottom: 0 },
-}: JobMapProps) {
+}: JobMapProps<Pin>) {
   const { mode, colors } = useTheme();
   const interactive = onPressGroup !== undefined;
   const { groups, circles, setRegion, setMapSize } = usePinGroups({ initialRegion, pins, selectedId });
@@ -71,7 +71,7 @@ export function JobMap({
   );
 }
 
-type GroupMarkerProps = { group: PinGroup; selected: boolean; onPress?: () => void };
+type GroupMarkerProps = { group: PinGroup<AnyPin>; selected: boolean; onPress?: () => void };
 
 function GroupMarker({ group, selected, onPress }: GroupMarkerProps) {
   const { spokenLabel, ...face } = usePinTexts(group);

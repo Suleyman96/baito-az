@@ -1,6 +1,7 @@
 import type { Href, ImperativeRouter } from "expo-router";
 
 import type { OwnNotification } from "@/api/responses";
+import type { Side } from "@/auth/side";
 import type { IconName } from "@/components/icon-paths";
 import { fill, type Strings } from "@/i18n";
 
@@ -21,20 +22,25 @@ export function notificationText(notification: OwnNotification, { notifications 
   return fill(text, { name: notification.actorName ?? "", reason: notification.rejectReason ?? "" });
 }
 
-const icons: Partial<Record<string, IconName>> = { APPLICATION_STATUS: "send", JOB_CLOSED: "send", NEW_OFFER: "briefcase", OFFER_CANCELLED: "briefcase", NEW_JOB: "search" };
+const icons: Partial<Record<string, IconName>> = { APPLICATION_STATUS: "send", JOB_CLOSED: "send", NEW_OFFER: "briefcase", OFFER_CANCELLED: "briefcase", NEW_JOB: "search", NEW_APPLICATION: "people", APPLICATION_WITHDRAWN: "people", OFFER_REPLY: "briefcase", JOB_APPROVED: "check", JOB_REJECTED: "alert", JOB_ARCHIVED: "clock" };
 export const notificationIcon = (type: string): IconName => icons[type] ?? "bell";
 
-/** Applications are a tab, so what lies above the tabs is closed for it. Unsaved changes there are asked about first */
+/** These are tabs, so what lies above the tabs is closed for it. Unsaved changes there are asked about first */
 export function openNotificationScreen(router: ImperativeRouter, screen: Href) {
-  if (screen === "/applications") router.dismissTo(screen);
+  if (screen === "/applications" || screen === "/my-jobs" || screen === "/hiring") router.dismissTo(screen);
   else router.navigate(screen);
 }
 
-/**
- * The screen that shows more about it. null when the app has none: the events of employers, who use the website, and
- * types that were added later
- */
-export function notificationScreen(type: string, jobId?: string | null): Href | null {
+/** What happens to the employer's own jobs */
+const ownJobEvents = ["JOB_ARCHIVED", "JOB_APPROVED", "JOB_REJECTED"];
+
+/** The screen that shows more about it. null for types that were added later. A push message does not name the application */
+export function notificationScreen(type: string, jobId?: string | null, { side, applicationId }: { side?: Side; applicationId?: string | null } = {}): Href | null {
+  if (type === "NEW_APPLICATION" || type === "APPLICATION_WITHDRAWN") {
+    return applicationId ? { pathname: "/received/[id]", params: { id: applicationId } } : "/hiring";
+  }
+  if (ownJobEvents.includes(type)) return "/my-jobs";
+  if (type === "OFFER_REPLY" || (type === "OFFER_CANCELLED" && side === "EMPLOYER")) return "/sent-offers";
   if (type === "NEW_JOB" && jobId) return { pathname: "/job/[id]", params: { id: jobId } };
   if (type === "APPLICATION_STATUS" || type === "JOB_CLOSED") return "/applications";
   if (type === "NEW_OFFER" || type === "OFFER_CANCELLED") return "/offers";

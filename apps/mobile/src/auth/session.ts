@@ -10,6 +10,8 @@ const accountSchema = z.object({
   name: z.string(),
   email: z.string().nullable(),
   phone: z.string().nullable(),
+  /** The default is for logins kept from before the app had employers */
+  role: z.enum(["SEEKER", "EMPLOYER"]).default("SEEKER"),
 });
 const savedSessionSchema = z.object({ token: z.string(), account: accountSchema });
 type SavedSession = z.output<typeof savedSessionSchema>;
@@ -65,7 +67,7 @@ export async function getToken(): Promise<string | null> {
 }
 
 export async function startSession({ token: newToken, user }: AuthSession): Promise<void> {
-  const account: Account = { id: user.id, name: user.name, email: user.email, phone: user.phone };
+  const account: Account = { id: user.id, name: user.name, email: user.email, phone: user.phone, role: user.role === "EMPLOYER" ? "EMPLOYER" : "SEEKER" };
   token = newToken;
   state.set({ status: "user", account });
   // If the phone refuses to keep it, the login still works until the app is closed
@@ -75,10 +77,10 @@ export async function startSession({ token: newToken, user }: AuthSession): Prom
 }
 
 /** The user changed their name or contacts */
-export async function updateAccount({ id, name, email, phone }: Account): Promise<void> {
+export async function updateAccount({ id, name, email, phone }: Omit<Account, "role">): Promise<void> {
   const session = state.get();
   if (session.status !== "user" || session.account.id !== id || !token) return;
-  const account: Account = { id, name, email, phone };
+  const account: Account = { id, name, email, phone, role: session.account.role };
   state.set({ status: "user", account });
   await secureStorage
     .write(sessionKey, JSON.stringify({ token, account } satisfies SavedSession))

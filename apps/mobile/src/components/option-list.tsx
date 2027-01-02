@@ -14,6 +14,8 @@ export type Option<Value> = {
   label: string;
   /** Written above the first option of each group */
   group?: string;
+  /** Cannot be chosen now; the label says why */
+  disabled?: boolean;
 };
 
 type OptionListProps<Value> = {
@@ -74,7 +76,7 @@ export function OptionList<Value extends string | number | null>({
         style={searchLabel ? styles.list : styles.shortList}
         renderItem={({ item, index }) => {
           const selected = isSelected(item.value);
-          const disabled = full && !selected;
+          const disabled = item.disabled || (full && !selected);
           const startsGroup = item.group !== undefined && item.group !== shown[index - 1]?.group;
           return (
             <>

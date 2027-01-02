@@ -1,11 +1,13 @@
 import { useRouter } from "expo-router";
 
+import { useSideTexts } from "@/auth/side-texts";
 import { EmptyState } from "@/components/empty-state";
 import { Screen } from "@/components/screen";
 import { useStrings } from "@/i18n";
 
 export default function NotFoundScreen() {
   const strings = useStrings();
+  const { browse } = useSideTexts();
   const router = useRouter();
   return (
     <Screen>
@@ -13,7 +15,7 @@ export default function NotFoundScreen() {
         icon="search"
         title={strings.pageNotFound}
         text={strings.pageNotFoundHint}
-        action={{ label: strings.browseJobs, onPress: () => router.replace("/") }}
+        action={{ label: browse, onPress: () => router.replace("/") }}
       />
     </Screen>
   );

@@ -66,6 +66,7 @@ async function authenticate(headers: Headers, auth: Endpoints[EndpointKey]["auth
   const viewer = await getViewerByToken(bearerToken(headers), "MOBILE");
   if (!viewer) return fail("UNAUTHENTICATED");
   if (auth === "seeker" && viewer.role !== "SEEKER") return failForm("FORBIDDEN", "seekersOnly");
+  if (auth === "employer" && viewer.role !== "EMPLOYER") return failForm("FORBIDDEN", "employersOnly");
   return { ok: true, data: viewer };
 }
 

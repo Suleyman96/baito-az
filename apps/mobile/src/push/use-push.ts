@@ -6,6 +6,7 @@ import { AppState } from "react-native";
 import { z } from "zod";
 
 import { getSession, onSessionChange } from "@/auth/session";
+import { getSide } from "@/auth/side";
 import { useLanguage } from "@/i18n";
 import { notificationScreen, openNotificationScreen } from "@/notifications/describe";
 import { useReadNotifications } from "@/notifications/queries";
@@ -33,7 +34,7 @@ export function usePush() {
     const { success, data } = pushDataSchema.safeParse(notification.request.content.data);
     if (success && getSession().status === "user") read.mutate({ ids: [data.notificationId] });
     reload();
-    openNotificationScreen(router, (success && notificationScreen(data.type, data.jobId)) || "/notifications");
+    openNotificationScreen(router, (success && notificationScreen(data.type, data.jobId, { side: getSide() })) || "/notifications");
   });
 
   const refresh = useEffectEvent(() => registerForPush(language));

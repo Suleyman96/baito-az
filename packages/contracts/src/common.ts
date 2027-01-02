@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { EMPLOYMENT_TYPES, JOB_STATUSES, LOCALES, PAY_PERIODS, SOCIAL_KINDS } from "./enums";
 import type { FieldErrorKey } from "./errors";
-import { cleanText, EMAIL, isPersonName, MAX_AMOUNT, MAX_EMAIL_LENGTH, normalizePhone, normalizeWhatsApp, parseAmount, passwordProblem, squeezeSpaces } from "./validation-rules";
+import { cleanText, EMAIL, isCompanyName, isPersonName, MAX_AMOUNT, MAX_EMAIL_LENGTH, normalizePhone, normalizeWhatsApp, parseAmount, passwordProblem, squeezeSpaces } from "./validation-rules";
 
 export const idSchema = z.string().min(1).max(64);
 /** Category, district, profession or skill code, e.g. "zaqatala" or "cook_assistant" */
@@ -76,6 +76,17 @@ export const personNameInput = z
   .superRefine((value, ctx) => {
     if (!value) ctx.addIssue({ code: "custom", message: "nameRequired" satisfies FieldErrorKey });
     else if (!isPersonName(value)) ctx.addIssue({ code: "custom", message: "nameInvalid" satisfies FieldErrorKey });
+  });
+
+/** "" and null: a private person */
+export const companyNameInput = z
+  .string()
+  .nullable()
+  .transform((value, ctx) => {
+    const name = squeezeSpaces(value ?? "");
+    if (name.length > 100) ctx.addIssue({ code: "custom", message: "companyNameLong" satisfies FieldErrorKey });
+    else if (name && !isCompanyName(name)) ctx.addIssue({ code: "custom", message: "companyNameInvalid" satisfies FieldErrorKey });
+    return name || null;
   });
 
 /** An email address, trimmed and lowercased; "" and null = none */

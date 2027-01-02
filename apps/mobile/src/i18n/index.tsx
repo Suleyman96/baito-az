@@ -5,15 +5,35 @@ import { z } from "zod";
 import { createSavedValue } from "@/storage/saved-value";
 import { useStore } from "@/storage/store";
 
-import { az, type Strings } from "./az";
+import { az } from "./az";
+import { employerAuth } from "./employer/auth";
+import { company } from "./employer/company";
+import { hiring } from "./employer/hiring";
+import { ownJobs } from "./employer/own-jobs";
+import { employerTabs } from "./employer/tabs";
+import { workers } from "./employer/workers";
 import { en } from "./en";
 import { ja } from "./ja";
 import { ru } from "./ru";
 
-export type { Strings };
+const common = { az, en, ja, ru };
+export type Language = keyof typeof common;
 
-export const dictionaries = { az, en, ja, ru };
-export type Language = keyof typeof dictionaries;
+/** The employers' texts are in files of their own, one for each part of the app */
+const withEmployer = (language: Language) => ({
+  ...common[language],
+  employerAuth: employerAuth[language],
+  employerTabs: employerTabs[language],
+  ownJobs: ownJobs[language],
+  // What the server says about the employers' forms, for fieldErrorText
+  fieldErrors: { ...common[language].fieldErrors, ...ownJobs[language].errors, ...company[language].errors, ...hiring[language].errors },
+  workers: workers[language],
+  hiring: hiring[language],
+  company: company[language],
+});
+export type Strings = ReturnType<typeof withEmployer>;
+
+export const dictionaries: Record<Language, Strings> = { az: withEmployer("az"), en: withEmployer("en"), ja: withEmployer("ja"), ru: withEmployer("ru") };
 
 /** Each language is named in itself, so that people can find their own */
 export const languageNames: Record<Language, string> = { az: "Azərbaycanca", en: "English", ja: "日本語", ru: "Русский" };

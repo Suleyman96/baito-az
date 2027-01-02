@@ -1,12 +1,13 @@
 import "server-only";
-import type { Offer, OffersPage } from "@baito/contracts";
+import type { Offer, OffersPage, SentOffer, SentOffersPage, WorkerOffers } from "@baito/contracts";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { getOfferableJobs } from "@/lib/job-offer-queries";
 import { hireJobSelect } from "@/lib/hire-queries";
 import { canCancelOffer } from "@/lib/hires";
 import { notificationKey } from "@/lib/notification-key";
 import { OFFERS_PER_DAY, type OfferErrorKey } from "@/lib/job-offers";
-import { getListedIds, jobSummarySelect, toJobSummary } from "./job-view";
+import { apiImage, getListedIds, jobSummarySelect, toJobSummary } from "./job-view";
 import { markRead } from "./notifications";
 import { readCursor, toPage, type PageQuery } from "./pages";
 import { personSelect, toPerson } from "./person-view";
@@ -23,6 +24,9 @@ export function senderProblem(viewer: Person, workerId: string): Failure<OfferEr
   return viewer.role === "EMPLOYER" ? null : failForm("FORBIDDEN", "employersOnly");
 }
 
+/** Who can be sent an offer: job seekers whose profile is public */
+const available = { role: "SEEKER", blockedAt: null, deletedAt: null, workerProfile: { visible: true } } satisfies Prisma.UserWhereInput;
+
 /**
  * An employer's offer to the job seeker `workerId` (the text is already checked): never to themselves, only to a
  * job seeker whose profile is public, and, if a job is named, only one of the employer's own open jobs.
@@ -32,10 +36,7 @@ export async function sendOffer(viewer: Person, workerId: string, { message, job
   const notAllowed = senderProblem(viewer, workerId);
   if (notAllowed) return notAllowed;
 
-  const worker = await db.user.findFirst({
-    where: { id: workerId, role: "SEEKER", blockedAt: null, deletedAt: null, workerProfile: { visible: true } },
-    select: { id: true },
-  });
+  const worker = await db.user.findFirst({ where: { id: workerId, ...available }, select: { id: true } });
   if (!worker) return failForm("NOT_FOUND", "notAvailable");
   if (jobId) {
     const job = await db.job.findFirst({ where: { id: jobId, status: "ACTIVE", expiresAt: { gt: new Date() }, company: { ownerId: viewer.id } }, select: { id: true } });
@@ -148,4 +149,73 @@ export async function getReceivedOffer(viewer: Person, id: string): Promise<Resu
   await markSeen(viewer, [id]);
   const row = await db.jobOffer.findFirst({ where: { id, workerId: viewer.id }, select: offerSelect });
   return row ? ok(toOffer(row, await getListedIds(row.job ? [row.job.id] : []))) : fail("NOT_FOUND");
+}
+
+// ---- The employer's side
+
+const sentOfferSelect = {
+  id: true, message: true, status: true, reply: true, respondedAt: true, replySeenAt: true, createdAt: true,
+  worker: { select: { id: true, name: true, avatarId: true, blockedAt: true, deletedAt: true } },
+  job: { select: { ...hireJobSelect, ...jobSummarySelect } },
+} as const satisfies Prisma.JobOfferSelect;
+type SentOfferRow = Prisma.JobOfferGetPayload<{ select: typeof sentOfferSelect }>;
+
+async function toSentOffers(rows: SentOfferRow[], now = new Date()): Promise<SentOffer[]> {
+  const listed = await getListedIds(rows.flatMap(({ job }) => (job ? [job.id] : [])), now);
+  return rows.map(({ replySeenAt, worker, job, ...offer }) => ({
+    ...offer,
+    isNew: offer.respondedAt !== null && replySeenAt === null,
+    worker: { id: worker.id, name: worker.name, avatar: worker.avatarId ? apiImage(worker.avatarId) : null, hasPage: !worker.blockedAt && !worker.deletedAt },
+    job: job && toJobSummary(job, listed.has(job.id)),
+    canCancel: canCancelOffer({ ...offer, job }, now),
+    respondedAt: offer.respondedAt?.toISOString() ?? null,
+    createdAt: offer.createdAt.toISOString(),
+  }));
+}
+
+/** Marks the answers to these offers as seen by the employer, and the notifications about them as read */
+async function markAnswersSeen(viewer: Pick<Viewer, "id">, ids: string[]) {
+  await db.jobOffer.updateMany({ where: { id: { in: ids }, employerId: viewer.id, respondedAt: { not: null }, replySeenAt: null }, data: { replySeenAt: new Date() } });
+  await markRead(viewer, { type: { in: ["OFFER_REPLY", "OFFER_CANCELLED"] }, offerId: { in: ids } });
+}
+
+/** Offers the employer sent, newest first. The answers that are returned count as seen from then on. */
+export async function listSentOffers(viewer: Person, query: PageQuery): Promise<Result<SentOffersPage>> {
+  const cursor = readCursor(query);
+  if (!cursor.ok) return cursor;
+  const after = cursor.data;
+  const rows = await db.jobOffer.findMany({
+    where: { employerId: viewer.id, ...(after ? { OR: [{ createdAt: { lt: after.createdAt } }, { createdAt: after.createdAt, id: { lt: after.id } }] } : {}) },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: query.limit + 1,
+    select: sentOfferSelect,
+  });
+  const { items, nextCursor } = toPage(rows, query.limit, (row) => row, (row) => row);
+  const page = { items: await toSentOffers(items), nextCursor };
+  await markAnswersSeen(viewer, items.map(({ id }) => id));
+  return ok(page);
+}
+
+/** One offer the employer sent, after they sent or cancelled it. */
+export async function getSentOffer(viewer: Person, id: string): Promise<Result<SentOffer>> {
+  const row = await db.jobOffer.findFirst({ where: { id, employerId: viewer.id }, select: sentOfferSelect });
+  return row ? ok((await toSentOffers([row]))[0]) : fail("NOT_FOUND");
+}
+
+/** What the form for an offer to this job seeker needs: the jobs it can name, and what was sent to them before. */
+export async function getWorkerOffers(viewer: Person, workerId: string): Promise<Result<WorkerOffers>> {
+  const worker = await db.user.findFirst({ where: { id: workerId, role: "SEEKER", blockedAt: null, deletedAt: null }, select: { workerProfile: { select: { visible: true } } } });
+  if (!worker) return failForm("NOT_FOUND", "notAvailable");
+  const [jobs, rows] = await Promise.all([
+    getOfferableJobs(viewer.id),
+    db.jobOffer.findMany({ where: { employerId: viewer.id, workerId }, orderBy: [{ createdAt: "desc" }, { id: "desc" }], select: sentOfferSelect }),
+  ]);
+  // The same rule as in sendOffer: one open offer per employer, job seeker and job
+  const waiting = new Set(rows.filter(({ status }) => status === "PENDING").map(({ job }) => job?.id ?? null));
+  return ok({
+    available: worker.workerProfile?.visible ?? false,
+    jobs: jobs.map((job) => ({ ...job, waiting: waiting.has(job.id) })),
+    generalWaiting: waiting.has(null),
+    offers: await toSentOffers(rows),
+  });
 }

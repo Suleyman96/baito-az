@@ -10,7 +10,7 @@ type MessageButtonProps = {
   variant?: "quiet" | "link";
 };
 
-/** Opens the conversation with an employer who hired the user */
+/** Opens the conversation with someone the user works for or has hired */
 export function MessageButton({ userId, name, variant = "quiet" }: MessageButtonProps) {
   const { chats } = useStrings();
   const router = useRouter();

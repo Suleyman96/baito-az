@@ -489,7 +489,7 @@ export const en: Strings = {
     loginTitle: "Log in",
     loginText: "Log in to save jobs and apply for them.",
     registerTitle: "Sign up",
-    registerText: "For job seekers. It is free.",
+    registerText: "It is free.",
     identifier: "Email or phone",
     password: "Password",
     passwordHint: "At least 8 characters, with a letter and a digit",
@@ -518,13 +518,10 @@ export const en: Strings = {
     ended: "You have been logged out. Log in again to continue.",
     needLogin: "Log in first",
     websiteOnlyTitle: "Your account is ready on the website",
-    websiteOnlyText:
-      "For now this app is for job seekers. To post jobs and read applications, log in at baito.work. It works well on a phone too.",
     websiteOnlyAdminText:
       "Admin accounts work only on the website. Log in at baito.work. It works well on a phone too.",
     openWebsite: "Open the website",
     keepBrowsing: "Keep browsing jobs",
-    employerHint: "Hiring? Post your job at baito.work.",
   },
   devices: {
     title: "Logged-in devices",

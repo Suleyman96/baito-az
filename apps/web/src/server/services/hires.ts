@@ -7,6 +7,7 @@ import { byJob, hasNewDate, isPast, reviewsOpenAt, sortHires, workEnd } from "@/
 import { getPendingReviews } from "@/lib/review-queries";
 import { acceptedWorkSelect, workForApplicant } from "./accepted-work";
 import { addressForApplicant, addressRuleSelect } from "./company-address";
+import { apiImage } from "./job-view";
 import type { Viewer } from "./result";
 
 // The work a job seeker got, and the workers an employer hired: now and in the past. Everything is read through the
@@ -136,4 +137,12 @@ export async function listGeneralAgreements({ id, role }: Person) {
     };
   });
 }
+/** An agreement as the API shows it, to either side */
+export const toApiAgreement = ({ id, agreedAt, personId, name, avatarId }: Awaited<ReturnType<typeof listGeneralAgreements>>[number]) => ({
+  id,
+  agreedAt: agreedAt.toISOString(),
+  personId,
+  name,
+  avatar: avatarId ? apiImage(avatarId) : null,
+});
 export type WorkItem = Awaited<ReturnType<typeof listWork>>["items"][number];

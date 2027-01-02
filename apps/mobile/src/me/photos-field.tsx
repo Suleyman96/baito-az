@@ -6,7 +6,7 @@ import { errorText, fieldErrorText } from "@/api/errors";
 import { Button } from "@/components/button";
 import { FormNote } from "@/components/form-note";
 import { IconButton } from "@/components/icon-button";
-import { fill, useStrings } from "@/i18n";
+import { fill, useStrings, type Strings } from "@/i18n";
 import { useTheme } from "@/theme/theme";
 
 import type { useAddPhotos } from "./use-add-photos";
@@ -17,6 +17,9 @@ type PhotosFieldProps = {
   onRemove: (photo: WorkPhoto) => void;
   adding: ReturnType<typeof useAddPhotos>;
   error?: string;
+  /** Instead of the photos of a work profile */
+  most?: number;
+  texts?: Pick<Strings["workProfile"], "photo" | "photoRemove" | "photosAdd" | "photosHint">;
 };
 
 export function PhotosField({
@@ -24,11 +27,13 @@ export function PhotosField({
   onRemove,
   adding: { add, adding, problem, error: sendError },
   error,
+  most = MAX_PORTFOLIO_IMAGES,
+  texts: ownTexts,
 }: PhotosFieldProps) {
   const strings = useStrings();
-  const { workProfile: texts } = strings;
+  const texts = ownTexts ?? strings.workProfile;
   const { colors } = useTheme();
-  const left = MAX_PORTFOLIO_IMAGES - photos.length;
+  const left = most - photos.length;
   const shownError = problem ? fieldErrorText(problem, strings) : sendError ? errorText(sendError, strings) : error;
 
   return (
@@ -60,7 +65,7 @@ export function PhotosField({
       {(left > 0 || adding) && (
         <Button variant="quiet" label={texts.photosAdd} busy={adding} onPress={() => add(left)} />
       )}
-      <FormNote hint={fill(texts.photosHint, { count: MAX_PORTFOLIO_IMAGES })} error={shownError} />
+      <FormNote hint={fill(texts.photosHint, { count: most })} error={shownError} />
     </View>
   );
 }

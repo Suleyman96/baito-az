@@ -9,6 +9,8 @@ import { canApply, canWithdraw } from "@/applications/status";
 import { StatusTag } from "@/applications/status-tag";
 import { WithdrawButton } from "@/applications/withdraw-button";
 import { useRequireLogin } from "@/auth/require-login";
+import { useIsEmployer } from "@/auth/seeker-only";
+import { useSideTexts } from "@/auth/side-texts";
 import { CompanyLogo } from "@/companies/company-logo";
 import { Button } from "@/components/button";
 import { ContactButton } from "@/components/contact-button";
@@ -37,6 +39,7 @@ export default function JobScreen() {
   const { id } = useLocalSearchParams<"/job/[id]">();
   const strings = useStrings();
   const router = useRouter();
+  const { browse } = useSideTexts();
   const online = useIsOnline();
   const { data: job, error, isLoading, refetch } = useJob(id);
 
@@ -49,7 +52,7 @@ export default function JobScreen() {
           icon="search"
           title={started ? strings.fieldErrors.jobStarted : strings.job.notFound}
           text={started ? undefined : strings.job.notFoundHint}
-          action={{ label: strings.browseJobs, onPress: () => router.replace("/") }}
+          action={{ label: browse, onPress: () => router.replace("/") }}
         />
       </Screen>
     );
@@ -62,6 +65,8 @@ export default function JobScreen() {
 }
 
 function JobDetails({ job }: { job: Job }) {
+  const isEmployer = useIsEmployer();
+  const insets = useSafeAreaInsets();
   const strings = useStrings();
   const router = useRouter();
   const { colors, category } = useTheme();
@@ -73,7 +78,7 @@ function JobDetails({ job }: { job: Job }) {
   return (
     <View style={[styles.page, { backgroundColor: colors.background }]}>
       <Cover job={job} />
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, isEmployer && { paddingBottom: insets.bottom + spacing.xxl }]}>
         <Text variant="label" style={{ color: tint.foreground }}>
           {`${strings.employmentType[job.employmentType]} · ${strings.category[categoryLook(job.category)]}`}
         </Text>
@@ -141,11 +146,16 @@ function JobDetails({ job }: { job: Job }) {
           </Pressable>
           <ContactButton contact={job.contact} />
         </Section>
+        {isEmployer && (
+          <Text variant="small" color="textSecondary" style={styles.note}>
+            {strings.company.applyNote}
+          </Text>
+        )}
         <View style={styles.report}>
           <ReportButton targetType="JOB" targetId={job.id} subject={job.title} />
         </View>
       </ScrollView>
-      <Footer job={job} />
+      {!isEmployer && <Footer job={job} />}
     </View>
   );
 }
@@ -274,6 +284,7 @@ const styles = StyleSheet.create({
   footer: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, borderTopWidth: 1, gap: spacing.xs },
   applied: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: spacing.xs },
   withdraw: { alignItems: "center", marginVertical: -spacing.xs },
+  note: { marginTop: spacing.xl },
   report: { alignItems: "flex-start", marginTop: spacing.lg },
   photo: { width: 220, height: 150, borderRadius: radius.tile },
   employer: { flexDirection: "row", alignItems: "center", gap: spacing.sm },

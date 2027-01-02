@@ -8,22 +8,22 @@ import { recentSearches } from "@/jobs/recent-searches";
 import { forgetPosition } from "@/location/position";
 
 import { clearSession, startSession } from "./session";
+import { visitorSide } from "./side";
 
-/** employer: this version of the app has no screens for them. admin: the server lets them in on the website only */
-export type LoginResult = "loggedIn" | "employer" | "admin";
+/** admin: the server lets them in on the website only */
+export type LoginResult = "loggedIn" | "admin";
 
 /** The model, such as "iPhone 15": the name the owner gave the phone often contains their own name */
 const deviceName = modelName;
 
 async function open(session: AuthSession): Promise<LoginResult> {
-  if (session.user.role === "SEEKER") {
-    await startSession(session);
-    return "loggedIn";
-  }
-  // The login is not kept, so it should not stay in the user's device list either
-  await api("logout", { token: session.token }).catch(() => undefined);
-  return "employer";
+  await startSession(session);
+  // After logging out the app stays on the side they know
+  visitorSide.set(getSide(session));
+  return "loggedIn";
 }
+
+const getSide = ({ user }: AuthSession) => (user.role === "EMPLOYER" ? "EMPLOYER" : "SEEKER");
 
 export async function logIn(body: Omit<BodyOf<"login">, "deviceName">): Promise<LoginResult> {
   try {
@@ -35,9 +35,9 @@ export async function logIn(body: Omit<BodyOf<"login">, "deviceName">): Promise<
 }
 
 export async function register(
-  body: Omit<BodyOf<"register">, "deviceName" | "role" | "companyName">,
+  body: Omit<BodyOf<"register">, "deviceName">,
 ): Promise<LoginResult> {
-  return open(await api("register", { body: { ...body, role: "SEEKER", deviceName } }));
+  return open(await api("register", { body: { ...body, deviceName } }));
 }
 
 /** Always logs out on this phone. The server may not hear of it without internet, but its token is gone */

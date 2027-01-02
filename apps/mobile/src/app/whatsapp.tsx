@@ -8,6 +8,7 @@ import { api } from "@/api";
 import { ApiError } from "@/api/errors";
 import { useIsOnline } from "@/api/query-client";
 import { useSession } from "@/auth/session";
+import { useSideTexts } from "@/auth/side-texts";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import { FormField } from "@/components/form-field";
@@ -26,13 +27,14 @@ import { useKeepMe, useMe } from "@/me/queries";
 /** The number that gets the codes, and whether others see it */
 export default function WhatsAppScreen() {
   const { whatsapp: texts, profile } = useStrings();
+  const { guestText } = useSideTexts();
   const online = useIsOnline();
   const isUser = useSession().status === "user";
   const { data: me, error, isLoading, refetch } = useMe();
   return (
     <Screen back title={texts.title}>
       {!isUser ? (
-        <LoginPrompt icon="person" title={profile.guestTitle} text={profile.guestText} />
+        <LoginPrompt icon="person" title={profile.guestTitle} text={guestText} />
       ) : me ? (
         <NumberForm me={me} />
       ) : (

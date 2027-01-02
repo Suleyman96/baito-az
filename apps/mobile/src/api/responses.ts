@@ -4,12 +4,20 @@ import {
   endpoints,
   jobContactSchema,
   jobDetailSchema,
+  jobSummarySchema,
   notificationSchema,
   notificationsPageSchema,
   offerSchema,
+  ownJobDetailSchema,
+  ownJobSchema,
   pageOf,
+  receivedApplicationDetailSchema,
+  receivedApplicationSchema,
+  receivedApplicationsPageSchema,
+  sentOfferSchema,
   type EndpointKey,
   type ResponseOf,
+  workerOffersSchema,
   workItemSchema,
   workPageSchema,
 } from "@baito/contracts";
@@ -37,6 +45,9 @@ export type Job = z.output<typeof jobSchema>;
 const receivedOfferSchema = offerSchema.extend({ status });
 export type ReceivedOffer = z.output<typeof receivedOfferSchema>;
 
+const ownSentOfferSchema = sentOfferSchema.extend({ status, job: jobSummarySchema.extend({ status }).nullable() });
+export type OwnSentOffer = z.output<typeof ownSentOfferSchema>;
+
 const ownNotificationSchema = notificationSchema.extend({
   application: notificationSchema.shape.application.unwrap().extend({ status }).nullable(),
   offer: notificationSchema.shape.offer.unwrap().extend({ status }).nullable(),
@@ -46,7 +57,18 @@ export type OwnNotification = z.output<typeof ownNotificationSchema>;
 const ownWorkSchema = workItemSchema.extend({ contact: contact.nullable() });
 export type OwnWork = z.output<typeof ownWorkSchema>;
 
-/** Used instead of the contract's own. Every endpoint that answers with an application or an offer belongs here */
+const ownJob = ownJobSchema.extend({ status });
+export type OwnJob = z.output<typeof ownJob>;
+const ownJobDetail = ownJobDetailSchema.extend({ status });
+export type OwnJobDetail = z.output<typeof ownJobDetail>;
+
+const receivedSchema = receivedApplicationSchema.extend({ status });
+export type ReceivedApplication = z.output<typeof receivedSchema>;
+
+const receivedDetailSchema = receivedApplicationDetailSchema.extend({ status });
+export type ReceivedApplicationDetail = z.output<typeof receivedDetailSchema>;
+
+/** Used instead of the contract's own. Every endpoint that answers with an application, an offer or an own job belongs here */
 const tolerantSchemas = {
   getJob: jobSchema,
   apply: ownApplicationSchema,
@@ -55,8 +77,23 @@ const tolerantSchemas = {
   getOffers: pageOf(receivedOfferSchema),
   replyToOffer: receivedOfferSchema,
   cancelOffer: receivedOfferSchema,
+  getWorkerOffers: workerOffersSchema.extend({ offers: z.array(ownSentOfferSchema) }),
+  sendOffer: ownSentOfferSchema,
+  getSentOffers: pageOf(ownSentOfferSchema),
+  cancelSentOffer: ownSentOfferSchema,
   getWork: workPageSchema.extend({ items: z.array(ownWorkSchema) }),
+  getReceivedApplications: receivedApplicationsPageSchema.extend({ items: z.array(receivedSchema) }),
+  getReceivedApplication: receivedDetailSchema,
+  answerApplication: receivedDetailSchema,
   getNotifications: notificationsPageSchema.extend({ items: z.array(ownNotificationSchema) }),
+  getOwnJobs: pageOf(ownJob),
+  getOwnJob: ownJobDetail,
+  createJob: ownJob,
+  updateJob: ownJob,
+  closeJob: ownJob,
+  reopenJob: ownJob,
+  reactivateJob: ownJob,
+  completeJob: ownJob,
 };
 type TolerantKey = keyof typeof tolerantSchemas;
 

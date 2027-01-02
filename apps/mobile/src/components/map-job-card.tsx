@@ -1,6 +1,6 @@
 import type { JobPin } from "@baito/contracts";
-import { radius, spacing } from "@baito/tokens";
-import { Pressable, StyleSheet, View } from "react-native";
+import { radius } from "@baito/tokens";
+import { StyleSheet, View } from "react-native";
 
 import { useStrings } from "@/i18n";
 import { categoryLook } from "@/jobs/categories";
@@ -9,7 +9,7 @@ import { useDistrictName, useJob } from "@/jobs/queries";
 import { useTheme } from "@/theme/theme";
 
 import { Icon } from "./icon";
-import { IconButton } from "./icon-button";
+import { MapCard } from "./map-card";
 import { Pay } from "./pay";
 import { Text } from "./text";
 
@@ -19,7 +19,7 @@ type MapJobCardProps = { pin: JobPin; onPress: () => void; onClose: () => void }
 export function MapJobCard({ pin, onPress, onClose }: MapJobCardProps) {
   const strings = useStrings();
   const districtName = useDistrictName();
-  const { colors, category } = useTheme();
+  const { category } = useTheme();
   const { data: job } = useJob(pin.id);
   const tint = category(categoryLook(pin.category));
   const kind = [strings.employmentType[pin.employmentType], job && formatDuration(job, strings)];
@@ -30,51 +30,35 @@ export function MapJobCard({ pin, onPress, onClose }: MapJobCardProps) {
   const label = join([...kind, pin.title, job?.company.name, ...(way ?? []), approximate, formatPay(pin, strings)], ", ");
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface }]} accessibilityLiveRegion="polite">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        onPress={onPress}
-        style={({ pressed }) => [styles.main, pressed && styles.pressed]}
-      >
-        <View style={[styles.tile, { backgroundColor: tint.background }]}>
-          <Icon category={categoryLook(pin.category)} size={30} color={tint.foreground} />
-        </View>
-        <View style={styles.details}>
-          <Text variant="small" weight="700" style={{ color: tint.foreground }}>
-            {join(kind)}
+    <MapCard label={label} onPress={onPress} onClose={onClose}>
+      <View style={[styles.tile, { backgroundColor: tint.background }]}>
+        <Icon category={categoryLook(pin.category)} size={30} color={tint.foreground} />
+      </View>
+      <View style={styles.details}>
+        <Text variant="small" weight="700" style={{ color: tint.foreground }}>
+          {join(kind)}
+        </Text>
+        <Text variant="bodyStrong" numberOfLines={2}>
+          {pin.title}
+        </Text>
+        <Text variant="small" color="textSecondary" numberOfLines={1}>
+          {job?.company.name ?? " "}
+        </Text>
+        <Text variant="small" weight="600" color="textPlace" numberOfLines={2}>
+          {way ? join(way) : " "}
+        </Text>
+        {approximate && (
+          <Text variant="small" color="textSecondary">
+            {approximate}
           </Text>
-          <Text variant="bodyStrong" numberOfLines={2}>
-            {pin.title}
-          </Text>
-          <Text variant="small" color="textSecondary" numberOfLines={1}>
-            {job?.company.name ?? " "}
-          </Text>
-          <Text variant="small" weight="600" color="textPlace" numberOfLines={2}>
-            {way ? join(way) : " "}
-          </Text>
-          {approximate && (
-            <Text variant="small" color="textSecondary">
-              {approximate}
-            </Text>
-          )}
-          <Pay job={pin} variant="title" />
-        </View>
-      </Pressable>
-      <IconButton icon="close" label={strings.filters.close} onPress={onClose} />
-    </View>
+        )}
+        <Pay job={pin} variant="title" />
+      </View>
+    </MapCard>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    flexDirection: "row",
-    padding: spacing.xs,
-    borderRadius: radius.card,
-    boxShadow: "0 6px 20px rgba(11, 27, 51, 0.25)",
-  },
-  main: { flex: 1, flexDirection: "row", gap: spacing.sm, padding: spacing.xxs },
-  pressed: { opacity: 0.6 },
   tile: { width: 64, borderRadius: radius.control, alignItems: "center", justifyContent: "center" },
   details: { flex: 1, minWidth: 0, gap: 2 },
 });

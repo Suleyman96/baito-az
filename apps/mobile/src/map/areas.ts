@@ -1,4 +1,4 @@
-import type { JobPin } from "@baito/contracts";
+import type { JobPin, Position } from "@baito/contracts";
 
 export type Point = { latitude: number; longitude: number };
 /** The visible part of a map: its centre and how many degrees it shows */
@@ -111,19 +111,27 @@ export function nearestPlace<Place extends { center: Point | null }>({ latitude,
   return places.reduce<Place | null>((best, place) => (best && distance(best) <= distance(place) ? best : place), null);
 }
 
-export type PinGroup = Point & { id: string; pins: JobPin[] };
+/** What the map needs of a pin: a job, or someone who looks for work */
+type Pin = { id: string; position: Position };
+export type PinGroup<Item extends Pin = JobPin> = Point & { id: string; pins: Item[] };
 
 /** The room a pin with its pay takes on the screen */
-const pinRoom = { width: 76, height: 40 };
+export const payPinRoom = { width: 76, height: 40 };
 
 /**
  * Joins pins that would cover each other. The first pin of a group keeps its place on the map, so groups do not
  * wander while the map moves; `first` is the chosen pin, which is never hidden in a group.
  */
-export function groupPins(pins: JobPin[], region: Region, mapSize: { width: number; height: number }, first?: string | null): PinGroup[] {
+export function groupPins<Item extends Pin>(
+  pins: Item[],
+  region: Region,
+  mapSize: { width: number; height: number },
+  first?: string | null,
+  pinRoom = payPinRoom,
+): PinGroup<Item>[] {
   const roomLatitude = (region.latitudeDelta / Math.max(1, mapSize.height)) * pinRoom.height;
   const roomLongitude = (region.longitudeDelta / Math.max(1, mapSize.width)) * pinRoom.width;
-  const groups: PinGroup[] = [];
+  const groups: PinGroup<Item>[] = [];
   for (const pin of pins) {
     const { latitude, longitude } = pin.position;
     const near =
@@ -140,8 +148,8 @@ export function groupPins(pins: JobPin[], region: Region, mapSize: { width: numb
   return groups;
 }
 
-/** Jobs of one village share its middle, so no zoom can part them */
-export function isOnePlace(pins: JobPin[]): boolean {
+/** Pins of one village share its middle, so no zoom can part them */
+export function isOnePlace(pins: Pin[]): boolean {
   const { north, south, east, west } = extent(pins.map(({ position }) => position));
   return Math.max(north - south, east - west) < closestDelta / 10;
 }

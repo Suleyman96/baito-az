@@ -8,6 +8,7 @@ import { StyleSheet, View } from "react-native";
 import { createQueryClient, useQueryLifecycle } from "@/api/query-client";
 import { useUpdateRequired } from "@/api/update-required";
 import { restoreSession } from "@/auth/session";
+import { visitorSide } from "@/auth/side";
 import { UpdateRequired } from "@/components/update-required";
 import { chosenLanguage, LanguageProvider } from "@/i18n";
 import { savedArea } from "@/jobs/area";
@@ -25,7 +26,7 @@ export const unstable_settings = { anchor: "(tabs)" };
 
 /** What the phone has kept, read before the first screen so that nothing jumps when it arrives */
 const readSavedData = () =>
-  Promise.all([restoreSession(), chosenLanguage.load(), savedArea.load(), savedConfig.load(), recentSearches.load()]);
+  Promise.all([restoreSession(), chosenLanguage.load(), visitorSide.load(), savedArea.load(), savedConfig.load(), recentSearches.load()]);
 
 export default function RootLayout() {
   const [queryClient] = useState(createQueryClient);
