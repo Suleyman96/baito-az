@@ -6,6 +6,7 @@ import { StyleSheet, View, type TextInputInstance } from "react-native";
 
 import { logIn } from "@/auth/actions";
 import { useSession } from "@/auth/session";
+import { useSideTexts } from "@/auth/side-texts";
 import { useAfterLogin } from "@/auth/use-after-login";
 import { Button } from "@/components/button";
 import { FormField, PasswordField } from "@/components/form-field";
@@ -18,6 +19,7 @@ import { useStrings } from "@/i18n";
 
 export default function LoginScreen() {
   const { auth } = useStrings();
+  const { loginText } = useSideTexts();
   const router = useRouter();
   const session = useSession();
   const passwordInput = useRef<TextInputInstance>(null);
@@ -33,7 +35,7 @@ export default function LoginScreen() {
   return (
     <Screen back title={auth.loginTitle}>
       <Text color="textSecondary" style={styles.intro}>
-        {session.status === "guest" && session.ended ? auth.ended : auth.loginText}
+        {session.status === "guest" && session.ended ? auth.ended : loginText}
       </Text>
       <FormField
         label={auth.identifier}

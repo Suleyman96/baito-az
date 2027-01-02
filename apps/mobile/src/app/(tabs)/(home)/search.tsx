@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useIsOnline } from "@/api/query-client";
 import { useRequireLogin } from "@/auth/require-login";
+import { useIsEmployer } from "@/auth/seeker-only";
 import { Button } from "@/components/button";
 import { Chip } from "@/components/chip";
 import { EmptyState } from "@/components/empty-state";
@@ -49,6 +50,7 @@ function useSettled<Value>(value: Value, delayMs: number): Value {
 }
 
 export default function SearchScreen() {
+  const isEmployer = useIsEmployer();
   const strings = useStrings();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -181,7 +183,7 @@ export default function SearchScreen() {
                 )}
               </View>
             )}
-            {results.data && (
+            {results.data && !isEmployer && (
               <View style={styles.alert}>
                 <Button variant="link" label={strings.alerts.cta} onPress={() => requireLogin(openAlerts)} />
               </View>

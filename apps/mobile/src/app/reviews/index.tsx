@@ -2,7 +2,7 @@ import type { MyReviews } from "@baito/contracts";
 import { spacing } from "@baito/tokens";
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { useIsOnline } from "@/api/query-client";
 import { useSession } from "@/auth/session";
@@ -99,18 +99,33 @@ type Person = MyReviews["pending"][number]["subject"];
 const nameOf = ({ company, name }: Person) => company?.name ?? name;
 
 function Entry({ person, details, children }: { person: Person; details: string; children: ReactNode }) {
+  const { companies, hiring } = useStrings();
+  const router = useRouter();
   const { colors } = useTheme();
+  const name = nameOf(person);
+  const { company, role } = person;
+  const page = company
+    ? { label: fill(companies.openPage, { name }), open: () => router.push({ pathname: "/company/[id]", params: { id: company.id } }) }
+    : role === "SEEKER"
+      ? { label: `${hiring.viewProfile}: ${name}`, open: () => router.push({ pathname: "/worker/[id]", params: { id: person.id } }) }
+      : null;
   return (
     <View style={[styles.entry, { borderBottomColor: colors.borderSubtle }]}>
-      <View style={styles.person}>
-        <Avatar name={nameOf(person)} image={person.avatar} size={44} />
+      <Pressable
+        disabled={!page}
+        accessibilityRole={page ? "button" : undefined}
+        accessibilityLabel={page ? `${page.label}. ${details}` : undefined}
+        onPress={page?.open}
+        style={({ pressed }) => [styles.person, pressed && styles.pressed]}
+      >
+        <Avatar name={name} image={person.avatar} size={44} />
         <View style={styles.names}>
-          <Text variant="bodyStrong">{nameOf(person)}</Text>
+          <Text variant="bodyStrong">{name}</Text>
           <Text variant="small" color="textSecondary">
             {details}
           </Text>
         </View>
-      </View>
+      </Pressable>
       {children}
     </View>
   );
@@ -120,6 +135,7 @@ const styles = StyleSheet.create({
   intro: { marginTop: spacing.xs },
   entry: { gap: spacing.xs, paddingVertical: spacing.md, borderBottomWidth: 1 },
   person: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  pressed: { opacity: 0.6 },
   names: { flex: 1, gap: 2 },
   report: { alignItems: "flex-start", marginVertical: -spacing.xs },
 });

@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
 
 import type { ReceivedOffer } from "@/api/responses";
+import { SeekerOnly } from "@/auth/seeker-only";
 import { useSession } from "@/auth/session";
 import { MessageButton } from "@/chats/message-button";
 import { Button } from "@/components/button";
@@ -18,6 +19,14 @@ import { ReportButton } from "@/reports/report-button";
 import { useTheme } from "@/theme/theme";
 
 export default function OffersScreen() {
+  return (
+    <SeekerOnly instead="/sent-offers">
+      <OffersContent />
+    </SeekerOnly>
+  );
+}
+
+function OffersContent() {
   const { offers } = useStrings();
   return useSession().status === "user" ? (
     <Offers />

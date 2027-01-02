@@ -10,6 +10,9 @@ import {
   ownJobDetailSchema,
   ownJobSchema,
   pageOf,
+  receivedApplicationDetailSchema,
+  receivedApplicationSchema,
+  receivedApplicationsPageSchema,
   type EndpointKey,
   type ResponseOf,
   workItemSchema,
@@ -53,6 +56,12 @@ export type OwnJob = z.output<typeof ownJob>;
 const ownJobDetail = ownJobDetailSchema.extend({ status });
 export type OwnJobDetail = z.output<typeof ownJobDetail>;
 
+const receivedSchema = receivedApplicationSchema.extend({ status });
+export type ReceivedApplication = z.output<typeof receivedSchema>;
+
+const receivedDetailSchema = receivedApplicationDetailSchema.extend({ status });
+export type ReceivedApplicationDetail = z.output<typeof receivedDetailSchema>;
+
 /** Used instead of the contract's own. Every endpoint that answers with an application, an offer or an own job belongs here */
 const tolerantSchemas = {
   getJob: jobSchema,
@@ -63,6 +72,9 @@ const tolerantSchemas = {
   replyToOffer: receivedOfferSchema,
   cancelOffer: receivedOfferSchema,
   getWork: workPageSchema.extend({ items: z.array(ownWorkSchema) }),
+  getReceivedApplications: receivedApplicationsPageSchema.extend({ items: z.array(receivedSchema) }),
+  getReceivedApplication: receivedDetailSchema,
+  answerApplication: receivedDetailSchema,
   getNotifications: notificationsPageSchema.extend({ items: z.array(ownNotificationSchema) }),
   getOwnJobs: pageOf(ownJob),
   getOwnJob: ownJobDetail,

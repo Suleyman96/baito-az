@@ -2,6 +2,7 @@ import { radius, spacing } from "@baito/tokens";
 import { useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 
+import { useSideTexts } from "@/auth/side-texts";
 import { Button } from "@/components/button";
 import { Text } from "@/components/text";
 import { useLanguage, useStrings } from "@/i18n";
@@ -16,6 +17,7 @@ import { askForPush, isPushAvailable, pushPermission } from "./push";
  */
 export function PushPrompt({ onlyNew = false }: { onlyNew?: boolean }) {
   const { push, location } = useStrings();
+  const sideTexts = useSideTexts();
   const language = useLanguage();
   const { colors } = useTheme();
   const permission = useStore(pushPermission);
@@ -31,9 +33,9 @@ export function PushPrompt({ onlyNew = false }: { onlyNew?: boolean }) {
 
   return (
     <View style={[styles.card, { backgroundColor: colors.surfaceSubtle }]}>
-      <Text variant="bodyStrong">{refused ? push.refusedTitle : push.title}</Text>
+      <Text variant="bodyStrong">{refused ? push.refusedTitle : sideTexts.pushTitle}</Text>
       <Text variant="small" color="textSecondary">
-        {refused ? push.refusedText : push.text}
+        {refused ? sideTexts.pushRefused : sideTexts.push}
       </Text>
       {refused ? (
         <Button variant="quiet" label={location.openSettings} onPress={() => Linking.openSettings()} />

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { errorText, fieldErrorText } from "@/api/errors";
+import { useSideTexts } from "@/auth/side-texts";
 import { Button } from "@/components/button";
 import { ConfirmSheet } from "@/components/confirm-sheet";
 import { FormNote } from "@/components/form-note";
@@ -20,6 +21,7 @@ const longestSide = 800;
 export function AvatarField({ me }: { me: Me }) {
   const strings = useStrings();
   const { photo } = strings;
+  const { photo: hint } = useSideTexts();
   const upload = useSetAvatar();
   const removal = useSetAvatar();
   const [asking, setAsking] = useState(false);
@@ -55,7 +57,7 @@ export function AvatarField({ me }: { me: Me }) {
           </View>
         )}
         <FormNote
-          hint={photo.hint}
+          hint={hint}
           error={
             problem ? fieldErrorText(problem, strings) : upload.error ? errorText(upload.error, strings) : undefined
           }

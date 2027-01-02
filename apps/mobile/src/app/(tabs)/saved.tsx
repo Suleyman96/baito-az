@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router";
 
+import { useIsEmployer } from "@/auth/seeker-only";
 import { useSession } from "@/auth/session";
 import { EmptyState } from "@/components/empty-state";
 import { JobRow } from "@/components/job-row";
@@ -23,8 +24,11 @@ export default function SavedScreen() {
 function SavedJobs() {
   const strings = useStrings();
   const router = useRouter();
+  // Not one of the employers' tabs: they come from their profile, and their home screen has no jobs
+  const isEmployer = useIsEmployer();
   return (
     <PagedScreen
+      back={isEmployer && (() => router.navigate("/profile"))}
       title={strings.saved.title}
       list={useSavedJobs()}
       keyOf={({ job }) => job.id}
@@ -40,7 +44,7 @@ function SavedJobs() {
           icon="heart"
           title={strings.saved.emptyTitle}
           text={strings.saved.emptyText}
-          action={{ label: strings.browseJobs, onPress: () => router.navigate("/") }}
+          action={{ label: strings.browseJobs, onPress: () => router.navigate(isEmployer ? "/search" : "/") }}
         />
       }
     />

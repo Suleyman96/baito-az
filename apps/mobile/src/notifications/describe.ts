@@ -22,7 +22,7 @@ export function notificationText(notification: OwnNotification, { notifications 
   return fill(text, { name: notification.actorName ?? "", reason: notification.rejectReason ?? "" });
 }
 
-const icons: Partial<Record<string, IconName>> = { APPLICATION_STATUS: "send", JOB_CLOSED: "send", NEW_OFFER: "briefcase", OFFER_CANCELLED: "briefcase", NEW_JOB: "search", NEW_APPLICATION: "send", APPLICATION_WITHDRAWN: "send", OFFER_REPLY: "briefcase" };
+const icons: Partial<Record<string, IconName>> = { APPLICATION_STATUS: "send", JOB_CLOSED: "send", NEW_OFFER: "briefcase", OFFER_CANCELLED: "briefcase", NEW_JOB: "search", NEW_APPLICATION: "people", APPLICATION_WITHDRAWN: "people", OFFER_REPLY: "briefcase", JOB_APPROVED: "check", JOB_REJECTED: "alert", JOB_ARCHIVED: "clock" };
 export const notificationIcon = (type: string): IconName => icons[type] ?? "bell";
 
 /** These are tabs, so what lies above the tabs is closed for it. Unsaved changes there are asked about first */

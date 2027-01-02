@@ -7,6 +7,7 @@ import { StyleSheet } from "react-native";
 import { api } from "@/api";
 import { useIsOnline } from "@/api/query-client";
 import { useSession } from "@/auth/session";
+import { useSideTexts } from "@/auth/side-texts";
 import { EmptyState } from "@/components/empty-state";
 import { FormFooter } from "@/components/form-footer";
 import { LoginPrompt } from "@/components/login-prompt";
@@ -24,6 +25,7 @@ const confirmPhone = (body: BodyOf<"confirmPhone">) => api("confirmPhone", { bod
 /** Shows with a code from WhatsApp that the account's number is the user's */
 export default function ConfirmPhoneScreen() {
   const { phoneCode: texts, profile } = useStrings();
+  const { guestText } = useSideTexts();
   const online = useIsOnline();
   const isUser = useSession().status === "user";
   const me = useMe();
@@ -32,7 +34,7 @@ export default function ConfirmPhoneScreen() {
   return (
     <Screen back title={texts.confirmTitle}>
       {!isUser ? (
-        <LoginPrompt icon="person" title={profile.guestTitle} text={profile.guestText} />
+        <LoginPrompt icon="person" title={profile.guestTitle} text={guestText} />
       ) : me.data && config.data ? (
         <ConfirmForm me={me.data} />
       ) : (

@@ -6,6 +6,7 @@ import { StyleSheet, View } from "react-native";
 
 import { deleteAccount } from "@/auth/actions";
 import { useSession } from "@/auth/session";
+import { useSideTexts } from "@/auth/side-texts";
 import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import { EmptyState } from "@/components/empty-state";
@@ -18,7 +19,8 @@ import { useForm } from "@/forms/use-form";
 import { useStrings } from "@/i18n";
 
 export default function DeleteAccountScreen() {
-  const { deleteAccount: texts, auth, browseJobs } = useStrings();
+  const { deleteAccount: texts } = useStrings();
+  const sideTexts = useSideTexts();
   const router = useRouter();
   const isUser = useSession().status === "user";
   const [deleted, setDeleted] = useState(false);
@@ -34,8 +36,8 @@ export default function DeleteAccountScreen() {
           <EmptyState
             icon="check"
             title={texts.doneTitle}
-            text={texts.doneText}
-            action={{ label: browseJobs, onPress: browse }}
+            text={sideTexts.deleted}
+            action={{ label: sideTexts.browse, onPress: browse }}
           />
         </View>
       </Screen>
@@ -43,13 +45,14 @@ export default function DeleteAccountScreen() {
   }
   return (
     <Screen back title={texts.title}>
-      {isUser ? <DeleteForm onDeleted={() => setDeleted(true)} /> : <LoginPrompt icon="person" text={auth.loginText} />}
+      {isUser ? <DeleteForm onDeleted={() => setDeleted(true)} /> : <LoginPrompt icon="person" text={sideTexts.loginText} />}
     </Screen>
   );
 }
 
 function DeleteForm({ onDeleted }: { onDeleted: () => void }) {
   const { deleteAccount: texts } = useStrings();
+  const { consequences } = useSideTexts();
   const goBack = useGoBack();
   const [password, setPassword] = useState("");
   const [confirmed, setConfirmed] = useState(false);
@@ -68,7 +71,7 @@ function DeleteForm({ onDeleted }: { onDeleted: () => void }) {
         {texts.irreversible}
       </Text>
       <View style={styles.list}>
-        {texts.consequences.map((consequence) => (
+        {consequences.map((consequence) => (
           <View key={consequence} style={styles.line}>
             <Text color="textSecondary" aria-hidden>
               •

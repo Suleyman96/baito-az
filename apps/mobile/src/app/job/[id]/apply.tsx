@@ -9,6 +9,7 @@ import { useIsOnline } from "@/api/query-client";
 import type { Job } from "@/api/responses";
 import { useApply } from "@/applications/queries";
 import { canApply } from "@/applications/status";
+import { SeekerOnly } from "@/auth/seeker-only";
 import { useSession } from "@/auth/session";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
@@ -25,6 +26,14 @@ import { ResumeField } from "@/me/resume-field";
 import { PushPrompt } from "@/push/push-prompt";
 
 export default function ApplyScreen() {
+  return (
+    <SeekerOnly>
+      <ApplyContent />
+    </SeekerOnly>
+  );
+}
+
+function ApplyContent() {
   const { id } = useLocalSearchParams<"/job/[id]/apply">();
   const strings = useStrings();
   const session = useSession();

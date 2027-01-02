@@ -28,8 +28,8 @@ type PagedList<Item> = {
 
 type PagedScreenProps<Item> = {
   title: string;
-  /** Shows a back button above the title */
-  back?: boolean;
+  /** Shows a back button above the title. A function where "back" would not lead to where the user came from */
+  back?: boolean | (() => void);
   /** Under the title */
   header?: ReactNode;
   list: PagedList<Item>;
@@ -89,7 +89,7 @@ export function PagedScreen<Item>({
         <>
           {back && (
             <View style={styles.back}>
-              <IconButton icon="back" label={strings.back} color={colors.textPrimary} onPress={goBack} />
+              <IconButton icon="back" label={strings.back} color={colors.textPrimary} onPress={typeof back === "function" ? back : goBack} />
             </View>
           )}
           <Text variant="heading" accessibilityRole="header" style={screenTitleStyle}>

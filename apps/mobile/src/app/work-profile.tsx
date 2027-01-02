@@ -17,6 +17,7 @@ import { StyleSheet } from "react-native";
 
 import { api } from "@/api";
 import { useIsOnline } from "@/api/query-client";
+import { SeekerOnly } from "@/auth/seeker-only";
 import { useSession } from "@/auth/session";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { Calendar } from "@/components/calendar";
@@ -46,6 +47,14 @@ import { toBody, toFormValues, type WorkProfileValues } from "@/me/work-profile-
 
 /** What employers see of a job seeker: profession, skills, free days and so on */
 export default function WorkProfileScreen() {
+  return (
+    <SeekerOnly>
+      <WorkProfileContent />
+    </SeekerOnly>
+  );
+}
+
+function WorkProfileContent() {
   const { profile, workProfile: texts } = useStrings();
   const online = useIsOnline();
   const isUser = useSession().status === "user";

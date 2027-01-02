@@ -5,6 +5,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import type { OwnWork } from "@/api/responses";
+import { SeekerOnly } from "@/auth/seeker-only";
 import { useSession } from "@/auth/session";
 import { MessageButton } from "@/chats/message-button";
 import { CompanyLogo } from "@/companies/company-logo";
@@ -26,6 +27,14 @@ import { useWork, type WorkView } from "@/work/queries";
 import { WorkFacts } from "@/work/work-facts";
 
 export default function WorkScreen() {
+  return (
+    <SeekerOnly instead={{ pathname: "/hiring", params: { view: "workers" } }}>
+      <WorkContent />
+    </SeekerOnly>
+  );
+}
+
+function WorkContent() {
   const { work } = useStrings();
   return useSession().status === "user" ? (
     <Work />

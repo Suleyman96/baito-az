@@ -5,6 +5,7 @@ import { ActivityIndicator, Linking, StyleSheet, View } from "react-native";
 
 import { ApiError } from "@/api/errors";
 import { useIsOnline } from "@/api/query-client";
+import { useSideTexts } from "@/auth/side-texts";
 import { CompanyLogo } from "@/companies/company-logo";
 import { useCompany } from "@/companies/queries";
 import { Button } from "@/components/button";
@@ -27,6 +28,7 @@ import { useTheme } from "@/theme/theme";
 export default function CompanyScreen() {
   const { id } = useLocalSearchParams<"/company/[id]">();
   const strings = useStrings();
+  const { browse } = useSideTexts();
   const router = useRouter();
   const online = useIsOnline();
   const { data, error, isLoading, refetch } = useCompany(id);
@@ -38,7 +40,7 @@ export default function CompanyScreen() {
         <EmptyState
           icon="building"
           title={strings.companies.notFound}
-          action={{ label: strings.browseJobs, onPress: () => router.replace("/") }}
+          action={{ label: browse, onPress: () => router.replace("/") }}
         />
       ) : (
         <LoadProblem error={error} loading={online && isLoading} onRetry={refetch} />

@@ -5,6 +5,7 @@ import { useCallback } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { useSession } from "@/auth/session";
+import { useSideTexts } from "@/auth/side-texts";
 import { messageWhen } from "@/chats/messages";
 import { useChats } from "@/chats/queries";
 import { CountBadge } from "@/components/count-badge";
@@ -30,6 +31,7 @@ export default function ChatsScreen() {
 
 function Chats() {
   const { chats: texts } = useStrings();
+  const { chats: emptyText } = useSideTexts();
   const router = useRouter();
   const list = useChats();
   const { refetch } = list;
@@ -49,7 +51,7 @@ function Chats() {
           onPress={() => router.push({ pathname: "/chats/[id]", params: { id: chat.partner.id } })}
         />
       )}
-      empty={<EmptyState icon="chat" title={texts.emptyTitle} text={texts.emptyText} />}
+      empty={<EmptyState icon="chat" title={texts.emptyTitle} text={emptyText} />}
     />
   );
 }
