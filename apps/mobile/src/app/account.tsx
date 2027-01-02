@@ -1,9 +1,11 @@
-import { SOCIAL_KINDS, updateMeBodySchema, type Me } from "@baito/contracts";
+import { updateMeBodySchema, type Me } from "@baito/contracts";
 import { useState } from "react";
 
 import { api } from "@/api";
 import { useIsOnline } from "@/api/query-client";
+import { useIsEmployer } from "@/auth/seeker-only";
 import { useSession } from "@/auth/session";
+import { useSideTexts } from "@/auth/side-texts";
 import { FormField } from "@/components/form-field";
 import { FormFooter } from "@/components/form-footer";
 import { FormSection } from "@/components/form-section";
@@ -17,18 +19,20 @@ import { useLanguage, useStrings } from "@/i18n";
 import { AvatarField } from "@/me/avatar-field";
 import { ContactPasswordField, useContactPassword } from "@/me/contact-password";
 import { useKeepMe, useMe } from "@/me/queries";
-import { linksBody, socialNames, typedLinks } from "@/me/social-links";
+import { SocialFields, socialKinds } from "@/me/social-fields";
+import { linksBody, typedLinks } from "@/me/social-links";
 
-/** The user's name, photo, contacts and links */
+/** The user's name, photo and contacts, and a job seeker's links */
 export default function AccountScreen() {
   const { account, profile } = useStrings();
+  const { guestText } = useSideTexts();
   const online = useIsOnline();
   const isUser = useSession().status === "user";
   const { data: me, error, isLoading, refetch } = useMe();
   return (
     <Screen back title={account.title}>
       {!isUser ? (
-        <LoginPrompt icon="person" title={profile.guestTitle} text={profile.guestText} />
+        <LoginPrompt icon="person" title={profile.guestTitle} text={guestText} />
       ) : me ? (
         <AccountForm me={me} />
       ) : (
@@ -38,8 +42,6 @@ export default function AccountScreen() {
   );
 }
 
-/** The WhatsApp number has its own screen (whatsapp.tsx) */
-const socialKinds = SOCIAL_KINDS.filter((kind) => kind !== "whatsapp");
 const fields = ["name", "email", "phone", ...socialKinds] as const;
 type Values = Record<(typeof fields)[number], string>;
 
@@ -50,7 +52,10 @@ function toValues({ name, email, phone, socialLinks }: Me): Values {
 
 function AccountForm({ me }: { me: Me }) {
   const { account: texts, auth, form: formTexts } = useStrings();
+  const sideTexts = useSideTexts();
   const language = useLanguage();
+  // An employer's links belong to their company's page, and are changed with it (company-details.tsx)
+  const withLinks = !useIsEmployer();
   const keepMe = useKeepMe();
   const [initial] = useState(() => toValues(me));
   const [values, setValues] = useState(initial);
@@ -61,7 +66,7 @@ function AccountForm({ me }: { me: Me }) {
     submit: ({ name, email, phone, currentPassword, ...links }: Values & { currentPassword?: string }) =>
       contactPassword.watch(
         api("updateMe", {
-          body: { name, email, phone, currentPassword, locale: language, socialLinks: linksBody(links) },
+          body: { name, email, phone, currentPassword, locale: language, ...(withLinks ? { socialLinks: linksBody(links) } : {}) },
         }),
       ),
     fields: [...fields, "currentPassword"],
@@ -106,7 +111,7 @@ function AccountForm({ me }: { me: Me }) {
       />
       <FormField
         label={auth.phone}
-        hint={texts.phoneHint}
+        hint={sideTexts.phone}
         {...field("phone")}
         autoComplete="tel"
         textContentType="telephoneNumber"
@@ -122,23 +127,14 @@ function AccountForm({ me }: { me: Me }) {
           error={form.fieldError("currentPassword")}
         />
       )}
-      <FormSection title={texts.social}>
-        <Text variant="small" color="textSecondary">
-          {texts.socialHint}
-        </Text>
-        {socialKinds.map((kind) => (
-          <FormField
-            key={kind}
-            label={socialNames[kind]}
-            {...field(kind)}
-            error={form.fieldError(kind) && texts.socialErrors[kind]}
-            maxLength={200}
-            keyboardType="url"
-            autoCapitalize="none"
-            autoCorrect={false}
-          />
-        ))}
-      </FormSection>
+      {withLinks && (
+        <FormSection title={texts.social}>
+          <Text variant="small" color="textSecondary">
+            {texts.socialHint}
+          </Text>
+          <SocialFields field={field} />
+        </FormSection>
+      )}
       <FormFooter
         error={form.formError ?? (form.hasFieldErrors ? formTexts.fixFields : null)}
         submitLabel={formTexts.save}
